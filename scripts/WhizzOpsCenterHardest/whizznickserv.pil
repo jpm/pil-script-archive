@@ -1,0 +1,725 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/26/96, version 1.1.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wNF := $pirchPath + 'Wnicks.txt';
+$wPF := $pirchPath + 'Wpasswrd.txt';
+$wTF := $pirchPath + 'Wtools.ini';
+$wAF := $pirchPath + 'Waccess.txt';
+$wMNF := $pirchPath + 'Wmscnick.txt';
+$servMsg := *3;
+$nick := $1;
+$cmd := $2;
+$chan := $3;
+$options := $4;
+if $cmd = 'create' then begin {set everything up}
+		{commands}
+	$listNicks := 'listnicks';
+		{Nickserv buttons sizes}
+	dBW := 95;
+	dBH := 20;
+	dBHS := 5;
+	dBVS := 5;
+		{consts}
+	button := 4;
+		{main window coords}
+	mainWnL := StrToInt(IniRead($wTF,'WhizzNickServ','mainWnL','0'));
+	mainWnT := StrToInt(IniRead($wTF,'WhizzNickServ','mainWnT','52'));
+	mainWnW := 600;
+	if $options = 'nooptions' then begin
+		mainWnH := 120;
+	end else begin
+		mainWnH := 275;
+	end;
+		{personal box coords}
+	persBxType := 10;
+	persBxL := 4;
+	persBxT := 4;
+	persBxW := mainWnW - 14;
+	persBxH := 185;
+		{nickText coords - tie to persBox}
+	delNBType := button;
+	$delNBLabel := 'Del Nick';
+	delNBL := dBHS;
+	delNBT := dBVS;
+	delNBW := 50;
+		{nick combobox coords - tie to nickText}
+	nickLBxType := 8; {drop down combo box}
+	nickLBxL := delNBL + delNBW + dBHS;
+	nickLBxT := delNBT;
+	nickLBxW := 120;
+		{change nick control coords - tie to nickListPane}
+	chNBType := button;
+	$chNBLabel := 'Change Nick';
+	chNBL := nickLBxL + nickLBxW + dBHS;
+	chNBT := nickLBxT;
+		{auto-identify check box - tie to changeNick}
+	identBType := button;
+	identBL := chNBL + dBW + dBHS;
+	identBT := nickLBxT;
+			{Register - tie to Identify}
+	regBType := button;
+	$regBLabel := 'Register';
+	regBL := identBL + dBW + dBHS;
+	regBT := nickLBxT;
+			{Kill On - tie to register}
+	killOnBType := button;
+	$killOnBLabel := 'Turn Kill On';
+	killOnBL := regBL + dBW + dBHS;
+	killOnBT := nickLBxT;
+		{passwords text coords - tie to pers and nicksText}
+	delPBType := button;
+	$delPBLabel := 'Del Pass';
+	delPBL := dBHS;
+	delPBT := delNBT + dBH + dBVS;
+	delPBW := 50;
+		{passwords list pane coords - tie to passwords text coords}
+	passLBxType := 8; {drop down combo box}
+	passLBxL := delPBL + delPBW + dBHS;
+	passLBxT := delPBT;
+	passLBxW := 120;
+			{Change Password - tie to passwordListPane}
+	chPBType := button;
+	$chPBLabel := 'Change Password';
+	chPBL := passLBxL + passLBxW + dBHS;
+	chPBT := passLBxT;
+			{Identify - tie to changePassword}
+	identifyBType := button;
+	$identifyBLabel := 'Identify';
+	identifyBL := chPBL + dBW + dBHS;
+	identifyBT := chPBT;
+			{Info - tie to identify}
+	infoBType := button;
+	$infoBLabel := 'Nick Info';
+	infoBL :=  identifyBL + dBW + dBHS;
+	infoBT := identifyBT;
+			{Kill Off - tie to info}
+	killOffBType := 4; {button}
+	$killOffBLabel := 'Turn Kill Off';
+	killOffBL := infoBL + dBW + dBHS;
+	killOffBT := infoBT;
+		{url box coords - tie to delPBT}
+	urlBxType := 10;
+	urlBxL := dBHS;
+	urlBxT := delPBT + dBH + dBVS;
+	urlBxW :=  persBxW - 170;
+	urlBxH := dBH + dBHS + dBHS + dBHS;
+			{addURL - tie to urlBox}
+	addURLBType := button;
+	$addURLBLabel := 'Set URL/Email';
+	addURLBL := dBHS;
+	addURLBT := dBVS;
+			{delURL - tie to addURLButtonLeft and  addURLButtonTop}
+	delURLBType := button;
+	$delURLBLabel := 'Delete URL/Email';
+	delURLBL := addURLBL + dBW + dBHS;
+	delURLBT := addURLBT;
+			{urlPane - tie to delURL}
+	urlPaneType := 8; {drop down combo box}
+	urlPaneLeft := delURLBL + dBW + dBHS;
+	urlPaneTop := dBVS;
+	urlPaneWidth := 205;
+			{accessExtraMenusBox - tie to urlBox}
+	accEMBxType := 10;
+	accEMBxL := urlBxL + urlBxW + dBHS;
+	accEMBxT := urlBxT;
+	accEMBxW :=   150;
+	accEMBxH := urlBxH;
+				{accessExtraMenus - tie to urlPane - opens access options menus}
+	if $options = 'options' then begin
+		$accEMBLabel := 'Close Nick Options';
+	end else begin
+		$accEMBLabel := 'Open Nick Options';
+	end;
+	accEMBL := dBHS;
+	accEMBT := dBVS;
+	accEMBW := 137;
+		{Access}
+			{Access box coords - tie to URL box coords}
+	accBxType := 10;
+	accBxL := dBHS;
+	accBxT := urlBxT + urlBxH + dBVS;
+	accBxW := persBxW - 12;
+	accBxH := (dBH * 3) + (dBVS * 4) + 4;
+			{accessText - tie to horiz center and accessBoxTop}
+	accTxType := 1; {label}
+	$accTxLabel := 'Access for {{';
+	accTxL := 210;
+	accTxT := dBVS;
+	accTxW := 150;
+			{accessText - tie to horiz center and accessBoxTop}
+	accNTxType := 1; {label}
+	$accNTxLabel := 'Nicks:';
+	accNTxL := dBHS;
+	accNTxT := accTxT + dBH + dBVS;
+	accNTxW := 26;
+			{aboutWin ?}
+	$aboutBLabel := '?';
+	aboutBL := accBxW - dBHS - 20;
+	aboutBT := dBVS;
+	aboutBW := 20;
+			{access nicks - tie to accessBoxLeft and accessText}
+	accNLBxType := 8; {drop down combo box}
+	accNLBxL := accNTxL + accNTxW + dBHS;
+	accNLBxT := accNTxT;
+	accNLBxW := 120;
+			{accessAddNickButton}
+	accANBType := button;
+	$accANBLabel := 'Add Nick';
+	accANBL := dBHS;
+	accANBT := dBVS;
+	accANBW := 60;
+			{accessDeleteNickButton}
+	accDNBType := button;
+	$accDNBLabel := 'Del Nick';
+	accDNBL := accANBL + accANBW + dBHS;
+	accDNBT := dBVS;
+	accDNBW := 60;
+			{accessSaveNickButton}
+	accSNBType := button;
+	$accSNBLabel := 'Save Nicks';
+	accSNBL := accDNBL + accDNBW + dBHS;
+	accSNBT := dBVS;
+	accSNBW := 60;
+			{access masks - tie to accessNickListPane}
+	accMLBxType := 8; {drop down combo box}
+	accMLBxL := accNLBxL + accNLBxW + dBHS;
+	accMLBxT := accNLBxT;
+	accMLBxW := 221;
+			{getMask - tie to accessMasksListPane}
+	getMBType := 4; {button}
+	$getMBLabel := 'Get Mask';
+	getMBL := accMLBxL + accMLBxW + dBHS;
+	getMBT := accNLBxT;
+	getMBW := 54;
+			{masksPane - tie to accessMasksListPane}
+	masksLBxType := 8; {drop down combo box}
+	masksLBxL := getMBL + getMBW + dBHS;
+	masksLBxT := accNLBxT;
+	masksLBxW := 120;
+			{listAccess - tie to left of center}
+	listABType := button;
+	$listABLabel := 'List Access';
+	listABL := 120;
+	listABT := accNLBxT + dBH + dBVS;
+			{addAccess - tie to listAccess}
+	addABType := button;
+	$addABLabel := 'Add Access';
+	addABL := listABL + dBW + dBHS;
+	addABT := listABT;
+			{delAccess - tie to delURLButtonLeft}
+	delABType := button;
+	$delABLabel := 'Delete Access';
+	delABL := addABL + dBW + dBHS;
+	delABT := addABT;
+		{Miscellaneous Box}
+	miscBxType := 10;
+	miscBxL := dBHS;
+	miscBxT := persBxT + persBxH + dBHS;
+	miscBxW := mainWnW - 14;
+	miscBxH := (dBH * 2) + (dBHS * 3);
+			{misc add nick to list}
+	miscANBType := button;
+	$miscANBLabel := 'Add Nick To List';
+	miscANBL := 128;
+	miscANBT := dBVS;
+	miscANBW := dBW;
+			{misc nicks - tie to miscBoxLeft}
+	miscNLBxType := 8; {drop down combo box}
+	miscNLBxL := miscANBL + dBW + dBHS;
+	miscNLBxT := dBVS;
+	miscNLBxW := 120;
+			{misc del nick to list}
+	miscDNBType := 4; {button}
+	$miscDNBLabel := 'Del Nick From List';
+	miscDNBL := miscNLBxL + miscNLBxW + dBHS;
+	miscDNBT := dBVS;
+	miscDNBW := dBW;
+			{miscInfo - tie to miscNickListPane}
+	miscIBType := button;
+	$miscIBLabel := 'Nick Info';
+	miscIBL :=  40;
+	miscIBT := miscANBT + dBH + dBHS;
+			{ghost - tie to miscNickListPane}
+	ghostBType := button;
+	$ghostBLabel := 'Kill Ghosted Nick';
+	ghostBL :=  miscIBL + dBW + dBHS;
+	ghostBT := miscIBT;
+			{recover - tie to ghost}
+	recBType := button;
+	$recBLabel := 'Recover Nick';
+	recBL :=  ghostBL + dBW + dBHS;
+	recBT := miscIBT;
+			{dropnick - tie to recover}
+	dropNBType := button;
+	$dropNBLabel := 'Drop Nick';
+	dropNBL :=  recBL + dBW + dBHS;
+	dropNBT := miscIBT;
+			{accessLevel - tie to dropNick}
+	accLBType := button;
+	$accLBLabel := 'Access Level';
+	accLBL :=  dropNBL + dBW + dBHS;
+	accLBT := miscIBT;
+	$t := 'WhizzBanger DALnet Nick Services for: ' + $chan;
+{create main window}
+	mainWn := CreateWindow($t,mainWnL,mainWnT,mainWnW,mainWnH);
+	SetWindowAttr(mainWn,7,0);
+	SetEvent(mainWn,1,'/runscript [whizznickserv] ' + $nick + ' close ' + $chan);
+		{create personal box}
+	persBx := CreateGadget(mainWn,persBxType,persBxL,persBxT,persBxW,persBxH);
+		{nick changer}
+	delNB := CreateGadget(persBx,delNBType,delNBL,delNBT,delNBW,dBH);
+	SetWindowText(delNB,$delNBLabel);
+	SetEvent(delNB,1,'/runscript [whizznickserv] whocares delnickfromnicklist ' + $chan);
+	nickLBx := CreateGadget(persBx,nickLBxType,nickLBxL,nickLBxT,nickLBxW,dBH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wNF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(nickLBx,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(nickLBx,$nick);
+	IniWrite($wTF,'WhizzNickServ','nick',$nick);
+	control := CreateGadget(persBx,chNBType,chNBL,chNBT,dBW,dBH);
+	SetWindowText(control,$chNBLabel);
+	SetEvent(control,1,'/runscript [whizznickserv] ' + $nick + ' changenick ' + $chan);
+		{auto identify checkbox}
+	identB := CreateGadget(persBx,identBType,identBL,identBT,dBW,dBH);
+	SetWindowText(identB,'Auto-Identify');
+	SetEvent(identB,1,'/runscript [whizznickserv] ' + $nick + ' toggleautoident '+ $chan);
+		{Register}
+	regB := CreateGadget(persBx,regBType,regBL,regBT,dBW,dBH);
+	SetWindowText(regB,$regBLabel);
+	SetEvent(regB,1,'/runscript [whizznickserv] ' + $nick + ' register ' + $chan) ;
+		{Kill On}
+	killOnB := CreateGadget(persBx,killOnBType,killOnBL,killOnBT,dBW,dBH);
+	SetWindowText(killOnB,$killOnBLabel);
+	SetEvent(killOnB,1,'/runscript [whizznickserv] ' + $nick + ' setkillon ' + $chan) ;
+		{passwords}
+	delPB := CreateGadget(persBx,delPBType,delPBL,delPBT,delPBW,dBH);
+	SetWindowText(delPB,$delPBLabel);
+	SetEvent(delPB,1,'/runscript [whizznickserv] whocares delpassfrompasslist ' + $chan);
+	passLBx := CreateGadget(persBx,passLBxType,passLBxL,passLBxT,passLBxW,dBH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wPF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(passLBx,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(passLBx,IniRead($wTF,'WhizzNickServ','password','NoPassword'));
+		{Change Password}
+	chPB := CreateGadget(persBx,chPBType,chPBL,chPBT,dBW,dBH);
+	SetWindowText(chPB,$chPBLabel);
+	SetEvent(chPB,1,'/runscript [whizznickserv] ' + $nick + ' setpassword ' + $chan) ;
+		{Identify}
+	identifyB := CreateGadget(persBx,identifyBType,identifyBL,identifyBT,dBW,dBH);
+	SetWindowText(identifyB,$identifyBLabel);
+	SetEvent(identifyB,1,'/runscript [whizznickserv] ' + $nick + ' identify ' + $chan) ;
+		{info}
+	infoB := CreateGadget(persBx,infoBType,infoBL,infoBT,dBW,dBH);
+	SetWindowText(infoB,$infoBLabel);
+	SetEvent(infoB,1,'/runscript [whizznickserv] ' + $nick + ' info ' + $chan) ;
+		{Kill Off}
+	killOffB := CreateGadget(persBx,killOffBType,killOffBL,killOffBT,dBW,dBH);
+	SetWindowText(killOffB,$killOffBLabel);
+	SetEvent(killOffB,1,'/runscript [whizznickserv] ' + $nick + ' setkilloff ' + $chan) ;
+		{urlBox}
+	urlBx := CreateGadget(persBx,urlBxType,urlBxL,urlBxT,urlBxW,urlBxH);
+			{Add URL}
+	addURLB := CreateGadget(urlBx,addURLBType,addURLBL,addURLBT,dBW,dBH);
+	SetWindowText(addURLB,$addURLBLabel);
+	SetEvent(addURLB,1,'/runscript [whizznickserv] ' + $nick + ' seturl ' + $chan) ;
+			{Del URL}
+	delURLB := CreateGadget(urlBx,delURLBType,delURLBL,delURLBT,dBW,dBH);
+	SetWindowText(delURLB,$delURLBLabel);
+	SetEvent(delURLB,1,'/runscript [whizznickserv] ' + $nick + ' delurl ' + $chan) ;
+			{urlPane}
+	urlPane := CreateGadget(urlBx,urlPaneType,urlPaneLeft,urlPaneTop,urlPaneWidth,dBH);
+	SetWindowText(urlPane,IniRead($wTF,'WhizzNickServ','URL','NoURL'));
+		{extraMenuBox}
+	accEMBx := CreateGadget(persBx,accEMBxType,accEMBxL,accEMBxT,accEMBxW,accEMBxH);
+			{accessExtraMenus}
+	accEMB := CreateGadget(accEMBx,4,accEMBL,accEMBT,accEMBW,dBH);
+	SetWindowText(accEMB,$accEMBLabel);
+	{SetEvent(accessEMB,1,'/runscript [whizznickserv] ' + $nick + ' toggleaccessandcloseanddestroy ' + $chan) ;}
+		{accessBox}
+	accBx := CreateGadget(persBx,accBxType,accBxL,accBxT,accBxW,accBxH);
+			{accessText}
+	accTx := CreateGadget(accBx,accTxType,accTxL,accTxT,accTxW, accTxH);
+	SetWindowText(accTx,$accTxLabel + GetWindowText(nickLBx) + '}}');
+			{accessNickText}
+	accNTx := CreateGadget(accBx,accNTxType,accNTxL,accNTxT,accNTxW,dBH);
+	SetWindowText(accNTx,$accNTxLabel);
+			{aboutButton}
+	aboutB := CreateGadget(accBx,button,aboutBL,aboutBT,aboutBW,dBH);
+	SetWindowText(aboutB,$aboutBLabel);
+	SetEvent(aboutB,1,'/runscript [whizznickserv] w about ' + $chan) ;
+			{accessAddNickButton}
+	accANB := CreateGadget(accBx,accANBType,accANBL,accANBT,accANBW,dBH);
+	SetWindowText(accANB,$accANBLabel);
+	SetEvent(accANB,1,'/runscript [whizznickserv] ' + $nick + ' addaccessnicktolist ' + $chan) ;
+			{accessDddNickButton}
+	accDNB := CreateGadget(accBx,accDNBType,accDNBL,accDNBT,accDNBW,dBH);
+	SetWindowText(accDNB,$accDNBLabel);
+	SetEvent(accDNB,1,'/runscript [whizznickserv] ' + $nick + ' delaccessnickfromlist ' + $chan) ;
+			{accessSaveNickButton}
+	accSNB := CreateGadget(accBx,accSNBType,accSNBL,accSNBT,accSNBW,dBH);
+	SetWindowText(accSNB,$accSNBLabel);
+	SetEvent(accSNB,1,'/runscript [whizznickserv] ' + $nick + ' saveaccesslisttofile ' + $chan) ;
+			{accessNickListPane}
+	accNLBx := CreateGadget(accBx,accNLBxType,accNLBxL,accNLBxT,accNLBxW,dBH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wAF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(accNLBx,$s);
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(accNLBx,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(accNLBx,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(accNLBx,ListGet(accNLBx,1));
+{some todo here}
+			{accessMasksListPane}
+	accMLBx := CreateGadget(accBx,accMLBxType,accMLBxL,accMLBxT,accMLBxW,dBH);
+			{GetMask}
+	getMB := CreateGadget(accBx,getMBType,getMBL,getMBT,getMBW,dBH);
+	SetWindowText(getMB,$getMBLabel);
+	SetEvent(getMB,1,'/runscript [whizznickserv] ' + $nick + ' getmask ' + $chan) ;
+			{masksListPane}
+	masksLBx := CreateGadget(accBx,MasksLBxType,masksLBxL,masksLBxT,masksLbxW,dBH);
+	SetWindowText(masksLBx,'2 = IdentServer');
+	i := ListAppend(masksLBx,'0 = User');
+	i := ListAppend(masksLBx,'1 = IdentPortServer');
+	i := ListAppend(masksLBx,'2 = IdentServer');
+	i := ListAppend(masksLBx,'3 = PortServer');
+	i := ListAppend(masksLBx,'4 = NickOnly');
+	i := ListAppend(masksLBx,'5 = ServerOnly');
+			{listAccess}
+	listAB := CreateGadget(accBx,listABType,listABL,listABT,dBW,dBH);
+	SetWindowText(listAB,$listABLabel);
+	SetEvent(listAB,1,'/runscript [whizznickserv] ' + $nick + ' listaccess ' + $chan) ;
+			{addAccess}
+	addAB := CreateGadget(accBx,addABType,addABL,addABT,dBW,dBH);
+	SetWindowText(addAB,$addABLabel);
+	SetEvent(addAB,1,'/runscript [whizznickserv] ' + $nick + ' addaccess ' + $chan) ;
+			{delAccess}
+	delAB := CreateGadget(accBx,delABType,delABL,delABT,dBW,dBH);
+	SetWindowText(delAB,$delABLabel);
+	SetEvent(delAB,1,'/runscript [whizznickserv] ' + $nick + ' delaccess ' + $chan) ;
+		{miscBox}
+	miscBx := CreateGadget(mainWn,miscBxType,miscBxL,miscBxT,miscBxW,miscBxH);
+		{miscAddNick}
+	miscANB := CreateGadget(miscBx,miscANBType,miscANBL,miscANBT,dBW,dBH);
+	SetWindowText(miscANB,$miscANBLabel);
+	SetEvent(miscANB,1,'/runscript [whizznickserv] ' + $nick + ' addmiscnicktolist ' + $chan) ;
+		{miscNickListComboBox}
+	miscNLBx := CreateGadget(miscBx,miscNLBxType,miscNLBxL,miscNLBxT,miscNLBxW,dBH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wMiscNickFile,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(miscNLBx,$s);
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> $me) and (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(miscNLBx,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(miscNLBx,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(miscNLBx,ListGet(miscNLBx,1));
+		{miscNickDelNick}
+	miscDNB := CreateGadget(miscBx,miscDNBType,miscDNBL,miscDNBT,dBW,dBH);
+	SetWindowText(miscDNB,$miscDNBLabel);
+	SetEvent(miscDNB,1,'/runscript [whizznickserv] ' + $nick + ' delmiscnickfromlist ' + $chan) ;
+		{miscInfo}
+	miscIB := CreateGadget(miscBx,miscIBType,miscIBL,miscIBT,dBW,dBH);
+	SetWindowText(miscIB,$miscIBLabel);
+	SetEvent(miscIB,1,'/runscript [whizznickserv] ' + $nick + ' miscinfo ' + $chan) ;
+		{ghost}
+	ghostB := CreateGadget(miscBx,ghostBType,ghostBL,ghostBT,dBW,dBH);
+	SetWindowText(ghostB,$ghostBLabel);
+	SetEvent(ghostB,1,'/runscript [whizznickserv] ' + $nick + ' ghost ' + $chan) ;
+		{recover}
+	recB := CreateGadget(miscBx,recBType,recBL,recBT,dBW,dBH);
+	SetWindowText(recB,$recBLabel);
+	SetEvent(recB,1,'/runscript [whizznickserv] ' + $nick + ' recover ' + $chan) ;
+		{dropNick}
+	dropNB := CreateGadget(miscBx,dropNBType,dropNBL,dropNBT,dBW,dBH);
+	SetWindowText(dropNB,$dropNBLabel);
+	SetEvent(dropNB,1,'/runscript [whizznickserv] ' + $nick + ' dropnick ' + $chan) ;
+		{accessLevel}
+	accLB := CreateGadget(miscBx,accLBType,accLBL,accLBT,dBW,dBH);
+	SetWindowText(accLB,$accLBLabel);
+	SetEvent(accLB,1,'/runscript [whizznickserv] ' + $nick + ' accesslevel ' + $chan) ;
+		{Refresh}
+	SetWindowAttr(mainWn,7,1);
+end else if $cmd = 'close' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+end else if $cmd = 'about' then begin
+	aboutWin := CreateWindow('About WhizzNickServ',10,10,200,100);
+	winText := CreateGadget(aboutWin,7,2,2,190,74);
+	i := ListAppend(winText,'WhizzNickServ version 1.0');
+	i := ListAppend(winText,'Written by WhizzBanger at');
+	i := ListAppend(winText,'Whizz Bang Productions');
+	i := ListAppend(winText,'http://www.wwd.net/user/whiz');
+	i := ListAppend(winText,'(For use with DALnet)');
+end else if $cmd = 'ServerMessage' then begin
+	Command('/display ',$activeWindow,' ',$servMsg);
+end else if $cmd = 'delnickfromnicklist' then begin
+	foundIt := ListSearch(nickLBx,GetWindowText(nickLBx));
+	if foundIt > 0 then begin
+		Command('/write -d' + IntToStr(foundIt) + ' ' + $wNF);
+		i := ListDelete(nickLBx,foundIt);
+		SetWindowText(nickLBx,IniRead($wTF,'WhizzNickServ','nick','NoNick'));
+	end;
+end else if $cmd = 'delpassfrompasslist' then begin
+	foundIt := ListSearch(passLBx,GetWindowText(passLBx));
+	if foundIt > 0 then begin
+		Command('/write -d' + IntToStr(foundIt) + ' ' + $wPF);
+		i := ListDelete(passLBx,foundIt);
+		SetWindowText(passLBx,IniRead($wTF,'WhizzNickServ','password','NoPassword'));
+	end;
+end else if $cmd = 'toggleaccessandcloseanddestroy' then begin
+	IniWrite($wTF,'WhizzNickServ','Password',GetWindowText(passLBx));
+	if $options = 'options' then begin
+		DestroyWindow(mainWn);
+		command('/runscript [whizznickserv]');
+	end else begin
+		DestroyWindow(mainWn);
+		command('/runscript [whizznickserv]');
+	end;
+end else if $cmd = 'changenick' then begin
+		{put nick in tools.ini}
+	$newNick:=GetWindowText(nickLBx);
+	$oldNick:=IniRead($wTF,'WhizzNickServ','nick','nonick');
+	IniWrite($wTF,'WhizzNickServ','nick',$newNick);
+		{change the nick}
+	Command('/nick ' + GetWindowText(nickLBx));
+		{do/dont Identify}
+	if GetWindowText(identB) = 'Auto-Identify' then
+		{command('/msg nickserv identify ' + GetWindowText(nickLBx) + ' ' + GetWindowText(passLBx));}
+		command('/msg nickserv identify ' + GetWindowText(passLBx));
+		{update access nick label}
+	SetWindowText(accTx,$accTxLabel + GetWindowText(nickLBx) + '}}');
+		{add nick/move nick to top to Wnicks.txt}
+	foundIt := 0;
+	for x := 1 to ListCount(nickLBx) do begin
+		if ListGet(nickLBx,x) = GetWindowText(nickLBx) then begin
+			foundIt := 1;
+		end;
+	end;
+	if foundIt = 0 then begin
+		if FileWrite($wNF,1,GetWindowText(nickLBx)) then begin
+			index := ListInsert(nickLBx,1,GetWindowText(nickLBx));
+		end;
+	end else begin
+		$temp := GetWindowText(nickLBx);
+		newList := CreateGadget(persBx,8,1,1,10,10);
+		index := ListAppend(newList,GetWindowText(nickLBx));
+		for x := 1 to ListCount(nickLBx) do begin
+			if (ListGet(nickLBx,x) <> GetWindowText(nickLBx)) then begin
+				index := ListAppend(newList,ListGet(nickLBx,x));
+			end;
+		end;
+		for x := 1 to ListCount(newList) do begin
+			if FileWrite($wNF,-x,ListGet(newList,x)) then begin
+				foundIt := 0;
+			end;
+		end;
+		xx := ListCount(nickLBx);
+		for x := 1 to xx do begin
+			index := ListDelete(nickLBx,1);
+		end;
+		for x := 1 to ListCount(newList) do begin
+			index := ListAppend(nickLBx,ListGet(newList,x));
+		end;
+		DestroyWindow(newList);
+		SetWindowText(nickLBx,$temp);
+	end;
+	Command('/runscript [whizzopscenter] newernick ',$chan,' ',$oldNick,' ',$newNick);
+	Command('/runscript [whizzkickcenter] newernick ',$chan,' ',$oldNick,' ',$newNick);
+	Command('/runscript [whizzsnoopcenter] newernick ',$chan,' ',$oldNick,' ',$newNick);
+end else if $cmd = 'toggleautoident' then begin
+	if GetWindowText(identB) = 'Auto-Identify' then begin
+		{SetWindowAttr(identB,2,255);}
+		SetWindowText(identB,'No Identify');
+	end else begin
+		{SetWindowAttr(identB,2,0);}
+		SetWindowText(identB,'Auto-Identify');
+	end;
+end else if $cmd = 'identify' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	{command('/msg nickserv identify ' + GetWindowText(nickLBx) + ' ' + GetWindowText(passLBx));}
+	command('/msg nickserv identify ' + GetWindowText(passLBx));
+end else if $cmd = 'register' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	command('/msg nickserv register ' + GetWindowText(passLBx));
+end else if $cmd = 'setpassword' then begin
+	$pswd := GetWindowText(passLBx);
+	Command('/notice WhizzBanger ' + $pswd);
+	IniWrite($wTF,'WhizzNickServ','password',$pswd);
+	command('/msg nickserv set passwd ' + $pswd);
+	foundIt := 0;
+	for x := 1 to ListCount(passLBx) do begin
+		if ListGet(passLBx,x) = $pswd then begin
+			foundIt := x;
+		end;
+	end;
+	if foundIt > 0 then begin
+		Command('/write -d' + IntToStr(foundIt) +  ' ' + $wPF);
+		index := ListDelete(passLBx,foundIt);
+		index := ListInsert(passLBx,1,$pswd);
+		index := FileWrite($wPF,1,$pswd);
+	end else begin
+		index := ListInsert(passLBx,1,$pswd);
+		index := FileWrite($wPF,1,$pswd);
+	end;
+	SetWindowText(passLBx,$pswd);
+end else if $cmd = 'setkillon' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	command('/msg nickserv set kill on');
+end else if $cmd = 'setkilloff' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	command('/msg nickserv set kill off');
+end else if $cmd = 'info' then begin
+	command('/msg nickserv info ' + GetWindowText(nickLBx));
+end else if $cmd = 'seturl' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	command('/msg nickserv set url ' + GetWindowText(urlPane));
+end else if $cmd = 'delurl' then begin
+	IniWrite($wTF,'WhizzNickServ','password',GetWindowText(passLBx));
+	command('/msg nickserv set url');
+	ListClear(urlPane);
+	IniWrite($wTF,'WhizzNickServ','URL','NOURL');
+end else if $cmd = 'addaccessnicktolist' then begin
+	$s := GetWindowText(accNLBx);
+	foundIt := 0;
+	for x := 1 to ListCount(accNLBx) do begin
+		if ListGet(accNLBx,x) = $s then begin
+			foundIt := x;
+		end;
+	end;
+	if foundIt = 0 then begin
+		i := ListInsert(accNLBx,1,$s);
+	end else begin
+		i := ListDelete(accNLBx,foundIt);
+		i := ListInsert(accNLBx,1,$s);
+	end;
+end else if $cmd = 'delaccessnickfromlist' then begin
+	$s := GetWindowText(accNLBx);
+	foundIt := 0;
+	for x := 1 to ListCount(accNLBx) do begin
+		if ListGet(accNLBx,x) = $s then begin
+			foundIt := x;
+		end;
+	end;
+	if foundIt > 0 then begin
+		i := ListDelete(accNLBx,foundIt);
+	end;
+end else if $cmd = 'saveaccesslisttofile' then begin
+	if ListCount(accNLBx) > 0 then begin
+		Command('/write -c ' + $wAF);
+	end;
+	for x := 1 to ListCount(accNLBx) do begin
+		i := FileWrite($wAF,x,ListGet(accNLBx,x));
+	end;
+end else if $cmd = 'getmask' then begin
+	$s := GetWindowText(accNLBx);
+	Command('/userhost ',$s,' > /runscript [whizznickserv] whocares nickmasks $nick $ident $port $domain $address');
+end else if $cmd = 'nickmasks' then begin
+	n := 0;
+	$mNick := StrToken($servMsg);
+	$mIdent := StrToken($servMsg);
+	$mPort := StrToken($servMsg);
+	$mDomain := StrToken($servMsg);
+	$mAddress := StrToken($servMsg);
+	$t1 := StrCopy($mDomain,StrLen($mDomain) - 1,StrLen($mDomain) - 1);
+	$t := StrCopy($mDomain,StrLen($mDomain),StrLen($mDomain));
+	WriteLn('$t1 = ',$t1);
+	WriteLn('$t = ',$t);
+	WriteLn('$servMsg = ',$servMsg);
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then
+			n := 1
+		else if $x = $t1 then
+			n := 1;
+	end;
+	ListClear(accMLBx);
+	i := ListAppend(accMLBx,$mNick+'!'+$mIdent+'@'+$mAddress);
+	i := ListAppend(accMLBx,'*!'+$mIdent+'@'+$mAddress);
+	if n = 0 then
+		i := ListAppend(accMLBx,'*!'+$mIdent+'@*.'+$mDomain)
+	else
+		i := ListAppend(accMLBx,'*!'+$mIdent+'@'+$mDomain+'.*');
+	i := ListAppend(accMLBx,'*!*@'+$mAddress);
+	i := ListAppend(accMLBx,$mNick+'!*@*');
+	if n = 0 then
+		i := ListAppend(accMLBx,'*!*@*.'+$mDomain)
+	else
+		i := ListAppend(accMLBx,'*!*@'+$mDomain+'.*');
+	$s := GetWindowText(masksLBx);
+	$s2 := StrToken($s);
+	s := StrToInt($s2) + 1;
+	$mask := ListGet(accMLBx,s);
+	SetWindowText(accMLBx,$mask);
+end else if $cmd = 'listaccess' then begin
+	command('/msg nickserv access list ' + getWindowText(nickLBx));
+end else if $cmd = 'addaccess' then begin
+	command('/msg nickserv access add ' + GetWindowText(accMLBx));
+end else if $cmd = 'delaccess' then begin
+	command('/msg nickserv access del ' + GetWindowText(accMLBx));
+end else if $cmd = 'addmiscnicktolist' then begin
+	$s := GetWindowText(miscNLBx);
+	foundIt := 0;
+	for x := 1 to ListCount(miscNLBx) do begin
+		if ListGet(miscNLBx,x) = $s then begin
+			foundIt := x;
+		end;
+	end;
+	if foundIt = 0 then begin
+		i := ListInsert(miscNLBx,1,$s);
+	end else begin
+		i := ListDelete(miscNLBx,foundIt);
+		i := ListInsert(miscNLBx,1,$s);
+	end;
+	SetWindowText(miscNLBx,$s);
+end else if $cmd = 'delmiscnickfromlist' then begin
+	$s := GetWindowText(miscNLBx);
+	foundIt := 0;
+	for x := 1 to ListCount(miscNLBx) do begin
+		if ListGet(miscNLBx,x) = $s then begin
+			foundIt := x;
+		end;
+	end;
+	if foundIt > 0 then begin
+		i := ListDelete(miscNLBx,foundIt);
+	end;
+	SetWindowText(miscNLBx,IniRead($wTF,'WhizzNickServ','miscnick','nonick'));
+end else if $cmd = 'recover' then begin
+	command('/msg nickserv recover ' + GetWindowText(miscNLBx) + ' ' + GetWindowText(passLBx));
+end else if $cmd = 'ghost' then begin
+	command('/msg nickserv ghost ' + GetWindowText(miscNLBx) + ' ' + GetWindowText(passLBx));
+end else if $cmd = 'dropnick' then begin
+	command('/msg nickserv drop ' + GetWindowText(miscNLBx));
+end else if $cmd = 'miscinfo' then begin
+	command('/msg nickserv info ' + GetWindowText(miscNLBx));
+end else if $cmd = 'accesslevel' then begin
+	command('/msg nickserv acc ' + GetWindowText(miscNLBx));
+end;

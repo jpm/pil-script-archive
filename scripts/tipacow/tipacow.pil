@@ -1,0 +1,270 @@
+{
+===========================================
+Tip-A-Cow  -  Another creation from Jellowe
+===========================================
+This is the funniest game I have ever seen.
+===========================================
+If you want to run this from disk instead
+of installing into aliases, change the
+"PlCmd" value below and use
+'/loadscript tipacow create' to play.
+Otherwise install into aliases and use
+'/runscript [tipacow] create'.
+===========================================
+'For Pirch98 Only!'
+===========================================
+http://users.leading.net/~kirkland
+===========================================
+}
+{11/29/99}
+
+const
+	PlCmd = '/runscript [tipacow]';
+	{PlCmd = '/loadscript tipacow';}
+
+var
+	Paused,
+	CurrentCowPos,
+	GadgetArray,
+	NumOfHits: value;
+
+	Cmd,
+	$wav,
+	$blank,
+	$cow,
+	$cow2: string;
+
+function ParamStr(pNumVal: value): string;
+var pCmd: string;
+begin
+	pCmd:=Cmd;
+	for pIndex:=1 to pNumVal do ParamStr:=StrToken(pCmd);
+end;
+
+procedure ListSort(listid: value);
+begin
+	setwindowattr(listid,6,0);size:=listcount(listid);gap:=size/2;
+	repeat
+		repeat ex:=0;for i:=1 to size-gap do
+		begin breathe;$sstemp:=listget(listid,i);$sstemp2:=listget(listid,i+gap);
+		if strlower($sstemp)<strlower($sstemp2)then
+		begin z:=listinsert(listid,i,$sstemp2);z:=listdelete(listid,i+1);
+		z:=listinsert(listid,i+gap,$sstemp);z:=listdelete(listid,i+gap+1);
+		ex:=1;end;end;
+	until not ex;gap:=gap/2;until not gap;setwindowattr(listid,6,1);
+end;
+
+Cmd:=StrLower(*1);
+
+if ParamStr(1)='-gameinprogress' then
+begin
+	Nul:=LoadFromFile(CurrentCowPos,$blank);
+	SetWindowAttr(CurrentCowPos,2,0);
+	Item:=Random(ListCount(GadgetArray));
+	if Item = 0 then Item:=1;
+	CurrentCowPos:=StrToInt(ListGet(GadgetArray,Item));
+	Nul:=LoadFromFile(CurrentCowPos,$cow);
+	SetWindowAttr(CurrentCowPos,2,255);
+end;
+
+if ParamStr(1)='-clicked' then
+begin
+	if StrToInt(ParamStr(2))=CurrentCowPos then
+	begin
+		NumOfHits:=NumOfHits+1;
+		Nul:=LoadFromFile(CurrentCowPos,$cow2);
+		command('/playmedia ',$wav);
+	end;
+end;
+
+if ParamStr(1)='create' then
+begin
+	$path:=$pirchpath+'tipacow\';
+	$configfile:=$path+'tipacow.ini';
+	$cow:=$path+'cow.bmp';
+	$cow2:=$path+'cow2.bmp';
+	$blank:=$path+'blank.bmp';
+	$wav:=$path+'moo.wav';
+	AutoShowWindows:=false;
+	Form1:=CreateWindow('Tip-A-Cow',334,205,311,285);
+	HighScores:=CreateGadget(Form1,7,0,0,0,0);
+	for a:=1 to 10 do
+	z:=ListAppend(HighScores,IniRead($configfile,'HighScores',IntToStr(a),'0'));
+	AutoShowWindows:=true;
+	SetWindowAttr(Form1,12,1);
+	Panel:=CreateGadget(Form1,10,0,0,303,226);
+	SetWindowAttr(Panel,1,16777215);
+	SetWindowAttr(Panel,2,16711680);
+	SetWindowAttr(Panel,3,1);
+	Panel1:=CreateGadget(Panel,10,-50,-37,353,263);
+	SetWindowAttr(Panel1,1,16777215);
+	SetWindowAttr(Panel1,2,16711680);
+	SetWindowAttr(Panel1,5,0);
+	Panel2:=CreateGadget(Form1,10,0,226,303,32);
+	SetWindowAttr(Panel2,3,5);
+	SetWindowAttr(Panel2,5,0);
+	Combo1:=CreateGadget(Panel2,8,3,6,95,21);
+	SetWindowText(Combo1,IniRead($ConfigFile,'Main','Level','Medium'));
+	Dummy:=ListAppend(Combo1,'Easy');
+	Dummy:=ListAppend(Combo1,'Medium');
+	Dummy:=ListAppend(Combo1,'Difficult');
+	BtnStart:=CreateGadget(Panel2,4,104,5,65,25);
+	SetWindowText(BtnStart,'Start');
+	SetWindowAttr(BtnStart,9,1);
+	SetEvent(BtnStart,1,PlCmd+' -start');
+	BtnPause:=CreateGadget(Panel2,4,170,5,65,25);
+	SetWindowText(BtnPause,'&Pause');
+	SetWindowAttr(BtnPause,10,1);
+	SetEvent(BtnPause,1,PlCmd+' -pause');
+	BtnStop:=CreateGadget(Panel2,4,236,5,65,25);
+	SetWindowText(BtnStop,'&Stop');
+	SetEvent(BtnStop,1,PlCmd+' -stop');
+	GadgetArray:=CreateGadget(Form1,7,0,0,0,0);
+	SetWindowAttr(GadgetArray,7,0);
+	for Rows:=1 to 6 do
+	begin
+		for Columns:=1 to 6 do
+		begin
+			Handle:=CreateGadget(Panel1,14,Rows * 50,Columns * 37,50,37);
+			SetEvent(Handle,1,PlCmd+' -clicked '+IntToStr(Handle));
+			SetWindowAttr(Handle,2,0);
+			Nul:=ListAppend(GadgetArray,IntToStr(Handle));
+		end;
+	end;
+	Image1:=CreateGadget(Panel1,14,50,37,303,226);
+	SetWindowAttr(Image1,3,5);
+	SetWindowAttr(Image1,2,16711680);
+	SetWindowAttr(Image1,14,1);
+	SetWindowAttr(Combo1,6,0);
+	SetWindowAttr(BtnStart,6,0);
+	SetWindowAttr(BtnPause,6,0);
+	SetWindowAttr(BtnStop,6,0);
+	SetWindowAttr(Form1,7,1);
+{ Intro Screen - Disable this for now }
+	x:=25; y:=1;
+	for a:=1 to 120 do
+	begin TextOut(Image1,x,y,0,'Tip a Cow');
+		for z:=1 to 1000 do breathe;x:=x+1;y:=y+1;
+	end;
+	SetWindowAttr(Image1,2,255);x:=234;y:=0;
+	for a:=1 to 100 do
+	begin TextOut(Image1,x,y,0,'Are you ready to...');
+		for z:=1 to 1000 do breathe;x:=x-1;y:=y+1;
+	end;
+	SetWindowAttr(Image1,2,16711680);x:=254;y:=120;
+	for a:=1 to 55 do
+	begin SetWindowAttr(Image1,2,16777215);TextOut(Image1,x,y,0,'?');x:=x-1;
+		SetWindowAttr(Image1,2,16711680);TextOut(Image1,x,y,0,'?');for z:=1 to 1000 do breathe;
+	end;
+	for z:=1 to 30000 do breathe;
+{}
+	SetWindowAttr(Image1,2,255);
+	TextOut(Image1,125,170,0,'Click "Start" to begin');
+	SetWindowAttr(Combo1,6,1);
+	SetWindowAttr(BtnStart,6,1);
+end;
+if ParamStr(1)='-start' then
+begin
+	CurrentCowPos:=StrToInt(ListGet(GadgetArray,Random(ListCount(GadgetArray))));
+	if LoadFromFile(CurrentCowPos,$cow) then;
+	SetWindowAttr(CurrentCowPos,2,255);
+	NumOfHits:=0;
+	case StrLower(GetWindowText(Combo1)) of
+		'easy': $timerval:='1';
+		'medium': $timerval:='0.7';
+		'difficult': $timerval:='0.4';
+	else begin
+			writeln(\15,'Error in Tip-A-Cow: ',GetWindowText(Combo1),' is not a valid choice');
+			writeln(\15,'Valid choices are: Easy Medium Difficult');
+			writeln('-');
+			halt;
+		end;
+	end;
+	command('/timer TCGAMEPLAY 1 21 '+PlCmd+' -timelimitreached');
+	command('/timer TCGAMEINPG -1 ',$timerval,' '+PlCmd+' -gameinprogress');
+	IniWrite($configfile,'Main','Level',GetWindowText(Combo1));
+	SetWindowAttr(Image1,7,0);
+	SetWindowAttr(BtnStart,6,0);
+	SetWindowAttr(Combo1,6,0);
+	SetWindowAttr(BtnPause,6,1);
+	SetWindowAttr(BtnStop,6,1);
+end;
+
+if ParamStr(1)='-pause' then
+begin
+	if not Paused then
+	begin
+		command('/timer TCGAMEPLAY off');
+		command('/timer TCGAMEINPG off');
+		Image1:=CreateGadget(Panel1,14,50,37,303,226);
+		SetWindowAttr(Image1,3,5);
+		SetWindowAttr(Image1,2,16711680);
+		SetWindowAttr(Image1,14,1);
+		SetWindowAttr(Combo1,6,0);
+		SetWindowAttr(BtnStart,6,0);
+		SetWindowAttr(BtnStop,6,0);
+		TextOut(Image1,167,170,0,'Play paused...');
+		Paused:=true;
+	end
+	else
+	begin
+		DestroyWindow(Image1);
+		command('/timer TCGAMEPLAY on');
+		command('/timer TCGAMEINPG on');
+		SetWindowAttr(BtnStop,6,1);
+		Paused:=false;
+	end;
+end;
+
+if (ParamStr(1)='-stop' or ParamStr(1)='-timelimitreached') then
+begin
+	Nul:=LoadFromFile(CurrentCowPos,$blank);
+	SetWindowAttr(CurrentCowPos,2,0);
+	command('/timer TCGAMEPLAY die');
+	command('/timer TCGAMEINPG die');
+	Image1:=CreateGadget(Panel1,14,50,37,303,226);
+	SetWindowAttr(Image1,3,5);
+	SetWindowAttr(Image1,2,16711680);
+	SetWindowAttr(Image1,14,1);
+	SetWindowAttr(Combo1,6,1);
+	SetWindowAttr(BtnStart,6,1);
+	SetWindowAttr(BtnPause,6,0);
+	SetWindowAttr(BtnStop,6,0);
+	if ParamStr(1)='-stop' then $text:='Play Stopped' else $text:='Game Over!';
+	TextOut(Image1,167,220,0,$text);
+	if $timerval='1' then PossibleHigh:=20 else
+	PossibleHigh:=( 200 / StrToInt(StrCopy($timerval,StrLen($timerval),1)));
+	Nul:=MessageBox('You scored '+IntToStr(NumOfHits)+' out of '+IntToStr(PossibleHigh),'Score',0);
+end;
+if ParamStr(1)='-timelimitreached' then
+begin
+	if Strlen(IntToStr(NumOfHits))=1 then
+	$format:='0'+IntToStr(NumOfHits)+' '+$me+' ('+GetWindowText(Combo1)+')'
+	else $format:=IntToStr(NumOfHits)+' '+$me+' ('+GetWindowText(Combo1)+')';
+	$t:=ListGet(HighScores,10);
+	if ((NumOfHits > StrToInt(StrToken($t2))) and (Not(ListSearch(HighScores,$format)))) then
+	begin
+		z:=ListDelete(HighScores,10);
+		z:=ListAppend(HighScores,$format);
+		ListSort(HighScores);
+	end;
+	y:=45;
+	TextOut(Image1,167,y,0,'High Scores...');
+	y:=70;
+	for a:=1 to 10 do
+	begin
+		$t:=ListGet(HighScores,a);
+		IniWrite($configfile,'HighScores',IntToStr(a),$t);
+		If GetWindowAttr(Image1,2)=255 then SetWindowAttr(Image1,2,16711680) else SetWindowAttr(Image1,2,255);
+		$score:=StrToken($t);
+		$nick:=StrToken($t);
+		if $score <> '0' then
+		begin
+			TextOut(Image1,150,y,0,$nick+' '+$score+' '+$t);
+			y:=y+13;
+		end;
+	end;
+end;
+
+
+{$p+}

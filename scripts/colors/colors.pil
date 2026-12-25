@@ -1,0 +1,560 @@
+{Sunscript Color Talker version 1.0
+by dot and bbb  12/25/96
+http://www.adorable.com/sunscript}
+{to begin type "/runscript [colors] start"      Without quotes}
+{Please refer to help file if you need more help}
+$precios:=$1;
+if strupper($precios)='START' then
+begin;
+sunflour := createwindow('SunScript ColorTalker',0,15,465,229);
+sunflour1:=creategadget(sunflour,9,2,3,450,38);
+setwindowtext(sunflour1,'Text');
+text1:=creategadget(sunflour1,6,10,15,20,20);
+text2:=creategadget(sunflour1,6,35,15,20,20);
+text3:=creategadget(sunflour1,6,60,15,20,20);
+text4:=creategadget(sunflour1,6,85,15,20,20);
+text5:=creategadget(sunflour1,6,110,15,20,20);
+text6:=creategadget(sunflour1,6,135,15,20,20);
+text7:=creategadget(sunflour1,6,160,15,20,20);
+text8:=creategadget(sunflour1,6,185,15,20,20);
+text9:=creategadget(sunflour1,6,210,15,20,20);
+text10:=creategadget(sunflour1,6,235,15,20,20);
+text11:=creategadget(sunflour1,6,260,15,20,20);
+text12:=creategadget(sunflour1,6,285,15,20,20);
+text13:=creategadget(sunflour1,6,310,15,20,20);
+text14:=creategadget(sunflour1,6,335,15,20,20);
+setwindowattr(text14,8,1);
+text15:=creategadget(sunflour1,6,360,15,20,20);
+text16:=creategadget(sunflour1,6,385,15,20,20);
+text17:=creategadget(sunflour1,6,423,15,20,20);
+color1:=creategadget(sunflour,2,8,45,20,20);
+color2:=creategadget(sunflour,2,33,45,20,20);
+setwindowattr(color2,1,0); 
+color3:=creategadget(sunflour,2,58,45,20,20);
+setwindowattr(color3,1,9242388); 
+color4:=creategadget(sunflour,2,83,45,20,20);
+setwindowattr(color4,1,3112968); 
+color5:=creategadget(sunflour,2,108,45,20,20);
+setwindowattr(color5,1,255); 
+setevent(sunflour,1,'/set title');
+color6:=creategadget(sunflour,2,133,45,20,20);
+setwindowattr(color6,1,3738192); 
+color7:=creategadget(sunflour,2,158,45,20,20);
+setwindowattr(color7,1,11666562); 
+color8:=creategadget(sunflour,2,183,45,20,20);
+setwindowattr(color8,1,432024); 
+color9:=creategadget(sunflour,2,208,45,20,20);
+setwindowattr(color9,1,3341050); 
+color10:=creategadget(sunflour,2,233,45,20,20);
+setwindowattr(color10,1,5504297); 
+color11:=creategadget(sunflour,2,258,45,20,20);
+setwindowattr(color11,1,9476102); 
+color12:=creategadget(sunflour,2,283,45,20,20);
+setwindowattr(color12,1,16711198); 
+color13:=creategadget(sunflour,2,308,45,20,20);
+setwindowattr(color13,1,16646144); 
+color14:=creategadget(sunflour,2,333,45,20,20);
+setwindowattr(color14,1,14352634); 
+color15:=creategadget(sunflour,2,358,45,20,20);
+setwindowattr(color15,1,8355711); 
+color16:=creategadget(sunflour,2,383,45,20,20);
+setwindowattr(color16,1,12566463); 
+hey:=creategadget(sunflour,1,414,49,20,20);
+setwindowtext(hey,'Default'); 
+lado:=creategadget(sunflour,9,2,70,450,38);
+setwindowtext(lado,'Background or 2nd Text');
+bg1:=creategadget(sunflour,6,10,82,20,20);
+bg2:=creategadget(sunflour,6,35,82,20,20);
+setwindowattr(bg2,8,1);
+bg3:=creategadget(sunflour,6,60,82,20,20);
+bg4:=creategadget(sunflour,6,85,82,20,20);
+bg5:=creategadget(sunflour,6,110,82,20,20);
+bg6:=creategadget(sunflour,6,135,82,20,20);
+bg7:=creategadget(sunflour,6,160,82,20,20);
+bg8:=creategadget(sunflour,6,185,82,20,20);
+bg9:=creategadget(sunflour,6,210,82,20,20);
+bg10:=creategadget(sunflour,6,235,82,20,20);
+bg11:=creategadget(sunflour,6,260,82,20,20);
+bg12:=creategadget(sunflour,6,285,82,20,20);
+bg13:=creategadget(sunflour,6,310,82,20,20);
+bg14:=creategadget(sunflour,6,335,82,20,20);
+bg15:=creategadget(sunflour,6,360,82,20,20);
+bg16:=creategadget(sunflour,6,385,82,20,20);
+bg17:=creategadget(sunflour,6,425,82,20,20);
+command('/set title SunScript Color Talker');
+jewel:=creategadget(sunflour,9,2,108,450,50);
+madaboutu:=creategadget(jewel,5,19,27,20,20);
+madaboutu1:=creategadget(jewel,1,42,29,50,20);
+setwindowtext(madaboutu1,'Elite');
+simpsons:=creategadget(jewel,5,98,27,20,20);
+simpsons1:=creategadget(jewel,1,121,29,50,20);
+setwindowtext(simpsons1,'Fixed Font');
+seinfeld:=creategadget(jewel,5,199,27,20,20);
+seinfeld1:=creategadget(jewel,1,222,29,50,20);
+setwindowtext(seinfeld1,'Underlined');
+home:=creategadget(jewel,5,296,27,20,20);
+home1:=creategadget(jewel,1,318,29,50,20);
+setwindowtext(home1,'Italics');
+improvement:=creategadget(jewel,5,368,27,20,20);
+improvement1:=creategadget(jewel,1,391,29,50,20);
+setwindowtext(improvement1,'Bold');
+choose1:=creategadget(jewel,6,114,8,20,20);
+setwindowattr(choose1,8,1);
+disc1:=creategadget(jewel,1,136,10,50,20);
+choose2:=creategadget(jewel,6,237,8,20,20);
+disc2:=creategadget(jewel,1,259,10,50,20);
+setwindowtext(disc1,'Background Color');
+setwindowtext(disc2,'2nd Text Color');
+lilbutton:=creategadget(sunflour,4,2,183,428,20);
+setwindowattr(lilbutton,9,1);
+about:=creategadget(sunflour,4,432,183,20,20);
+setwindowtext(about,'?');
+setwindowtext(lilbutton,'Type your text in the box above and click here [or press enter] to send');
+textbox:=creategadget(sunflour,2,2,161,450,20);
+setwindowattr(textbox,2,16711935);
+setwindowattr(textbox,1,0); 
+setevent(lilbutton,1,'/runscript [colors] rollercoaster');
+setevent(about,1,'/runscript [colors] about');
+end;
+if strupper($precios)='ROLLERCOASTER' then
+begin;
+$shadow:='';
+baby1:=GETWINDOWATTR(text1,8);
+baby2:=GETWINDOWATTR(text2,8);
+baby3:=GETWINDOWATTR(text3,8);
+baby4:=GETWINDOWATTR(text4,8);
+baby5:=GETWINDOWATTR(text5,8);
+baby6:=GETWINDOWATTR(text6,8);
+baby7:=GETWINDOWATTR(text7,8);
+baby8:=GETWINDOWATTR(text8,8);
+baby9:=GETWINDOWATTR(text9,8);
+baby10:=GETWINDOWATTR(text10,8);
+baby11:=GETWINDOWATTR(text11,8);
+baby12:=GETWINDOWATTR(text12,8);
+baby13:=GETWINDOWATTR(text13,8);
+baby14:=GETWINDOWATTR(text14,8);
+baby15:=GETWINDOWATTR(text15,8);
+baby16:=GETWINDOWATTR(text16,8);
+baby17:=GETWINDOWATTR(text17,8);
+darling1:=GETWINDOWATTR(bg1,8);
+darling2:=GETWINDOWATTR(bg2,8);
+darling3:=GETWINDOWATTR(bg3,8);
+darling4:=GETWINDOWATTR(bg4,8);
+darling5:=GETWINDOWATTR(bg5,8);
+darling6:=GETWINDOWATTR(bg6,8);
+darling7:=GETWINDOWATTR(bg7,8);
+darling8:=GETWINDOWATTR(bg8,8);
+darling9:=GETWINDOWATTR(bg9,8);
+darling10:=GETWINDOWATTR(bg10,8);
+darling11:=GETWINDOWATTR(bg11,8);
+darling12:=GETWINDOWATTR(bg12,8);
+darling13:=GETWINDOWATTR(bg13,8);
+darling14:=GETWINDOWATTR(bg14,8);
+darling15:=GETWINDOWATTR(bg15,8);
+darling16:=GETWINDOWATTR(bg16,8);
+darling17:=GETWINDOWATTR(bg17,8);
+sexy1:=GETWINDOWATTR(choose1,8);
+sexy2:=GETWINDOWATTR(choose2,8);
+fixed:=GETWINDOWATTR(simpsons,8);
+italics:=GETWINDOWATTR(home,8);
+bold:=GETWINDOWATTR(improvement,8);
+underlined:=GETWINDOWATTR(seinfeld,8);
+elite:=GETWINDOWATTR(madaboutu,8);
+$heylover:=getwindowtext(textbox);
+if fixed=1 then
+begin;
+$shadow:=$shadow+'';
+end;
+if italics=1 then
+begin;
+$shadow:=$shadow+'';
+end;
+if bold=1 then
+begin;
+$shadow:=$shadow+'';
+end;
+if underlined=1 then
+begin;
+$shadow:=$shadow+'';
+end;
+if baby1=1 then
+begin;
+$textcolor:='0';
+end;
+if baby2=1 then
+begin;
+$textcolor:='1';
+end;
+if baby3=1 then
+begin;
+$textcolor:='2';
+end;
+if baby4=1 then
+begin;
+$textcolor:='3';
+end;
+if baby5=1 then
+begin;
+$textcolor:='4';
+end;
+if baby6=1 then
+begin;
+$textcolor:='5';
+end;
+if baby7=1 then
+begin;
+$textcolor:='6';
+end;
+if baby8=1 then
+begin;
+$textcolor:='7';
+end;
+if baby9=1 then
+begin;
+$textcolor:='8';
+end;
+if baby10=1 then
+begin;
+$textcolor:='9';
+end;
+if baby11=1 then
+begin;
+$textcolor:='10';
+end;
+if baby12=1 then
+begin;
+$textcolor:='11';
+end;
+if baby13=1 then
+begin;
+$textcolor:='12';
+end;
+if baby14=1 then
+begin;
+$textcolor:='13';
+end;
+if baby15=1 then
+begin;
+$textcolor:='14';
+end;
+if baby16=1 then
+begin;
+$textcolor:='15';
+end;
+if baby17=1 then
+begin;
+$textcolor:='';
+end;
+if darling1=1 then
+begin;
+$bgcolor:='0';
+end;
+if darling2=1 then
+begin;
+$bgcolor:='1';
+end;
+if darling3=1 then
+begin;
+$bgcolor:='2';
+end;
+if darling4=1 then
+begin;
+$bgcolor:='3';
+end;
+if darling5=1 then
+begin;
+$bgcolor:='4';
+end;
+if darling6=1 then
+begin;
+$bgcolor:='5';
+end;
+if darling7=1 then
+begin;
+$bgcolor:='6';
+end;
+if darling8=1 then
+begin;
+$bgcolor:='7';
+end;
+if darling9=1 then
+begin;
+$bgcolor:='8';
+end;
+if darling10=1 then
+begin;
+$bgcolor:='9';
+end;
+if darling11=1 then
+begin;
+$bgcolor:='10';
+end;
+if darling12=1 then
+begin;
+$bgcolor:='11';
+end;
+if darling13=1 then
+begin;
+$bgcolor:='12';
+end;
+if darling14=1 then
+begin;
+$bgcolor:='13';
+end;
+if darling15=1 then
+begin;
+$bgcolor:='14';
+end;
+if darling16=1 then
+begin;
+$bgcolor:='15';
+end;
+if darling17=1 then
+begin;
+$bgcolor:='';
+end;
+if elite=0 then
+begin;
+if sexy1=1 then
+begin;
+command('/msg ',$activewin,' ',$shadow,'','',$textcolor,',',$bgcolor, '',$heylover);
+command('/display > ',$activewin,' ','<',$me,'> ','',$shadow,'','',$textcolor,',',$bgcolor, '',$heylover);
+end;
+if sexy2=1 then
+begin;
+$message := '';
+$text :=$heylover;
+i:=1;
+while i<(strlen($text)+1) do
+begin
+$test:=''+$textcolor;
+$test2:=''+$bgcolor;
+$message := $message+$test+strcopy($text,i,1);
+$message := $message+$test2+strcopy($text,i+1,1);
+i:=i+2;
+end;
+command('/msg ',$activewin,' ',$shadow,'',$message);
+command('/display > ',$activewin,' ','<',$me,'>',' ',$shadow,'',$message);
+end;
+end;
+if elite=1 then
+begin;
+$lado := '';
+$snuggle := $heylover ;
+bbb:=1;
+$cutie:= '';
+while bbb<(strlen($snuggle)+1) do
+begin
+	$lado:= strcopy ($snuggle,bbb,1);
+	bbb:= bbb+1;
+	if $lado = '?' then
+		$lado:= '¿';
+	if $lado ='a' then 
+		$lado:= 'å';
+	if $lado ='A' then 
+		$lado:= 'Å';
+	if $lado ='B' then 
+		$lado:= 'ß';
+	if $lado = 'C' then
+		$lado:= 'Ç';
+	if $lado = 'c' then
+		$lado:= 'ç';
+	if $lado = 'D' then
+		$lado:= 'Ð';
+	if $lado = 'E' then
+		$lado:= 'Ê';
+	if $lado = 'e' then
+		$lado:= 'ë';
+	if $lado = 'f' then
+		$lado:= 'ƒ';
+	if $lado = 'H' then
+		$lado:= '}{';
+	if $lado = 'I' then
+		$lado:= 'Ï';
+	if $lado = 'i' then
+		$lado:= 'î';
+	if $lado = 'N' then
+		$lado:= 'Ñ';
+	if $lado = 'n' then
+		$lado:= 'ñ';
+	if $lado = 'O' then
+		$lado:= 'Ó';
+	if $lado = 'o' then
+		$lado:= 'ô';
+	if $lado = 'P' then
+		$lado:= 'Þ';
+	if $lado = 'p' then
+		$lado:= 'þ';
+	if $lado = 'S' then
+		$lado:= '§';
+	if $lado = 's' then
+		$lado:= 'š';
+	if $lado = 'U' then
+		$lado:= 'Ü';
+	if $lado = 'u' then
+		$lado:= 'ü';
+	if $lado = 'x' then
+		$lado:= '×';
+	if $lado = 'Y' then
+		$lado:= 'Ý';
+	if $lado = 'y' then
+		$lado:= 'ý';
+	if $lado = '1' then
+		$lado:= '¹';
+	if $lado = '2' then
+		$lado:= '²';
+	if $lado = '3' then
+		$lado:= '³';
+		$cutie:= $cutie + $lado;
+end;
+if sexy1=1 then
+begin;
+command('/msg ',$activewin,' ',$shadow,'','',$textcolor,',',$bgcolor, '',$cutie);
+command('/display > ',$activewin,' ','<',$me,'> ','',$shadow,'','',$textcolor,',',$bgcolor, '',$cutie);
+end;
+if sexy2=1 then
+begin;
+$message := '';
+$text :=$cutie;
+i:=1;
+while i<(strlen($text)+1) do
+begin
+$test:=''+$textcolor;
+$test2:=''+$bgcolor;
+$message := $message+$test+strcopy($text,i,1);
+$message := $message+$test2+strcopy($text,i+1,1);
+i:=i+2;
+end;
+command('/msg ',$activewin,' ',$shadow,'',$message);
+command('/display > ',$activewin,' ','<',$me,'>',' ',$shadow,'',$message);
+end;
+end;
+setwindowtext(textbox,'');
+end;
+if strupper($precios)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,172);
+aboutthansk:=creategadget(sunscript,2,63,10,140,20);
+setwindowtext(aboutthansk,'   SunScript Color Talker  '); 
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(aboutthansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+aboutyounme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutyounme,1,0);
+aboutsonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(aboutsonyspeakers,2,16711935);
+setwindowattr(aboutsonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+loader:=creategadget(sunscript,4,75,121,120,20);
+setwindowtext(loader,'Go to our web page!');
+setevent(loader,1,'/loadurl http://www.adorable.com/sunscript');
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer colorssmile -1 .07 /runscript [colors] woowoo');
+command('/timer colorsabout23 -1 .07 /runscript [colors] ewww');
+end;
+if strupper($precios)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(aboutthansk,2,16711808);
+setwindowattr(anotherlabel,2,16711808);
+end;
+if abc=2 then
+begin
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [colors] aboutstop');
+if strupper($precios)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(aboutyounme,'         Version          ');
+setwindowtext(aboutsonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(aboutyounme,'                               1.0    ');
+setwindowtext(aboutsonyspeakers,'                              12/25/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$aboutfeedme:=getwindowtext(aboutlovers);
+strdel($aboutfeedme,1,1);
+setwindowtext(aboutlovers,$aboutfeedme);
+$felllikethis:=getwindowtext(aboutyounme);
+strdel($felllikethis,1,1);
+setwindowtext(aboutyounme,$felllikethis);
+$aboutnec:=getwindowtext(aboutsonyspeakers);
+strdel($aboutnec,1,1);
+setwindowtext(aboutsonyspeakers,$aboutnec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$aboutfeedme3:=getwindowtext(aboutlovers);
+strdel($aboutfeedme3,1,1);
+setwindowtext(aboutlovers,$aboutfeedme3);
+$aboutbemyfault:=getwindowtext(aboutyounme);
+strdel($aboutbemyfault,1,1);
+setwindowtext(aboutyounme,$aboutbemyfault);
+$aboutneatoca:=getwindowtext(aboutsonyspeakers);
+strdel($aboutneatoca,1,1);
+setwindowtext(aboutsonyspeakers,$aboutneatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($precios)='ABOUTSTOP' then 
+begin
+command('/timer colorssmile die');
+command('/timer colorsabout23 die');
+end;

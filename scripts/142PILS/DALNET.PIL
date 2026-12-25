@@ -1,0 +1,1209 @@
+{
+	Util Used to Interact with the Dalnet Services.
+	
+	Create Event-level   410-DalNet
+	=ON NOTICE:*:*:/runscript [dalnet] incoming *1 :-
+	
+	type these commands directly;
+	/adduser 0001 memoserv 0
+	/adduser 0001 chanserv 0
+	/adduser 0001 nickserv 0
+	
+	Popup:
+	DalNet:/runscript [dalnet] start # |/ enable 0001
+	
+}
+$msg := *1;
+$cmd := strtoken($msg);
+begin
+if $cmd = 'start' then
+begin
+	jolt := 0;
+	$chan := strtoken($msg);
+	check := 0;
+	editcheck := 0;
+	x := 380;
+	y := 0;
+	w := 498;
+	h := 357;
+	mainwin := createwindow('DalNet Service Controls',x,y,w,h);
+	setevent(mainwin,1,'/timer dlntt die 
+/disable 0001');
+	chanbox := creategadget(mainwin,2,2,5,205,20);
+	setwindowtext(chanbox,$chan);
+	setwindowattr(chanbox,1,65535);
+	nickbox := creategadget(mainwin,8,210,5,210,20);
+	for i := 1 to nickcount($chan)do
+		x := listappend(nickbox,nicklist($chan,i));
+	setwindowtext(nickbox,$me);
+	pwdbox := creategadget(mainwin,8,2,30,105,20);
+	setwindowtext(pwdbox,'password');
+	maskbox := creategadget(mainwin,8,110,30,310,20);
+	setwindowattr(maskbox,6,0);
+	prefbox := creategadget(mainwin,8,110,53,170,20);
+	setwindowtext(prefbox,'2 = IdentServer');
+	x := listappend(prefbox,'0 = User');
+	x := listappend(prefbox,'1 = IdentPortServer');
+	x := listappend(prefbox,'2 = IdentServer');
+	x := listappend(prefbox,'3 = PortServer');
+	x := listappend(prefbox,'4 = NickOnly');
+	x := listappend(prefbox,'5 = serverOnly');
+	output := creategadget(mainwin,13,1,99,490,140);
+	timebox := creategadget(mainwin,2,1,310,70,20);
+	setwindowattr(timebox,1,0);
+	setwindowattr(timebox,2,64000);
+	setwindowtext(timebox,$time);
+	command('/timer dlntt -1 1 /runscript [dalnet] time');
+	input := creategadget(mainwin,2,71,310,350,20);
+	setwindowtext(input,'Input box ');
+{------------------------------------------------------------------------------------------------------------------------------------------------------}
+	nickserv := creategadget(mainwin,4,1,76,163,20);
+	setwindowtext(nickserv,'NickServ');
+	setevent(nickserv,1,'/runscript [dalnet] nickserv');
+	chanserv := creategadget(mainwin,4,164,76,164,20);
+	setwindowtext(chanserv,'ChanServ');
+	setevent(chanserv,1,'/runscript [dalnet] chanserv');
+	memoserv := creategadget(mainwin,4,328,76,163,20);
+	setwindowtext(memoserv,'MemoServ');
+	setevent(memoserv,1,'/runscript [dalnet] memoserv');
+	getmask := creategadget(mainwin,4,281,53,70,20);
+	setevent(getmask,1,'/runscript [dalnet] getmask');
+	setwindowtext(getmask,'Get Mask');
+	lock := creategadget(mainwin,4,351,53,70,20);
+	setwindowtext(lock,'Unlock');
+	setevent(lock,1,'/runscript [dalnet] lock');
+	pwdadd := creategadget(mainwin,4,1,53,104,20);
+	setwindowtext(pwdadd,'Add to list');
+	setevent(pwdadd,1,'/runscript [dalnet] pwd-add');
+{------------------------------------------------------------------------------------------------------------------------------------------------------}
+	m2 := creategadget(mainwin,4,1,244,70,20);
+	setevent(m2,1,'/runscript [dalnet] m-list');
+	setwindowtext(m2,'&List');
+	m3 := creategadget(mainwin,4,71,244,70,20);
+	setevent(m3,1,'/runscript [dalnet] m-read');
+	setwindowtext(m3,'&Read');
+	m4 := creategadget(mainwin,4,141,244,70,20);
+	setevent(m4,1,'/runscript [dalnet] m-del');
+	setwindowtext(m4,'&Delete');
+	m5 := creategadget(mainwin,4,211,244,70,20);
+	setevent(m5,1,'/runscript [dalnet] m-purge');
+	setwindowtext(m5,'&Purge');
+	m6 := creategadget(mainwin,4,281,244,70,20);
+	setevent(m6,1,'/runscript [dalnet] m-fwd');
+	setwindowtext(m6,'&Forward');
+	m7 := creategadget(mainwin,4,351,244,70,20);
+	setevent(m7,1,'/runscript [dalnet] m-send');
+	setwindowtext(m7,'&Send');
+	m8 := creategadget(mainwin,1,1,270,140,20);
+	setwindowtext(m8,'     Select Message number');
+	m9 := creategadget(mainwin,8,141,266,50,20);
+	setwindowtext(m9,'-');
+	m10 := creategadget(mainwin,1,191,270,120,20);
+	setwindowtext(m10,'    Adressee / Sender ');
+	m11 := creategadget(mainwin,8,301,266,120,20);
+	setwindowtext(m11,'-');
+{------------------------------------------------------------------------------------------------------------------------------------------------------}
+	ca2 := creategadget(mainwin,4,1,244,70,20);
+	setevent(ca2,1,'/runscript [dalnet] ca-reg');
+	setwindowtext(ca2,'Register');
+	ca3 := creategadget(mainwin,4,71,244,70,20);
+	setevent(ca3,1,'/runscript [dalnet] ca-drop');
+	setwindowtext(ca3,'Drop');
+	ca4 := creategadget(mainwin,4,141,244,70,20);
+	setevent(ca4,1,'/runscript [dalnet] ca-passwd');
+	setwindowtext(ca4,'Password');
+	ca5 := creategadget(mainwin,4,211,244,70,20);
+	setevent(ca5,1,'/runscript [dalnet] ca-founder');
+	setwindowtext(ca5,'Founder');
+	ca6 := creategadget(mainwin,4,281,244,70,20);
+	setevent(ca6,1,'/runscript [dalnet] ca-description');
+	setwindowtext(ca6,'Description');
+	ca7 := creategadget(mainwin,4,351,244,70,20);
+	setevent(ca7,1,'/runscript [dalnet] ca-seturl');
+	setwindowtext(ca7,'Set URL');
+	ca8 := creategadget(mainwin,4,421,244,70,20);
+	setevent(ca8,1,'/runscript [dalnet] ca-remurl');
+	setwindowtext(ca8,'Del URL');
+	ca9 := creategadget(mainwin,4,1,266,70,20);
+	setevent(ca9,1,'/runscript [dalnet] ca-opguardon');
+	setwindowtext(ca9,'Guard ON');	
+	ca10 := creategadget(mainwin,4,71,266,70,20);
+	setevent(ca10,1,'/runscript [dalnet] ca-opguardoff');
+	setwindowtext(ca10,'Guard OFF');
+	ca11 := creategadget(mainwin,4,141,266,70,20);
+	setevent(ca11,1,'/runscript [dalnet] ca-privateon');
+	setwindowtext(ca11,'Private ON');	
+	ca12 := creategadget(mainwin,4,211,266,70,20);
+	setevent(ca12,1,'/runscript [dalnet] ca-privateoff');
+	setwindowtext(ca12,'Private OFF');
+	ca13 := creategadget(mainwin,4,281,266,70,20);
+	setevent(ca13,1,'/runscript [dalnet] ca-stickytopicon');
+	setwindowtext(ca13,'Sticky ON');	
+	ca14 := creategadget(mainwin,4,351,266,70,20);
+	setevent(ca14,1,'/runscript [dalnet] ca-stickytopicsoff');
+	setwindowtext(ca14,'Sticky OFF');	
+	ca16 := creategadget(mainwin,4,1,288,70,20);
+	setevent(ca16,1,'/runscript [dalnet] ca-topiclockf');
+	setwindowtext(ca16,'T-Lock Fndr');
+	ca17 := creategadget(mainwin,4,71,288,70,20);
+	setwindowtext(ca17,'T-Lock SOP');
+	setevent(ca17,1,'/runscript [dalnet] ca-topiclocks');
+	ca18  := creategadget(mainwin,4,141,288,70,20);
+	setwindowtext(ca18,' No T-Lock');
+	setevent(ca18,1,'/runscript [dalnet] ca-topiclockoff');
+	ca19 := creategadget(mainwin,4,211,288,70,20);
+	setwindowtext(ca19,'LevOp ON');
+	setevent(ca19,1,'/runscript [dalnet] ca-leaveopson');
+	ca20  := creategadget(mainwin,4,281,288,70,20);
+	setwindowtext(ca20,' LevOp OFF');
+	setevent(ca20,1,'/runscript [dalnet] ca-leaveopsoff');
+{------------------------------------------------------------------------------------------------------------------------------------------------------}
+	n2 := creategadget(mainwin,4,1,244,70,20);
+	setevent(n2,1,'/runscript [dalnet] n-info');
+	setwindowtext(n2,'&Info');
+	n3 := creategadget(mainwin,4,71,244,70,20);
+	setevent(n3,1,'/runscript [dalnet] n-identify');
+	setwindowtext(n3,'&Identify');
+	n4 := creategadget(mainwin,4,141,244,70,20);
+	setevent(n4,1,'/runscript [dalnet] n-ghost');
+	setwindowtext(n4,'&Ghost');
+	n5 := creategadget(mainwin,4,211,244,70,20);
+	setevent(n5,1,'/runscript [dalnet] n-release');
+	setwindowtext(n5,'&Release');
+	n6 := creategadget(mainwin,4,281,244,70,20);
+	setevent(n6,1,'/runscript [dalnet] n-recover');
+	setwindowtext(n6,'&Recover');
+	n7 := creategadget(mainwin,4,351,244,70,20);
+	setevent(n7,1,'/runscript [dalnet] n-register');
+	setwindowtext(n7,'&Register');
+	n8 := creategadget(mainwin,4,421,244,70,20);
+	setevent(n8,1,'/runscript [dalnet] n-passwd');
+	setwindowtext(n8,'&Password');
+	n9 := creategadget(mainwin,4,1,266,70,20);
+	setevent(n9,1,'/runscript [dalnet] n-seturl');
+	setwindowtext(n9,'Set URL');	
+	n10 := creategadget(mainwin,4,71,266,70,20);
+	setevent(n10,1,'/runscript [dalnet] n-remurl');
+	setwindowtext(n10,'Del URL');	
+	n11 := creategadget(mainwin,4,141,266,70,20);
+	setevent(n11,1,'/runscript [dalnet] n-acclist');
+	setwindowtext(n11,'Acc List');	
+	n12 := creategadget(mainwin,4,211,266,70,20);
+	setevent(n12,1,'/runscript [dalnet] n-accadd');
+	setwindowtext(n12,'Acc Add');	
+	n13 := creategadget(mainwin,4,281,266,70,20);
+	setevent(n13,1,'/runscript [dalnet] n-accdel');
+	setwindowtext(n13,'Acc Del');	
+	n14 := creategadget(mainwin,4,351,266,70,20);
+	setevent(n14,1,'/runscript [dalnet] n-killon');
+	setwindowtext(n14,'Kill ON');	
+	n15 := creategadget(mainwin,4,421,266,70,20);
+	setevent(n15,1,'/runscript [dalnet] n-killoff');
+	setwindowtext(n15,'Kill OFF');	
+	n16 := creategadget(mainwin,1,1,288,490,20);
+	setwindowtext(n16,' ');
+{------------------------------------------------------------------------------------------------------------------------------------------------------}
+	c2 := creategadget(mainwin,4,1,244,70,20);
+	setevent(c2,1,'/runscript [dalnet] c-info');
+	setwindowtext(c2,'&Info');
+	c3 := creategadget(mainwin,4,71,244,70,20);
+	setevent(c3,1,'/runscript [dalnet] c-identify');
+	setwindowtext(c3,'&Identify');
+	c4 := creategadget(mainwin,4,141,244,70,20);
+	setevent(c4,1,'/runscript [dalnet] c-op');
+	setwindowtext(c4,'&Op');
+	c5 := creategadget(mainwin,4,211,244,70,20);
+	setevent(c5,1,'/runscript [dalnet] c-deop');
+	setwindowtext(c5,'&Deop');
+	c6 := creategadget(mainwin,4,281,244,70,20);
+	setevent(c6,1,'/runscript [dalnet] c-mkick');
+	setwindowtext(c6,'&MassKick');
+	c7 := creategadget(mainwin,4,351,244,70,20);
+	setevent(c7,1,'/runscript [dalnet] c-mdeop');
+	setwindowtext(c7,'&MassDeop');
+	c8 := creategadget(mainwin,4,421,244,70,20);
+	setevent(c8,1,'/runscript [dalnet] c-invite');
+	setwindowtext(c8,'&Invite');
+	c9 := creategadget(mainwin,4,1,266,70,20);
+	setevent(c9,1,'/runscript [dalnet] c-acc');
+	setwindowtext(c9,'&Access');	
+	c10 := creategadget(mainwin,4,71,266,70,20);
+	setevent(c10,1,'/runscript [dalnet] c-aoplist');
+	setwindowtext(c10,'AOP List');	
+	c11 := creategadget(mainwin,4,141,266,70,20);
+	setevent(c11,1,'/runscript [dalnet] c-aopadd');
+	setwindowtext(c11,'AOP Add');	
+	c12 := creategadget(mainwin,4,211,266,70,20);
+	setevent(c12,1,'/runscript [dalnet] c-aopdel');
+	setwindowtext(c12,'AOP Del');	
+	c13 := creategadget(mainwin,4,281,266,70,20);
+	setevent(c13,1,'/runscript [dalnet] c-soplist');
+	setwindowtext(c13,'SOP List');	
+	c14 := creategadget(mainwin,4,351,266,70,20);
+	setevent(c14,1,'/runscript [dalnet] c-sopadd');
+	setwindowtext(c14,'SOP Add');	
+	c15 := creategadget(mainwin,4,421,266,70,20);
+	setevent(c15,1,'/runscript [dalnet] c-sopdel');
+	setwindowtext(c15,'SOP Del');	
+	c16 := creategadget(mainwin,4,1,288,70,20);
+	setwindowtext(c16,'AKick List');
+	setevent(c16,1,'/runscript [dalnet] c-akicklist ');
+	c17 := creategadget(mainwin,4,71,288,70,20);
+	setwindowtext(c17,'AKick Add');
+	setevent(c17,1,'/runscript [dalnet] c-akickadd');
+	c18  := creategadget(mainwin,4,141,288,70,20);
+	setwindowtext(c18,'AKick Del');
+	setevent(c18,1,'/runscript [dalnet] c-akickdel');
+	c19 := creategadget(mainwin,4,211,288,280,20);
+	setwindowtext(c19,' Switch to Channel administarion ');
+	setevent(c19,1,'/runscript [dalnet] c-adm');
+	command('/runscript [dalnet] nickserv');
+end
+else if $cmd = 'nickmask' then
+begin
+	numeric := 0;
+	$unick := strtoken($msg);
+	$uident := strtoken($msg);
+	$uport := strtoken($msg);
+	$udomain := strtoken($msg);
+	$uaddress := strtoken($msg);
+	$test1 := strcopy($udomain,strlen($udomain)-1,strlen($udomain)-1);
+	$test1 := strcopy($udomain,strlen($udomain),strlen($udomain));
+	writeln('$test1 = ',$test1);
+	writeln('$test = ',$test);
+	for x := 0 to 9 do
+	begin
+		$x := inttostr(x);
+		if $x = $test then
+			numeric := 1
+		else if $x = $test1 then
+			numeric := 1;
+	end;
+	listclear(maskbox);
+	x := listappend(maskbox,$unick+'!'+$uident+'@'+$uaddress);
+	x := listappend(maskbox,'*!'+$uident+'@'+$uaddress);
+	if numeric = 0 then
+		x := listappend(maskbox,'*!'+$uident+'@*.'+$udomain)
+	else
+		x := listappend(maskbox,'*!'+$uident+'@'+$udomain+'.*');
+	x := listappend(maskbox,'*!*@'+$uaddress);
+	x := listappend(maskbox,$unick+'!*@*');
+	if numeric = 0 then
+		x := listappend(maskbox,'*!*@*.'+$udomain)
+	else
+		x := listappend(maskbox,'*!*@'+$udomain+'.*');
+	$temp := getwindowtext(prefbox);
+	$temp2 := strtoken($temp);
+	temp := strtoint($temp2)+1;
+	$mask := listget(maskbox,temp);
+	setwindowtext(maskbox,$mask);
+end
+else if $cmd = 'getmask' then
+begin
+	$temp := getwindowtext(nickbox);
+	command('/userhost ',$temp,' > /runscript [dalnet] nickmask $nick $ident $port $domain $address');
+end
+else if $cmd = 'lock' then
+begin
+	if editcheck = 0 then
+	begin
+		editcheck := 1;
+		setwindowattr(maskbox,6,1);
+		setwindowtext(lock,'Lock');
+	end
+	else
+	begin
+		editcheck := 0;
+		setwindowattr(maskbox,6,0);
+		setwindowtext(lock,'Unlock');
+	end
+end
+else if $cmd = 'time' then
+begin
+	setwindowtext(timebox,'.   '+$time);
+end
+else if $cmd = 'nickserv' then
+begin
+	setwindowattr(m2,7,0);
+	setwindowattr(m3,7,0);
+	setwindowattr(m4,7,0);
+	setwindowattr(m5,7,0);
+	setwindowattr(m6,7,0);
+	setwindowattr(m7,7,0);
+	setwindowattr(m8,7,0);
+	setwindowattr(m9,7,0);
+	setwindowattr(m10,7,0);
+	setwindowattr(m11,7,0);
+	
+	setwindowattr(ca2,7,0);
+	setwindowattr(ca3,7,0);
+	setwindowattr(ca4,7,0);
+	setwindowattr(ca5,7,0);
+	setwindowattr(ca6,7,0);
+	setwindowattr(ca7,7,0);
+	setwindowattr(ca8,7,0);
+	setwindowattr(ca9,7,0);
+	setwindowattr(ca10,7,0);
+	setwindowattr(ca11,7,0);
+	setwindowattr(ca12,7,0);
+	setwindowattr(ca13,7,0);
+	setwindowattr(ca14,7,0);
+	setwindowattr(ca16,7,0);
+	setwindowattr(ca17,7,0);
+	setwindowattr(ca18,7,0);
+	setwindowattr(ca19,7,0);
+	setwindowattr(ca20,7,0);
+	
+	setwindowattr(c2,7,0);
+	setwindowattr(c3,7,0);
+	setwindowattr(c4,7,0);
+	setwindowattr(c5,7,0);
+	setwindowattr(c6,7,0);
+	setwindowattr(c7,7,0);
+	setwindowattr(c8,7,0);
+	setwindowattr(c9,7,0);
+	setwindowattr(c10,7,0);
+	setwindowattr(c11,7,0);
+	setwindowattr(c12,7,0);
+	setwindowattr(c13,7,0);
+	setwindowattr(c14,7,0);
+	setwindowattr(c15,7,0);
+	setwindowattr(c16,7,0);
+	setwindowattr(c17,7,0);
+	setwindowattr(c18,7,0);
+	setwindowattr(c19,7,0);
+	
+	setwindowattr(n2,7,1);
+	setwindowattr(n3,7,1);
+	setwindowattr(n4,7,1);
+	setwindowattr(n5,7,1);
+	setwindowattr(n6,7,1);
+	setwindowattr(n7,7,1);
+	setwindowattr(n8,7,1);
+	setwindowattr(n9,7,1);
+	setwindowattr(n10,7,1);
+	setwindowattr(n11,7,1);
+	setwindowattr(n12,7,1);
+	setwindowattr(n13,7,1);
+	setwindowattr(n14,7,1);
+	setwindowattr(n15,7,1);
+	setwindowattr(n16,7,1);
+end
+else if $cmd = 'chanserv' then
+begin
+	setwindowattr(m2,7,0);
+	setwindowattr(m3,7,0);
+	setwindowattr(m4,7,0);
+	setwindowattr(m5,7,0);
+	setwindowattr(m6,7,0);
+	setwindowattr(m7,7,0);
+	setwindowattr(m8,7,0);
+	setwindowattr(m9,7,0);
+	setwindowattr(m10,7,0);
+	setwindowattr(m11,7,0);
+	
+	setwindowattr(n2,7,0);
+	setwindowattr(n3,7,0);
+	setwindowattr(n4,7,0);
+	setwindowattr(n5,7,0);
+	setwindowattr(n6,7,0);
+	setwindowattr(n7,7,0);
+	setwindowattr(n8,7,0);
+	setwindowattr(n9,7,0);
+	setwindowattr(n10,7,0);
+	setwindowattr(n11,7,0);
+	setwindowattr(n12,7,0);
+	setwindowattr(n13,7,0);
+	setwindowattr(n14,7,0);
+	setwindowattr(n15,7,0);
+	setwindowattr(n16,7,0);
+	
+	setwindowattr(ca2,7,0);
+	setwindowattr(ca3,7,0);
+	setwindowattr(ca4,7,0);
+	setwindowattr(ca5,7,0);
+	setwindowattr(ca6,7,0);
+	setwindowattr(ca7,7,0);
+	setwindowattr(ca8,7,0);
+	setwindowattr(ca9,7,0);
+	setwindowattr(ca10,7,0);
+	setwindowattr(ca11,7,0);
+	setwindowattr(ca12,7,0);
+	setwindowattr(ca13,7,0);
+	setwindowattr(ca14,7,0);
+	setwindowattr(ca16,7,0);
+	setwindowattr(ca17,7,0);
+	setwindowattr(ca18,7,0);
+	setwindowattr(ca19,7,0);
+	setwindowattr(ca20,7,0);
+	
+	setwindowattr(c2,7,1);
+	setwindowattr(c3,7,1);
+	setwindowattr(c4,7,1);
+	setwindowattr(c5,7,1);
+	setwindowattr(c6,7,1);
+	setwindowattr(c7,7,1);
+	setwindowattr(c8,7,1);
+	setwindowattr(c9,7,1);
+	setwindowattr(c10,7,1);
+	setwindowattr(c11,7,1);
+	setwindowattr(c12,7,1);
+	setwindowattr(c13,7,1);
+	setwindowattr(c14,7,1);
+	setwindowattr(c15,7,1);
+	setwindowattr(c16,7,1);
+	setwindowattr(c17,7,1);
+	setwindowattr(c18,7,1);
+	setwindowattr(c19,7,1);
+end
+else if $cmd = 'memoserv' then
+begin
+	setwindowattr(m2,7,1);
+	setwindowattr(m3,7,1);
+	setwindowattr(m4,7,1);
+	setwindowattr(m5,7,1);
+	setwindowattr(m6,7,1);
+	setwindowattr(m7,7,1);
+	setwindowattr(m8,7,1);
+	setwindowattr(m9,7,1);
+	setwindowattr(m10,7,1);
+	setwindowattr(m11,7,1);
+	
+	setwindowattr(n2,7,0);
+	setwindowattr(n3,7,0);
+	setwindowattr(n4,7,0);
+	setwindowattr(n5,7,0);
+	setwindowattr(n6,7,0);
+	setwindowattr(n7,7,0);
+	setwindowattr(n8,7,0);
+	setwindowattr(n9,7,0);
+	setwindowattr(n10,7,0);
+	setwindowattr(n11,7,0);
+	setwindowattr(n12,7,0);
+	setwindowattr(n13,7,0);
+	setwindowattr(n14,7,0);
+	setwindowattr(n15,7,0);
+	setwindowattr(n16,7,0);
+	
+	setwindowattr(ca2,7,0);
+	setwindowattr(ca3,7,0);
+	setwindowattr(ca4,7,0);
+	setwindowattr(ca5,7,0);
+	setwindowattr(ca6,7,0);
+	setwindowattr(ca7,7,0);
+	setwindowattr(ca8,7,0);
+	setwindowattr(ca9,7,0);
+	setwindowattr(ca10,7,0);
+	setwindowattr(ca11,7,0);
+	setwindowattr(ca12,7,0);
+	setwindowattr(ca13,7,0);
+	setwindowattr(ca14,7,0);
+	setwindowattr(ca16,7,0);
+	setwindowattr(ca17,7,0);
+	setwindowattr(ca18,7,0);
+	setwindowattr(ca19,7,0);
+	setwindowattr(ca20,7,0);
+	
+	setwindowattr(c2,7,0);
+	setwindowattr(c3,7,0);
+	setwindowattr(c4,7,0);
+	setwindowattr(c5,7,0);
+	setwindowattr(c6,7,0);
+	setwindowattr(c7,7,0);
+	setwindowattr(c8,7,0);
+	setwindowattr(c9,7,0);
+	setwindowattr(c10,7,0);
+	setwindowattr(c11,7,0);
+	setwindowattr(c12,7,0);
+	setwindowattr(c13,7,0);
+	setwindowattr(c14,7,0);
+	setwindowattr(c15,7,0);
+	setwindowattr(c16,7,0);
+	setwindowattr(c17,7,0);
+	setwindowattr(c18,7,0);
+	setwindowattr(c19,7,0);
+end
+else if $cmd = 'c-adm' then
+begin
+	setwindowattr(c2,7,0);
+	setwindowattr(c3,7,0);
+	setwindowattr(c4,7,0);
+	setwindowattr(c5,7,0);
+	setwindowattr(c6,7,0);
+	setwindowattr(c7,7,0);
+	setwindowattr(c8,7,0);
+	setwindowattr(c9,7,0);
+	setwindowattr(c10,7,0);
+	setwindowattr(c11,7,0);
+	setwindowattr(c12,7,0);
+	setwindowattr(c13,7,0);
+	setwindowattr(c14,7,0);
+	setwindowattr(c15,7,0);
+	setwindowattr(c16,7,0);
+	setwindowattr(c17,7,0);
+	setwindowattr(c18,7,0);
+	setwindowattr(c19,7,0);
+	
+	setwindowattr(ca2,7,1);
+	setwindowattr(ca3,7,1);
+	setwindowattr(ca4,7,1);
+	setwindowattr(ca5,7,1);
+	setwindowattr(ca6,7,1);
+	setwindowattr(ca7,7,1);
+	setwindowattr(ca8,7,1);
+	setwindowattr(ca9,7,1);
+	setwindowattr(ca10,7,1);
+	setwindowattr(ca11,7,1);
+	setwindowattr(ca12,7,1);
+	setwindowattr(ca13,7,1);
+	setwindowattr(ca14,7,1);
+	setwindowattr(ca16,7,1);
+	setwindowattr(ca17,7,1);
+	setwindowattr(ca18,7,1);
+	setwindowattr(ca19,7,1);
+	setwindowattr(ca20,7,1);
+end
+else if $cmd = 'incoming' then
+begin
+	if jolt = 0 then
+		x:=listappend(output,$msg)
+	else if jolt = 1 then
+	begin
+		jolt := 0;
+		listclear(output);
+		x:=listappend(output,$msg);
+	end
+	else if jolt =2 then
+	begin
+		count := count + 1;
+		$t1 := strtoken($msg);
+		if $t1 = 'End' then 
+			halt
+		else if $t1 = 'Memo' then
+		begin
+			listclear(output);
+			x:=listappend(output,' ');
+			x:=listappend(output,' Message List for '+$me);
+			x:=listappend(output,' ');
+		end
+		else
+		begin
+			if strpos('*',$t1) <> 0 then
+			begin
+				strdel($t1,1,1);
+				x:=listappend(output,\16+\3+' New message '+\3+' from '+$msg);
+				x:=listappend(m9,$t1);
+			end
+			else if strpos('D',$t1) <> 0 then
+			begin
+				strdel($t1,1,1);
+				x:=listappend(output,\16+' Deleted message   '+$msg);
+				x:=listappend(m9,$t1);
+			end
+			else
+			begin
+				x:=listappend(output,' Read message      '+$msg);
+				x:=listappend(m9,$t1);
+			end
+		end
+	end
+end
+else if $cmd = 'conf' then
+begin
+	x:=listappend(output,' ');
+	x:=listappend(output,' Please wait for confirmation before taking any further steps ');
+end
+else if $cmd = 'ca-reg' then
+begin
+	$tdesc := getwindowtext(input);
+	$tpwd := getwindowtext(pwdbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv register ',$tchan,' ',$tpwd,' ',$tdesc);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Register '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-drop' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv drop ',$tchan);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Drop '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-passwd' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' passwd ',$tpwd);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to change the Password for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-founder' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' founder');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set Founder Access of '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-description' then
+begin
+	$tdesc := getwindowtext(input);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' desc ',$tdesc);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set Description for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-seturl' then
+begin
+	$turl := getwindowtext(input);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' url ',$turl);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set an URL or e-mail address for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-remurl' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' url');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to remove an URL or e-mail address from '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-opguardon' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' opguard on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Enable OpGuard for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-opguardoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' opguard off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Disable OpGuard for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-leavopson' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' leaveops on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Enable LeaveOps for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-leavopsoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' leaveops off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Disable LeaveOps for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-privateon' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' private on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set '+$tchan+' Private');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-privateoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' private off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set '+$tchan+' Non-Private');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-stickytopicon' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' keeptopic on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Enable "Sticky" Topics for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-stickytopicsoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' keeptopic off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Disable "Sticky" Topics for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-topiclockf' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' topiclock founder');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set a Topics-Lock for '+$tchan+' to Founder only');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-topiclocks' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' topiclock sop');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set a Topics-Lock for '+$tchan+' to SOP`s and Founder');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-topiclockoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' topiclock off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to disable any Topic-Locks from '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-leaveopson' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' leaveops on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to disable deopping by ChanServ in '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'ca-leaveopsoff' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv set ',$tchan,' leaveops off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to enable deopping by ChanServ in '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-info' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv info ',$tchan);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Retrieving Info for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-identify' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv identify ',$tchan,' ',$tpwd);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Identifying to '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-op' then
+begin
+	$tuser := getwindowtext(nickbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv op ',$tchan,' ',$tuser);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Opping '+$tuser+' in '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-deop' then
+begin
+	$tuser := getwindowtext(nickbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv deop ',$tchan,' ',$tuser);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' DeOpping '+$tuser+' in '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-mkick' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv mkick ',$tchan);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Masskicking '+$tchan+' ... everybody goes');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-mdeop' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv mdeop ',$tchan);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Mass DeOpping '+$tchan+' ... SOP and Founder exempt');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-invite' then
+begin
+	$tuser := getwindowtext(nickbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv invite ',$tchan,' ',$tuser);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Inviting '+$tuser+' to '+$tchan);
+	x:=listappend(output,' This can be used to invite yourself ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-acc' then
+begin
+	$tuser := getwindowtext(nickbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv access ',$tchan,' ',$tuser);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Access Check for '+$tuser+' in '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-aoplist' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv aop ',$tchan,' list');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' AOP List for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-aopadd' then
+begin
+	$tmask := getwindowtext(maskbox);
+	$tchan := getwindowtext(chanbox);
+	$tnick := getwindowtext(nickbox);
+	command('/msg chanserv aop ',$tchan,' add '+$tmask);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Adding '+$tnick+' to '+$tchan+'`s AOP List');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-aopdel' then
+begin
+	$tnum := getwindowtext(input);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv aop ',$tchan,' del '+$tnum);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Deleting entry numer '+$tnum+' from '+$tchan+'`s AOP List');
+	x:=listappend(output,'  Entry number expected in the input field');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-soplist' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv sop ',$tchan,' list');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' SOP List for '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-sopadd' then
+begin
+	$tmask := getwindowtext(maskbox);
+	$tchan := getwindowtext(chanbox);
+	$tnick := getwindowtext(nickbox);
+	command('/msg chanserv sop ',$tchan,' add '+$tmask);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Adding '+$tnick+' to '+$tchan+'`s SOP List');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-sopdel' then
+begin
+	$tnum := getwindowtext(input);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv sop ',$tchan,' del '+$tnum);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Deleting entry numer '+$tnum+' from '+$tchan+'`s SOP List');
+	x:=listappend(output,'  Entry number expected in the input field');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-akicklist' then
+begin
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv akick ',$tchan,' list');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Retrieving AKick list from '+$tchan);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-akickadd' then
+begin
+	$tmask := getwindowtext(maskbox);
+	$tnick := getwindowtext(nickbox);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv akick ',$tchan,' add '+$tmask);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Adding '+$tnick+' to '+$tchan+' AKick list');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'c-akickdel' then
+begin
+	$tnum := getwindowtext(input);
+	$tchan := getwindowtext(chanbox);
+	command('/msg chanserv akick ',$tchan,' del '+$tnum);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,'  Deleting entry numer '+$tnum+' from '+$tchan+'`s Akick List');
+	x:=listappend(output,'  Entry number expected in the input field');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-info' then
+begin
+	$tnick := getwindowtext(nickbox);
+	command('/msg nickserv info ',$tnick);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Retrieving Info for '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-identify' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	command('/msg nickserv identify ',$tpwd);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Identifying to Nickservr ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-ghost' then
+begin
+	$tnick := getwindowtext(nickbox);
+	command('/msg nickserv ghost ',$tnick);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Ghost '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-release' then
+begin
+	$tnick := getwindowtext(nickbox);
+	command('/msg nickserv release ',$tnick);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Release '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-recover' then
+begin
+	$tnick := getwindowtext(nickbox);
+	command('/msg nickserv recover ',$tnick);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Recover '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-register' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	command('/msg nickserv register ',$tpwd);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Register '+$me);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-passwd' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	command('/msg nickserv passwd ',$tpwd);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to Change the Passwrord ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-seturl' then
+begin
+	$turl := getwindowtext(input);
+	command('/msg nickserv set url ',$turl);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to set an URL or a e-mail Address ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-remurl' then
+begin
+	command('/msg nickserv set url ');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Attempting to remove URL or a e-mail Address ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-acclist' then
+begin
+	command('/msg nickserv access list');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Retrieving Accesslist for '+$me);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-accadd' then
+begin
+	$tmask := getwindowtext(maskbox);
+	command('/msg nickserv access add ',$tmask);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Adding a UserMask to the Accesslist for '+$me);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-accdel' then
+begin
+	$tmask := getwindowtext(maskbox);
+	command('/msg nickserv access del ',$tmask);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Removing a UserMask from the Accesslist for '+$me);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-killon' then
+begin
+	command('/msg nickserv set kill on');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Enabling Kill function to prevent Unauthorized usage of this Nickname');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'n-killoff' then
+begin
+	command('/msg nickserv set kill off');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Disabling Kill function');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'm-list' then
+begin
+	command('/msg memoserv list');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Retrieving Memo List');
+	command('/runscript [dalnet] conf');
+	jolt := 2;
+end
+else if $cmd = 'm-read' then
+begin
+	$tnum := getwindowtext(m9);
+	command('/msg memoserv read ',$tnum);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Retrieving Memo #'+$tnum);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'm-del' then
+begin
+	$tnum := getwindowtext(m9);
+	command('/msg memoserv del ',$tnum);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Deleting Memo #'+$tnum);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'm-purge' then
+begin
+	command('/msg memoserv purge ');
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Purging marked Memos from list ');
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'm-fwd' then
+begin
+	$tnick := getwindowtext(m11);
+	command('/msg memoserv forward ',$tnick);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Set forward address from '+$me+' to '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'm-send' then
+begin
+	$tnick := getwindowtext(m11);
+	$tmsg := getwindowtext(input);
+	command('/msg memoserv send ',$tnick,' ',$tmsg);
+	listclear(output);
+	x:=listappend(output,' ');
+	x:=listappend(output,' Send a message to '+$tnick);
+	command('/runscript [dalnet] conf');
+	jolt := 1;
+end
+else if $cmd = 'pwd-add' then
+begin
+	$tpwd := getwindowtext(pwdbox);
+	x:=listappend(pwdbox, getwindowtext(pwdbox));
+end
+end

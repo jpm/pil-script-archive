@@ -1,0 +1,12 @@
+key := 128;
+$source := *1;
+$target := '';
+for i := 1 to strlen($source) do
+begin
+	$c := strcopy($source,i,1);
+	if ord($c) > 32 then
+		$c := char(ord($c)+key); { simple encoding }
+	$target := $target + $c
+end;
+command('/display > ',$audience,' <',$me,'> ',\3,'Encrypted ',\3,*1);
+command('/verbose PRIVMSG ',$audience,' :Encrypted ',$target);

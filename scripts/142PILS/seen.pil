@@ -1,0 +1,37 @@
+{ Seen Pil to replace the seen command as used solely in events}
+{ This Pil although not how I really want it to work will help avoid the 64K }
+{ limit on INI files by creating a new INI file for _each_ channel }
+{                                                                  }
+{ Version 2 will not use INI files at all therefore avoiding this limit at all }
+{                                                                              }
+{ Spanner - Seen Pil Version 1.0 - 7th October 1996 }
+{                                                   }
+{ REQUIRED EVENTS :- }
+{                    }
+{ ON JOIN:#:/runscript [seen] ADD $nick # $day $date $time }
+{ ON TEXT:!seen*:#:/runscript [seen] $nick # $2 }
+
+
+{START PIL}
+if strupper($1) = 'ADD' then
+	begin
+		$person := $2;
+		$where := $3;
+		$da := $4;
+		$dat := $5;
+		$tyme := $6;
+		$filename := 'c:\apps\pirch85\' + $where + '.ini';
+		$details := $person + ' ' + 'last joined ' + $where + ' on ' + $da + ' ' + $dat + ' at ' + $tyme + ' BST';
+		iniwrite($filename,$where,$person,$details);
+	end
+else
+	begin
+		$person := $1;
+		$where := $2;
+		$tofind := $3;
+		$filename := 'c:\apps\pirch85\' + $where + '.ini';
+		$notfound := $tofind + ' has not been seen on ' + $where + ' while I have been here :(';
+		$output := iniread($filename,$where,$tofind,$notfound);
+		command('/notice ',$person,' ',$output);
+	end;
+{END PIL}

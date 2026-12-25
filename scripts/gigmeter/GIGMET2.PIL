@@ -1,0 +1,86 @@
+{Gigmeter2.pil 1.5 by Gigetto}
+if $1='HELP' then begin
+command ('/run winhelp gigmeter.hlp') ;{change your path here eventually!}
+halt;
+end;
+$ta:='';
+$va:='';
+$border:='10,15 10,14 10,1 10,14 10,15 0';
+$bar:='';
+$mname:=$1;
+num:=strtoint($2);
+col:=strtoint($3);
+$b:='';
+if num<0 or num>10 then 
+		begin
+		command('/display ',\15,' Invalid value');
+		halt;
+		end;
+if col<0 or col>6 then 
+		begin
+		command('/display ',\15,' Invalid color number');
+		halt;
+		end;
+if col=0 then 
+	begin
+	$col:='12';
+	$bcol:='2';
+	end;
+if col=1 then 
+	begin
+	$col:='9';
+	$bcol:='3';
+	end;
+if col=2 then 
+	begin
+	$col:='4';
+	$bcol:='5';
+	end;
+if col=3 then 
+	begin
+	$col:='13';
+	$bcol:='6';
+	end;
+if col=4 then 
+	begin
+	$col:='8';
+	$bcol:='7';
+	end;
+if col=5 then 
+	begin
+	$col:='11';
+	$bcol:='10';
+	end;
+if col=6 then 
+	begin
+	$col:='0';
+	$bcol:='14';
+	end;
+
+for i := 1 to num do
+		begin
+		$ta:=$ta+'lll';
+		end;
+for j := 1 to (10-num) do
+		begin
+		$va:=$va+'lll';
+		end;
+
+$bar:=',1 '+$col+$ta+$b+$bcol+$va+' ';
+$target:=*5+' '+$border+$b+$mname+$border+$bar+$border;
+if $4 = 'LAG' then begin
+command('/notice ',$1,' ',$border,',14 Lag to ',$me,$border,$bar,$border,'11,1 ', $5,' ',$border,',14Sec.',$border,' .');
+halt;
+end;
+if $4='NOTICE' then begin
+$target:=*6+' '+$border+$b+$mname+$border+$bar+$border;
+command('/notice ',$5,' ',$target);
+halt;
+end;
+if $4='ACTION' then begin
+command('/me ',$target);
+halt;
+end;
+$target:=*4+' '+$border+$b+$mname+$border+$bar+$border;
+command('/msg ',$audience,' ',$target);
+

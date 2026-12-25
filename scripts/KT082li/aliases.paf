@@ -1,0 +1,386 @@
+/VRB:/verbose
+AF2:/dkt
+ALIVE:/timer alive 50 100 /ping $me
+ANFKT:/me says: fetch the latest  -=¤ \-22 \-2 \-22 KT-news \-22 \-2 \-22 ¤=- with \-3 /fetch http://www.geocities.com/SiliconValley/Park/3266/ktmotd.htm \-3
+ANKT:/me says: check the new -=¤ \-22 \-2 \-22 =KT= homepage \-22 \-2 \-22 ¤=-  at: \-31 http://www.geocities.com/SiliconValley/Park/3266/ \-31
+ANNOUNCE:/me -=¤ \-22 \-2 \-22 imp0rtant aNNouncement \-22 \-2 \-22 ¤=-|------=====¤ pleAse sTay tuned !! ¤=====------|*1|------=====¤ thAt was alL phoLxx! ¤=====------
+AW:/define lastnick= $+ $me|/away -=¤ *1|/me is \-22 .................. -=¤ away ¤=- ................. \-22 *1 
+AWA:/define lastnick= $+ $me|/away -=¤ *1|/awin /me is \-22 .................. -=¤ away ¤=- ................. \-22 *1
+AWM:/define lastnick= $+ $me|/away -=¤ *1|/me is \-22 .................. -=¤ away ¤=- ................. \-2 \-22 *1 \-22 \-2 \-22 [ logging all messages ]|/timer AWAY 30 600 /me iS \-22  -=¤ away ¤=- \-22  [ siNce $time (MET) - logging all messages ]|/writeini c:\internet\pirch\status.ini Triggers MeSsaGer enabled|/write c:\internet\pirch\messages.log -=¤ starting logging scheme on $day $+ , $date at $time ¤=-|/write c:\internet\pirch\messages.log -|/enable 080
+AWN:/define lastnick= $+ $me|/away -=¤ *1|/me is \-22 .................. -=¤ away ¤=- ................. \-22 *1 |/xa
+AWP:/define lastnick= $+ $me|/away -=¤ *1|/achan /me is \-22 .................. -=¤ away ¤=- ................. \-22 \-22 \-2 \-22 PAGE \-22 \-2 \-22 me if you have sth important to say...
+AWSPACE:/define lastnick= $+ $me|/awin /me is away: -=¤ deep in \-2 \-3 0uTer spAce \-3 \-2 ¤=-|/away  -=¤ deep in \-2 0uTer spAce \-2 ¤=-
+AWT:/define lastnick= $+ $me|/away -=¤ *1|/me is \-22 .................. -=¤ away ¤=- ................. \-22 *1 |/timer AWAY 30 600 /me iS \-22  -=¤ away ¤=- \-22  siNce [ $time (MET) ] ... jUsT be pATient \-3 :o) \-3
+AWTN:/define lastnick= $+ $me|/away -=¤ *1|/me is \-22 .................. -=¤ away ¤=- ................. \-22 *1 |/timer AWAY 30 600 /me iS \-22  -=¤ away ¤=- \-22  siNce [ $time (MET) ] ... jUsT be pATient \-3 :o) \-3|/xa
+AWVOID:/define lastnick= $+ $me|/awin /me is away: -=¤ beyond the \-2 \-3 v0id \-3 \-2 ¤=-|/away  -=¤ beyond the \-2 v0id \-2 ¤=-
+B:/ban # $$1
+BACK:/away |/nick $lastnick|/me is \-3 back \-3 |/timer AWAY DIE|/undefine lastnick|/write c:\internet\pirch\messages.log -=¤ closing logging scheme on $day $+ , $date at $time ¤=-|/write c:\internet\pirch\messages.log -|/writeini c:\internet\pirch\status.ini Triggers MeSsaGer disabled|/disable 080
+BAN1:/ban # $$1 1
+BAN2:/ban # $$1 2
+BAN3:/ban # $$1 3
+BAN4:/ban # $$1 4
+BAN5:/ban # $$1 5
+BANCLONE:/ban # $clonenick 3
+BAOL:/mode # +b *!*@*.aol.com
+BBTX:/mode # +b *!*@*.btx.dtag.de
+BCAFE:/mode # +bb *!*@*icafe* *!icafe@*
+BCAFE2:/mode # +bb *!*@*.elcafe.com *!*@elcafe.com
+BCSRV:/mode # +b *!*@*.compuserve.com
+BIOGETOFF:/display \-16 \-5 bi0Get \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers bi0Get disabled|/disable 005
+BIOGETON:/display \-16 \-5 bi0Get \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers bi0Get enabled|/enable 005
+BLIST:/display \-16 retrieving \-5 bAnlist \-5 for #  ...|/mode # +b
+BNL:/mode # +bb *!*@*.plex.nl  *!*@*.worldaccess.nl
+C:/dcc chat $$1
+CAFE:/me hAndZ ouT bLaCk c0ffee for aLL: \-2 [__]D [__]D [__]D \-2
+CAFEOFF:/display \-16 \-5 cAfe-gReeT \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers cAfe-gReeT disabled|/disable 620
+CAFEON:/display \-16 \-5 cAfe-gReeT \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers cAfe-gReeT enabled|/enable 620
+CD:/run c:\util\powertoys\flexicd.exe
+CENSOR:/define kickword= $+ $?=Enter kickword: $+|/display \-16 \-5 kicKWorD \-5 is: \-2 $kickword \-2|/kick # $$1 \ =KT-cENsoR®=)(You sAid " $+ $kickword $+ ")(wORdkicK !!! \ $+
+CHS:/notice $$1 [ $+ # $+ ] chAnnelh0pping suXx !!
+CLF:/timer CLF 1000 10 /clear
+CLI:/ctcp $$1 clientinfo
+CLIF:/ignore $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick
+CLIS:/ignore $$1|/newnick|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/cli $$1|/newnick
+CLIT:/newnick|/timer $$1 $+ CLIF 100 2 /cli $$1|/timer CLI 1 202 /newnick
+CLONEK:/me hAs cl0ne-fl00d from = $+ \-2 $cloneaddress \-2 $+ = detected. =KT= loAdeD! |/banclone|/kick # $$1 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$2 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$3 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$4 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$5 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$6 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$7 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$8 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$9 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/kick # $$10 \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ |/undefine cloneaddress
+CTCPOFF:/display \-16 \-5 CTCP \-5 on $server disabled |/writeini c:\internet\pirch\status.ini $server CTCP disabled|/set ctcp off |/flush
+CTCPON:/display \-16 \-5 CTCP \-5 on $server enabled |/writeini c:\internet\pirch\status.ini $server CTCP enabled|/set ctcp on
+DEAD:/timer alive die
+DEOPB:/mode # -oooo $$1 $2 $3 $4|/mode # +bbbb $$1 $2 $3 $4
+DEOPBKV:/mode # -oooo $v1 $v2 $v3 $v4|/mode # +bbbb $v1 $v2 $v3 $v4|/kick # $v1 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $v2 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $v3 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $v4 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/undefine v1|/undefine v2|/undefine v3 |/undefine v4
+DEOPBV:/mode # -oooo $victims|/mode # +bbbb $victims|/undefine victims
+DEOPK:/mode # -oooo $$1 $2 $3 $4|/define kickmsg= $+ $?=Enter kick message: $+|/kick # $$1 \ $+ $kickmsg $+ \|/kick # $$2 \ $+ $kickmsg $+ \|/kick # $$3 \ $+ $kickmsg $+ \|/kick # $$4 \ $+ $kickmsg $+ \
+DET:/me has *1 detected
+DFK:/timer $$1 $+ DFK 1 300 /kick # $$1 \ =KT-DfK®=)(you flooded at $time $+ \ $+
+DICEOFF:/display \-16 \-5 diCe! \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers diCe disabled|/disable 006
+DICEON:/display \-16 \-5 diCe! \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers diCe enabled|/enable 006
+DKT:/display  \-16 \-2 =KílLìnG TecHNoLogY= \-2 v0.8/2  for pIRCh by Xenomorph|/display -
+DOP:/mode # -oooo $$1 $2 $3 $4
+EFIRE:/me has put an eViLFiRe-KicK on $$1 ...|\-3 rEsT In peAcE !! \-3 |5 |4 |3 |2 |1 |Fire!! |/ban # $$1 3|/kick # $$1 \ EviL FiRekIcK!! \ $+
+EPING:/run c:\windows\ping -l 60000 -t $$1
+EPINGA:/run c:\windows\ping -l 60000 -t $Address
+F:/fetch *1
+F10:/ignore -d $1 3
+F2:/savebuffer
+F3:/display \-16 \-5 L0gZ \-5 on $server enabled [ $+ # $+ ]|/writeini c:\internet\pirch\status.ini $server L0gZ enabled : #|/set logs on
+F4:/display \-16 \-5 L0gZ \-5 on $server disabled  [ $+ # $+ ]|/writeini c:\internet\pirch\status.ini $server L0gZ disabled|/set logs off
+F5:/display \-16 \-5 CTCP \-5 on $server disabled |/writeini c:\internet\pirch\status.ini $server CTCP disabled|/set ctcp off |/flush
+F6:/display \-16 \-5 CTCP \-5 on $server enabled |/writeini c:\internet\pirch\status.ini $server CTCP enabled|/set ctcp on
+F7:/clear
+F8:/timer NF 1000 2 /clear
+F9:/ignore $1 3
+FAKEC:/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19|/newnick3|/ctcp $$1 DCC chat 154  3424500162 19
+FAKES:/newnick|/ctcp $$1 DCC send fuck.zip 3424500162 19 2154|/newnick|/ctcp $$1 DCC send you.zip 3424500162 19 5687|/newnick|/ctcp $$1 DCC send lamer.zip  3424500162 19 8794|/newnick|/ctcp $$1 DCC send bitch.zip 3424500162 19 454542|/newnick|/ctcp $$1 DCC send moron.zip  3424500162 19 2441|/newnick|/ctcp $$1 DCC send asshole.zip 3424500162 19 7754|/newnick|/ctcp $$1 DCC send dick.zip 3424500162 19 57467|/newnick|/ctcp $$1 DCC send you.zip 3424500162 19 65467|/newnick|/ctcp $$1 DCC send cant.zip 3424500162 19 543|/newnick|/ctcp $$1 DCC send cope.zip 3424500162 19 8787|/newnick|/ctcp $$1 DCC send with.zip 3424500162 19 3434|/newnick|/ctcp $$1 DCC send this.zip 3424500162 19 7545|/newnick
+FB:/run c:\internet\pirch\fb.exe 20 60 # 7 $server
+FBA:/run c:\internet\pirch\fb.exe 20 60 $$1 7 $server
+FIRE:5 |4 |3 |2 |1 |Fire!! |/mode # +b $$1 |/kick # $$1 FiRekIcK!! $+
+FISH:         .·´¯`·.¸¸.·´¯`·.¸.·´¯`·.¸¸.·´¯`·.¸><((((º>.·´¯`·.¸¸.·´¯`·.¸.·´¯`·.¸¸.·´¯`·.¸|                  .·´¯`·.¸¸.·´¯`·.¸.·´¯`·.¸¸.·´¯`·.¸><((((">.·´¯`·.¸¸.·´¯`·.¸.·´¯`·.¸¸.·´¯`
+FKBAN:/me sets mode: +b $$1
+FKDOP:/me sets mode: -o $$1
+FKK:/nick `|\-3 $me has kicked $$1 from # ( $+ $? $+ ) \-3|/nick $me
+FKOP:/me sets mode: +o $$1
+FKT:/fetch http://www.geocities.com/SiliconValley/Park/3266/ktmotd.htm
+FKTP:/me sets topic: $?="Enter Topic"
+FKUB:/me sets mode: -b $$1
+FLIST:/run c:\windows\notepad.exe c:\internet\pirch\files.lst
+FTP:/run c:\internet\ftp\Cuteftp\cutftp32.exe
+FTPD:/run c:\internet\ftpd\vftpd\vftpd.exe
+FUCK:/newnick|/timer fuck $+ $$1 40 1 /fucks $$1
+FUCKS:/notice $$1 \-1 FUCK \-1|/notice $$1 \-1 YOU \-1|/newnick
+FXS:/faccess $$1 *2
+GKT:-=¤ type : _kt to get the latest (full) copy of =KilLiNg TecHNoLogY= (0.8/2) or|_ktl to get the update version only (works if you have 0.666 or l8r)
+GPOFF:/display \-16 \-5 gALaxy-piNg \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers gALaxy-piNg disabled|/disable 050
+GPON:/display \-16 \-5 gALaxy-piNg \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers gALaxy-piNg enabled|/enable 050
+HATEN:/ignore $$1|/notice $$1 \-2 =KillTech= \-2 c0ngRAtuLatioNs! You have been added to my \-22 hATeList \-22 ... tHiS meAns sEriOus \-2 wAr \-2 !!!|/display \-16 =KT= \-2 $$1 \-2 has been added to your \-22 hATeLisT \-22 !!
+HEL:/ctcp $$1 help
+HELF:/ignore $$1|/newnick|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/newnick|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/newnick|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/newnick|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/newnick
+HELLO:/me says \-22 \-2 \-22 -=¤ hello ¤=- \-22 \-2 \-22 to $$1 $2 $3 $4 $5 $6 $7 $8 $9 $10 $11 $12 $13 $14 $15 $16 $17 $18 $19 $20
+HELS:/ignore $$1|/newnick|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/hel $$1|/newnick
+HELT:/newnick|/timer $$1 $+ HELF 100 2 /hel $$1|/timer HEL 1 202 /newnick
+HTTPD:/run c:\website\httpd32.exe
+HUG:(((((((((( $+ $$1 $+ ))))))))))
+HUGSUX:(((((((((( huGgz sukK ))))))))))
+I:/invite $$1 #
+IDLEOFF:/me sets -=¤ \-22 \-2 \-22 idle-m0de \-22 \-2 \-22 ¤=- off.|/display \-16 \-5 iDLe-m0de \-5 on $server disabled |/writeini c:\internet\pirch\status.ini $server idle-m0de disabled|/nick $lastnick|/undefine lastnick
+IDLEON:/me enters -=¤ \-22 \-2 \-22 idle-m0de \-22 \-2 \-22 ¤=-. d0 not diSturb :)|/define lastnick= $+ $me|/display \-16 \-5 iDLe-m0de \-5 on $server enabled |/writeini c:\internet\pirch\status.ini $server idle-m0de enabled|/set logs on|/nick xeno`idle
+IG:/ignore $$1
+INV:/mode $me +i
+INV-:/mode $me -i
+IRCD:/run c:\internet\ircd\confroom\programs\confroom.exe
+J:/join $$1
+JB:/join #berlin
+JF:/join #freewarez
+JF6:/join #files666
+JFD:/join #freewarezdcc
+JOKE:./set joke_mode ON|*1|./set joke_mode OFF
+JP:/join #pirch
+JW:/join #warez666
+JW95:/join #windows95
+K:/kick # $$1 *2 $+
+KCLONES:/who * $+ $Address $+ * > /kick # $nick \ =KT-cl0ne pRoTecTioN®=)(gEt 0uTta hEre! \ $+ 
+KTAGOFF:/display \-16 \-5 Aut0gReet \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers Aut0gReet disabled|/disable 398
+KTAGON:/display \-16 \-5 Aut0gReet \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers Aut0gReet enabled|/enable 398
+KTCFPOFF:/display \-16 \-5 cl0nefl00d \-5 protection on # disabled |/writeini c:\internet\pirch\status.ini Triggers cl0nefl00dpRot disabled|/remuser 198 $clonenick 3 |/disable 198 |/undefine $clonenick
+KTCFPON:/display \-16 \-5 cl0nefl00d \-5 protection on # enabled |/writeini c:\internet\pirch\status.ini Triggers cl0nefl00dpRot enabled|/adduser 198 $clonenick 3 |/enable 198
+KTCHKOFF:/display \-16 \-5 chAnnelhopperz-kilL \-5 on # disabled |/writeini c:\internet\pirch\status.ini Triggers chAnnelhopperz-kilL disabled|/disable 210
+KTCHKON:/display \-16 \-5 chAnnelhopperz-kilL \-5 on # enabled |/writeini c:\internet\pirch\status.ini Triggers chAnnelhopperz-kilL enabled|/enable 210
+KTCSRFON:/display \-16 \-5 geNeraL cENsoR \-5 enabled - kickword is \-2 fuck \-2 |/writeini c:\internet\pirch\status.ini Triggers geNeraLcENsoR enabled|/enable 160
+KTCSRLON:/display \-16 \-5 geNeraL cENsoR \-5 enabled - kickword is \-2 lamer \-2 |/writeini c:\internet\pirch\status.ini Triggers geNeraLcENsoR enabled|/enable 162
+KTCSROFF:/display \-16 \-5 geNeraL cENsoR \-5 disabled for all kickwords |/writeini c:\internet\pirch\status.ini Triggers geNeraLcENsoR disabled|/disable 160 |/disable 161 |/disable 162
+KTCSRSON:/display \-16 \-5 geNeraL cENsoR \-5 enabled - kickword is \-2 shit \-2 |/writeini c:\internet\pirch\status.ini Triggers geNeraLcENsoR enabled|/enable 161
+KTF:/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/ktfs|/newnick
+KTF2:/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/ktf2s|/newnick2
+KTF2S:/newnick|/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/msg $$1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 
+KTF3:/newnick2|/notice $$1 \-1 YOU \-1 |/newnick2|/notice $$1 \-1 ARE \-1 |/newnick2|/notice $$1 \-1 GETTING \-1 |/newnick2|/notice $$1 \-1 FUCKED \-1 |/newnick2|/notice $$1 \-1 BY \-1 |/newnick2|/notice $$1 \-1 THE \-1 |/newnick2|/notice $$1 \-1 KILLING \-1 |/newnick2|/notice $$1 \-1 TECHNOLOGY \-1 |/newnick2|/notice $$1 \-1 YOU \-1 |/newnick2|/notice $$1 \-1 LAMER \-1 |/newnick2|/notice $$1 \-1 !!!!! \-1 |/newnick2
+KTFS:/newnick3|/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 |/notice $$1 \-1 fl00D \-1 \-22 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  \-22 
+KTHELP:/msg $nick Here's a list of valid =KT-Commands= !! The ones with (@) can be executed only if i have Ops !!!|/msg $nick Type /ctcp $me <command> to use them !!|/msg $nick (Arguments with a ? are facultative - others are NOT)|/msg $nick (@) - \-2 BAN \-2 <channel><user1><user2?><user3?><user4?> : bans up to 4 users (nickban)|/msg $nick (@) - \-2 UNBAN \-2 <channel><user1><user2?><user3?><user4?> : unbans up to 4 users (nickban)|/msg $nick (@) - \-2 OPME \-2 <channel> : gives you operator status on <channel>|/msg $nick (@) - \-2 OP \-2 <channel><user1><user2?><user3?><user4?> : ops up to 4 users|/msg $nick (@) - \-2 DEOP \-2 <channel><user1><user2?><user3?><user4?> : deops up to 4 users|/msg $nick (@) - \-2 MODE \-2 <channel><mode> : changes the channel mode|/msg $nick (@) - \-2 KICK \-2 <channel><user><reason?> : kicks a user from the channel|/msg $nick (-) - \-2 FSRV \-2 : gives you access to my F-Server (if available)|/msg $nick (-) - \-2 HP \-2 : gives you the URL of my new WWW page (if available)|/msg $nick (-) - \-2 KILLTECH \-2 : tells you how to get the =KílLìNg TecHNoLogY=|/msg $nick (-) - \-2 PAGE \-2 : pages me when i'm away !!|/msg $nick (-) - \-2 PIRCH \-2 : gives you the URL of the PIRCH WWW page|/msg $nick (-) - \-2 TIME \-2 : gives you my current time|/msg $nick (-) - \-2 KTHELP \-2 : this screen
+KTINFOOFF:/display \-16 \-5 =KT-inf0®= \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers KT-inf0 disabled|/disable 030
+KTINFOON:/display \-16 \-5 =KT-inf0®= \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers KT-inf0 enabled|/enable 030
+KTINIT:/dkt|/display -|/wb|/putmein|/ktmoff|/disable 180|/disable 170|/disable 198|/disable 030|/disable 399|/writeini c:\internet\pirch\status.ini $server idle-m0de disabled|/ktload|/modews-
+KTK:/ban # $$1 3|/kick # $$1 \ uSe ThE KilLiNg TecHNoLogY !! \ $+
+KTLOAD:/display \-16 \-2 =KílLìnG TecHNoLogY= \-2 on $server enabled . |/display \-16 Enter a new reAlm!|/writeini c:\internet\pirch\status.ini Triggers kt ON|/set events on
+KTMOFF:/disable 199 |/disable 401|/writeini c:\internet\pirch\status.ini Triggers KT-m0niToR disabled|/close =KT= $+ : $+ $server
+KTMON:/newwindow =KT=: $+ $server|/display > =KT=: $+ $server \-16 yOu Are \-2 $me \-2 on \-2 $server \-2|/display > =KT=: $+ $server \-16 Connection started at: \-22 $time \-22|/display > =KT=: $+ $server -|/enable 199 |/enable 401|/writeini c:\internet\pirch\status.ini Triggers KT-m0niToR enabled
+KTMPOFF:/display \-16 \-5 mOdepRot \-5 on # disabled |/writeini c:\internet\pirch\status.ini $server mOdepRot disabled|/disable 170
+KTMPON:/display \-16 \-5 mOdepRot \-5 on # enabled |/writeini c:\internet\pirch\status.ini $server mOdepRot enabled|/enable 170
+KTSTATUS:/display > $server \-16 -------------------------------------------------------------------------------------------|/display > $server \-16 \-2 =KílLìnG TecHNoLogY= \-2 status on $server|/display > $server \-16 -------------------------------------------------------------------------------------------|/display > $server \-16 KT is \-5 $readini c:\internet\pirch\status.ini Triggers kt undefined.|/display > $server  -
+KTTPOFF:/disable 180|the tOpic prOtection hAs beeN set \-2 off \-2 !!|/writeini c:\internet\pirch\status.ini $server t0picpRot disabled
+KTTPON:/define prottopic= $?=Enter topic to be protected:|/topic # $prottopic|/timer ktp 1 3 tHis topiC is proTected by tHe \-22 \-2 \-22 =KílLìnG TecHNoLogY= \-22 \-2 \-22|/timer ktp2 1 3 chaNge it aNd you're \-22 blAsTed \-22 !!!|/writeini c:\internet\pirch\status.ini $server t0picpRot enabled|/enable 180
+KTTPSOFF:/display \-16 \-5 t0picpRot \-5 on # disabled |/writeini c:\internet\pirch\status.ini $server t0picpRot-s0fT enabled|/disable 171
+KTTPSON:/display \-16 \-5 t0picpRot \-5 on # enabled |/writeini c:\internet\pirch\status.ini $server t0picpRot-s0fT enabled|/enable 171
+KTUCSROFF:/display \-16 \-5 uSer cENsoR \-5 disabled for $$1 |/remuser 907 $$1 2 |/disable 907
+KTUCSRON:/display \-16 \-5 uSer cENsoR \-5 enabled for $$1 |/adduser 907 $$1 2 |/enable 907
+KTUNLOAD:/display \-16 \-2 =KílLìnG TecHNoLogY= \-2 on $server disabled |/display \-16 Be bAck soon!|/writeini c:\internet\pirch\status.ini Triggers kt OFF|/set events off
+KTUTPOFF:/display \-16 \-5 tOpiCpRot \-5 for \-2 $$1 \-2 disabled |/remuser 905 $$1 0 |/disable 905
+KTUTPON:/display \-16 \-5 tOpiCpRot \-5 for \-2 $$1 \-2 enabled|/timer ktup 1 3 tHis topiC is $$1 $+ -proTected by tHe  \-2 =KílLìnG TecHNoLogY= \-2|/timer ktup2 1 5 $$1 $+ , chaNge it aNd you're \-22 blAsTed \-22 !!!|/adduser 905 $$1 0|/enable 905
+LAG:\-22 ...................lag
+LAGZ:/me lagz... *sigh*
+LGH:/topic # _..x::*^*::x.._ £åMëRz Gø HôMe ¡ _..x::*^*::x.._
+LL:/run c:\internet\pirch\winll.exe
+LOGOFF:/display \-16 \-5 X-Log \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers X-Log enabled|/disable 006|/undefine logfile
+LOGON:/define logfile= $+ $?=Enter logfile:|/display \-16 \-5 X-Log \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers X-Log enabled|/enable 006
+LOSE:/kick # $$1 \ you l0se !!)(let's tRy agAin!! \ $+
+M:/msg $$1 *2
+M4W:/run c:\sound\mod4win\mod4win.exe
+MAIL:/run c:\eudorapro\eudora.exe
+MASSINV:/define oldchan= $+ $$1|/define invchan= $+ $$2|/who $oldchan > /invite $nick $invchan|/undefine invchan
+MBAN:/mode # +bbbb $$1 $2 $3 $4|/mode # +bbbb $$5 $6 $7 $8|/mode # +bbbb $$9 $10 $11 $12|/mode # +bbbb $$13 $14 $15 $16|/mode # +bbbb $$17 $18 $19 $20|/mode # +bbbb $$21 $22 $23 $24|/mode # +bbbb $$25 $26 $27 $28|/mode # +bbbb $$29 $30 $31 $32|/mode # +bbbb $$33 $34 $35 $36|/mode # +bbbb $$37 $38 $39 $40
+MBAN2:/ban # $$1 |/ban # $$2|/ban # $$3 |/ban # $$4|/ban # $$5|/ban # $$6|/ban # $$7|/ban # $$8|/ban # $$9|/ban # $$10|/ban # $$11 |/ban # $$12|/ban # $$13|/ban # $$14|/ban # $$15|/ban # $$16|/ban # $$17 |/ban # $$18|/ban # $$19|/ban # $$20|/ban # $$21|/ban # $$22|/ban # $$23|/ban # $$24|/ban # $$25|/ban # $$26|/ban # $$27 |/ban # $$28|/ban # $$29|/ban # $$30|/ban # $$31 |/ban # $$32 |/ban # $$33|/ban # $$34|/ban # $$35|/ban # $$36|/ban # $$37 |/ban # $$38|/ban # $$39|/ban # $$40
+MCB:/run c:\internet\pirch\mcb.exe -vna 50 $server $$1
+MDBAN:/mode # -bbbb $$1 $2 $3 $4|/mode # -bbbb $$5 $6 $7 $8|/mode # -bbbb $$9 $10 $11 $12|/mode # -bbbb $$13 $14 $15 $16|/mode # -bbbb $$17 $18 $19 $20|/mode # -bbbb $$21 $22 $23 $24|/mode # -bbbb $$25 $26 $27 $28|/mode # -bbbb $$29 $30 $31 $32|/mode # -bbbb $$33 $34 $35 $36|/mode # -bbbb $$37 $38 $39 $40
+MDOP:/mode # -oooo $$1 $2 $3 $4|/mode # -oooo $$5 $6 $7 $8|/mode # -oooo $$9 $10 $11 $12|/mode # -oooo $$13 $14 $15 $16|/mode # -oooo $$17 $18 $19 $20|/mode # -oooo $$21 $22 $23 $24|/mode # -oooo $$25 $26 $27 $28|/mode # -oooo $$29 $30 $31 $32|/mode # -oooo $$33 $34 $35 $36|/mode # -oooo $$37 $38 $39 $40
+MDOPB:/define victims= $$1 $2 $3 $4|/deopbv |/define victims= $$5 $6 $7 $8|/deopbv|/define victims= $$9 $10 $11 $12|/deopbv |/define victims= $$13 $14 $15 $16|/deopbv|/define victims= $$17 $18 $19 $20|/deopbv |/define victims= $$21 $22 $23 $24|/deopbv|/define victims= $$25 $26 $27 $28|/deopbv |/define victims= $$29 $30 $31 $32|/deopbv|/define victims= $$33 $34 $35 $36|/deopbv |/define victims= $$37 $38 $39 $40|/deopbv
+MDOPBK:/define v1= $$1|/define v2= $2|/define v3= $3|/define v4= $4|/deopbkv |/define v1= $$5|/define v2= $6|/define v3= $7|/define v4= $8|/deopbkv |/define v1= $$9|/define v2= $10|/define v3= $11|/define v4= $12|/deopbkv |/define v1= $$13|/define v2= $14|/define v3= $15|/define v4= $16|/deopbkv |/define v1= $$17|/define v2= $18|/define v3= $19|/define v4= $20|/deopbkv |/define v1= $$21|/define v2= $22|/define v3= $23|/define v4= $24|/deopbkv |/define v1= $$25|/define v2= $26|/define v3= $27|/define v4= $28|/deopbkv 
+MI:/mode # +i
+MI-:/mode # -i
+MIG:/ignore $$1|/ignore $$2|/ignore $$3|/ignore $$4|/ignore $$5|/ignore $$6|/ignore $$7|/ignore $$8|/ignore $$9|/ignore $$10|/ignore $$11|/ignore $$12|/ignore $$13|/ignore $$14|/ignore $$15|/ignore $$16|/ignore $$17|/ignore $$18|/ignore $$19|/ignore $$20|/ignore $$21|/ignore $$22|/ignore $$23|/ignore $$24|/ignore $$25|/ignore $$26|/ignore $$27|/ignore $$28|/ignore $$29|/ignore $$30|/ignore $$31|/ignore $$32|/ignore $$33|/ignore $$34|/ignore $$35|/ignore $$36|/ignore $$37|/ignore $$38|/ignore $$39|/ignore $$40
+MINTS:/mode # +mints
+MINTS-:/mode # -mints
+MIRC:mIRC = May I Receive a Copy of Pirch© ??
+MIXF:/set ctcp off|/ignore $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/mixfs $$1|/newnick3|/set ctcp on
+MIXFS:/newnick3|/cli $$1|/pin $$1|/tim $$1|/usr $$1|/ver $$1
+MK:/mode # +k $$1
+MK-:/mode # -k $$1
+MKICK:/kick # $$1 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$2 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$3 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$4 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$5 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$6 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$7 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$8 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$9 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+|/kick # $$10 \ =KT-wArKicK®=)(hAve A niCe dAY !! \ $+
+MKT:/mode # +k ][=KT-pRoTecteD=
+MKT-:/mode # -k ][=KT-pRoTecteD=
+ML:/mode # +l $$1
+ML-:/mode # -l 
+MM:/mode # +m
+MM-:/mode # -m
+MN:/mode # +n
+MN-:/mode # -n
+MNT:/mode # +nt
+MNT-:/mode # -nt
+MODES:/mode $me +s
+MODES-:/mode $me -s
+MODEW:/mode $me +w
+MODEW-:/mode $me -w
+MODEWS:/mode $me +ws
+MODEWS-:/mode $me -ws
+MOP:/mode # +oooo $$1 $2 $3 $4|/mode # +oooo $$5 $6 $7 $8|/mode # +oooo $$9 $10 $11 $12|/mode # +oooo $$13 $14 $15 $16|/mode # +oooo $$17 $18 $19 $20|/mode # +oooo $$21 $22 $23 $24|/mode # +oooo $$25 $26 $27 $28|/mode # +oooo $$29 $30 $31 $32|/mode # +oooo $$33 $34 $35 $36|/mode # +oooo $$37 $38 $39 $40
+MOUSE:........................  ~~( ,,°°> |/timer mouse 1 3 \-3 eeeeeeeeeeeh \-3 ... a mOuSe !!
+MP:/mode # +p
+MP-:/mode # -p
+MS:/mode # +s
+MS-:/mode # -s
+MSGROFF:/display \-16 \-5 MeSsaGer \-5 on $server disabled |/write c:\internet\pirch\messages.log -=¤ closing logging scheme on $day $+ , $date at $time ¤=-|/write c:\internet\pirch\messages.log -|/writeini c:\internet\pirch\status.ini Triggers MeSsaGer disabled|/disable 080
+MSGRON:/display \-16 \-5 MeSsaGer \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers MeSsaGer enabled|/write c:\internet\pirch\messages.log -=¤ starting logging scheme on $day $+ , $date at $time ¤=-|/write c:\internet\pirch\messages.log -|/enable 080
+MT:/mode # +t
+MT-:/mode # -t
+N:/notice $$1 *2
+NAM:/display \-16 retrieving \-5 nAmes \-5 for #  ...|/names #
+NB:/mode # +bbbb $$1 $2 $3 $4
+NETEVOFF:/display \-16 \-5 nETeVentz \-5 on $server disabled |/mode $me -ws|/writeini c:\internet\pirch\status.ini Triggers nETeVentz disabled|/disable 070
+NETEVON:/display \-16 \-5 nETeVentz \-5 on $server enabled |/mode $me +ws|/writeini c:\internet\pirch\status.ini Triggers nETeVentz enabled|/enable 070
+NEWNICK:/nick  $read c:\internet\pirch\ascii1.txt $+ $read c:\internet\pirch\ascii.txt $+ $read c:\internet\pirch\ascii.txt $+ $read c:\internet\pirch\ascii.txt $+ $read c:\internet\pirch\ascii.txt $+ $read c:\internet\pirch\ascii.txt $+ $read c:\internet\pirch\ascii.txt $+
+NEWNICK2:/nick $read c:\internet\pirch\ktnixx.txt $+
+NEWNICK3:/nick $read c:\internet\pirch\nrmnixx.txt $+
+NEWS:/run c:\agent\agent.exe
+NF:/timer NF 1000 2 /clear
+NFLOOD:/timer nflood $$1 $$2 /newnick
+NKILL:/timer $$1 $+ kill 999 2 /nick $$1
+NOMSGOFF:/display \-16 \-5 n0msg \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers n0msg disabled|/disable 010
+NOMSGON:/display \-16 \-5 n0msg \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers n0msg enabled|/enable 010
+NOMSGW:/awin [ \-2 aTtentiOn! \-2 ] - $me won't be accepting any MSG's in \-2 1 \-2 minute!|/timer nomsg 1 60 /nomsgon
+NOSRVOFF:/display \-16 \-5 n0-sERver0pz \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers n0-sERver0pz disabled|/disable 040
+NOSRVON:/display \-16 \-5 n0-sERver0pz \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers n0-sERver0pz enabled|/enable 040
+OFFER:-=¤ \-2 KT-SendFile \-2 ¤=- [ $date ] - 3 files offered|Type \-22 /notice $me SEND \-22 \-2 \-22 #n \-22 \-2 to get file \-2 #n \-2|\-2 #1 \-2 - [ \-22 \-2 \-22 $read -L0 c:\internet\pirch\files.lst \-22 \-2 \-22 ] ( $read -L2 c:\internet\pirch\files.lst ) \-31 \-22 \-31 -=¤ $read -L1 c:\internet\pirch\files.lst \-31 \-22 \-31|\-2 #2 \-2 - [ \-22 \-2 \-22 $read -L3 c:\internet\pirch\files.lst \-22 \-2 \-22 ] ( $read -L5 c:\internet\pirch\files.lst ) \-31 \-22 \-31 -=¤ $read -L4 c:\internet\pirch\files.lst \-31 \-22 \-31|\-2 #3 \-2 - [ \-22 \-2 \-22 $read -L6 c:\internet\pirch\files.lst \-22 \-2 \-22 ] ( $read -L8 c:\internet\pirch\files.lst ) \-31 \-22 \-31 -=¤ $read -L7 c:\internet\pirch\files.lst \-31 \-22 \-31 
+OL:$+ $read c:\internet\pirch\oneliner.txt
+OP:/mode # +oooo $$1 $2 $3 $4
+OPDB:/mode # +o $$1 $2 $3 $4|/mode # -b $$1 $2 $3 $4
+OPM:/opmsg # *1
+OPN:/opnotice # *1
+OPSG:\-3 @ \-3 <---------------------------- sUbLimInAl sUggeSti0n :)
+P:/part #
+PHRIENDZN:/notice $$1 \-2 =KillTech= \-2 c0ngRAtulatioNs! You have been added to my \-22 pHrieNdz-List \-22 ... Type /CTCP $me KTHELP for a list of valid commands!! Have a nice day :)|/display \-16 =KT= \-2 $$1 \-2 has been added to your \-22 pHrieNdz-LisT \-22 !!
+PIN:/ctcp $$1 ping
+PINF:/ignore $$1|/newnick|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/newnick|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1|/newnick|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/newnick|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/newnick|/pin $$1 |/pin $$1 |/pin $$1|/pin $$1|/pin $$1|/newnick
+PINGC:/run c:\windows\command\ping -l 60000 -t $$1
+PINS:/ignore $$1|/newnick|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1|/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1 |/pin $$1|/pin $$1|/pin $$1|/newnick
+PINT:/newnick|/timer $$1 $+ PINF 100 2 /pin $$1|/timer PIN 1 202 /newnick
+POST:\-2 \-3 $?= From:  |\-2 \-3 >> \-3 \-2 *1
+PUTMEIN:/adduser 500 $me 3
+PYRDOP:/mode # -o $$1|/mode # -oo $$1 $1|/mode # -ooo $$1 $1 $1|/mode # -oooo $$1 $1 $1 $1|/mode # -ooo $$1 $1 $1|/mode # -oo $$1 $1|/mode # -o $$1
+PYROP:/mode # +o $$1|/mode # +oo $$1 $1|/mode # +ooo $$1 $1 $1|/mode # +oooo $$1 $1 $1 $1|/mode # +ooo $$1 $1 $1|/mode # +oo $$1 $1|/mode # +o $$1
+Q:/quit uSe the KilLiNg TecHNoLogY !!
+REQ1:/timer $1 $+ $2  50 100 /me neEdZ a cr/\cK / keYgEn for \-2 *1 \-2 ...........please type /ctcp $me PAGE \-31 if u have it \-31 !!!
+REQ2:/timer $1 50 100 /me neEdZ a fAsT SitE wiTh \-22 \-2 \-22 *1 \-22 \-2 \-22 ...........please type /ctcp $me PAGE !!!
+REQ3:/timer $1 50 100 /me neEdZ \-2 *1 \-2 *BADLY* ...........please type /ctcp $me PAGE !!!
+S:/dcc send $$1 $$2
+SF1:/run c:\windows\winhelp.exe c:\internet\pirch\killtech.hlp
+SF2:/run c:\internet\pirch\about.exe
+SHITN:/ignore $$1|/notice $$1 \-2 =KillTech= \-2 c0ngRAtuLatioNs! You have been added to my \-22 sHiTList \-22 ... ----------->> *plonk*|/display \-16 =KT= \-2 $$1 \-2 has been added to your \-22 sHiTLisT \-22 !!
+SKT:/dcc send $$1 c:\internet\pirch\KT082.zip
+SKTL:/dcc send $$1 c:\internet\pirch\KT082li.zip
+SND:/ctcp $$1 sound $$2
+SNDF:/set sound off|/ignore $$1|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/snds|/newnick2
+SNDS:/newnick2|/ctcp $$1 sound FUCK|/ctcp $$1 sound YOU
+STEXT:/run c:\windows\notepad.exe c:\internet\pirch\fserver.txt
+T:/topic # *1
+TCLEAR:/mode $me -ws|/disable 005|/disable 006|/disable 010|/disable 030|/disable 040|/disable 050|/disable 060|/disable 061|/disable 070|/disable 080|/disable 160|/disable 161|/disable 162|/disable 170|/disable 171|/disable 180|/disable 197|/disable 198|/disable 1982|/disable 199|/disable 210|/disable 211|/disable 398|/disable 399|/disable 401|/disable 610|/disable 620|/tclearini|/display \-16 \-5 All triGgeRz \-5 on $server have been cleared.
+TCLEARINI:/writeini c:\internet\pirch\status.ini Triggers Aut0gReet disabled|/writeini c:\internet\pirch\status.ini Triggers bi0Get disabled|/writeini c:\internet\pirch\status.ini Triggers cAfe-gReeT disabled|/writeini c:\internet\pirch\status.ini Triggers chAnnelhopperzkilL disabled|/writeini c:\internet\pirch\status.ini Triggers cl0nefl00dpRot disabled|/writeini c:\internet\pirch\status.ini Triggers diCe disabled|/writeini c:\internet\pirch\status.ini Triggers gALaxy-piNg disabled|/writeini c:\internet\pirch\status.ini Triggers geNeralcENsoR disabled|/writeini c:\internet\pirch\status.ini $server iDLe-m0de disabled|/writeini c:\internet\pirch\status.ini Triggers KT-inf0 disabled|/writeini c:\internet\pirch\status.ini Triggers KT-m0niToR disabled|/writeini c:\internet\pirch\status.ini $server L0gZ disabled|/writeini c:\internet\pirch\status.ini Triggers MeSsaGer disabled|/writeini c:\internet\pirch\status.ini $server m0depRot disabled|/writeini c:\internet\pirch\status.ini Triggers nETeVentz disabled|/writeini c:\internet\pirch\status.ini Triggers n0msg disabled|/writeini c:\internet\pirch\status.ini Triggers n0-sERver0pz disabled|/writeini c:\internet\pirch\status.ini $server t0picpRot disabled|/writeini c:\internet\pirch\status.ini $server t0picpRot-s0fT disabled|/writeini c:\internet\pirch\status.ini Triggers trAcKer disabled|/writeini c:\internet\pirch\status.ini Triggers trAcKer-reAcT disabled|/writeini c:\internet\pirch\status.ini Triggers X-Log disabled
+TEASOP:/mode # +o $$1|/mode # -o $$1
+TELNET:/display \-11  -=¤ telnetting $nick to $$1  port $$2 ¤=-  \-11|/run getip.bat $$1|/define fakedccip= $+ $read -L0 c:\internet\pirch\ip.dat|/ctcp $nick  DCC CHAT chat $fakedccip $$2|/undefine fakedccip
+TELNETN:/display \-11  -=¤ telnetting to $$1  ¤=-  \-11|/run getip.bat $$1|/ctcp $me  DCC CHAT 2048 $read -L0 c:\internet\pirch\ip.dat $$2
+TEMPADD:/define tempaddress= $+ $Address
+TEMPB:/ban # $$1 3|/kick # $$1 \ =KT-teMpBan®= c Ya lAter in 5 minutes!)(bAnned \ $+|/who $$1 > /tempadd|/timer $$1 $+ TEMPBAN2 1 300 /mode # -b *!*@ $+ $tempaddress|/undefine tempaddress
+TEMPBAN:/ban # $$1 3|/kick # $$1 \ =KT-teMpBan®= c Ya lAter in $$2 seconds!)(bAnned \ $+|/who $$1 > /tempadd|/timer $$1 $+ TEMPBAN2 1 $$2 /mode # -b *!*@ $+ $tempaddress|/undefine tempaddress
+TEMPNB:/mode # +b $$1|/kick # $$1 \ =KT-teMpBan®= c Ya lAter in 5 minutes!)(bAnned \ $+|/timer $$1 $+ TEMPBAN2 1 300 /mode # -b $$1
+TESTD:/display \-1 1|/display \-2 2|/display \-3 3|/display \-4 4|/display \-5 5|/display \-6 6|/display \-7 7|/display \-8 8|/display \-9 9|/display \-10 10|/display \-11 11|/display \-12 12|/display \-13 13|/display \-14 14|/display \-15 15|/display \-16 16|/display \-17 17|/display \-18 18|/display \-19 19|/display \-20 20|/display \10 10
+TI1:/topic # IdLe-O-MeTeR: 1/10 [<i>---------]
+TI10:/topic # IdLe-O-MeTeR: 10/10 [---------<i>]
+TI11:/topic # IdLe-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TI2:/topic # IdLe-O-MeTeR: 2/10 [-<i>--------]
+TI3:/topic # IdLe-O-MeTeR: 3/10 [--<i>-------]
+TI4:/topic # IdLe-O-MeTeR: 4/10 [---<i>------]
+TI5:/topic # IdLe-O-MeTeR: 5/10 [----<i>-----]
+TI6:/topic # IdLe-O-MeTeR: 6/10 [-----<i>----]
+TI7:/topic # IdLe-O-MeTeR: 7/10 [------<i>---]
+TI8:/topic # IdLe-O-MeTeR: 8/10 [-------<i>--]
+TI9:/topic # IdLe-O-MeTeR: 9/10 [--------<i>-]
+TIM:/ctcp $$1 time
+TIMF:/ignore $$1|/newnick|/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/newnick|/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/newnick|/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/newnick|/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/newnick
+TIMS:/ignore $$1|/newnick|/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/tim $$1 |/newnick
+TIMT:/newnick|/timer $$1 $+ TIMF 100 2 /tim $$1|/timer TIM 1 202 /newnick
+TKOFF:/display \-16 \-5 trAcKer \-5 on $server disabled |/writeini c:\internet\pirch\status.ini trigger trAcKer disabled|/disable 060
+TKON:/display \-16 \-5 trAcKer \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers trAcKer enabled|/enable 060
+TKROFF:/display \-16 \-5 trAcKer-reAcT \-5 on $server disabled |/writeini c:\internet\pirch\status.ini Triggers trAcKer-reAcT disabled|/disable 061
+TKRON:/display \-16 \-5 trAcKer-reAcT \-5 on $server enabled |/writeini c:\internet\pirch\status.ini Triggers trAcKer-reAcT enabled|/enable 061
+TL1:/topic # LaMe-O-MeTeR: 1/10 [<x>---------]
+TL10:/topic # LaMe-O-MeTeR: 10/10 [---------<x>]
+TL11:/topic # LaMe-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TL2:/topic # LaMe-O-MeTeR: 2/10 [-<x>--------]
+TL3:/topic # LaMe-O-MeTeR: 3/10 [--<x>-------]
+TL4:/topic # LaMe-O-MeTeR: 4/10 [---<x>------]
+TL5:/topic # LaMe-O-MeTeR: 5/10 [----<x>-----]
+TL6:/topic # LaMe-O-MeTeR: 6/10 [-----<x>----]
+TL7:/topic # LaMe-O-MeTeR: 7/10 [------<x>---]
+TL8:/topic # LaMe-O-MeTeR: 8/10 [-------<x>--]
+TL9:/topic # LaMe-O-MeTeR: 9/10 [--------<x>-]
+TLA1:/topic # LaG-O-MeTeR: 1/10 [<L>---------]
+TLA10:/topic # LaG-O-MeTeR: 10/10 [---------<L>]
+TLA11:/topic # LaG-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TLA2:/topic # LaG-O-MeTeR: 2/10 [-<L>--------]
+TLA3:/topic # LaG-O-MeTeR: 3/10 [--<L>-------]
+TLA4:/topic # LaG-O-MeTeR: 4/10 [---<L>------]
+TLA5:/topic # LaG-O-MeTeR: 5/10 [----<L>-----]
+TLA6:/topic # LaG-O-MeTeR: 6/10 [-----<L>----]
+TLA7:/topic # LaG-O-MeTeR: 7/10 [------<L>---]
+TLA8:/topic # LaG-O-MeTeR: 8/10 [-------<L>--]
+TLA9:/topic # LaG-O-MeTeR: 9/10 [--------<L>-]
+TMI1:/me -=¤ IdLe-O-MeTeR: 1/10 [<i>---------]
+TMI10:/me -=¤ IdLe-O-MeTeR: 10/10 [---------<i>]
+TMI11:/me -=¤ IdLe-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TMI2:/me -=¤ IdLe-O-MeTeR: 2/10 [-<i>--------]
+TMI3:/me -=¤ IdLe-O-MeTeR: 3/10 [--<i>-------]
+TMI4:/me -=¤ IdLe-O-MeTeR: 4/10 [---<i>------]
+TMI5:/me -=¤ IdLe-O-MeTeR: 5/10 [----<i>-----]
+TMI6:/me -=¤ IdLe-O-MeTeR: 6/10 [-----<i>----]
+TMI7:/me -=¤ IdLe-O-MeTeR: 7/10 [------<i>---]
+TMI8:/me -=¤ IdLe-O-MeTeR: 8/10 [-------<i>--]
+TMI9:/me -=¤ IdLe-O-MeTeR: 9/10 [--------<i>-]
+TML1:/me -=¤ LaMe-O-MeTeR: 1/10 [<x>---------]
+TML10:/me -=¤ LaMe-O-MeTeR: 10/10 [---------<x>]
+TML11:/me -=¤ LaMe-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TML2:/me -=¤ LaMe-O-MeTeR: 2/10 [-<x>--------]
+TML3:/me -=¤ LaMe-O-MeTeR: 3/10 [--<x>-------]
+TML4:/me -=¤ LaMe-O-MeTeR: 4/10 [---<x>------]
+TML5:/me -=¤ LaMe-O-MeTeR: 5/10 [----<x>-----]
+TML6:/me -=¤ LaMe-O-MeTeR: 6/10 [-----<x>----]
+TML7:/me -=¤ LaMe-O-MeTeR: 7/10 [------<x>---]
+TML8:/me -=¤ LaMe-O-MeTeR: 8/10 [-------<x>--]
+TML9:/me -=¤ LaMe-O-MeTeR: 9/10 [--------<x>-]
+TMLA1:/me -=¤ LaG-O-MeTeR: 1/10 [<L>---------]
+TMLA10:/me -=¤ LaG-O-MeTeR: 10/10 [---------<L>]
+TMLA11:/me -=¤ LaG-O-MeTeR: 100/10 [----------=:::>%% scAle bUsTeD!
+TMLA2:/me -=¤ LaG-O-MeTeR: 2/10 [-<L>--------]
+TMLA3:/me -=¤ LaG-O-MeTeR: 3/10 [--<L>-------]
+TMLA4:/me -=¤ LaG-O-MeTeR: 4/10 [---<L>------]
+TMLA5:/me -=¤ LaG-O-MeTeR: 5/10 [----<L>-----]
+TMLA6:/me -=¤ LaG-O-MeTeR: 6/10 [-----<L>----]
+TMLA7:/me -=¤ LaG-O-MeTeR: 7/10 [------<L>---]
+TMLA8:/me -=¤ LaG-O-MeTeR: 8/10 [-------<L>--]
+TMLA9:/me -=¤ LaG-O-MeTeR: 9/10 [--------<L>-]
+TO:/part # |/join $$1
+TRULEZ:/topic #  _,.-~¨°¨~-.,_,.-=:> *1 rUleZ <:=-.,_,.-~¨°¨~-.,_
+TSTATUS:/display > $server \-16 ----------------------------------------------------------------------------------------------------|/display > $server \-16 \-2 =KílLìnG TecHNoLogY= \-2 triggers-status on $server|/display > $server \-16 ----------------------------------------------------------------------------------------------------|/display > $server \-16 [ general ] |/display > $server \-16 Aut0gReet: $readini c:\internet\pirch\status.ini Triggers Aut0gReet has not been set yet.|/display > $server \-16 bi0Get: $readini c:\internet\pirch\status.ini Triggers bi0get has not been set yet.|/display > $server \-16 cAfe-gReeT: $readini c:\internet\pirch\status.ini Triggers cAfe-gReeT has not been set yet.|/display > $server \-16 chAnnelhopperz kilL: $readini c:\internet\pirch\status.ini Triggers chAnnelhopperzkilL has not been set yet.|/display > $server \-16 cl0nefl00d-pRot: $readini c:\internet\pirch\status.ini Triggers cl0nefl00dpRot has not been set yet.|/display > $server \-16 diCe: $readini c:\internet\pirch\status.ini Triggers diCe has not been set yet.|/display > $server \-16 gALaxy-piNg: $readini c:\internet\pirch\status.ini Triggers gALaxy-piNg has not been set yet.|/display > $server \-16 geNeralcENsoR: $readini c:\internet\pirch\status.ini Triggers geNeralcENsoR has not been set yet.|/display > $server \-16 KT-inf0: $readini c:\internet\pirch\status.ini Triggers KT-inf0 has not been set yet.|/display > $server \-16 KT-m0niToR: $readini c:\internet\pirch\status.ini Triggers KT-m0niToR has not been set yet.|/display > $server \-16 MeSsaGer: $readini c:\internet\pirch\status.ini Triggers MeSsaGer has not been set yet.|/display > $server \-16 nETeVentz: $readini c:\internet\pirch\status.ini Triggers nETeVentz has not been set yet.|/display > $server \-16 n0msg: $readini c:\internet\pirch\status.ini Triggers n0msg has not been set yet.|/display > $server \-16 n0-sERver0pz: $readini c:\internet\pirch\status.ini Triggers n0-sERver0pz has not been set yet.|/display > $server \-16 trAcKer: $readini c:\internet\pirch\status.ini Triggers trAcKer has not been set yet.|/display > $server \-16 trAcKer-reAcT: $readini c:\internet\pirch\status.ini Triggers trAcKer-reAcT has not been set yet.|/display > $server \-16 X-Log: $readini c:\internet\pirch\status.ini Triggers X-Log has not been set yet.|/display > $server \-16 -|/display > $server \-16 [ server-specific ]|/display > $server \-16 CTCP: $readini c:\internet\pirch\status.ini $server CTCP has not been set yet.|/display > $server \-16 iDLe-m0de: $readini c:\internet\pirch\status.ini $server iDle-m0de has not been set yet.|/display > $server \-16 L0gZ: $readini c:\internet\pirch\status.ini $server L0gZ has not been set yet.|/display > $server \-16 m0depRot: $readini c:\internet\pirch\status.ini $server m0depRot has not been set yet.|/display > $server \-16 t0picpRot: $readini c:\internet\pirch\status.ini $server t0picpRot has not been set yet.|/display > $server \-16 t0picpRot-s0fT: $readini c:\internet\pirch\status.ini $server t0picpRot-s0fT has not been set yet.|/display > $server  -
+TSUX:/topic #  _,.-~¨°¨~-.,_,.-=:> *1 suXX <:=-.,_,.-~¨°¨~-.,_
+TTAKEO:/topic # =KT-tAkeOveR®= d0n'T Cop3 wîtH tHe KílLìNg TecHNoLogY !! hAve a n]ce dAy
+UB:/mode # -bbbb $$1 $2 $3 $4
+UDC:/undefine clonenick
+UNBAN1:/define banchan= #|/whois $$1 > /unbann1
+UNBAN3:/define banchan= #|/whois $$1 > /unbann3
+UNBANN1:/mode $banchan -b *!* $+ $ident $+ @ $+ $Address|/undefine banchan
+UNBANN3:/mode $banchan -b *!* $+ @ $+ $Address|/undefine banchan
+USR:/ctcp $$1 userinfo
+USRF:/ignore $$1|/newnick|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/newnick|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/newnick|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/newnick|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/newnick
+USRS:/ignore $$1|/newnick|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/usr $$1|/newnick
+USRT:/newnick|/timer $$1 $+ USRF 100 2 /usr $$1|/timer USR 1 202 /newnick
+V:/mode # +v $$1
+VER:/ctcp $$1 version
+VERF:/ignore $$1|/newnick|/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/newnick|/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/newnick|/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/newnick|/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/newnick
+VERS:/ignore $$1|/newnick|/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/ver $$1 |/newnick
+VERT:/newnick|/timer $$1 $+ VERF 100 2 /ver $$1|/timer VER 1 202 /newnick
+VKT:/me !s û§ïnG †hE \-22 \-2 \-22 =KílLìNg TecHNoLogY= \-22 \-2 \-22 v0.8/2
+VRB:/verbose *1
+W:/who $1
+WB:/who #berlin
+WCLONES:/who * $+ $Address $+ *
+WF:/who #freewarez
+WF6:/who #filez666
+WFD:/who #freewarezdcc
+WHAZ:wHaZzuP pHolX ?? 
+WHERE:/me is in 0uTeR SpAce, where it is exactly  $time  (MET) on $day $+ , $date $+ .
+WI:/whois $$1
+WI+:/whois $$1 $1
+WID:/whois $$1 $$1
+WIN:And the winner is................ \-2 $$1 \-2 !! c0ngrAtulatiOns !!
+WM:/display \-16 I am \-2 $me \-2
+WMI:/whois $me
+WP:/who #pirch
+WS:/whowas $$1
+WW:/who #warez666
+WWW:/run c:\nsatlas\program\netscape.exe
+X:/nick xeno
+XA:/nick xeno`away

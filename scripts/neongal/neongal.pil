@@ -1,0 +1,68 @@
+{
+this is the neongal pil by Budman 
+04/02/1998
+this PIL is based off an idea from ^gal
+*************************************************************
+POPUP LINE
+neongal:/runscript [neongal] $?=" enter message here"
+neongal:/runscript [neongal] *1
+*************************************************************
+need help find me here
+Rockhill.sc.us.undernet.org:6667    #pirch-popups
+irc.msn.com:6667                            #Koachsworksop
+irc.chatcircuit.com                           #chatcircuit
+**************************************************************
+WEBPAGE
+http://www.chatcircuit.com/pirchpopups/
+E-Mail 
+budman@chatcircuit.com
+**************************************************************
+budman
+}
+$a1:=strupper ($1);$a2:=strupper ($2);$a3:=strupper ($3);$a4:=strupper ($4);$a5:=strupper ($5);$a6:=strupper ($6);$a7:=strupper ($7);$a8:=strupper ($8);$a9:=strupper ($9);$a10:=strupper ($10);$a11:=strupper ($11);$a12:=strupper ($12);$a13:=strupper ($13);$a14:=strupper ($14);$a15:=strupper ($15);$a16:=strupper ($16);$a17:=strupper ($17);$a18:=strupper ($18);
+$b:='01,01.';
+$b2:=' 1,1.';
+$cl1:='08,07 ';
+$cl2:='09,03 ';
+$cl3:='13,06 ';
+$cl4:='11,10 ';
+$cl5:='04,05 ';
+$cl6:='08,07 ';
+if $a1 > '' then
+$x:=$b+$cl1+$a1+$b2;
+if $a2 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2;
+if $a3 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2;
+if $a4 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2;
+if $a5 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2;
+if $a6 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2;
+if $a7 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2;
+if $a8 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2;
+if $a9 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2;
+if $a10 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2;
+if $a11 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2;
+if $a12 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2;
+if $a13 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2;
+if $a14 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2+$cl2+$a14+$b2;
+if $a15 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2+$cl2+$a14+$b2+$cl3+$a15+$b2;
+if $a16 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2+$cl2+$a14+$b2+$cl3+$a15+$b2+$cl4+$a16+$b2;
+if $a17 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2+$cl2+$a14+$b2+$cl3+$a15+$b2+$cl4+$a16+$b2+$cl5+$a17+$b2;
+if $a18 > '' then
+$x:=$b+$cl1+$a1+$b2+$cl2+$a2+$b2+$cl3+$a3+$b2+$cl4+$a4+$b2+$cl5+$a5+$b2+$cl6+$a6+$b2+$cl1+$a7+$b2+$cl2+$a8+$b2+$cl3+$a9+$b2+$cl4+$a10+$b2+$cl5+$a11+$b2+$cl6+$a12+$b2+$cl1+$a13+$b2+$cl2+$a14+$b2+$cl3+$a15+$b2+$cl4+$a16+$b2+$cl5+$a17+$b2+$cl6+$a18+$b2;
+command('/msg '+$activewin+' '+$x);
+$a1:='';$a2:='';$a3:='';$a4:='';$a5:='';$a6:='';$a7:='';$a8:='';$a9:='';$a10:='';$a11:='';$a12:='';$a13:='';$a14:='';$a15:='';$a16:='';$a17:='';$a18:='';

@@ -1,0 +1,422 @@
+var
+	action : string;
+	workdir,settingsfile,version,ver,statsfile,basefiledir : string;
+	plainlistfile,listpaths,sendsfile,quefile,commfile,listfile,customfile : string;
+	filever,bitrate,samples,audiomode,layer : string;
+
+
+procedure Init;
+begin
+	workdir:=$2;
+	settingsfile:=$3;
+	statsfile:=$4;
+	plainlistfile:=$5;
+	listpaths:=$6;
+	sendsfile:=$7;
+	quefile:=$8;
+	commfile:=$9;
+	listfile:=$10;
+	customfile:=$11;
+	ver:=$12;
+	version:=*13;
+	basefiledir:=iniread(settingsfile,'SETTINGS','basefiledir','');
+end; {init}
+
+function ComposeMsg(section,nr : value) : string;
+var
+	tags,s1g,s2g,s3g,s4g : string;
+	i1g,i2g : value;
+begin
+	tags:='<TOTMB><TOTFILES><SENTFULL><SENTBROKEN><SENTPERCENT><SENTCPS><FILENAME>';
+	tags:=tags+'<FILESIZEMB><PLAYTIME><FILEKBPS><FILEKHZ><FILEMODE><TONICK><TIMESSENT>';
+	tags:=tags+'<CURRSENDS><AVAILSENDS><MAXSENDS><CURRQUEUE><AVAILQUEUE><MAXQUEUE><QUEUEPOS>';
+	tags:=tags+'<QUEUEFILES><QUEUEPERUSER><SENDENABLE><FINDENABLE><VERSION><MYNICK><LOWCPS>';
+	tags:=tags+'<QUEUEMIN><FILESFOUND><FINDMASK><STARTDATE><MYALTNICKS><CURRDATE><CURRTIME>';
+	tags:=tags+'<AUTHOR><AUTHORSMAIL><TOTSENTMB>';
+	case section of
+		1 : s1g:='CHANNEL MESSAGES';
+		2 : s1g:='USER MESSAGES';
+		3 : s1g:='LISTFILE HEADER';
+	end;
+	s3g:='';
+	s2g:=iniread(customfile,s1g,inttostr(nr),'');
+	while strpos('<',s2g)>0 do
+	begin
+		i1g:=strpos('<',s2g);
+		s3g:=s3g+strcopy(s2g,1,i1g-1);
+		i2g:=strpos('>',s2g);
+		s1g:=strupper(strcopy(s2g,i1g,i2g-i1g+1));
+		if (s1g<>'<>') and (strpos(s1g,tags)>0) then
+		begin
+			case s1g of
+				'<TOTMB>' : s3g:=s3g+inttostr(strtoint(iniread(statsfile,'GENERAL','TOTALBYTES','0'))/16);
+				'<TOTFILES>' : s3g:=s3g+inttostr(strtoint(iniread(statsfile,'GENERAL','FILECOUNT','0')));
+				'<SENTFULL>' : s3g:=s3g+iniread(statsfile,'GENERAL','FULL SENDS','0');
+				'<SENTBROKEN>' : s3g:=s3g+iniread(statsfile,'GENERAL','BROKEN SENDS','0');
+				'<TOTSENTMB>' : s3g:=s3g+inttostr(strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'))/16);
+				'<VERSION>' :  s3g:=s3g+ver;
+				'<STARTDATE>' : s3g:=s3g+iniread(statsfile,'GENERAL','STARTDATE','');
+				'<MYNICK>' : s3g:=s3g+$me;
+				'<MYALTNICKS>' : s3g:=s3g+iniread(settingsfile,'SETTINGS','myalternativenicks','');
+				'<LOWCPS>' : s3g:=s3g+iniread(settingsfile,'SETTINGS','lowcps','');
+				'<CURRDATE>' : s3g:=s3g+unixtimetostr('yyyy/mm/dd',unixtime);
+				'<CURRTIME>' : s3g:=s3g+unixtimetostr('hh:nn:ss',unixtime);
+				'<AUTHOR>' : s3g:=s3g+'Marc II';
+				'<AUTHORSMAIL>' : s3g:=s3g+'markus.petz@kfunigraz.ac.at';
+			end;
+		end
+		else 
+		begin
+			s4g:=iniread(customfile,'PREDEFS',s1g,'NULL');
+			if s4g<>'NULL' then 
+			begin
+				if strpos('=',s1g)=3 then s3g:=s3g+''+strcopy(s1g,4,strlen(s1g)-4)
+				else 
+				begin
+					if strpos('C',s1g)=2 then s3g:=s3g+''+s4g
+					else s3g:=s3g+s4g;		
+				end;
+			end
+			else 
+			begin
+				if strpos('=',s1g)=3 then s3g:=s3g+''+strcopy(s1g,4,strlen(s1g)-4)
+				else s3g:=s3g+strcopy(s2g,i1g,i2g-i1g+1);
+			end;
+		end;
+		s2g:=strcopy(s2g,i2g+1,1000);
+	end;
+	s3g:=s3g+s2g;
+	ComposeMsg:=s3g;
+end; {composemsg}
+
+
+function GetPath(s : string) : string;
+var s1f : string;
+begin
+	s1f:=iniread(workdir+'temppaths.txt','PATHS',s,'temppaths1');
+	if s1f='temppaths1' then
+	begin
+		i1:=1;
+		while (strpos('temppaths',s1f)=1) and fileexists(workdir+s1f+'.txt') do
+		begin
+			s1f:=iniread(workdir+s1f+'.txt','PATHS',s,'temppaths'+inttostr(i1)+'.txt');
+			i1:=i1+1;
+		end;
+		if strpos('temppaths',s1f)=0 then s1f:='';
+	end;
+	if strpos('temppaths',s1f)=1 then getpath:='-';
+	GetPath:=s1f;
+end;
+
+
+procedure GetMp3Specs(file : string);
+var 
+	s1,s2,s3,kbpstable,sampltable : string;
+	i1,i2,i3,i4 : value;
+begin
+	{V1,L1 / V1,L2 / V1,L3 / V2,L1 / V2, L2 & L3}
+	kbpstable:='1001 288 160 128 144  80 1000 256 128 112 128  64 0001  32  32  32  32   8 '
+	+'0010  64  48  40  48  16 0011  96  56  48  56  24 0100 128  64  56  64  32 '
+	+'0101 160  80  64  80  40 0110 192  96  80  96  48 0111 224 112  96 112  56 '
+	+'1010 320 192 160 160  96 1011 352 224 192 176 112 1100 384 256 224 192 128 '
+	+'1101 416 320 256 224 144 1110 448 384 320 256 160';
+	{v1 / v2 / v2.5}
+	sampltable:='00 44100 22050 11025 01 48000 24000 12000 10 32000 16000  8000';
+
+	i1:=fileread(file,i2,s3);
+	if s3='' then s3:='    ';
+	if ord(strcopy(s3,1,1))=255 then
+	begin
+		s2:=' 11111111';
+		for i1:=2 to 4 do
+		begin
+			s2:=s2+' ';
+			i2:=ord(strcopy(s3,i1,1));
+			i3:=128;
+			for i4:=0 to 7 do
+			begin
+				if (i2 bitand i3)>0 then s2:=s2+'1' else s2:=s2+'0';
+				i3:=i3 shr 1;
+			end;
+		end;
+
+		filever:=strcopy(s2,14,2);
+		case filever of
+			'00' : filever:='2.5';
+			'10' : filever:='2';
+			'11' : filever:='1';
+		end;
+		layer:=strcopy(s2,16,2);
+		case layer of
+			'01' : layer:='III';
+			'10' : layer:='II';
+			'11' : layer:='I';
+		end;
+		bitrate:=strcopy(s2,20,4);
+		case strcopy(filever,1,1)+layer of
+			'1III' : bitrate:=strcopy(kbpstable,strpos(bitrate+' ',kbpstable)+13,3);
+			'1I' : bitrate:=strcopy(kbpstable,strpos(bitrate+' ',kbpstable)+5,3);
+			'1II' : bitrate:=strcopy(kbpstable,strpos(bitrate+' ',kbpstable)+9,3);
+			'2I' : bitrate:=strcopy(kbpstable,strpos(bitrate+' ',kbpstable)+17,3);
+			'2II','2III' : bitrate:=strcopy(kbpstable,strpos(bitrate+' ',kbpstable)+21,3);
+		end;
+		samples:=strcopy(s2,24,2);
+		case filever of
+			'2.5' : samples:=strcopy(sampltable,strpos(samples+' ',sampltable)+15,5);
+			'2' : samples:=strcopy(sampltable,strpos(samples+' ',sampltable)+8,5); 
+			'1' : samples:=strcopy(sampltable,strpos(samples+' ',sampltable)+3,5); 
+		end;
+		audiomode:=strcopy(s2,29,2);
+		case audiomode of
+			'01' : audiomode:='joint stereo';
+			'00' : audiomode:='stereo';
+			'10' : audiomode:='dual channel';
+			'11' : audiomode:='single channel';
+		end;
+	end
+	else
+	begin
+		filever:='?';
+		layer:='?';
+		bitrate:='128';
+		samples:='0';
+		audiomode:='?';
+	end;
+end;{getmp3specs}
+
+
+procedure ConvertList(file11,inputfile : string; sendsquefield : value);
+var
+	error,i1,i2 : value;
+	currdir,type,s0 : string;
+begin
+	if fileexists(file11) then command('/write -C '+file11); {'filedel '+file11); }
+
+	for i1:=1 to 10 do
+	begin
+		error:=fileread(inputfile,i1,s0);
+		if strmatch('???????? ??? ?????????????  ????????  ??:?? *',s0) then type:='win95/98';
+		if strmatch('????????  ??:????????????????????????? *',s0) then type:='winNT4';
+	end;
+
+	i1:=1;
+	error:=1;
+	while error>0 do
+	begin
+		setwindowtext(sendsquefield,'preparing list... line '+inttostr(i1));
+		error:=fileread(inputfile,i1,s0);
+		if strpos(':\',s0)>0 then 
+		begin
+			currdir:=strcopy(s0,strpos(':\',s0)-1,strlen(s0));
+			if strcopy(currdir,strlen(currdir),1)<>'\' then currdir:=currdir+'\';
+			strdel(currdir,1,strlen(basefiledir));
+		end;
+
+		case type of
+			'win95/98':
+			begin
+				if strmatch('???????? ??? ?????????????  ????????  ??:?? *',s0) and (strpos('<DIR>',s0)=0) then i2:=filewrite(file11,0,currdir+strcopy(s0,45,strlen(s0)));
+			end;
+			'winNT4':
+			begin
+				if strmatch('????????  ??:????????????????????????? *',s0) and (strpos('<DIR>',s0)=0) then i2:=filewrite(file11,0,currdir+strcopy(s0,40,strlen(s0)));
+			end;
+		end;
+		i1:=i1+1;
+	end; 
+end;{convertlist}
+
+
+procedure GenerateFileList(inputfile,si1,si2: string);
+var
+	size,error,error1,pls,i1,i2,i3,i4 : value;
+	file1,file2,file3,file4,pathfile : string;
+	s0,s1,s2,s3,s4,s5,s6 : string;
+	myalternativenicks : string;
+	pathfilectr : value;
+begin
+	s1:='Playing during extract can cause errors!';
+	if not inputquery('Please notice:','Data extraction is slow with many new files.',s1) then halt;
+
+	filelistfield:=strtoint(si1);
+	sendsquefield:=strtoint(si2);
+	myalternativenicks:=iniread(settingsfile,'SETTINGS','myalternativenicks','');
+
+	if inputfile='GO' then
+	begin
+		i1e:=savetofile(filelistfield,workdir+'listdirs.txt');
+		command('/write -C '+workdir+'temp.bat');
+		command('/write -C '+workdir+'temp1.txt');
+		command('/write -C '+workdir+'temp.txt');
+		i1:=1;
+		error:=fileread(workdir+'listdirs.txt',1,s0);
+		while error>0 do
+		begin
+			i3:=filewrite(workdir+'temp.bat',0,'dir '+s0+' /on > '+workdir+'temp2.txt');
+			i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'temp1.txt + '+workdir+'temp2.txt '+workdir+'temp1.txt');
+			i1:=i1+1;
+			error:=fileread(workdir+'listdirs.txt',i1,s0);
+		end;
+		if fileexists(listpaths) then i3:=filewrite(workdir+'temp.bat',0,'copy '+listpaths+' '+workdir+'temppaths.txt');
+		i1:=1;
+		while fileexists(workdir+'paths'+inttostr(i1)+'.txt') do
+		begin
+			i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'paths'+inttostr(i1)+'.txt '+workdir+'temppaths'+inttostr(i1)+'.txt');
+			i1:=i1+1;
+		end;
+		i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'temp2.txt '+workdir+'temp.txt');
+{		i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'temp2.txt '+workdir+'temp.txt');
+		i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'temp2.txt '+workdir+'temp.txt');
+		i3:=filewrite(workdir+'temp.bat',0,'copy '+workdir+'temp2.txt '+workdir+'temp.txt');}
+		command('/run '+workdir+'temp.bat');
+		file1:=workdir+'temp1.txt';
+
+		while filesize(workdir+'temp.txt')<5 do
+		begin
+			for i1:=1 to 10000 do breathe;
+		end;
+
+		basefiledir:='';
+		iniwrite(settingsfile,'SETTINGS','basefiledir',basefiledir);
+	end; {go}
+	if inputfile='OTHER' then
+	begin
+		inputfile:='';
+		i1:=filequery('Select list file to generate from',basefiledir,'All Files  *.*'+char(124)+'*.*'+char(124)+'M3U Filelist  *.M3U'+char(124)+'*.M3U'+char(124)+'PLS Filelist  *.PLS'+char(124)+'*.PLS'+char(124)+'DOS prompt DIR  *.TXT'+char(124)+'*.TXT',file1);
+		if i1=0 then halt;
+	end;
+
+	if strupper(strcopy(file1,strlen(file1)-3,4))='.PLS' then pls:=1 else pls:=0;
+
+	if strupper(strcopy(file1,strlen(file1)-3,4))='.TXT' then
+	begin
+		ConvertList(workdir+'temp.txt',file1,sendsquefield);
+		file1:=workdir+'temp.txt';
+	end;
+
+	command('/write -C '+listpaths);
+	i1:=1;
+	while fileexists(workdir+'paths'+inttostr(i1)+'.txt') do
+	begin
+		command('/write -C '+workdir+'paths'+inttostr(i1)+'.txt');
+		i1:=i1+1;
+	end;
+	command('/write -C '+listfile);
+	command('/write -C '+plainlistfile);
+
+
+	i1:=1;
+	i4:=0;
+	if pls then i1:=2;
+	totsize:=0;
+	pathfilectr:=0;
+	pathfile:=listpaths;
+	error:=1;
+	while error>0 do
+	begin
+		setwindowtext(sendsquefield,'processing line '+inttostr(i1)+'   total: '+inttostr(totsize * 64 + i4 / 1024)+'kB');
+		error:=fileread(file1,i1,s0);
+		if pls then s0:=strcopy(s0,strpos('=',s0)+1,strlen(s0));
+		
+		error1:=1;
+		if fileexists(basefiledir+s0)=0 then error1:=0;
+
+		s1:=s0;
+		if (error>0) and (error1>0) then
+		begin
+			s2:='';
+			while strpos('\',s1)>0 do
+			begin
+				s2:=s2+strcopy(s1,1,strpos('\',s1));
+				strdel(s1,1,strpos('\',s1));
+			end;
+
+			if s2<>s6 then
+			begin
+				i3:=filewrite(listfile,0,'');
+				i3:=filewrite(listfile,0,'PIRCH users may want to request a faster TDCC connection by typing !'+$me+' TSEND filename');
+				i3:=filewrite(listfile,0,basefiledir+s2);
+				s6:=s2;
+			end;
+			s3:='  !'+$me+' '+s1+' ';
+			for i2:=1 to 60-strlen(s1) do s3:=s3+'.';
+			size:=filesize(basefiledir+s0);
+			s3:=s3+' '+inttostr(size);
+
+			i4:=i4+size;
+			totsize:=totsize+i4/65536;
+			i4:=i4 mod 65536;
+
+			s4:='';
+			if (strpos('.mp3',s1)>0) or (strpos('.mp2',s1)>0) then
+			begin
+				breathe;
+				s5:=GetPath(s1); i3:=strpos(' \\',s5);
+				s4:=strcopy(s5,i3+3,50); 
+				i3:=strtoint(strtoken(s4));
+				if (i3=0) or (i3<>size) or (strpos(s2,s5)=0) then
+				begin
+					breathe;
+					GetMp3Specs(basefiledir+s0);
+				end
+				else
+				begin
+					filever:='';
+					bitrate:=strtoken(s4);
+					samples:=strtoken(s4);
+					audiomode:=s4;
+				end;
+
+				if filever<>'?' then
+				begin
+					i3:=(size * 8) / (strtoint(bitrate) * 1000 + 1);
+					s3:=s3+' '+inttostr((i3) / 60)+':';
+					if i3 mod 60 <10 then s3:=s3+'0';
+					s3:=s3+inttostr((i3) mod 60);
+					s3:=s3+' '+bitrate+'kbps '+inttostr(strtoint(samples) / 1000)+'ksps '+audiomode;
+				end;
+				s4:=' \\'+inttostr(size)+' '+bitrate+' '+samples+' '+audiomode;
+			end;
+
+			i3:=filewrite(listfile,0,s3);
+			i3:=filewrite(plainlistfile,0,s1);
+			iniwrite(pathfile,'PATHS',s1,s2+s4);
+			if filesize(pathfile)>60000 then 
+			begin
+				pathfilectr:=pathfilectr+1;
+				pathfile:=workdir+'paths'+inttostr(pathfilectr)+'.txt';
+				command('/write -C '+pathfile);
+			end;
+		end;
+
+		i1:=i1+1;
+	end;
+
+	totsize:=totsize+i4/65536;
+	filecount:=i1;
+
+	i1:=1;
+	repeat
+		s1:=iniread(customfile,'LISTFILE HEADER',inttostr(i1),'!END');
+		if s1<>'!END' then i3:=filewrite(listfile,i1,ComposeMsg(3,i1));
+		i1:=i1+1;
+	until s1='!END';
+
+	iniwrite(statsfile,'GENERAL','FILECOUNT',inttostr(filecount));
+	iniwrite(statsfile,'GENERAL','TOTALBYTES',inttostr(totsize));
+	iniwrite(statsfile,'GENERAL','LISTFILE',listfile);
+	command('/flushini '+statsfile);
+
+	command('/runscript [fileshare] generatelist FINISH');
+end;{generatefilelist}
+
+
+
+begin
+	action:=strupper($1);
+
+	case action of
+		'INIT' : Init;
+		'GENERATEFILELIST' : GenerateFileList($2,$3,$4);
+	end;
+end; {fileshare1}

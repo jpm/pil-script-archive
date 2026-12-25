@@ -1,0 +1,131 @@
+{
+String manipulating functions - By Pachunka
+
+Take a look at the Popup Jungle2 pils for examples of using most of these
+}
+function Replace(a, b, c : string) : string;
+	begin
+		len:=strlen(b);
+		repeat
+			pos:=strpos(b,a);
+			if pos then begin
+				strdel(a,pos,len);
+				strins(c,a,pos);
+			end;
+		until not pos;
+		Replace:=a;	
+	end;
+function HowMany(data, data2 : string) : value;
+	begin
+		while strpos(data, data2) do begin
+			strdel(data2, strpos(data, data2), strlen(data) );
+			i := i + 1;
+		end;
+		HowMany:=i;
+	end;
+function Letters(fill, data : string) : string;
+	var
+		data1, data2, fill1, temp : string;
+	begin
+		count := howmany(' ', fill);
+		for x := 1 to (strlen(data) / count) + count do fill1 := fill1 + fill;
+		for i := 1 to strlen(data) do begin
+			data1 := fill1;
+			for x := 1 to i do temp := strtoken(data1);
+			data2 := data2 + replace(temp,'_',' ') + strcopy(data, i, 1);
+		end;
+		Letters := data2;
+	end;
+function Words(fills, data : string) : string;
+	var
+		data1, data2, fill1, temp : string;
+	begin
+		count:=howmany(' ', fills);
+		for x:=1to(strlen(data)/count)+count do fill1:=fill1+fills;
+		for i:=1to howmany(' ', data)+1do begin
+			data1:=fill1;
+			for x:=1to i do temp:=strtoken(data1);
+			data2:=data2+temp+strtoken(data)+' ';
+		end;
+		Words:=data2;
+	end;
+function RandomC(data : string) : string;
+	begin
+		for x:=1to random(howmany(' ',data))+1do RandomC:=strtoken(data);
+	end;
+function RndLetters(fill, data : string) : string;
+	var
+		temp, lt, data2 : string;
+	begin
+		for i := 1 to strlen(data) do begin
+			while temp=lt do temp:=randomc(fill);
+			data2 := data2 + temp + strcopy(data, i, 1);
+			lt:=temp;
+		end;
+		RndLetters := data2;
+	end;
+function Caps(data : string) : string;
+	var
+		nextchar : string;
+	begin
+		for x:=1to strlen(data)do begin
+			if strpos(strlower(strcopy(data, x, 1)), 'aeiouy')then nextchar:=strlower(strcopy(data, x, 1))else nextchar:=strupper(strcopy(data, x, 1));
+			strdel(data, x, 1);
+			strins(nextchar, data, x);
+		end;
+		Caps:=data;
+	end;
+function RandomCaps(data : string) : string;
+	var
+		nextchar : string;
+	begin
+		for x:=1to strlen(data)do begin
+		if random(2)then nextchar:=strlower(strcopy(data, x, 1))else nextchar:=strupper(strcopy(data, x, 1));
+		strdel(data, x, 1);
+		strins(nextchar, data, x);
+		end;
+		RandomCaps:=data;
+	end;
+function FunkyFont(data : string) : string;
+	var
+		chr, data2 : string;
+	begin
+		data:=replace(data,'aa','àá');
+		data:=replace(data,'ee','èé');
+		data:=replace(data,'ii','ìí');
+		data:=replace(data,'oo','òó');
+		data:=replace(data,'uu','ùú');
+		for i := 1 to strlen(data) do
+		begin
+			chr:=strcopy(data,i,1);
+			case chr of
+				'a' : chr:='å';
+				'A' : chr:='Â';
+				'B', 'b' : chr:='ß';
+				'c' : chr:='ç';
+				'C' : chr:='Ç';
+				'D', 'd' : chr:='Ð';
+				'e' : chr:='ë';
+				'E' : chr:='Ë';
+				'F', 'f', : chr:='ƒ';
+				'I', 'i' : chr:='¡';
+				'N', 'n' : chr:='Ñ';
+				'o' : chr:='ø';
+				'O' : chr:='Ø';
+				'p' : chr:='þ';
+				'P' : chr:='Þ';
+				'R', 'r' : chr:='®';
+				'S' : chr:='š';
+				's' : chr:='Š';
+				'T', 't' : chr:='†';
+				'u' : chr:='ü';
+				'U' : chr:='Ü';
+				'X', 'x' : chr:='×';
+				'y' : chr:='Y';
+				'Y' : chr:='¥';
+			end;
+			data2:=data2+chr;
+		end;
+		FunkyFont:=data2;
+	end;
+

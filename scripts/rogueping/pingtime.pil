@@ -1,0 +1,46 @@
+--Rogue2{Ping Meter PIL v1.0 by Rogue2
+---------------------------------------------------
+Just another improvement on the
+status-quo of ugly-looking ping
+meter PILs. This one creates a 
+nice-looking GUI display as well
+as displaying the response to whoever
+you just pinged. For some reason 
+this PIL generates a Run-time
+error, but it's nothing to worry about.
+
+You MUST add the following event:
+ON CTCPREPLY:ping*:/runscript [pingtime] response $nick $2
+
+The PIL will be started automatically
+when a ping response is received.
+}
+$cmd := $1;
+$ver := 'v1.0';
+if $cmd = 'response' then begin
+	$nick := $2;
+	$response := $3;	
+	main:=CreateWindow('Ping Meter ' + $ver + ' ---> ' + $nick,335,175,310,94);
+	Button1:=CreateGadget(main,4,8,40,93,22);
+		SetWindowText(Button1,'Relay to Person');
+		setevent(button1,1,'/runscript [pingtime] notice');
+	Edit1:=CreateGadget(main,2,8,11,162,21);
+		setwindowattr(edit1,1,0);
+		SetWindowAttr(Edit1,2,65280);
+	Edit2:=CreateGadget(main,2,172,11,121,21);
+		setwindowattr(edit2,1,0);
+		SetWindowAttr(Edit2,2,65280);
+			pingtime := unixtime-strtoint($response);
+				numb := getwindowtext(edit2);
+				total := (numb + pingtime);
+				$total := inttostr(total);
+				setwindowtext(edit2,$total + ' seconds');
+			for i := 1 to pingtime do begin
+				$current := getwindowtext(edit1);
+				$paste := $current + char(124);
+				setwindowtext(edit1,$paste);
+			end;
+end;
+if $cmd = 'notice' then begin
+	command('/notice ' + $nick + ' 0,2' + $nick + ' - Ping time:9,1 ' + $total + ' seconds.');
+end;

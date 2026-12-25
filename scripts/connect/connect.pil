@@ -1,0 +1,22 @@
+{-----------------------------------------------------------------------------------------
+		connect.pil by spanner
+		written 17th May 1997
+		for IRCOPS only
+------------------------------------------------------------------------------------------}
+
+{Automatic reconnection of servers Pil - for Paladine of Newnet
+*** Visit the UKs ONLY Newnet server @ mailsun.harlech.ac.uk:6667 ***
+This pil wont be of much use to any "normal" user but is useful to IRCOPs and
+is designed for Newnet only. ie port and other details might need changed if used on other
+networks.}
+
+{Required event - ON SNOTICE:*break*:/runscript [connect] *1:- }
+
+$port := '5555';{Server port to reconnect to - set as variable so it is easy to change}
+
+{Comment out the next line if you dont want informed every time there is a net break}
+command('/notice ',$me,' trying to reconnect servers ',$7,' and ',$6);
+
+command('/connect ',$7,' ',$port,' ',$6);
+
+{End of Pil script}

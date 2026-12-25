@@ -1,0 +1,792 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$qq:='WhizzOptsCenter';
+$wFC:='WhizzFloodCenter';
+$off:='(Off)';
+$on:='(On)';
+dBtnH:=21;
+dBtnW:=40;
+dBtnHS:=2;
+dBtnVS:=2;
+dEdtH:=16;
+dEdtW:=16;
+$floodOnOffLbl:='flood';
+$floodPrtctAlrdyOnLbl:='floodprotectalreadyon';
+$floodWrnLvlLbl:='floodwarnlevel';
+$floodKckBnLvlLbl:='floodkickbanlevel';
+$floodIgnrLvlLbl:='floodgnorelevel';
+$floodctcpOffLvlLbl:='floodctcpofflevel';
+$fldNckHpprLvlLbl:='floodnickhopper';
+$fldAntiWarfarelvlLbl:='antiwarfare';
+$floodctcpTmdOffLbl:='floodctcptimedoff';
+$floodTmdLvl1lbl:='floodtimedlevel1';
+$floodTmdLvl2Lbl:='floodtimedlevel2';
+$floodTmdLvl3Lbl:='floodtimedlevel3';
+$floodTmdLvl4Lbl:='floodtimedlevel4';
+$floodTmdLvl5lbl:='floodtimedlevel5';
+$floodTmdLvl6Lbl:='floodtimedlevel6';
+$floodTmdLvl7Lbl:='floodtimedlevel7';
+$floodTmdLvl8Lbl:='floodtimedlevel8';
+$floodTmdLvl9Lbl:='floodtimedlevel9';
+$floodTmdLvl10Lbl:='floodtimedlevel10';
+$floodTmdBnLbl:='floodtimedban';
+$floodFrvrBnLbl:='floodforeverban';
+$floodTmdIgnrLbl:='floodtimedignore';
+$floodFrvrIgnrLbl:='floodforeverignore';
+$floodNtcLvL1Lbl:='floodnoticelevel1';
+$floodNtclvl2Lbl:='floodnoticelevel2';
+$floodNtcLvl3Lbl:='floodnoticelevel3';
+$floodNtcLvl4Lbl:='floodnoticelevel4';
+$floodNtcOffndrLbl:='floodnoticeoffender';
+$floodNtcActnLbl:='floodnoticeaction';
+$fldAntiPingLbl:='antiping';
+$fldAntiTimeLbl:='antitime';
+$fldAntiVersionLbl:='antiversion';
+$fldAntiFingerLbl:='antifinger';
+$fldAntiUserInfoLbl:='antiuserinfo';
+$fldAntiClientInfoLbl:='anticlientinfo';
+$fldAntiNoticeLbl:='antinotice';
+$fldAntiPingNumLbl:='antipingnum';
+$fldAntiTimeNumLbl:='antitimenum';
+$fldAntiVersionNumLbl:='antiversionnum';
+$fldAntiFingerNumLbl:='antifingernum';
+$fldAntiUserInfoNumLbl:='antiuserinfonum';
+$fldAntiClientInfoNumLbl:='anticlientinfonum';
+$fldAntiNoticeNumLbl:='antinoticenum';
+$msg:=*1;
+$cmd:=StrToken($msg);
+if $cmd='create' then begin
+	$floodOnOff:=IniRead($wTF,$wFC,$floodOnOffLbl,$off);
+	$floodWrnLvl:=IniRead($wTF,$wFC,$floodWrnLvlLbl,'2');
+	$floodKckBnLvl:=IniRead($wTF,$wFC,$floodKckBnLvlLbl,'4');
+	$floodIgnrLvl:=IniRead($wTF,$wFC,$floodIgnrLvlLbl,'5');
+	$floodctcpOff:=IniRead($wTF,$wFC,$floodctcpOffLvlLbl,'5');
+	$fldNckHpprLvl:=IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'5');
+	$fldAntiWarfareLvl:=IniRead($wTF,$wFC,$fldAntiWarfareLvlLbl,$off);
+	$floodctcpTmdOff:=IniRead($wTF,$wFC,$floodctcpTmdOffLbl,'60');
+	$floodTmdLvl1:=IniRead($wTF,$wFC,$floodTmdLvl1Lbl,'5');
+	$floodTmdLvl2:=IniRead($wTF,$wFC,$floodTmdLvl2Lbl,'5');
+	$floodTmdLvl3:=IniRead($wTF,$wFC,$floodTmdLvl3Lbl,'5');
+	$floodTmdLvl4:=IniRead($wTF,$wFC,$floodTmdLvl4Lbl,'5');
+	$floodTmdLvl5:=IniRead($wTF,$wFC,$floodTmdLvl5Lbl,'5');
+	$floodTmdLvl6:=IniRead($wTF,$wFC,$floodTmdLvl6Lbl,'5');
+	$floodTmdLvl7:=IniRead($wTF,$wFC,$floodTmdLvl7Lbl,'5');
+	$floodTmdLvl8:=IniRead($wTF,$wFC,$floodTmdLvl8Lbl,'5');
+	$floodTmdLvl9:=IniRead($wTF,$wFC,$floodTmdLvl9Lbl,'5');
+	$floodTmdLvl10:=IniRead($wTF,$wFC,$floodTmdLvl10Lbl,'5');
+	$floodTmdBn:=IniRead($wTF,$wFC,$floodTmdBnLbl,'1');
+	$floodFrvrBn:=IniRead($wTF,$wFC,$floodFrvrBnLbl,$off);
+	{$floodTmdIgnr:=IniRead($wTF,$wFC,$floodTmdIgnrLbl,$off);
+	$floodFrvrIgnr:=IniRead($wTF,$wFC,$floodFrvrIgnrLbl,$off);}
+	$floodNtcLvl1:=IniRead($wTF,$wFC,$floodNtcLvl1Lbl,$off);
+	$floodNtclvl2:=IniRead($wTF,$wFC,$floodNtclvl2Lbl,$off);
+	$floodNtcLvl3:=IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off);
+	$floodNtcLvl4:=IniRead($wTF,$wFC,$floodNtcLvl4Lbl,$off);
+	{$floodNtcActn:=IniRead($wTF,$wFC,$floodNtcActnLbl,$off);}
+	$floodNtcOffndr:=IniRead($wTF,$wFC,$floodNtcOffndrLbl,$off);
+	$fldAntiPing:=IniRead($wTF,$wFC,$fldAntiPingLbl,$off);
+	$fldAntiTime:=IniRead($wTF,$wFC,$fldAntiTimeLbl,$off);
+	$fldAntiVersion:=IniRead($wTF,$wFC,$fldAntiVersionLbl,$off);
+	$fldAntiFinger:=IniRead($wTF,$wFC,$fldAntiFingerLbl,$off);
+	$fldAntiUserInfo:=IniRead($wTF,$wFC,$fldAntiUserInfoLbl,$off);
+	$fldAntiClientInfo:=IniRead($wTF,$wFC,$fldAntiClientInfoLbl,$off);
+	$fldAntiNotice:=IniRead($wTF,$wFC,$fldAntiNoticeLbl,$off);
+	$fldAntiPingNum:=IniRead($wTF,$wFC,$fldAntiPingNumLbl,$off);
+	$fldAntiTimeNum:=IniRead($wTF,$wFC,$fldAntiTimeNumLbl,$off);
+	$fldAntiVersionNum:=IniRead($wTF,$wFC,$fldAntiVersionNumLbl,$off);
+	$fldAntiFingerNum:=IniRead($wTF,$wFC,$fldAntiFingerNumLbl,$off);
+	$fldAntiUserInfoNum:=IniRead($wTF,$wFC,$fldAntiUserInfoNumLbl,$off);
+	$fldAntiClientInfoNum:=IniRead($wTF,$wFC,$fldAntiClientInfoNumLbl,$off);
+	$fldAntiNoticeNum:=IniRead($wTF,$wFC,$fldAntiNoticeNumLbl,$off);
+		{floodOptWin}
+	fOWnL:=StrToInt(IniRead($wTF,$wFC,'fOWnL','84'));
+	fOWnT:=StrToInt(IniRead($wTF,$wFC,'fOWnT','76'));
+	fOWnW:=317;
+	fOWnH:=366;
+	fOWn:=CreateWindow('Flood Options',fOWnL,fOWnT,fOWnW,fOWnH);
+	SetWindowAttr(fOWn,7,0);
+	SetEvent(fOWn,1,'/runscript [whizzfloodcenter] closefloodwin');
+	fOPn:=CreateGadget(fOWn,10,1,1,fOWnW-8,fOWnH-24);
+		{MainBtn}
+	mainBtnL:=dBtnHS;
+	mainBtnT:=dBtnVS;
+	mainBtnW:=150;
+	mainBtn:=CreateGadget(fOPn,4,mainBtnL,mainBtnT,mainBtnW,dBtnH);
+	SetWindowText(mainBtn,$floodOnOff+' Flood Protection');
+	SetEvent(mainBtn,1,'/runscript [whizzfloodcenter] floodonoff');
+		{SaveBtn}
+	saveBtnL:=mainBtnL+mainBtnW+dBtnHS;
+	saveBtnT:=dBtnVS;
+	saveBtnW:=150;
+	saveBtn:=CreateGadget(fOPn,4,saveBtnL,saveBtnT,saveBtnW,dBtnH);
+	SetWindowText(saveBtn,'Save Flood Options');
+	SetEvent(saveBtn,1,'/runscript [whizzfloodcenter] floodsave');
+		{Offense Trigger Levels}
+	oTrgrLvlPnL:=dBtnHS;
+	oTrgrLvlPnT:=mainBtnT+dBtnH+dBtnVS;
+	oTrgrLvlPnW:=150;
+	oTrgrLvlPnH:=137;
+	oTrgrLvlPn:=CreateGadget(fOPn,10,oTrgrLvlPnL,oTrgrLvlPnT,oTrgrLvlPnW,oTrgrLvlPnH);
+			{OffenseTriggerLabel}
+	oTrgrWrnLblL:=dBtnHS;
+	oTrgrWrnLblT:=dBtnVS;
+	oTrgrWrnLblW:=300;
+	oTrgrWrnLbl:=CreateGadget(oTrgrLvlPn,1,oTrgrWrnLblL,oTrgrWrnLblT,oTrgrWrnLblW,dEdtH);
+	SetWindowText(oTrgrWrnLbl,'Offense Trigger Levels (2-11)');
+			{Warn}
+	oTrgrWrnEdtL:=dBtnHS;
+	oTrgrWrnEdtT:=oTrgrWrnLblT+dEdtH+dBtnVS;
+	oTrgrWrnEdtW:=20;
+	oTrgrWrnEdt:=CreateGadget(oTrgrLvlPn,2,oTrgrWrnEdtL,oTrgrWrnEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oTrgrWrnEdt,$floodWrnLvl);
+	oTrgrWrnEdtLbl:=CreateGadget(oTrgrLvlPn,1,oTrgrWrnEdtL+oTrgrWrnEdtW+dBtnHS,oTrgrWrnEdtT,80,dEdtH);
+	SetWindowText(oTrgrWrnEdtLbl,'Warn on Offense #');
+			{KickBan}
+	oTrgrKckBnEdtL:=dBtnHS;
+	oTrgrKckBnEdtT:=oTrgrWrnEdtT+dEdtH+dBtnVS;
+	oTrgrKckBnEdt:=CreateGadget(oTrgrLvlPn,2,oTrgrKckBnEdtL,oTrgrKckBnEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oTrgrKckBnEdt,$floodKckBnLvl);
+	oTrgrKckBnEdtLbl:=CreateGadget(oTrgrLvlPn,1,oTrgrKckBnEdtL+oTrgrWrnEdtW+dBtnHS,oTrgrKckBnEdtT,80,dBtnH);
+	SetWindowText(oTrgrKckBnEdtLbl,'Kick/Ban on Offense #');
+			{Ignore}
+	oTrgrIgnrEdtL:=dBtnHS;
+	oTrgrIgnrEdtT:=oTrgrKckBnEdtT+dEdtH+dBtnVS;
+	oTrgrIgnrEdt:=CreateGadget(oTrgrLvlPn,2,oTrgrIgnrEdtL,oTrgrIgnrEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oTrgrIgnrEdt,$floodIgnrLvl);
+	oTrgrIgnrEdtLbl:=CreateGadget(oTrgrLvlPn,1,oTrgrIgnrEdtL+oTrgrWrnEdtW+dBtnHS,oTrgrIgnrEdtT,80,dBtnH);
+	SetWindowText(oTrgrIgnrEdtLbl,'Ignore on Offense #');
+			{ctcpOff}
+	oTrgrctcpOffEdtL:=dBtnHS;
+	oTrgrctcpOffEdtT:=oTrgrIgnrEdtT+dEdtH+dBtnVS;
+	oTrgrctcpOffEdt:=CreateGadget(oTrgrLvlPn,2,oTrgrctcpOffEdtL,oTrgrctcpOffEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oTrgrctcpOffEdt,$floodctcpOff);
+	oTrgrctcpOffEdtLbl:=CreateGadget(oTrgrLvlPn,1,oTrgrctcpOffEdtL+oTrgrWrnEdtW+dBtnHS,oTrgrctcpOffEdtT,80,dBtnH);
+	SetWindowText(oTrgrctcpOffEdtLbl,'CTCP off on Offense #');
+			{NickHopper}
+	oNckHpprEdtL:=dBtnHS;
+	oNckHpprEdtT:=oTrgrctcpOffEdtT+dEdtH+dBtnVS;
+	oNckHpprEdt:=CreateGadget(oTrgrLvlPn,2,oNckHpprEdtL,oNckHpprEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oNckHpprEdt,$fldNckHpprLvl);
+	oNckHpprEdtLbl:=CreateGadget(oTrgrLvlPn,1,oNckHpprEdtL+oTrgrWrnEdtW+dBtnHS,oNckHpprEdtT,80,dBtnH);
+	SetWindowText(oNckHpprEdtLbl,'NickHopper on Offense #');
+			{AntiWarfare}
+	oAntiWarfareEdtL:=dBtnHS;
+	oAntiWarfareEdtT:=oNckHpprEdtT+dEdtH+dBtnVS;
+	oAntiWarfareEdt:=CreateGadget(oTrgrLvlPn,5,oAntiWarfareEdtL,oAntiWarfareEdtT,oTrgrWrnEdtW,dEdtH);
+	SetWindowText(oAntiWarfareEdt,$fldAntiWarfareLvl);
+	oAntiWarfareEdtLbl:=CreateGadget(oTrgrLvlPn,1,oAntiWarfareEdtL+oTrgrWrnEdtW+dBtnHS,oAntiWarfareEdtT,80,dBtnH);
+	if $fldAntiWarfarelvl=$on then begin
+		SetWindowAttr(oAntiWarfareEdt,8,1);
+	end else begin
+		SetWindowAttr(oAntiWarfareEdt,8,0);
+	end;
+	SetWindowText(oAntiWarfareEdtLbl,'AntiWarfare');
+		{Seconds Between Offense Triggers}
+	oTrgrScndsPnL:=oTrgrLvlPnL+oTrgrLvlPnW+dBtnHS;
+	oTrgrScndsPnT:=mainBtnT+dBtnH+dBtnVS;
+	oTrgrScndsPnW:=150;
+	oTrgrScndsPnH:=116;
+	oTrgrScndsPn:=CreateGadget(fOPn,10,oTrgrScndsPnL,oTrgrScndsPnT,oTrgrScndsPnW,oTrgrScndsPnH);
+			{OffenseTriggerSeconds}
+	oTrgrScndsLblL:=dBtnHS;
+	oTrgrScndsLblT:=dBtnVS;
+	oTrgrScndsLblW:=300;
+	oTrgrScndsLbl:=CreateGadget(oTrgrScndsPn,1,oTrgrScndsLblL,oTrgrScndsLblT,oTrgrScndsLblW,dEdtH);
+	SetWindowText(oTrgrScndsLbl,'Seconds between Offenses');
+			{1to2}
+	oTrgr1to2EdtL:=dBtnHS;
+	oTrgr1to2EdtT:=oTrgrWrnLblT+dEdtH+dBtnVS;
+	oTrgr1to2EdtW:=20;
+	oTrgr1to2Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr1to2EdtL,oTrgr1to2EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr1to2Edt,$floodTmdLvl1);
+	oTrgr1to2EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr1to2EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr1to2EdtT,80,dBtnH);
+	SetWindowText(oTrgr1to2EdtLbl,'1 to 2');
+			{2to3}
+	oTrgr2to3EdtL:=dBtnHS;
+	oTrgr2to3EdtT:=oTrgr1to2EdtT+dEdtH+dBtnVS;
+	oTrgr2to3Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr2to3EdtL,oTrgr2to3EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr2to3Edt,$floodTmdLvl2);
+	oTrgr2to3EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr2to3EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr2to3EdtT,80,dBtnH);
+	SetWindowText(oTrgr2to3EdtLbl,'2 to 3');
+			{3to4}
+	oTrgr3to4EdtL:=dBtnHS;
+	oTrgr3to4EdtT:=oTrgr2to3EdtT+dEdtH+dBtnVS;
+	oTrgr3to4Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr3to4EdtL,oTrgr3to4EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr3to4Edt,$floodTmdLvl3);
+	oTrgr3to4EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr3to4EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr3to4EdtT,80,dBtnH);
+	SetWindowText(oTrgr3to4EdtLbl,'3 to 4');
+			{4to5}
+	oTrgr4to5EdtL:=dBtnHS;
+	oTrgr4to5EdtT:=oTrgr3to4EdtT+dEdtH+dBtnVS;
+	oTrgr4to5Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr4to5EdtL,oTrgr4to5EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr4to5Edt,$floodTmdLvl4);
+	oTrgr4to5EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr4to5EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr4to5EdtT,80,dBtnH);
+	SetWindowText(oTrgr4to5EdtLbl,'4 to 5');
+			{5to6}
+	oTrgr5to6EdtL:=dBtnHS;
+	oTrgr5to6EdtT:=oTrgr4to5EdtT+dEdtH+dBtnVS;
+	oTrgr5to6Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr5to6EdtL,oTrgr5to6EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr5to6Edt,$floodTmdLvl5);
+	oTrgr5to6EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr5to6EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr5to6EdtT,80,dBtnH);
+	SetWindowText(oTrgr5to6EdtLbl,'5 to 6');
+			{6to7}
+	oTrgr6to7EdtL:=oTrgr1to2EdtL+oTrgr1to2EdtW+50+dBtnHS;
+	oTrgr6to7EdtT:=oTrgrWrnLblT+dEdtH+dBtnVS;
+	oTrgr6to7Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr6to7EdtL,oTrgr6to7EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr6to7Edt,$floodTmdLvl6);
+	oTrgr6to7EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr6to7EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr6to7EdtT,80,dBtnH);
+	SetWindowText(oTrgr6to7EdtLbl,'6 to 7');
+			{7to8}
+	oTrgr7to8EdtL:=oTrgr6to7EdtL;
+	oTrgr7to8EdtT:=oTrgr6to7EdtT+dEdtH+dBtnVS;
+	oTrgr7to8Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr7to8EdtL,oTrgr7to8EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr7to8Edt,$floodTmdLvl7);
+	oTrgr7to8EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr7to8EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr7to8EdtT,80,dBtnH);
+	SetWindowText(oTrgr7to8EdtLbl,'7 to 8');
+			{8to9}
+	oTrgr8to9EdtL:=oTrgr6to7EdtL;
+	oTrgr8to9EdtT:=oTrgr7to8EdtT+dEdtH+dBtnVS;
+	oTrgr8to9Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr8to9EdtL,oTrgr8to9EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr8to9Edt,$floodTmdLvl8);
+	oTrgr8to9EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr8to9EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr8to9EdtT,80,dBtnH);
+	SetWindowText(oTrgr8to9EdtLbl,'8 to 9');
+			{9to10}
+	oTrgr9to10EdtL:=oTrgr6to7EdtL;
+	oTrgr9to10EdtT:=oTrgr8to9EdtT+dEdtH+dBtnVS;
+	oTrgr9to10Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr9to10EdtL,oTrgr9to10EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr9to10Edt,$floodTmdLvl9);
+	oTrgr9to10EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr9to10EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr9to10EdtT,80,dBtnH);
+	SetWindowText(oTrgr9to10EdtLbl,'9 to 10');
+			{10to11}
+	oTrgr10to11EdtL:=oTrgr6to7EdtL;
+	oTrgr10to11EdtT:=oTrgr9to10EdtT+dEdtH+dBtnVS;
+	oTrgr10to11Edt:=CreateGadget(oTrgrScndsPn,2,oTrgr10to11EdtL,oTrgr10to11EdtT,oTrgr1to2EdtW,dEdtH);
+	SetWindowText(oTrgr10to11Edt,$floodTmdLvl10);
+	oTrgr10to11EdtLbl:=CreateGadget(oTrgrScndsPn,1,oTrgr10to11EdtL+oTrgr1to2EdtW+dBtnHS,oTrgr10to11EdtT,80,dBtnH);
+	SetWindowText(oTrgr10to11EdtLbl,'10 to 11');
+		{Offense Trigger Notices}
+	oTrgrNtcsPnL:=oTrgrScndsPnL;
+	oTrgrNtcsPnT:=oTrgrScndsPnT+oTrgrScndsPnH+dBtnVS;
+	oTrgrNtcsPnW:=150;
+	oTrgrNtcsPnH:=94;
+	oTrgrNtcsPn:=CreateGadget(fOPn,10,oTrgrNtcsPnL,oTrgrNtcsPnT,oTrgrNtcsPnW,oTrgrNtcsPnH);
+			{Personal Notices}
+	oTrgrNtcsLblL:=dBtnHS;
+	oTrgrNtcsLblT:=dBtnVS;
+	oTrgrNtcsLblW:=300;
+	oTrgrNtcsLbl:=CreateGadget(oTrgrNtcsPn,1,oTrgrNtcsLblL,oTrgrNtcsLblT,oTrgrNtcsLblW,dEdtH);
+	SetWindowText(oTrgrNtcsLbl,'Personal Notices');
+			{2nd offense}
+	oTrgr2ndNtcEdtL:=dBtnHS;
+	oTrgr2ndNtcEdtT:=oTrgrNtcsLblT+dEdtH+dBtnVS;
+	oTrgr2ndNtcEdtW:=14;
+	oTrgr2ndNtcEdt:=CreateGadget(oTrgrNtcsPn,5,oTrgr2ndNtcEdtL,oTrgr2ndNtcEdtT,oTrgr2ndNtcEdtW,dEdtH);
+	oTrgr2ndNtcEdtLbl:=CreateGadget(oTrgrNtcsPn,1,oTrgr2ndNtcEdtL+oTrgr2ndNtcEdtW+dBtnHS,oTrgr2ndNtcEdtT,80,dBtnH);
+	if $floodNtcLvl1=$on then begin
+		SetWindowAttr(oTrgr2ndNtcEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgr2ndNtcEdt,8,0);
+	end;
+	SetWindowText(oTrgr2ndNtcEdtLbl,'On Second Offense');
+			{3rd offense}
+	oTrgr3rdNtcEdtL:=dBtnHS;
+	oTrgr3rdNtcEdtT:=oTrgr2ndNtcEdtT+dEdtH+dBtnVS;
+	oTrgr3rdNtcEdtW:=14;
+	oTrgr3rdNtcEdt:=CreateGadget(oTrgrNtcsPn,5,oTrgr3rdNtcEdtL,oTrgr3rdNtcEdtT,oTrgr2ndNtcEdtW,dEdtH);
+	oTrgr3rdNtcEdtLbl:=CreateGadget(oTrgrNtcsPn,1,oTrgr3rdNtcEdtL+oTrgr2ndNtcEdtW+dBtnHS,oTrgr3rdNtcEdtT,80,dEdtH);
+	if $floodNtcLvl2=$on then begin
+		SetWindowAttr(oTrgr3rdNtcEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgr3rdNtcEdt,8,0);
+	end;
+	SetWindowText(oTrgr3rdNtcEdtLbl,'On Third Offense');
+			{4th offense}
+	oTrgr4thNtcEdtL:=dBtnHS;
+	oTrgr4thNtcEdtT:=oTrgr3rdNtcEdtT+dEdtH+dBtnVS;
+	oTrgr4thNtcEdtW:=14;
+	oTrgr4thNtcEdt:=CreateGadget(oTrgrNtcsPn,5,oTrgr4thNtcEdtL,oTrgr4thNtcEdtT,oTrgr2ndNtcEdtW,dEdtH);
+	oTrgr4thNtcEdtLbl:=CreateGadget(oTrgrNtcsPn,1,oTrgr4thNtcEdtL+oTrgr2ndNtcEdtW+dBtnHS,oTrgr4thNtcEdtT,80,dEdtH);
+	if $floodNtcLvl3=$on then begin
+		SetWindowAttr(oTrgr4thNtcEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgr4thNtcEdt,8,0);
+	end;
+	SetWindowText(oTrgr4thNtcEdtLbl,'On Fourth Offense');
+			{5th offense}
+	oTrgr5thNtcEdtL:=dBtnHS;
+	oTrgr5thNtcEdtT:=oTrgr4thNtcEdtT+dEdtH+dBtnVS;
+	oTrgr5thNtcEdtW:=14;
+	oTrgr5thNtcEdt:=CreateGadget(oTrgrNtcsPn,5,oTrgr5thNtcEdtL,oTrgr5thNtcEdtT,oTrgr2ndNtcEdtW,dEdtH);
+	oTrgr5thNtcEdtLbl:=CreateGadget(oTrgrNtcsPn,1,oTrgr5thNtcEdtL+oTrgr2ndNtcEdtW+dBtnHS,oTrgr5thNtcEdtT,80,dEdtH);
+	if $floodNtcLvl4=$on then begin
+		SetWindowAttr(oTrgr5thNtcEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgr5thNtcEdt,8,0);
+	end;
+	SetWindowText(oTrgr5thNtcEdtLbl,'On Action');
+		{Offense Trigger Misc}
+	oTrgrMscPnL:=oTrgrScndsPnL;
+	oTrgrMscPnT:=oTrgrNtcsPnT+oTrgrNtcsPnH+dBtnVS;
+	oTrgrMscPnW:=150;
+	oTrgrMscPnH:=98;
+	oTrgrMscPn:=CreateGadget(fOPn,10,oTrgrMscPnL,oTrgrMscPnT,oTrgrMscPnW,oTrgrMscPnH);
+			{OffenseTriggerMiscLabel}
+	oTrgrMscLblL:=dBtnHS;
+	oTrgrMscLblT:=dBtnVS;
+	oTrgrMscLblW:=300;
+	oTrgrMscLbl:=CreateGadget(oTrgrMscPn,1,oTrgrMscLblL,oTrgrMscLblT,oTrgrMscLblW,dEdtH);
+	SetWindowText(oTrgrMscLbl,'Miscellaneous');
+			{secondsCTCPOff}
+	oTrgrScsCtcpOffEdtL:=dBtnHS;
+	oTrgrScsCtcpOffEdtT:=oTrgrMscLblT+dEdtH+dBtnVS;
+	oTrgrScsCtcpOffEdtW:=28;
+	oTrgrScsCtcpOffEdt:=CreateGadget(oTrgrMscPn,2,oTrgrScsCtcpOffEdtL,oTrgrScsCtcpOffEdtT,oTrgrScsCtcpOffEdtW,dEdtH);
+	SetWindowText(oTrgrScsCtcpOffEdt,$floodctcpTmdOff);
+	oTrgrScsCtcpOffEdtLbl:=CreateGadget(oTrgrMscPn,1,oTrgrScsCtcpOffEdtL+oTrgrScsCtcpOffEdtW+dBtnHS,oTrgrScsCtcpOffEdtT,oTrgrScsCtcpOffEdtW,dEdtH);
+	SetWindowText(oTrgrScsCtcpOffEdtLbl,'Seconds CTCP Off');
+			{TimedBan}
+	oTrgrTmdBnEdtL:=dBtnHS;
+	oTrgrTmdBnEdtT:=oTrgrScsCtcpOffEdtT+dEdtH+dBtnVS;
+	oTrgrTmdBnEdtW:=28;
+	oTrgrTmdBnEdt:=CreateGadget(oTrgrMscPn,2,oTrgrTmdBnEdtL,oTrgrTmdBnEdtT,oTrgrTmdBnEdtW,dEdtH);
+	SetWindowText(oTrgrTmdBnEdt,$floodTmdBn);
+	oTrgrTmdBnEdtLbl:=CreateGadget(oTrgrMscPn,1,oTrgrTmdBnEdtL+oTrgrTmdBnEdtW+dBtnHS,oTrgrTmdBnEdtT,oTrgrTmdBnEdtW,dEdtH);
+	SetWindowText(oTrgrTmdBnEdtLbl,'Timed Ban, in seconds');
+			{ForeverBan}
+	oTrgrFrvrBnEdtL:=17;
+	oTrgrFrvrBnEdtT:=oTrgrTmdBnEdtT+dEdtH+dBtnVS+dBtnVS+dBtnVS;
+	oTrgrFrvrBnEdtW:=14;
+	oTrgrFrvrBnEdt:=CreateGadget(oTrgrMscPn,5,oTrgrFrvrBnEdtL,oTrgrFrvrBnEdtT,oTrgrFrvrBnEdtW,dEdtH);
+	oTrgrFrvrBnEdtLbl:=CreateGadget(oTrgrMscPn,1,oTrgrFrvrBnEdtL+oTrgrFrvrBnEdtW+dBtnHS,oTrgrFrvrBnEdtT,80,dEdtH);
+	if $floodFrvrBn=$on then begin
+		SetWindowAttr(oTrgrFrvrBnEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgrFrvrBnEdt,8,0);
+	end;
+	SetWindowText(oTrgrFrvrBnEdtLbl,'Ban Forever!');
+			{NoticeOffender}
+	oTrgrNtcOffndrEdtL:=17;
+	oTrgrNtcOffndrEdtT:=oTrgrFrvrBnEdtT+dEdtH+dBtnVS;
+	oTrgrNtcOffndrEdtW:=14;
+	oTrgrNtcOffndrEdt:=CreateGadget(oTrgrMscPn,5,oTrgrNtcOffndrEdtL,oTrgrNtcOffndrEdtT,oTrgrNtcOffndrEdtW,dEdtH);
+	oTrgrNtcOffndrEdtLbl:=CreateGadget(oTrgrMscPn,1,oTrgrNtcOffndrEdtL+oTrgrNtcOffndrEdtW+dBtnHS,oTrgrNtcOffndrEdtT,80,dEdtH);
+	if $floodNtcOffndr=$on then begin
+		SetWindowAttr(oTrgrNtcOffndrEdt,8,1);
+	end else begin
+		SetWindowAttr(oTrgrNtcOffndrEdt,8,0);
+	end;
+	SetWindowText(oTrgrNtcOffndrEdtLbl,'Notice Offender');
+		{AntiWarfare}
+	oAntiWrPnL:=dBtnHS;
+	oAntiWrPnT:=oTrgrLvlPnT+oTrgrLvlPnH+dBtnVS;
+	oAntiWrPnW:=150;
+	oAntiWrPnH:=157;
+	oAntiWrPn:=CreateGadget(fOPn,10,oAntiWrPnL,oAntiWrPnT,oAntiWrPnW,oAntiWrPnH);
+	oAntiWrLblL:=dBtnHS;
+	oAntiWrLblT:=dBtnVS;
+	oAntiWrLblW:=300;
+	oAntiWrLbl:=CreateGadget(oAntiWrPn,1,oAntiWrLblL,oAntiWrLblT,oAntiWrLblW,dEdtH);
+	SetWindowText(oAntiWrLbl,'AntiWarfare Options');
+			{pings}
+				{CheckBox}
+	oAntiPingChkBxL:=dBtnHS;
+	oAntiPingChkBxT:=oAntiWrLblT+dEdtH+dBtnVS;
+	oAntiPingChkBxW:=14;
+	oAntiPingChkBx:=CreateGadget(oAntiWrPn,5,oAntiPingChkBxL,oAntiPingChkBxT,oAntiPingChkBxW,dEdtH);
+	if $fldAntiPing=$on then begin
+		SetWindowAttr(oAntiPingChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiPingChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiPingNmBxL:=oAntiPingChkBxL+dEdtW+dBtnHS;
+	oAntiPingNmBxT:=oAntiPingChkBxT;
+	oAntiPingNmBxW:=14;
+	oAntiPingNmBx:=CreateGadget(oAntiWrPn,2,oAntiPingNmBxL,oAntiPingNmBxT,oAntiPingNmBxW,dEdtH);
+	SetWindowText(oAntiPingNmBx,$fldAntiPingNum);
+				{Label}
+	oAntiPingChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiPingNmBxL+oAntiPingNmBxW+dBtnHS,oAntiPingChkBxT,80,dBtnH);
+	SetWindowText(oAntiPingChkBxLbl,'# of Pings/nick');
+			{Times}
+				{CheckBox}
+	oAntiTimeChkBxL:=dBtnHS;
+	oAntiTimeChkBxT:=oAntiPingChkBxT+dEdtH+dBtnVS;
+	oAntiTimeChkBxW:=14;
+	oAntiTimeChkBx:=CreateGadget(oAntiWrPn,5,oAntiTimeChkBxL,oAntiTimeChkBxT,oAntiTimeChkBxW,dEdtH);
+	if $fldAntiTime=$on then begin
+		SetWindowAttr(oAntiTimeChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiTimeChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiTimeNmBxL:=oAntiTimeChkBxL+dEdtW+dBtnHS;
+	oAntiTimeNmBxT:=oAntiTimeChkBxT;
+	oAntiTimeNmBxW:=14;
+	oAntiTimeNmBx:=CreateGadget(oAntiWrPn,2,oAntiTimeNmBxL,oAntiTimeNmBxT,oAntiTimeNmBxW,dEdtH);
+	SetWindowText(oAntiTimeNmBx,$fldAntiTimeNum);
+				{Label}
+	oAntiTimeChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiTimeNmBxL+oAntiTimeNmBxW+dBtnHS,oAntiTimeChkBxT,80,dBtnH);
+	SetWindowText(oAntiTimeChkBxLbl,'# of Times/nick');
+			{Versions}
+				{CheckBox}
+	oAntiVersionChkBxL:=dBtnHS;
+	oAntiVersionChkBxT:=oAntiTimeChkBxT+dEdtH+dBtnVS;
+	oAntiVersionChkBxW:=14;
+	oAntiVersionChkBx:=CreateGadget(oAntiWrPn,5,oAntiVersionChkBxL,oAntiVersionChkBxT,oAntiVersionChkBxW,dEdtH);
+	if $fldAntiVersion=$on then begin
+		SetWindowAttr(oAntiVersionChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiVersionChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiVersionNmBxL:=oAntiVersionChkBxL+dEdtW+dBtnHS;
+	oAntiVersionNmBxT:=oAntiVersionChkBxT;
+	oAntiVersionNmBxW:=14;
+	oAntiVersionNmBx:=CreateGadget(oAntiWrPn,2,oAntiVersionNmBxL,oAntiVersionNmBxT,oAntiVersionNmBxW,dEdtH);
+	SetWindowText(oAntiVersionNmBx,$fldAntiVersionNum);
+				{Label}
+	oAntiVersionChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiVersionNmBxL+oAntiVersionNmBxW+dBtnHS,oAntiVersionChkBxT,80,dBtnH);
+	SetWindowText(oAntiVersionChkBxLbl,'# of Versions/nick');
+			{Fingers}
+				{CheckBox}
+	oAntiFingerChkBxL:=dBtnHS;
+	oAntiFingerChkBxT:=oAntiVersionChkBxT+dEdtH+dBtnVS;
+	oAntiFingerChkBxW:=14;
+	oAntiFingerChkBx:=CreateGadget(oAntiWrPn,5,oAntiFingerChkBxL,oAntiFingerChkBxT,oAntiFingerChkBxW,dEdtH);
+	if $fldAntiFinger=$on then begin
+		SetWindowAttr(oAntiFingerChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiFingerChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiFingerNmBxL:=oAntiFingerChkBxL+dEdtW+dBtnHS;
+	oAntiFingerNmBxT:=oAntiFingerChkBxT;
+	oAntiFingerNmBxW:=14;
+	oAntiFingerNmBx:=CreateGadget(oAntiWrPn,2,oAntiFingerNmBxL,oAntiFingerNmBxT,oAntiFingerNmBxW,dEdtH);
+	SetWindowText(oAntiFingerNmBx,$fldAntiFingerNum);
+				{Label}
+	oAntiFingerChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiFingerNmBxL+oAntiFingerNmBxW+dBtnHS,oAntiFingerChkBxT,80,dBtnH);
+	SetWindowText(oAntiFingerChkBxLbl,'# of Fingers/nick');
+			{UserInfo}
+				{CheckBox}
+	oAntiUserInfoChkBxL:=dBtnHS;
+	oAntiUserInfoChkBxT:=oAntiFingerChkBxT+dEdtH+dBtnVS;
+	oAntiUserInfoChkBxW:=14;
+	oAntiUserInfoChkBx:=CreateGadget(oAntiWrPn,5,oAntiUserInfoChkBxL,oAntiUserInfoChkBxT,oAntiUserInfoChkBxW,dEdtH);
+	if $fldAntiUserInfo=$on then begin
+		SetWindowAttr(oAntiUserInfoChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiUserInfoChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiUserInfoNmBxL:=oAntiUserInfoChkBxL+dEdtW+dBtnHS;
+	oAntiUserInfoNmBxT:=oAntiUserInfoChkBxT;
+	oAntiUserInfoNmBxW:=14;
+	oAntiUserInfoNmBx:=CreateGadget(oAntiWrPn,2,oAntiUserInfoNmBxL,oAntiUserInfoNmBxT,oAntiUserInfoNmBxW,dEdtH);
+	SetWindowText(oAntiUserInfoNmBx,$fldAntiUserInfoNum);
+				{Label}
+	oAntiUserInfoChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiUserInfoNmBxL+oAntiUserInfoNmBxW+dBtnHS,oAntiUserInfoChkBxT,80,dBtnH);
+	SetWindowText(oAntiUserInfoChkBxLbl,'# of UserInfos/nick');
+			{ClientInfo}
+				{CheckBox}
+	oAntiClientInfoChkBxL:=dBtnHS;
+	oAntiClientInfoChkBxT:=oAntiUserInfoChkBxT+dEdtH+dBtnVS;
+	oAntiClientInfoChkBxW:=14;
+	oAntiClientInfoChkBx:=CreateGadget(oAntiWrPn,5,oAntiClientInfoChkBxL,oAntiClientInfoChkBxT,oAntiClientInfoChkBxW,dEdtH);
+	if $fldAntiClientInfo=$on then begin
+		SetWindowAttr(oAntiClientInfoChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiClientInfoChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiClientInfoNmBxL:=oAntiClientInfoChkBxL+dEdtW+dBtnHS;
+	oAntiClientInfoNmBxT:=oAntiClientInfoChkBxT;
+	oAntiClientInfoNmBxW:=14;
+	oAntiClientInfoNmBx:=CreateGadget(oAntiWrPn,2,oAntiClientInfoNmBxL,oAntiClientInfoNmBxT,oAntiClientInfoNmBxW,dEdtH);
+	SetWindowText(oAntiClientInfoNmBx,$fldAntiClientInfoNum);
+				{Label}
+	oAntiClientInfoChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiClientInfoNmBxL+oAntiClientInfoNmBxW+dBtnHS,oAntiClientInfoChkBxT,80,dBtnH);
+	SetWindowText(oAntiClientInfoChkBxLbl,'# of ClientInfos/nick');
+			{Notices}
+				{CheckBox}
+	oAntiNoticeChkBxL:=dBtnHS;
+	oAntiNoticeChkBxT:=oAntiClientInfoChkBxT+dEdtH+dBtnVS;
+	oAntiNoticeChkBxW:=14;
+	oAntiNoticeChkBx:=CreateGadget(oAntiWrPn,5,oAntiNoticeChkBxL,oAntiNoticeChkBxT,oAntiNoticeChkBxW,dEdtH);
+	if $fldAntiNotice=$on then begin
+		SetWindowAttr(oAntiNoticeChkBx,8,1);
+	end else begin
+		SetWindowAttr(oAntiNoticeChkBx,8,0);
+	end;
+				{NumBox}
+	oAntiNoticeNmBxL:=oAntiNoticeChkBxL+dEdtW+dBtnHS;
+	oAntiNoticeNmBxT:=oAntiNoticeChkBxT;
+	oAntiNoticeNmBxW:=14;
+	oAntiNoticeNmBx:=CreateGadget(oAntiWrPn,2,oAntiNoticeNmBxL,oAntiNoticeNmBxT,oAntiNoticeNmBxW,dEdtH);
+	SetWindowText(oAntiNoticeNmBx,$fldAntiNoticeNum);
+				{Label}
+	oAntiNoticeChkBxLbl:=CreateGadget(oAntiWrPn,1,oAntiNoticeNmBxL+oAntiNoticeNmBxW+dBtnHS,oAntiNoticeChkBxT,80,dBtnH);
+	SetWindowText(oAntiNoticeChkBxLbl,'# of Notices/nick');
+	if $floodOnOff=$off then begin
+		SetWindowAttr(oTrgrWrnEdt,6,0);
+		SetWindowAttr(oTrgrKckBnEdt,6,0);
+		SetWindowAttr(oTrgrIgnrEdt,6,0);
+		SetWindowAttr(oTrgrctcpOffEdt,6,0);
+		SetWindowAttr(oNckHpprEdt,6,0);
+		SetWindowAttr(oAntiWarfareEdt,6,0);
+		SetWindowAttr(oTrgr1to2Edt,6,0);
+		SetWindowAttr(oTrgr2to3Edt,6,0);
+		SetWindowAttr(oTrgr3to4Edt,6,0);
+		SetWindowAttr(oTrgr4to5Edt,6,0);
+		SetWindowAttr(oTrgr5to6Edt,6,0);
+		SetWindowAttr(oTrgr6to7Edt,6,0);
+		SetWindowAttr(oTrgr7to8Edt,6,0);
+		SetWindowAttr(oTrgr8to9Edt,6,0);
+		SetWindowAttr(oTrgr9to10Edt,6,0);
+		SetWindowAttr(oTrgr10to11Edt,6,0);
+		SetWindowAttr(oTrgr2ndNtcEdt,6,0);
+		SetWindowAttr(oTrgr3rdNtcEdt,6,0);
+		SetWindowAttr(oTrgr4thNtcEdt,6,0);
+		SetWindowAttr(oTrgr5thNtcEdt,6,0);
+		SetWindowAttr(oTrgrScsCtcpOffEdt,6,0);
+		SetWindowAttr(oTrgrTmdBnEdt,6,0);
+		SetWindowAttr(oTrgrFrvrBnEdt,6,0);
+		SetWindowAttr(oTrgrNtcOffndrEdt,6,0);
+		SetWindowAttr(oAntiPingChkBx,6,0);
+		SetWindowAttr(oAntiTimeChkBx,6,0);
+		SetWindowAttr(oAntiVersionChkBx,6,0);
+		SetWindowAttr(oAntiUserInfoChkBx,6,0);
+		SetWindowAttr(oAntiClientInfoChkBx,6,0);
+		SetWindowAttr(oAntiFingerChkBx,6,0);
+		SetWindowAttr(oAntiNoticeChkBx,6,0);
+		SetWindowAttr(oAntiPingNmBx,6,0);
+		SetWindowAttr(oAntiTimeNmBx,6,0);
+		SetWindowAttr(oAntiVersionNmBx,6,0);
+		SetWindowAttr(oAntiUserInfoNmBx,6,0);
+		SetWindowAttr(oAntiClientInfoNmBx,6,0);
+		SetWindowAttr(oAntiFingerNmBx,6,0);
+		SetWindowAttr(oAntiNoticeNmBx,6,0);
+	end;
+	SetWindowAttr(fOWn,7,1);
+end else if $cmd='closefloodwin' then begin
+end else if $cmd='floodonoff' then begin
+	if $floodOnOff=$off then begin
+		$floodOnOff:=$on;
+			{enable all}
+		SetWindowAttr(oTrgrWrnEdt,6,1);
+		SetWindowAttr(oTrgrKckBnEdt,6,1);
+		SetWindowAttr(oTrgrIgnrEdt,6,1);
+		SetWindowAttr(oNckHpprEdt,6,1);
+		SetWindowAttr(oTrgrctcpOffEdt,6,1);
+		SetWindowAttr(oAntiWarfareEdt,6,1);
+		SetWindowAttr(oTrgr1to2Edt,6,1);
+		SetWindowAttr(oTrgr2to3Edt,6,1);
+		SetWindowAttr(oTrgr3to4Edt,6,1);
+		SetWindowAttr(oTrgr4to5Edt,6,1);
+		SetWindowAttr(oTrgr5to6Edt,6,1);
+		SetWindowAttr(oTrgr6to7Edt,6,1);
+		SetWindowAttr(oTrgr7to8Edt,6,1);
+		SetWindowAttr(oTrgr8to9Edt,6,1);
+		SetWindowAttr(oTrgr9to10Edt,6,1);
+		SetWindowAttr(oTrgr10to11Edt,6,1);
+		SetWindowAttr(oTrgr2ndNtcEdt,6,1);
+		SetWindowAttr(oTrgr3rdNtcEdt,6,1);
+		SetWindowAttr(oTrgr4thNtcEdt,6,1);
+		SetWindowAttr(oTrgr5thNtcEdt,6,1);
+		SetWindowAttr(oTrgrScsCtcpOffEdt,6,1);
+		SetWindowAttr(oTrgrTmdBnEdt,6,1);
+		SetWindowAttr(oTrgrFrvrBnEdt,6,1);
+		SetWindowAttr(oTrgrNtcOffndrEdt,6,1);
+		SetWindowAttr(oAntiPingChkBx,6,1);
+		SetWindowAttr(oAntiTimeChkBx,6,1);
+		SetWindowAttr(oAntiVersionChkBx,6,1);
+		SetWindowAttr(oAntiUserInfoChkBx,6,1);
+		SetWindowAttr(oAntiClientInfoChkBx,6,1);
+		SetWindowAttr(oAntiFingerChkBx,6,1);
+		SetWindowAttr(oAntiNoticeChkBx,6,1);
+		SetWindowAttr(oAntiPingNmBx,6,1);
+		SetWindowAttr(oAntiTimeNmBx,6,1);
+		SetWindowAttr(oAntiVersionNmBx,6,1);
+		SetWindowAttr(oAntiUserInfoNmBx,6,1);
+		SetWindowAttr(oAntiClientInfoNmBx,6,1);
+		SetWindowAttr(oAntiFingerNmBx,6,1);
+		SetWindowAttr(oAntiNoticeNmBx,6,1);
+	end else begin
+		$floodOnOff:=$off;
+			{disable all}
+		SetWindowAttr(oTrgrWrnEdt,6,0);
+		SetWindowAttr(oTrgrKckBnEdt,6,0);
+		SetWindowAttr(oTrgrIgnrEdt,6,0);
+		SetWindowAttr(oNckHpprEdt,6,0);
+		SetWindowAttr(oTrgrctcpOffEdt,6,0);
+		SetWindowAttr(oAntiWarfareEdt,6,0);
+		SetWindowAttr(oTrgr1to2Edt,6,0);
+		SetWindowAttr(oTrgr2to3Edt,6,0);
+		SetWindowAttr(oTrgr3to4Edt,6,0);
+		SetWindowAttr(oTrgr4to5Edt,6,0);
+		SetWindowAttr(oTrgr5to6Edt,6,0);
+		SetWindowAttr(oTrgr6to7Edt,6,0);
+		SetWindowAttr(oTrgr7to8Edt,6,0);
+		SetWindowAttr(oTrgr8to9Edt,6,0);
+		SetWindowAttr(oTrgr9to10Edt,6,0);
+		SetWindowAttr(oTrgr10to11Edt,6,0);
+		SetWindowAttr(oTrgr2ndNtcEdt,6,0);
+		SetWindowAttr(oTrgr3rdNtcEdt,6,0);
+		SetWindowAttr(oTrgr4thNtcEdt,6,0);
+		SetWindowAttr(oTrgr5thNtcEdt,6,0);
+		SetWindowAttr(oTrgrScsCtcpOffEdt,6,0);
+		SetWindowAttr(oTrgrTmdBnEdt,6,0);
+		SetWindowAttr(oTrgrFrvrBnEdt,6,0);
+		SetWindowAttr(oTrgrNtcOffndrEdt,6,0);
+		SetWindowAttr(oAntiPingChkBx,6,0);
+		SetWindowAttr(oAntiTimeChkBx,6,0);
+		SetWindowAttr(oAntiVersionChkBx,6,0);
+		SetWindowAttr(oAntiUserInfoChkBx,6,0);
+		SetWindowAttr(oAntiClientInfoChkBx,6,0);
+		SetWindowAttr(oAntiFingerChkBx,6,0);
+		SetWindowAttr(oAntiNoticeChkBx,6,0);
+		SetWindowAttr(oAntiPingNmBx,6,0);
+		SetWindowAttr(oAntiTimeNmBx,6,0);
+		SetWindowAttr(oAntiVersionNmBx,6,0);
+		SetWindowAttr(oAntiUserInfoNmBx,6,0);
+		SetWindowAttr(oAntiClientInfoNmBx,6,0);
+		SetWindowAttr(oAntiFingerNmBx,6,0);
+		SetWindowAttr(oAntiNoticeNmBx,6,0);
+	end;
+	SetWindowText(mainBtn,$floodOnOff+' Flood Protection');
+	IniWrite($wTF,$wFC,$floodOnOffLbl,$floodOnOff);
+end else if $cmd='floodsave' then begin
+	if StrPos($on,GetWindowText(mainBtn)) then begin
+		$floodOnOff:=$on;
+		IniWrite($wTF,$wFC,$floodOnOffLbl,$floodOnOff);
+	end else begin
+		$floodOnOff:=$off;
+		IniWrite($wTF,$wFC,$floodOnOffLbl,$floodOnOff);
+	end;
+	$floodWrnLvl:=GetWindowText(oTrgrWrnEdt);
+	IniWrite($wTF,$wFC,$floodWrnLvlLbl,$floodWrnLvl);
+	$floodKckBnLvl:=GetWindowText(oTrgrKckBnEdt);
+	IniWrite($wTF,$wFC,$floodKckBnLvlLbl,$floodKckBnLvl);
+	$floodIgnrLvl:=GetWindowText(oTrgrIgnrEdt);
+	IniWrite($wTF,$wFC,$floodIgnrLvlLbl,$floodIgnrLvl);
+	$fldNckHpprLvl:=GetWindowText(oNckHpprEdt);
+	IniWrite($wTF,$wFC,$fldNckHpprLvlLbl,$fldNckHpprLvl);
+	$floodctcpOff:=GetWindowText(oTrgrctcpOffEdt);
+	IniWrite($wTF,$wFC,$floodctcpOffLvlLbl,$floodctcpOff);
+	if GetWindowAttr(oAntiWarfareEdt,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiWarfareLvlLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiWarfareLvlLbl,$off);
+	end;
+	$floodctcpTmdOff:=GetWindowText(oTrgrScsCtcpOffEdt);
+	IniWrite($wTF,$wFC,$floodctcpTmdOffLbl,$floodctcpTmdOff);
+	$floodTmdLvl1:=GetWindowText(oTrgr1to2Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl1Lbl,$floodTmdLvl1);
+	$floodTmdLvl2:=GetWindowText(oTrgr2to3Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl2Lbl,$floodTmdLvl2);
+	$floodTmdLvl3:=GetWindowText(oTrgr3to4Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl3Lbl,$floodTmdLvl3);
+	$floodTmdLvl4:=GetWindowText(oTrgr4to5Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl4Lbl,$floodTmdLvl4);
+	$floodTmdLvl5:=GetWindowText(oTrgr5to6Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl5Lbl,$floodTmdLvl5);
+	$floodTmdLvl6:=GetWindowText(oTrgr6to7Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl6Lbl,$floodTmdLvl6);
+	$floodTmdLvl7:=GetWindowText(oTrgr7to8Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl7Lbl,$floodTmdLvl7);
+	$floodTmdLvl8:=GetWindowText(oTrgr8to9Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl8Lbl,$floodTmdLvl8);
+	$floodTmdLvl9:=GetWindowText(oTrgr9to10Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl9Lbl,$floodTmdLvl9);
+	$floodTmdLvl10:=GetWindowText(oTrgr10to11Edt);
+	IniWrite($wTF,$wFC,$floodTmdLvl10Lbl,$floodTmdLvl10);
+	$floodTmdBn:=GetWindowText(oTrgrTmdBnEdt);
+	IniWrite($wTF,$wFC,$floodTmdBnLbl,$floodTmdBn);
+	if GetWindowAttr(oTrgrFrvrBnEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodFrvrBnLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodFrvrBnLbl,$off);
+	end;
+	{$floodTmdIgnr:=GetWindowText(oTrgrFrvrBnEdt);
+	IniWrite($wTF,$wFC,$floodTmdIgnrLbl,$floodTmdIgnr);
+	IniWrite($wTF,$wFC,$floodFrvrIgnrLbl,$floodFrvrIgnr);}
+	if GetWindowAttr(oTrgr2ndNtcEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodNtcLvl1Lbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodNtcLvl1Lbl,$off);
+	end;
+	if GetWindowAttr(oTrgr3rdNtcEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodNtclvl2Lbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodNtclvl2Lbl,$off);
+	end;
+	if GetWindowAttr(oTrgr4thNtcEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodNtclvl3Lbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodNtclvl3Lbl,$off);
+	end;
+	if GetWindowAttr(oTrgr5thNtcEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodNtclvl4Lbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodNtclvl4Lbl,$off);
+	end;
+	{IniWrite($wTF,$wFC,$floodNtcActnLbl,$floodNtcActn);}
+	{IniWrite($wTF,$wFC,$floodNtcActnLbl,$floodNtcOffndr);}
+	if GetWindowAttr(oTrgrNtcOffndrEdt,8) then begin
+		IniWrite($wTF,$wFC,$floodNtcOffndrLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$floodNtcOffndrLbl,$off);
+	end;
+	if GetWindowAttr(oAntiPingChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiPingLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiPingLbl,$off);
+	end;
+	if GetWindowAttr(oAntiTimeChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiTimeLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiTimeLbl,$off);
+	end;
+	if GetWindowAttr(oAntiVersionChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiVersionLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiVersionLbl,$off);
+	end;
+	if GetWindowAttr(oAntiFingerChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiFingerLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiFingerLbl,$off);
+	end;
+	if GetWindowAttr(oAntiUserInfoChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiUserInfoLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiUserInfoLbl,$off);
+	end;
+	if GetWindowAttr(oAntiClientInfoChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiClientInfoLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiClientInfoLbl,$off);
+	end;
+	if GetWindowAttr(oAntiNoticeChkBx,8) then begin
+		IniWrite($wTF,$wFC,$fldAntiNoticeLbl,$on);
+	end else begin
+		IniWrite($wTF,$wFC,$fldAntiNoticeLbl,$off);
+	end;
+	$fldAntiPingNum:=GetWindowText(oAntiPingNmBx);
+	IniWrite($wTF,$wFC,$fldAntiPingNumLbl,$fldAntiPingNum);
+	$fldAntiTimeNum:=GetWindowText(oAntiTimeNmBx);
+	IniWrite($wTF,$wFC,$fldAntiTimeNumLbl,$fldAntiTimeNum);
+	$fldAntiFingerNum:=GetWindowText(oAntiFingerNmBx);
+	IniWrite($wTF,$wFC,$fldAntiFingerNumLbl,$fldAntiFingerNum);
+	$fldAntiVersionNum:=GetWindowText(oAntiVersionNmBx);
+	IniWrite($wTF,$wFC,$fldAntiVersionNumLbl,$fldAntiVersionNum);
+	$fldAntiUserInfoNum:=GetWindowText(oAntiUserInfoNmBx);
+	IniWrite($wTF,$wFC,$fldAntiUserInfoNumLbl,$fldAntiUserInfoNum);
+	$fldAntiClientInfoNum:=GetWindowText(oAntiClientInfoNmBx);
+	IniWrite($wTF,$wFC,$fldAntiClientInfoNumLbl,$fldAntiClientInfoNum);
+	$fldAntiNoticeNum:=GetWindowText(oAntiNoticeNmBx);
+	IniWrite($wTF,$wFC,$fldAntiNoticeNumLbl,$fldAntiNoticeNum);
+end;

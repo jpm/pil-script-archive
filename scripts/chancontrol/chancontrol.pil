@@ -1,0 +1,445 @@
+{
+========================= Channel Control and Statistics PIL ==========================
+Version 1.0 written by Nolte on June 25, 1997.  
+This PIL is intended for channel operators only.  You can use it as a non-op, but some of its features
+would be useless to you :-).  This PIL has many functions.  It serves as a channel statistical keeper, 
+a chanop control helper and as a detector for scrolling. 
+©1997 Phreakazoyd Productions
+Here is how it works:
+===================
+Run the script from the channel you want it to run in by typing /runscript [chancontrol] create #chan
+the window will then popup and begin displaying statistics for Joins, Parts, Quits, Ads, Swears,
+Letters, Ops, Deops, Kicks, Bans, Topic and Mode Changes.  It also monitors for scrollers and
+kicks the automatically!  The 6 radio buttons serve as a chanop helper tool.  By clicking allow
+or disallow, the PIL will respod accordingly to the activity in the channel.  Such as, if you allow
+swearing, then the PIL will do nothing but count the swear words. Where if it is disallowed it will
+count them and give the swearer 3 chances to clean up their act!  The same idea is used for the
+Advertiser.  When scrolling is disallowed, andyone who displayes the same text over and over in 
+a series of 4 lines or more within 15 seconds they are kicked and warned.  The Reset Button will,
+of course, reset all statistics and delete all accompaning INI files and start over.  The Minimize
+Button will obviously minimize the window to get it outta your way.  
+===================
+Required Events: (YOU MUST have all these events)
+EVENT LEVEL 656-Channel Stats-Control
+===========================================
+ON TEXT:*:#:/runscript [chancontrol] text $nick *1
+ON ACTION:*:#:/runscript [chancontrol] text $nick *1
+ON NOTICE:*:#:/runscript [chancontrol] text $nick *1
+ON JOIN:#:/runscript [chancontrol] join
+ON PART:#:/runscript [chancontrol] part
+ON QUIT:/runscript [chancontrol] quit
+ON OP:*:#:/runscript [chancontrol] op
+ON DEOP:*:#:/runscript [chancontrol] deop
+ON KICK:*:#:/runscript [chancontrol] kick
+ON BAN:*:#:/runscript [chancontrol] ban
+ON TOPIC:#:/runscript [chancontrol] topic
+ON MODE:#:/runscript [chancontrol] mode
+==========================================
+Optional Popups:
+==========================================
+[Channel Control]:/runscript [chancontrol] create
+==========================================
+That's all ya hafta do! If you happen to find some bugs, send me an email at tnolte@voyager.net, or 
+email me just to say hi or whatever! :-P
+===============--------------------=================
+DO NOT EDIT BELOW THIS LINE!!!!
+==========================================}
+$scrollfile:=$pirchpath + 'scroll.ini';
+$control:=$pirchpath + 'ccontrol.ini';
+if StrUpper($1)='CREATE' then
+begin
+	$chan := $2;
+	command('/enable 656');
+	joins:= 0;
+	parts:= 0;
+	quits:= 0;
+	ads:= 0;
+	swords:=0;
+	letters:=0;
+	ops:=0;
+	deops:=0;
+	kicks:=0;
+	bans:=0;
+	topics:=0;
+	modes:=0;
+	$scroll:=' ';
+	$scrollalert :='Scroll Detected!!!';
+	Design:=CreateWindow('Channel Control 1.0',1,1,220,406);
+	setevent(Design,1,'/runscript [chancontrol] kill');
+	SetWindowAttr(Design,12,2);
+	Group1:=CreateGadget(Design,9,0,0,79,82);
+	SetWindowText(Group1,'General Stats');
+	Label1:=CreateGadget(Group1,1,5,16,34,13);
+	SetWindowText(Label1,'Joins');
+	Label2:=CreateGadget(Group1,1,6,39,30,13);
+	SetWindowText(Label2,'Parts');
+	Label3:=CreateGadget(Group1,1,6,63,30,13);
+	SetWindowText(Label3,'Quits');
+	Edit1:=CreateGadget(Group1,2,37,13,31,21);
+	SetWindowText(Edit1,'');
+	Edit2:=CreateGadget(Group1,2,37,35,31,21);
+	SetWindowText(Edit2,'');
+	Edit3:=CreateGadget(Group1,2,37,58,31,21);
+	SetWindowText(Edit3,'');
+	Group2:=CreateGadget(Design,9,81,0,129,82);
+	SetWindowText(Group2,'User Statistics');
+	Label4:=CreateGadget(Group2,1,4,15,77,13);
+	SetWindowText(Label4,'Advertizements');
+	Label5:=CreateGadget(Group2,1,3,39,68,13);
+	SetWindowText(Label5,'Swear Words');
+	Label6:=CreateGadget(Group2,1,3,65,63,13);
+	SetWindowText(Label6,'Total Letters');
+	Edit4:=CreateGadget(Group2,2,94,13,32,21);
+	SetWindowText(Edit4,'');
+	Edit5:=CreateGadget(Group2,2,94,35,32,21);
+	SetWindowText(Edit5,'');
+	Edit6:=CreateGadget(Group2,2,94,58,32,21);
+	SetWindowText(Edit6,'');
+	Group3:=CreateGadget(Design,9,0,82,211,74);
+	SetWindowText(Group3,'Information Control Panel');
+	Panel1:=CreateGadget(Group3,10,3,13,204,58);
+	SetWindowText(Panel1,'Panel1');
+	Group4:=CreateGadget(Panel1,9,2,0,104,52);
+	SetWindowText(Group4,'Advertizements');
+	RadioButton1:=CreateGadget(Group4,6,2,14,100,17);
+	SetWindowText(RadioButton1,'Allow');
+	SetWindowAttr(RadioButton1,6,1);
+	SetWindowAttr(RadioButton1,8,1);
+	RadioButton2:=CreateGadget(Group4,6,2,30,100,17);
+	SetWindowText(RadioButton2,'DisAllow');
+	SetWindowAttr(RadioButton2,6,1);
+	SetWindowAttr(RadioButton2,8,0);
+	Group5:=CreateGadget(Panel1,9,107,0,92,52);
+	SetWindowText(Group5,'Vulgar Swearing');
+	RadioButton3:=CreateGadget(Group5,6,3,14,70,17);
+	SetWindowText(RadioButton3,'Allow');
+	SetWindowAttr(RadioButton3,6,1);
+	SetWindowAttr(RadioButton3,8,0);
+	RadioButton4:=CreateGadget(Group5,6,3,31,76,17);
+	SetWindowText(RadioButton4,'DisAllow');
+	SetWindowAttr(RadioButton4,6,1);
+	SetWindowAttr(RadioButton4,8,1);
+	Group6:=CreateGadget(Design,9,0,157,211,86);
+	SetWindowText(Group6,'Channel Operator Information');
+	Label7:=CreateGadget(Group6,1,3,18,36,13);
+	SetWindowText(Label7,'Ops');
+	Label8:=CreateGadget(Group6,1,3,41,40,13);
+	SetWindowText(Label8,'Deops');
+	Label9:=CreateGadget(Group6,1,3,66,38,13);
+	SetWindowText(Label9,'Kicks');
+	Label10:=CreateGadget(Group6,1,109,19,42,13);
+	SetWindowText(Label10,'Bans');
+	Label11:=CreateGadget(Group6,1,109,42,35,13);
+	SetWindowText(Label11,'Topic');
+	Label12:=CreateGadget(Group6,1,109,65,44,13);
+	SetWindowText(Label12,'Mode');
+	Edit7:=CreateGadget(Group6,2,66,15,38,21);
+	SetWindowText(Edit7,'');
+	Edit8:=CreateGadget(Group6,2,66,38,38,21);
+	SetWindowText(Edit8,'');
+	Edit9:=CreateGadget(Group6,2,66,61,38,21);
+	SetWindowText(Edit9,'');
+	Edit10:=CreateGadget(Group6,2,170,15,36,21);
+	SetWindowText(Edit10,'');
+	Edit11:=CreateGadget(Group6,2,170,38,36,21);
+	SetWindowText(Edit11,'');
+	Edit12:=CreateGadget(Group6,2,170,61,36,21);
+	SetWindowText(Edit12,'');
+	Group7:=CreateGadget(Design,9,0,244,211,43);
+	SetWindowText(Group7,'Scrolling ');
+	Edit13:=CreateGadget(Group7,2,4,17,202,21);
+	SetWindowText(Edit13,'');
+	Group8:=CreateGadget(Design,9,0,287,212,60);
+	SetWindowText(Group8,'Scrolling Prevention Control Panel');
+	Panel2:=CreateGadget(Group8,10,4,14,204,43);
+	Group9:=CreateGadget(Panel2,9,3,1,195,36);
+	SetWindowText(Group9,'Scrolling');
+	RadioButton5:=CreateGadget(Group9,6,5,13,85,17);
+	SetWindowText(RadioButton5,'Allow');
+	SetWindowAttr(RadioButton5,6,1);
+	SetWindowAttr(RadioButton5,8,0);
+	RadioButton6:=CreateGadget(Group9,6,97,13,93,17);
+	SetWindowText(RadioButton6,'DisAllow');
+	SetWindowAttr(RadioButton6,6,1);
+	setwindowattr(RadioButton6,8,1);
+	Button1:=CreateGadget(Design,4,2,351,75,25);
+	SetWindowText(Button1,'Reset');
+	SetEvent(Button1,1,'/runscript [chancontrol] reset');
+	Button2:=CreateGadget(Design,4,132,351,75,25);
+	SetWindowText(Button2,'Minimize');
+	SetEvent(Button2,1,'/runscript [chancontrol] min');
+	$bw1:='*fuck*';
+	$bw2:='*shit*';
+	$bw3:='*asshole*';
+	$bw4:='*dickhead*';
+	$bw5:='*cunt*';
+	$bw6:='*pussy*';
+	command('/timer scrolldetect -1 15 /runscript [chancontrol] scrollreset');
+	setwindowtext(Edit1,inttostr(joins));
+	setwindowtext(Edit2,inttostr(parts));
+	setwindowtext(Edit3,inttostr(quits));
+	setwindowtext(Edit4,inttostr(ads));
+	setwindowtext(Edit5,inttostr(swords));
+	setwindowtext(Edit6,inttostr(letters));
+	setwindowtext(Edit7,inttostr(ops));
+	setwindowtext(Edit8,inttostr(deops));
+	setwindowtext(Edit9,inttostr(kicks));
+	setwindowtext(Edit10,inttostr(bans));
+	setwindowtext(Edit11,inttostr(topics));
+	setwindowtext(Edit12,inttostr(modes));
+	setwindowtext(Edit13,$scroll);
+end;
+If strupper($1)='TEXT' then
+begin
+	$data:=*3;
+	$talker:=$2;
+	len := strlen($data);
+	letters := letters + len;
+	setwindowtext(Edit6,inttostr(letters));
+	$lastsaid:=iniread($scrollfile,'TALK',$talker,'noblah');
+	If $lastsaid = 'noblah' then iniwrite($scrollfile,'TALK',$talker,$data);
+	$scrolltalk:=iniread($scrollfile,'SCROLL',$talker,'0');
+	scrolltalk:=strtoint($scrolltalk);
+	dscroll := getwindowattr(RadioButton6,8);
+	ascroll := getwindowattr(RadioButton5,8);
+	If ascroll = 1 and dscroll = 0 then
+	begin
+	end
+	else if ascroll = 0 and dscroll = 1 then
+	begin
+	If strupper($data) = strupper($lastsaid) then
+	begin
+		scrolltalk := scrolltalk + 1;
+		iniwrite($scrollfile,'SCROLL',$talker,inttostr(scrolltalk));
+		iniwrite($scrollfile,'TALK',$talker,$data);
+		If scrolltalk = 4 then
+		begin
+			setwindowattr(Edit13,1,255);
+			command('/timer lightup 1 10 /runscript [chancontrol] dim');
+			$scroll:='Scroll Detected from '+$talker;
+			setwindowtext(Edit13,$scroll);
+			command('/kick ',$chan,' ',$talker,' Scroll Detected!');
+			iniwrite($scrollfile,'SCROLL',$talker,'0');
+		end;
+	end
+	else if strupper($data) <> strupper($lastsaid) then
+	begin
+		iniwrite($scrollfile,'SCROLL',$talker,'0');
+	end;
+	end;
+	If strmatch('*http://*',$data) or strmatch('*www.*',$data) or strmatch('*ftp://*',$data) or strmatch('*ftp.*',$data) then
+	begin
+		ads := ads + 1;
+		setwindowtext(Edit4,inttostr(ads));
+		allowads:=getwindowattr(RadioButton1,8);
+		disallowads:=getwindowattr(RadioButton2,8);
+		If disallowads = 1 and allowads = 0 then
+		begin
+			$adsd:=iniread($control,'ADS',$talker,'0');
+			adsd := strtoint($adsd);
+			adsd := adsd + 1;
+			If adsd = 1 then
+			begin
+				command('/notice ',$talker,' 4Sorry, advertizements are not allowed in this channel. This is your only warning. Next ad will result in a ban');
+				iniwrite($control,'ADS',$talker,inttostr(adsd));
+			end
+			else if adsd = 2 then
+			begin
+				command('/kick ',$chan,' ',$talker,' 12 I warned you not to advertize in here!');
+				command('/notice ',$talker,' Next advertizement will result in a full ban');
+				iniwrite($control,'ADS',$talker,inttostr(adsd));
+			end
+			else if adsd >= 3 then
+			begin
+				command('/ban ',$chan,' ',$talker);
+				command('/kick ',$chan,' ',$talker,' 12 I warned you not to advertize in here, bye!');
+				iniwrite($control,'ADS',$talker,inttostr(asds));	
+				iniwrite($control,'ADS',$talker,'0');
+			end;
+		end
+		else if allowads = 1 and disallowads = 0 then
+		begin
+		end;
+	end;
+	if strmatch($bw1,$data) or strmatch($bw2,$data) or strmatch($bw3,$data) or strmatch($bw4,$data) or strmatch($bw5,$data) or strmatch($bw6,$data) then
+	begin
+		swords := swords + 1;
+		setwindowtext(Edit5,inttostr(swords));
+		as:=getwindowattr(RadioButton3,8);
+		das:=getwindowattr(RadioButton4,8);
+		If das = 1 and as = 0 then
+		begin
+			$sworn:=iniread($control,'SWORN',$talker,'0');
+			sworn := strtoint($sworn);
+			sworn := sworn + 1;
+			If sworn = 1 then
+			begin
+				command('/notice ',$talker,' 4Sorry, there is no swearing in this channel.  This is your only warning, next time you will be kicked');
+				iniwrite($control,'SWORN',$talker,inttostr(sworn));
+			end
+			else if sworn = 2 then
+			begin
+				command('/kick ',$chan,' ',$talker,' 12 I warned you NOT to swear in here');
+				command('/notice ',$talker,' 4That was your second warning, do it again and you will be banned');	
+				iniwrite($control,'SWORN',$talker,inttostr(sworn));
+			end
+			else if sworn >= 3 then
+			begin
+				command('/ban ',$chan,' ',$talker);
+				command('/kick ',$chan,' ',$talker,' 12 I warned you NOT to swear in here, Bye!');
+				command('/notice ',$talker,' 4That was your last warning, you are banned.');	
+				iniwrite($control,'SWORN',$talker,inttostr(sworn));
+				iniwrite($control,'SWORN',$talker,'0');
+			end
+		else if das = 0 and as = 1 then
+		begin
+		end;
+		end;
+	end
+end
+else if strupper($1)='DIM' then
+begin
+	setwindowattr(Edit13,1,16777215);
+	setwindowtext(Edit13,'');
+	command('/timer lightup die');
+end
+else if strupper($1)='SCROLLRESET' then
+begin
+	if Fileexists($scrollfile) then
+	begin
+		command('/filedel -q ',$scrollfile);
+	end;
+	If not Fileexists($scrollfile) then
+	begin
+	end;
+end
+else if strupper($1)='JOIN' then
+begin
+	joins := joins + 1;
+	setwindowtext(Edit1,inttostr(joins));
+end
+else if strupper($1)='PART' then
+begin
+	parts:= parts + 1;
+	setwindowtext(Edit2,inttostr(parts));
+end
+else if strupper($1)='QUIT' then
+begin
+	quits := quits + 1;
+	setwindowtext(Edit3,inttostr(quits));
+end
+else if strupper($1)='OP' then
+begin
+	ops := ops + 1;
+	setwindowtext(Edit7,inttostr(ops));
+end
+else if strupper($1)='DEOP' then
+begin
+	deops := deops + 1;
+	setwindowtext(edit8,inttostr(deops));
+end
+else if strupper($1)='KICK' then
+begin
+	kicks := kicks + 1;
+	parts := parts + 1;
+	setwindowtext(Edit9,inttostr(kicks));
+	setwindowtext(Edit2,inttostr(parts));
+end
+else if strupper($1)='BAN' then
+begin
+	bans:=bans + 1;
+	setwindowtext(Edit10,inttostr(bans));
+	kicks := kicks + 1;
+	parts := parts + 1;
+	setwindowtext(Edit9,inttostr(kicks));
+	setwindowtext(Edit2,inttostr(parts));
+end
+else if strupper($1)='TOPIC' then
+begin
+	topics := topics + 1;
+	setwindowtext(Edit11,inttostr(topics));
+end
+else if strupper($1)='MODE' then
+begin
+	modes := modes + 1;
+	setwindowtext(Edit12,inttostr(modes));
+end
+else if strupper($1)='RESET' then
+begin
+	joins:= 0;
+	parts:= 0;
+	quits:= 0;
+	ads:= 0;
+	swords:=0;
+	letters:=0;
+	ops:=0;
+	deops:=0;
+	kicks:=0;
+	bans:=0;
+	topics:=0;
+	modes:=0;
+	$scroll:=' ';
+	$scrollalert :='Scroll Detected!!!';
+	setwindowtext(Edit1,inttostr(joins));
+	setwindowtext(Edit2,inttostr(parts));
+	setwindowtext(Edit3,inttostr(quits));
+	setwindowtext(Edit4,inttostr(ads));
+	setwindowtext(Edit5,inttostr(swords));
+	setwindowtext(Edit6,inttostr(letters));
+	setwindowtext(Edit7,inttostr(ops));
+	setwindowtext(Edit8,inttostr(deops));
+	setwindowtext(Edit9,inttostr(kicks));
+	setwindowtext(Edit10,inttostr(bans));
+	setwindowtext(Edit11,inttostr(topics));
+	setwindowtext(Edit12,inttostr(modes));
+	setwindowtext(Edit13,$scroll);
+	command('/timer scrolldetect -1 15 /runscript [chancontrol] scrollreset');
+end
+else if strupper($1)='MIN' then
+begin
+	setwindowattr(Design,7,0);
+	Min:=CreateWindow('Channel Control',0,0,100,46);
+	MaxButton:=creategadget(Min,4,2,2,92,22);
+	setevent(maxbutton,1,'/runscript [chancontrol] max');
+	setwindowtext(maxbutton,'Maximize');
+end
+else if strupper($1)='MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;
+if strupper($1)='KILL' then
+begin
+	joins:= 0;
+	parts:= 0;
+	quits:= 0;
+	ads:= 0;
+	swords:=0;
+	letters:=0;
+	ops:=0;
+	deops:=0;
+	kicks:=0;
+	bans:=0;
+	topics:=0;
+	modes:=0;
+	$scroll:=' ';
+	setwindowtext(Edit1,inttostr(joins));
+	setwindowtext(Edit2,inttostr(parts));
+	setwindowtext(Edit3,inttostr(quits));
+	setwindowtext(Edit4,inttostr(ads));
+	setwindowtext(Edit5,inttostr(swords));
+	setwindowtext(Edit6,inttostr(letters));
+	setwindowtext(Edit7,inttostr(ops));
+	setwindowtext(Edit8,inttostr(deops));
+	setwindowtext(Edit9,inttostr(kicks));
+	setwindowtext(Edit10,inttostr(bans));
+	setwindowtext(Edit11,inttostr(topics));
+	setwindowtext(Edit12,inttostr(modes));
+	setwindowtext(Edit13,$scroll); 
+	command('/timer scrolldetect die');
+	command('/disable 656');
+	command('/filedel -q ',$control);
+	command('/filedel -q ',$scrollfile);
+	halt;
+	destroywindow(Design);
+end;

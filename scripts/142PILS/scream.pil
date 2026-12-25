@@ -1,0 +1,31 @@
+{ SCReaM TaLK - Ported to Pirch by GTi,  Original MIRC version by Adraken.
+EVENTS - 
+015-SCReaM TaLK
+Users - *!*@*
+ON INPUT:*:*:/runscript [SCREAM] *1 :-
+Popups -
+.SCReaM TaLK
+..SCReaM oN:/enable -q 015 
+/display > $activewin \-1 \-2 SCReaM TaLK \-22 aCTiVaTeD!
+..SCReaM oFF:/disable -q 015 
+/display > $activewin \-1 \-2 SCReaM TaLK \-22 DeaCTiVaTeD! 
+}
+$msg := *1;
+$test := '';
+$result := '';
+msglen := strlen($msg)
+for i := 1 to msglen do
+		begin
+			$t := strcopy($msg,i,1);
+			$test := strupper($t);
+			if $test = 'A' then $test := 'a';
+			if $test = 'E' then $test := 'e';
+			if $test = 'I' then $test := 'i';
+			if $test = 'O' then $test := 'o';
+			if $test = 'U' then $test := 'u';
+			if $test = 'Y' then $test := 'y';
+			$result := $result + $test;
+		end;
+command($result);
+		
+			

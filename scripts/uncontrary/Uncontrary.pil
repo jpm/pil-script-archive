@@ -1,0 +1,16 @@
+{Contrary pil by Corvonero
+usage /runscript [uncontrary] text
+or better put this event in your events list
+ON TEXT:--->Inverse*:#:/runscript [uncontrary] *1
+it will translate for U only any text written with 
+contrary.pil made by me.}
+$target := '';
+$source := *1 ;
+a := strlen($source)
+b := strlen($source)
+for i := 1 to a-11 do
+begin
+	$target := $target+strcopy($source,b,1);
+	b :=b-1
+end;
+command('/display --->CoRrEcT is ',$target);

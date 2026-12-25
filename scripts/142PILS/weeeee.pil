@@ -1,0 +1,450 @@
+{Weeeee pil by augie.  I can be found on neato.ca.us.another.net #shangrila 
+Based on wave pils by cpw. Usage: /runscript [weeeee] <size> <forecolor> <backcolor. <message>}
+{example: /runscript [weeeee] 4  13 1 Weeee..catch the roller coaster }
+{Popup usage: Weeeee:/runscript [weeeee] $$?="How big is this wave?" $$?="Enter forecolor" $$?="Enter backcolor" $$?="Enter Message" }
+$m := '';
+$size := $1
+$fc := $2;
+$bc := $3
+$s := *4 ;
+size := strtoint($size)
+fc := strtoint($fc);
+bc := strtoint($bc);
+cs := size * 2
+i:=1;
+{ --------------------------------------------- }
+if size = 2 then
+begin;
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line One }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+2,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+3,1)+'';
+		i:=i+cs;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Two }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$2+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+1,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1)+'';
+		i:=i+cs;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+end;
+{ --------------------------------------------- }
+if size = 3 then
+begin;
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line One }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+4,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+6,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1)+'';
+		i:=i+8;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Two }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+7,1)+'';
+		i:=i+8;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Three }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$2+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1)+'';
+		i:=i+8;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+end;
+{ --------------------------------------------- }
+if size = 4 then
+begin
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line One }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1)+'';
+		i:=i+10;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Two }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1)+'';
+		i:=i+10;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Three }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+9,1)+'';
+		i:=i+10;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Four }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$2+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1)+'';
+		i:=i+10;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+end
+{ --------------------------------------------- }
+if size = 5 then
+begin
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line One }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1)+'';
+		i:=i+12;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Two }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1)+'';
+		i:=i+12;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Three }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1)+'';
+		i:=i+12;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Four }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+11,1)+'';
+		i:=i+12;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Five }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$2+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1)+'';
+		i:=i+12;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+end
+{ --------------------------------------------- }
+if size = 6 then
+begin
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line One }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Two }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Three }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Four }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Five }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$3+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$2+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+	$m := '';
+	$s := *4 ;
+	i:=1;
+	{ Line Six }
+	while i<(strlen($s)+1) do
+	begin
+		$m := $m+''+$2+','+$3+strcopy($s,i,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+1,1)+' ';
+		$m := $m+''+$2+','+$3+strcopy($s,i+2,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+3,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+4,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+5,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+6,1)+' ';
+		$m := $m+''+$3+','+$3+strcopy($s,i+7,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+8,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+9,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+10,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+11,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+12,1);
+		$m := $m+''+$3+','+$3+strcopy($s,i+13,1)+'';
+		i:=i+14;
+	end;
+	command('/verbose PRIVMSG ',$activewin,' :',$m);
+	command('/display > ',$activewin,' ','<',$me,'> ','',$m);
+end

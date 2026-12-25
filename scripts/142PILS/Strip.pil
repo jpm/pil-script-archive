@@ -1,0 +1,6 @@
+{Strip the encoded message from an Event }
+{But does this work?!??!}
+$d:=strcopy(*1,32,strlen(*1)-31);
+writeln($d);
+command('/undefine enc');
+command('/define enc=',$d);

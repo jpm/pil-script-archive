@@ -1,0 +1,48 @@
+{sCrEw-bAn by ^8^bALL - cmkinc@eskimo.com - /\/ew/\/et IRC
+Based on a 40% probability of wildcard.
+To run this script, create an alias like SB, and include these lines:
+	/callback 311 [SCREWBAN]
+	/whois $$1
+With due credit to markv :-)}
+$banmask := '*!';
+$msg := *2;
+$rplcode := strtoken($msg);
+$x := strtoken($msg);
+{Here's their nick}
+$nick := strtoken($msg);
+{Here's their username}
+$username := strtoken($msg);
+{Here's their hostname}
+$hostname := strtoken($msg);
+$y := strtoken($msg);
+{deop}
+if isop($activewin,$nick) then
+	command('/mode ',$activewin,' -o ',$nick);
+{substitute routine}
+userlen := strlen($username);
+hostlen := strlen($hostname);
+count := 0;
+for count := 1 to userlen do
+begin
+	$ref := strcopy($username,count,1);
+	i := random(99) + 1;
+	if i >= 60 then
+		$banmask := $banmask + '?'
+	else if i < 60 then
+		$banmask := $banmask + $ref;
+end;
+$banmask := $banmask + '@';
+count := 0;
+for count := 1 to hostlen do
+begin
+	$ref := strcopy($hostname,count,1);
+	if $ref <> '.' then
+		begin
+		i := random(99) + 1;
+		if i >= 60 then $ref := '?';
+		end;
+	$banmask := $banmask + $ref;
+end;
+command('/mode ',$activewin,' +b ',$banmask);
+command('/kick ',$activewin,' ',$nick,' §§ sCrEwEd By ',$me,'!!! PIL sCrEw-BaN® §§');
+command('/callback -d 311');

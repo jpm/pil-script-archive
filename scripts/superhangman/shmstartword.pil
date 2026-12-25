@@ -1,0 +1,43 @@
+{-SuperHangMan was written by WhizzBang at Whizz Bang Productions.
+-
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put SuperHangman in the subject before e-mailing, thanks.
+-
+-Super Hangman is a multi-script game, see [SHMRULES] for detailed information on all the scripts.
+-
+----------SuperHangmanStartWord----------
+-Usage /runscript [SHMSTARTWORD]
+}
+	{Enable Guessing}
+command('/enable 202');
+localvalue := 0;
+$localused := ' ';
+command('/define shmused=',$localused);
+	{Get first players nick}
+$localplayers := $shmplayers;
+temp := strpos(' ',$localplayers);
+$localtempplayer := strcopy($localplayers,1,temp);
+	{Get the word or phrase, lowercase it and store it}
+$shmword := *1;
+$shmword := strlower($shmword);
+command('/define superhangword=',$shmword);
+	{Set up the word or phrase with dashes, store it and store 0 for missed}
+$shmsolved := '';
+for i := 1 to strlen($shmword) do
+begin
+	if strcopy($shmword,i,1) <> ' ' then begin
+		$shmsolved := $shmsolved + '-';
+		localvalue := localvalue + 1;
+	end else begin
+		$shmsolved := $shmsolved + ' ';
+	end;
+end;
+$value := inttostr(localvalue);
+command('/define shmvalue=',$value,);
+command('/define superhangsolved=',$shmsolved);
+command('/define superhangmissed=',0);
+	{Prompt nick to play and display Super Hangman word or phrase dashes}
+command(\3,'***** ',\3,\2,'Super Hangman Game has started:',\2,\3,' *****',\3);
+command(\3,' Super Hangman: ',\3,\2,$shmsolved,\2,\3,'  Points for solve = ',\3,\2,$shmvalue,\2);
+command(\2,$localtempplayer,\2,\3,', type ',\3,\31,\2,\31,\2,'!shmg <letter or phrase>',\31,\2,\31,\2,\3,' to make a guess...',\3);
+{command(\4,$localtempplayer,', go ahead, you are first.',\4);}

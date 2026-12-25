@@ -1,0 +1,100 @@
+{,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,..,,..,,..,,..
+Callback Tracker
+this is a direct modification of the original
+Callback Tracker by bind. it contains the
+original code, just the gui is different. i use
+a listbox instead of a dropdown combo box
+so a rpl.txt file can be loaded into the list.
+***INSTALLATION***
+make sure the rpl.txt file is in your pirch dir
+and load this pil. type /runscript [callback] create .
+jellowe@usa.net
+,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,,..,..,,..,,..,,..,..,.
+}
+$rplfile:=$pirchpath+'rpl.txt'
+$cmd:=$1
+$cmd2 := $2;
+$ni := $nick;
+$ti := $time;
+if StrUpper($cmd)='CREATE' then
+begin
+	callback:=CreateWindow('Callback Tracker [ Inactive ]',214,89,368,390);
+	SetWindowAttr(callback,12,1);
+	setevent(callback,1,'/runscript [callback] tdie');
+	ListBox1:=CreateGadget(callback,7,0,0,149,88);
+	if loadfromfile(listbox1,$rplfile) then;
+	Panel1:=CreateGadget(callback,10,151,0,209,88);
+	setwindowattr(panel1,1,rgb(255,255,255));
+	CheckBox1:=CreateGadget(Panel1,5,25,8,171,17);
+	SetWindowText(CheckBox1,'Non Numeric Callback Support');
+	SetWindowAttr(CheckBox1,8,1);
+	Button1:=CreateGadget(Panel1,4,23,41,75,25);
+	SetWindowText(Button1,'Track');
+	SetEvent(Button1,1,'/runscript [callback] tstart');
+	Button2:=CreateGadget(Panel1,4,117,41,75,25);
+	SetWindowText(Button2,'Clear');
+	SetEvent(Button2,1,'/runscript [callback] tclear');
+	TextScroller1:=CreateGadget(callback,13,0,90,360,250);
+	Panel2:=CreateGadget(callback,10,0,342,280,20);
+	SetWindowText(Panel2,'Callback Tracker (based on [callback] by bind)');
+	SetWindowAttr(Panel2,1,0);
+	SetWindowAttr(Panel2,2,8388863);
+	Button3:=CreateGadget(callback,4,284,342,75,20);
+	SetWindowText(Button3,'Minimize');
+	SetEvent(Button3,1,'/runscript [callback] mini');
+	command('/runscript [callback] tclear');
+end;
+if $cmd='mini' then
+begin
+	max:=createwindow('CallBack',549,496,70,45);
+	maximize:=creategadget(max,4,0,0,64,25);
+	setwindowtext(maximize,'Maximize');
+	setevent(maximize,1,'/runscript [callback] max');
+	setwindowattr(callback,7,0);
+	halt;
+end;
+if $cmd='max' then
+begin
+	destroywindow(max);
+	setwindowattr(callback,7,1);
+	halt;
+end;
+if $cmd = 'tstart' then begin 
+	if not(listselection(listbox1)=0) then
+	begin
+	blahA:=0;blahA := getwindowattr(checkbox1,8);
+	$cbc2:=listget(listbox1,listselection(listbox1));
+	$cbc2:=StrToken($cbc2);
+	SetWindowText(Button1,'Stop');
+	setevent(Button1,1,'/runscript [callback] tend');	
+	command('/callback ',$cbc2,' [callback]');
+	SetWindowText(callback,'Callback Tracker [tracking '+$cbc2+']');
+	halt;	
+	end;
+	end;
+if $cmd = 'tend' then begin 
+	command('/callback -d ',$cbc2,' [callback]');
+	SetWindowText(Button1,'Track');
+	setevent(Button1,1,'/runscript [callback] tstart');
+	SetWindowText(callback,'CallBack Tracker [ Inactive ]');
+	halt;
+	end;
+if $cmd = 'tdie' then begin 
+	command('/callback -d ',$cbc2,' [callback]');
+	halt;
+	end;
+if $cmd = 'tclear' then begin 
+	listclear(TextScroller1);
+	halt;
+	end;
+if $cmd2 = $ni then begin 
+		$data:=*4;
+		if blahA = 1 then begin 
+		$data:=*1;
+		end;
+	wherd:=ListAppend(TextScroller1,$data);
+	scriptresult:=1;
+	halt; 
+	end;
+writeln('Error... Invalid cmd ',$cmd);
+scriptresult:=1;

@@ -1,0 +1,22 @@
+{[ban] for UTOPIA·43 v2.3b by: eLiXiR}
+{usage: /runscript [ban] <channel> <banners nick> <banned nick> <banmask(1,2,3)> <reason for the ban>}
+{I take no responsibility for PILs realesed before the script is released}
+$channel := $1;
+$baner := $2;
+$baned := $3;
+Banmask := $4;
+$reason := *5;
+if isop($channel,$baned) then
+begin 
+command('/display > Operator_Commands (A [ban] was placed on ',$baned,' an operator by ',$baner,' )-( ',$date,' - ',$time,' )');
+command('/notice ',$baned,' -={UTOPIA·43( ',$baner,' Tired to [ban] you on ',$date,' at ',$time,' (PST)');
+command('/notice ',$baner,' ERROR: You cannot [ban] an op. This action has been recorded and ',$baned,' has been notified of the attempt.');
+end
+else
+begin
+command('/display > Operator_Commands (A [ban] was placed on ',$baned,' ( ',$time,' on ',$date,' ) ');
+command('/msg ',$channel,' -={UTOPIA·43(ban REQ: ',$baner,' on ',$baned,' )}=- ');
+command('/ban ',$channel,' ',$baned,' ',Banmask);
+command('/kick ',$channel,' ',$baned,' -=(UTOPIA·43( ',*5,' )}=- ');
+command('/ingore ',$baned,' 2');
+end;

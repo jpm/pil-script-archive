@@ -1,0 +1,147 @@
+{
+	popup:
+	Sound-0-Select: /runscript [soundselect] start dummy dummy #
+	event:
+	ON NOSOUND:*.*:#:/runscript [soundselect] add $filename $nick #
+	
+	
+	
+!!!!!!!!!!!!!!	make sure that ALL other ON NOSOUND lines are disabled
+	
+	start it up in the channel you wanna retriev sounds from. 
+	(you can't switch channels and will have to restart the PIL)
+	
+	The button on top switches between the message type used
+	!somedood sound.wav    		    	for mIRC
+	[notice] !DCCSEND somedood sound.wav 	for pIRCh
+	
+	the 'GET !' button sends the request for a selected sound to the
+	correct user.
+	
+	the 'Set Timer' selects the timer setting for automatic removal
+	from the list... so if you dont request a soundfile within 40seconds
+	it will dissapear.
+	This feature is very buggy and made it nessecary to add the following
+	two buttons.
+	
+	Delete , deletes a selected soundfile
+	
+	Clear , deletes the whole list.
+}
+x := 105;
+y := 75;
+w := 190;
+h := 250;
+$msg := *1;
+$cmd := strtoken($msg);
+$soundfile := strtoken($msg);
+$nick := strtoken($msg);
+begin
+if $cmd = 'start' then
+begin
+	$chan := strtoken($msg);
+	style := 0;
+	mainwin := createwindow('WinBorg95`s Sound-O-Select',x,y,w,h);
+	mainpan := creategadget(mainwin,10,-2,-2,w+2,h+2);
+	setwindowattr(mainpan,1,8421376);
+	setwindowattr(mainpan,2,65535);
+	boxgrp := creategadget(mainpan,9,5,6,110,215);
+	setwindowtext(boxgrp,$chan);
+	boxpan := creategadget(mainpan,11,10,20,98,195);
+	setwindowattr(boxpan,2,0);
+	box := creategadget(boxpan,7,0,0,98,195);
+	nbox := creategadget(boxpan,7,200,500,10,10);
+	switchButton := creategadget(mainpan,4,120,10,60,20);
+	setwindowtext(switchButton,'pIRCh');
+	setevent(switchButton,1,'/runscript [soundselect] switch');
+	getbutton := creategadget(mainpan,4,120,40,60,30);
+	setwindowtext(getbutton,'GET !');
+	setevent(getbutton,1,'/runscript [soundselect] get');
+	label := creategadget(mainpan,1,120,80,60,20);
+	setwindowtext(label,'Set Timer');
+	timepan := creategadget(mainpan,10,120,100,61,20);
+	setwindowattr(timepan,2,0);
+	timebox := creategadget(timepan,8,0,0,60,20);
+	setwindowtext(timebox,'40');
+	for x := 20 to 90 do
+	begin
+		index := listappend(timebox,(inttostr(x)));
+	end;
+	delbutton := creategadget(mainpan,4,120,130,60,20);
+	setwindowtext(delbutton,'Delete');
+	setevent(delbutton,1,'/runscript [soundselect] delete');
+	clearbutton := creategadget(mainpan,4,120,160,60,20);
+	setwindowtext(clearbutton,'Clear');
+	setevent(clearbutton,1,'/runscript [soundselect] clear');
+end
+else if $cmd = 'switch' then
+begin
+	writeln('style = ',style);
+	if style = 0 then
+	begin
+		setwindowtext(switchButton,'mIRC');
+		style := 1;
+	end
+	else
+	begin
+		setwindowtext(switchButton,'pIRCh');
+		style := 0;
+	end
+end
+else if $cmd = 'add' then
+begin
+	if listsearch(box,$soundfile) then
+	begin
+		{extend timer .. too buggy}
+	end
+	else
+	begin
+		settime := strtoint(getwindowtext(timebox));
+		sindex := listappend(box,$soundfile);
+		index := listsearch(box,$soundfile);
+		nindex := listappend(nbox,$nick);
+		command('/timer ssct',index,' 1 ',settime,' /runscript [soundselect] del ',$soundfile);
+	end
+end
+else if $cmd = 'del' then
+begin
+	index := listsearch(box,$soundfile);
+	delindex := listdelete(box,index);
+	delindex := listdelete(nbox,index);
+	command('/timer ssct',listcount(box),' die');
+end
+else if $cmd = 'clear' then
+begin
+	listclear(box);
+	listclear(nbox);
+	for x := 1 to listcount(box) do
+		command('/timer ssct',x,' die');
+end
+else if $cmd = 'delete' then
+begin
+	$soundfile := listget(box,listselection(box));
+	index := listsearch(box,$soundfile);
+	delindex := listdelete(box,index);
+	delindex := listdelete(nbox,index);
+	command('/timer ssct',listcount(box),' die');
+end
+else if $cmd = 'get' then
+begin
+	$soundfile := listget(box,listselection(box));
+	$nick := listget(nbox,listselection(box));
+	if style = 0 then
+	begin
+		command('/notice ',$nick,' !DCCSEND ',$soundfile,' ',\3,' Grabbed by WinBorg95`s Sound-0-Select for pIRCh');
+		command('/display > ',$chan,' ',\16,' Requesting ',\2,' ',$soundfile,' ',\2,' from PIRCH user ',$nick);
+		command('/timer ssct',listcount(box),' die');
+	end
+	else
+	begin
+		command('/msg ',$chan,' !',$nick,' ',$soundfile,' ',\3,' Grabbed by WinBorg95`s Sound-0-Select for pIRCh');
+		command('/display > ',$chan,' ',\16,' Requesting ',\2,' ',$soundfile,' ',\2,' from mIRC user ',$nick);
+		command('/timer ssct',listcount(box),' die');
+	end;
+	delindex := listdelete(box,listselection(box));
+	delindex := listdelete(nbox,listselection(box));
+end
+end

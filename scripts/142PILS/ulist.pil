@@ -1,0 +1,86 @@
+{Usage: Add the following alias called UWHO
+-----------------------------------------
+/runscript [ulist] create
+-----------------------------------------
+then type /ulist
+}
+$cmd := $1;
+if $cmd = 'create' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'ULIST window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow('Undernet Channel Lister',50,90,279,150);
+	setevent(winid,1,'/runscript [ulist] close');
+	control := creategadget(winid,1,5,8,50,18);
+	$s := 'Minimum Maximum';
+	for i := 0 to 1 do
+	begin
+		$label := strtoken($s);
+		control := creategadget(winid, 1, 162 + (i * 50), 10, 50, 20);
+		setwindowtext(control,$label);
+	end;
+	$editcontrols := '';
+	$s := 'Channel member count Channel Age (minutes) Channel Topic Age (minutes)';
+	for i := 0 to 2 do
+	begin
+		$label := strtoken($s);
+		control := creategadget(winid,1,10,33+(20 * i),80,21);
+		setwindowtext(control,$label);
+		for k := 0 to 1 do
+		begin
+			control := creategadget(winid, 2, 160 + (k * 50), 30 + (20 * i) ,50, 20);
+			$editcontrols := $editcontrols + inttostr(control)+' ';
+		end;
+	end;
+	statuspanel := creategadget(winid,10,0,100,300,25);
+	setwindowattr(statuspanel,3,2);
+	$s := 'O&K C&lear &Cancel';
+	$commands := 'ok clear cancel';
+	w := 90;
+	for i := 0 to 2 do
+	begin
+		$label := strtoken($s);
+		control := creategadget(statuspanel, 4, 1+(i * w-2), 1, w, 20);
+		setwindowtext(control,$label);
+		setevent(control,1,'/runscript [ulist] '+strtoken($commands));
+	end;
+end
+else if $cmd = 'ok' then
+begin
+	$s := '> < C> C< T> T<';
+	$command := '';
+	$controls := $editcontrols;
+	for i := 1 to 6 do
+	begin
+		$param := strtoken($s);
+		$entry := getwindowtext(strtoint(strtoken($controls)));
+		if $entry <> '' then
+		begin
+			if strlen($command) > 0 then 
+				$command := $command+',';
+			$command := $command + $param + $entry;
+		end;
+	end;
+	if $command = '' then $command := '>1';
+	command('/verbose LIST ',$command);
+	if winid <> 0 then destroywindow(winid);
+end
+else if $cmd = 'cancel' then
+begin
+	if winid <> 0 then destroywindow(winid);
+end
+else if $cmd = 'close' then
+begin
+	winid := 0;
+	$editcontrols := '';
+end
+else if $cmd = 'clear' then
+begin
+	$controls := $editcontrols;
+	while strlen($controls) > 0 do
+		setwindowtext(strtoint(strtoken($controls)),'');
+end;

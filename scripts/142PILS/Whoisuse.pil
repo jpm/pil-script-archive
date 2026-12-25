@@ -1,0 +1,42 @@
+{ This script is a callback script... see SHOWWHOIS for more info}
+$s := $0;
+$sender := strtoken($s);
+$command := strtoken($s);
+$ournick := strtoken($s);
+if $command = '311' then   { RPL_WHOISUSER }
+begin
+	command('/msg #pirch ',$s);
+	writeln(\1,$s); 
+end
+else if $command = '319' then   { RPL_WHOISUSER }
+begin
+	command('/msg #pirch ',$s);
+	writeln(\1,$s); 
+end
+else if $command = '313' then { RPL_WHOISOPERATOR }
+begin
+	command('/msg #pirch ',$s);
+	writeln(\1,$s);
+end
+else if $command = '317' then { RPL_WHOISIDLE }
+begin
+	command('/msg #pirch ',$s);
+	writeln(\1,$s);
+end
+else if $command = '312' then { RPL_WHOISSERVER }
+begin
+	command('/msg #pirch ',$s);
+	writeln(\1,$s);
+end
+else if $command = '318' then { RPL_WHOISSERVER }
+begin
+	{ remove the callbacks.. we are done }
+	command('/msg #pirch ',$s);
+	writeln(\1,$s);
+	command('/callback -d 311');
+	command('/callback -d 312');
+	command('/callback -d 313');
+	command('/callback -d 317');
+	command('/callback -d 318');
+	command('/callback -d 319');
+end;

@@ -1,0 +1,136 @@
+{
+PIRCH MAILER 1.4 BY BIND (wolff@j51.com)
+---------------------------------------------------------------------------------------------------------
+Pirch Mailer BY Bind  feel free to edit in any way but leave this comment 
+here, and add your own comments.
+---------------------------------------------------------------------------------------------------------
+Special Thanks for the LongIp Converter to
+---------------------------------------------------------------------------------------------------------
+The Scripters Guild Long IP Converter v1.0 by TiAMaT
+---------------------------------------------------------------------------------------------------------
+-Bind
+Usage /compile [mail] create
+}
+$sigfile := 'c:\pirch\sig.txt';
+$ver := $version;
+$com := $1;
+$moi := $me;
+$ctime := $time;
+$cdate := $date;
+if $com ='create' then begin
+	winid := createwindow('..Pirch Mailer 1.4 by bind (wolff@j51.com)..',100,100,508,310);
+	Text := creategadget(winid,2,83,45,110,20);
+	{                Id     Type     How far from sides     Up How High     How long      width }
+	Text2 := creategadget(winid,2,83,15,110,20);
+	Label2 := creategadget(winid,1,5,15,80,20);
+	setwindowtext(Label2,'SMTP Server(ip)');
+	Label3 := creategadget(winid,1,5,45,80,20);
+	setwindowtext(Label3,'Your Email');
+	Label6 := creategadget(winid,1,5,75,80,20);
+	setwindowtext(Label6,'To Whom');
+	Text6 := creategadget(winid,2,83,75,110,20);
+	Label9 := creategadget(winid,1,5,105,80,20);
+	setwindowtext(Label9,'Subject');
+	Text9 := creategadget(winid,2,83,105,110,20);
+	Labelline := creategadget(winid,1,30,140,80,20);
+	setwindowtext(Labelline,'-----------------------------------------------------');
+	adLabel := creategadget(winid,1,20,168,80,20);
+	setwindowtext(adLabel,'For Pirch Scripts and more Check Out');
+	adLabel2 := creategadget(winid,1,20,188,80,20);
+	setwindowtext(adLabel2,'http://www.j51.com/~wolff/pirch.html');
+	Labelline2 := creategadget(winid,1,30,220,80,20);
+	setwindowtext(Labelline2,'-----------------------------------------------------');
+	Labelmsg := creategadget(winid,1,220,5,170,175);
+	setwindowtext(Labelmsg,'Message Text');
+	TextMesg := creategadget(winid,3,220,20,270,250);
+	about := creategadget(winid,4,14,240,30,35);
+	setwindowtext(about,'?');
+	setevent(about,1,'/runscript [mail] about');
+	done := creategadget(winid,4,50,240,150,35);
+	setwindowtext(done,'Send Mail!');
+	setevent(done,1,'/runscript [mail] gettext');
+end;
+if $com='gettext' then begin
+	$from:=getwindowtext(Text);
+$ipto:=getwindowtext(Text2);
+$look := ' ';
+$convip := $ipto + '.';
+aa := 0;
+bb := 0;
+cc := 0;
+dd := 0;
+fy := 1;
+for i := 1 to strlen($convip) do
+begin
+	$search := strcopy($convip,i,1);
+	if $search = char(46) then
+		begin
+		look := strtoint($look);
+		if fy = 1 then
+			aa := look
+		else if fy = 2 then
+			bb := look
+		else if fy = 3 then
+			cc := look
+		else 
+			dd := look;
+		fy := fy + 1;
+		$look := ' '
+		end;
+	if $search <> char(46) then 
+		$look := $look + strcopy($convip,i,1);
+end;
+begin
+x := dd;
+y := cc * 256;
+x := x + y;
+y := bb * 65536; 
+x := x + y;
+y := aa * 65536; 
+z := y / 100000; 
+w := z * 100000; 
+y := y - w;
+y := y * 256;
+z := z * 256;
+x := y + x;
+y := x / 100000;
+w := y * 100000; 
+x := x - w;
+z := z + y; 
+	
+	$ipaddr:=getwindowtext(Text2);
+	$to:=getwindowtext(Text6);
+	$subject:=getwindowtext(Text9);
+	$message:=getwindowtext(TextMesg);
+	mailsend := createwindow('sending mail...',90,100,210,90);
+	Label99 := creategadget(mailsend,1,10,19,80,20);
+	setwindowtext(Label99,'sending mail..... . ..');
+	
+	command('/ctcp ',$moi,' DCC CHAT chat ',z,'',x,' 25');
+end;
+	command('/timer timermail1 1 5 /dccmsg ',$moi,' helo ',$2ipaddr,' ');
+	command('/timer timermail2 1 6 /dccmsg ',$moi,' MAIL from:',$from,' ');
+	command('/timer timermail3 1 7 /dccmsg ',$moi,' RCPT to: ',$to,' ');
+	command('/timer timermail4 1 8 /dccmsg ',$moi,' DATA');
+	command('/timer timermail5 1 9 /dccmsg ',$moi,' Subject: ',$subject,' ');
+	command('/timer timermail61 1 11 /dccmsg ',$moi,' X-Mailer: Pirch Mailer By Bind ');
+	command('/timer timermail7 1 12 /dccmsg ',$moi,' X-irc-nick: ',$moi,' ');
+	command('/timer timermail11 1 12 /dccmsg ',$moi,' X-Pirch-Version: ',$ver,' ');
+	command('/timer timermail26 1 13 /dccmsg ',$moi,' Content-Type: text/plain; charset="us-ascii"');
+	command('/timer timermail8 1 16 /dccmsg ',$moi,' ',$message,' ');
+	command('/timer timermail9 1 17 /dccmsg ',$moi,' .');
+	command('/timer timermail10 1 19 /dccmsg ',$moi,' QUIT');
+	command('/timer timermail25 1 46 /close DCC-',$moi,' ');
+	command('/timer timerwin1 1 47 /runscript [mail] done');
+	destroywindow(winid);
+end;
+if $com='about' then begin
+	aboutwin := createwindow('About Pirch Mail',90,100,110,90);
+	Label4 := creategadget(aboutwin,1,10,45,80,20);
+	setwindowtext(Label4,'Pirch Mail by bind');
+	Label5 := creategadget(aboutwin,1,10,19,80,20);
+	setwindowtext(Label5,'PIRCH MAIL 1.4');
+end;
+if $com='done' then begin
+	destroywindow(mailsend);
+end;

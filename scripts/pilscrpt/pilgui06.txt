@@ -1,0 +1,245 @@
+
+			More on Using ListBoxes
+
+	In a previous lesson, we learned how to use listboxes and comboboxes,
+and their respective procedures and functions. In this lesson we will examine
+the usefullness of listboxes.
+
+
+
+	NOTE***	If you haven't read the lesson on using loops, please 
+	do so before continuing with this lesson. The "Using Loops" 
+	lesson can be found in the "non-gui" section of this page 
+	(click "Back" on your browser then scroll up). This will prevent
+	any confusion in this lesson, as loops are used extensively.
+
+
+
+	There are many things you can do with listboxes. I find them invaluable
+for storing information for later use. For example, in my Mail System pil, I
+use an invisible listbox to store each line of an email message. At the end of
+the message, I use "SaveToFile()" to save the list to file, which in effect
+saves a copy of the email message. You can also use a listbox to create a 
+"virtual array" of variables. You can place variable names into the listbox 
+and then retrieve them later, etc.
+
+	The more you examine pils written by others, the more you will see the
+use of this trick. Rogue2 made an "address book" pil which stored information
+about a user such as email address, location, webpage, etc. The pil worked fine
+except for one small problem. When you deleted an entry, the ini file became
+corrupted and you would have to edit it by hand to get it to work properly 
+again. About six or so months ago, SnowMan created an address manager which
+looked exactly like Rogue2's pil, but it could delete entries with no problems
+at all. Why did his work better than Rogue2's pil? Because he stored the user
+information into an invisible listbox, then edited it, then saved it back to
+disk. I'll explain this process later because I know you may not understand
+what I am talking about.
+
+	Let's get to an example. We will create a simple "address book". Save
+this example in your aliases as "[ABOOK]". I have included detailed comments
+so you can see what is happening each step of the way.
+
+{---- Start Here ------------------------------------------------------------}
+
+{ declare '$cmd' as $1 and '$inifile' is the file we are going to use. }
+$cmd := $1;
+$inifile := $pirchpath+'abook.ini';
+if $cmd = 'create' then
+begin
+{ create main window }
+	AddressBookMainWin:=CreateWindow('My Address Book',195,125,298,142);
+	SetWindowAttr(AddressBookMainWin,12,1);
+	EntryList:=CreateGadget(AddressBookMainWin,8,0,2,100,21);
+{ here we read from the ini file and append the entries (nicks) into the combo box. }
+{ get the number of entries to list }
+	$addentries := iniread($inifile,'Main','Entries','');
+	addentries := strtoint($addentries);
+{ set up a loop to get the entries themselves, one by one }
+	for a := 1 to addentries do
+	begin
+		$addtolist := iniread($inifile,'Main','Entry'+inttostr(a),'');
+	{ append each entry to the combo box }
+		dummy := listappend(EntryList,$addtolist);
+	end;
+{ create the rest of the gui }
+	ButtonView:=CreateGadget(AddressBookMainWin,4,102,2,60,22);
+	SetWindowText(ButtonView,'View');
+{ use 'setevent' to send a command back to the pil when the buttons are pushed }
+	SetEvent(ButtonView,1,'/runscript [abook] view');
+	ButtonSave:=CreateGadget(AddressBookMainWin,4,163,2,60,22);
+	SetWindowText(ButtonSave,'Save');
+	SetEvent(ButtonSave,1,'/runscript [abook] save');
+	ButtonDelete:=CreateGadget(AddressBookMainWin,4,224,2,60,22);
+	SetWindowText(ButtonDelete,'Delete');
+	SetEvent(ButtonDelete,1,'/runscript [abook] delete');
+	Label1:=CreateGadget(AddressBookMainWin,1,6,33,100,13);
+	SetWindowText(Label1,'Real Name:');
+	EditRealName:=CreateGadget(AddressBookMainWin,2,101,29,182,21);
+	Label2:=CreateGadget(AddressBookMainWin,1,6,62,100,13);
+	SetWindowText(Label2,'Web Page:');
+	EditWebPage:=CreateGadget(AddressBookMainWin,2,101,57,182,21);
+	Label3:=CreateGadget(AddressBookMainWin,1,6,90,100,13);
+	SetWindowText(Label3,'Email Address:');
+	EditEmailAddress:=CreateGadget(AddressBookMainWin,2,101,86,182,21);
+{ create invisible listbox }
+	null := creategadget(AddressBookMainWin,7,0,0,0,0);
+	setwindowattr(null,7,0);
+end;
+if $cmd = 'save' then
+{ "if the user presses 'save' then" }
+begin
+{ get the name the user typed in the combo box. this will be the name of our new entry. }
+	$username := getwindowtext(EntryList);
+{ trap error if combo box is empty }
+	if $username = '' then halt;  
+{ read the rest of the info from the other edit boxes and declare them as variables }
+	$realname := getwindowtext(EditRealName);
+	$webpage := getwindowtext(EditWebPage);
+	$email := getwindowtext(EditEmailAddress);
+{ get no of entries from ini file }
+	$entries := iniread($inifile,'Main','Entries','0');
+{ convert $entries from string form into integer form }
+	entries := strtoint($entries);
+{ set up a loop to read individual entry names one by one }
+	for a := 1 to entries do
+	begin
+		$currententry := iniread($inifile,'Main','Entry'+inttostr(a),''); { 'Entry1', 'Entry2', etc }
+	{ append each entry name into the invisible listbox }
+		dummy := listappend(null,$currententry);
+	end;
+{ use /remini to delete the entire 'Main' section. We can do this because all the data has been stored in the invisible listbox (null). }
+	command('/remini ',$inifile,' Main');
+{ check to see if the nick is already present in the combo box }
+	alreadyinlist := listsearch(null,$username);
+{ if it is, then we delete it for now. }
+	if alreadyinlist > 0 then
+	dummy := listdelete(null,alreadyinlist);
+{ now append the new entry into null }
+	dummy := listappend(null,$username);
+{ use the number of entries in the listbox to determine the number of entries to write to file }
+	newentries := listcount(null);
+	iniwrite($inifile,'Main','Entries',inttostr(newentries));
+{ set up a loop to write each individual entry to file }
+	for a := 1 to newentries do
+	begin
+	{ first get the entry from null }
+		$newentry := listget(null,a);
+	{ now write it to file }
+		iniwrite($inifile,'Main','Entry'+inttostr(a),$newentry);
+	end;
+{ clear the listbox (null) after all the data has been written back to file }
+	listclear(null);
+{ write all the other data to file now. }
+	iniwrite($inifile,$username,'RealName',$realname);
+	iniwrite($inifile,$username,'WebPage',$webpage);
+	iniwrite($inifile,$username,'Email',$email);
+{ clear the combo box so we can refresh the list }
+	listclear(EntryList);
+{ get no of entries from file }
+	$addentries := iniread($inifile,'Main','Entries','');
+	addentries := strtoint($addentries);
+{ set up a loop to get the names, then add them to combo box }
+	for a := 1 to addentries do
+	begin
+		$addtolist := iniread($inifile,'Main','Entry'+inttostr(a),'');
+		dummy := listappend(EntryList,$addtolist);
+	end;
+end;
+if $cmd = 'view' then
+begin
+	$username := getwindowtext(EntryList);
+	if $username = '' then halt;  { trap error if combo box is empty }
+{ I use 'setwindowtext' with the 'iniread' function inside of it. It is usually ok to do this. }
+	setwindowtext(EditRealName,iniread($inifile,$username,'RealName',''));
+	setwindowtext(EditWebPage,iniread($inifile,$username,'WebPage',''));
+	setwindowtext(EditEmailAddress,iniread($inifile,$username,'Email',''));
+end;
+if $cmd = 'delete' then
+begin
+	$username := getwindowtext(EntryList);
+	if $username = '' then halt;  { trap error if combo box is empty }
+{ use /remini to delete the user`s information from the file. }
+	command('/remini ',$inifile,' ',$username);
+{ get no of entries then append them into null }
+	$entries := iniread($inifile,'Main','Entries','0');
+	entries := strtoint($entries);
+	for a := 1 to entries do
+	begin
+		$currententry := iniread($inifile,'Main','Entry'+inttostr(a),'');
+		dummy := listappend(null,$currententry);
+	end;
+{ delete the 'Main' section of the ini file again }
+	command('/remini ',$inifile,' Main');
+{ check to see if the entry is in the list so we can remove it }
+	inlist := listsearch(null,$username);
+	if inlist > 0 then
+	dummy := listdelete(null,inlist);
+{ use no of entries in null to determine no of entries to write to file }
+	newentries := listcount(null);
+	iniwrite($inifile,'Main','Entries',inttostr(newentries));
+{ set up a loop to write entries to file (minus the one we removed) }
+	for a := 1 to newentries do
+	begin
+		$newentry := listget(null,a);
+		iniwrite($inifile,'Main','Entry'+inttostr(a),$newentry);
+	end;
+{ clear null, clear the combo box to refresh }
+	listclear(null);
+	listclear(EntryList);
+{ add the entries to the combo box again (minus the one we removed) }
+	$addentries := iniread($inifile,'Main','Entries','');
+	addentries := strtoint($addentries);
+	for a := 1 to addentries do
+	begin
+		$addtolist := iniread($inifile,'Main','Entry'+inttostr(a),'');
+		dummy := listappend(EntryList,$addtolist);
+	end;
+{ clear all the edit boxes because it looks nicer this way }
+	setwindowtext(EntryList,'');
+	setwindowtext(EditRealName,'');
+	setwindowtext(EditWebPage,'');
+	setwindowtext(EditEmailAddress,'');
+end;
+
+{---- End of PiL ------------------------------------------------------------}
+
+	After you have saved this in your aliases as [ABOOK], give the command
+"/runscript [abook] create".
+
+	Let's add an entry. Type a friend's nick in the combo box.Now fill in
+all the other information. When you are done, click "Save".
+
+	Now, before you do anything else, open windows explorer or file manager
+and browse to your Pirch directory. You will find a new file called "abook.ini".
+Open this file with notepad or other editor. You will see a section called
+"Main" which stores the number of entries, and the actual entry section names
+themselves. It should look like this...
+
+		[Main]
+		Entries=1
+		Entry1=Jellowe
+
+	Instead of the name "Jellowe" you will see the name of the friend whose
+name you gave. You will see another section that is named with your friend's
+nick. It looks like this...
+
+		[Jellowe]
+		RealName=Jellowe B. Afreyd
+		WebPage=http://users.leading.net/~kirkland
+		Email=jellowe@usa.net
+
+	You will see your friend's info here. If you click the arrow to drop
+down the combo box you will see that the nick was added to the list.
+
+	Go ahead and experiment with this pil. Read the comments in the pil
+itself to see how things are done. That is the best way I could explain the 
+process without going into a lengthy discussion.
+
+	Of course, if you have any questions or comments you can email me at
+jellowe@usa.net or send a message to the mailing list (if you are on it) by 
+emailing tuk@listbot.com, or visit the messageboard on [TheUnknown] homepage
+at http://users.leading.net/~kirkland/index.html.
+
+
+</Jellowe>
+01/13/98

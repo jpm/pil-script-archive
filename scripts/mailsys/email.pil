@@ -1,0 +1,137 @@
+{---------------------------------------------------------------------
+Pirch X-Mailer by Jellowe.
+---------------------------------------------------------------------
+Nicely forged headers if i might say so. anyway this
+is the standard gui email pil. just fill in the blanks an
+click send.
+jellowe@usa.net
+---------------------------------------------------------------------}
+$configfile:=$pirchpath+'config.ini';
+$cmd:=$1;
+if StrUpper($1)='CREATE' then
+begin
+	SMail:=CreateWindow('Pirch X-Mailer v1.2 by Jellowe',208,170,430,350);
+	SetWindowAttr(SMail,12,1);
+	SPanel1:=CreateGadget(SMail,10,0,3,269,101);
+	SetWindowAttr(SPanel1,1,8421440);
+	SetWindowAttr(SPanel1,5,0);
+	SLabel1:=CreateGadget(SPanel1,1,4,10,87,13);
+	SetWindowText(SLabel1,'SMTP Server IP :');
+	SetWindowAttr(SLabel1,1,8421440);
+	SEdit1:=CreateGadget(SPanel1,2,102,6,160,21);
+	setwindowtext(sedit1,iniread($configfile,'Email','smtpip',''));
+	SLabel2:=CreateGadget(SPanel1,1,4,34,86,13);
+	SetWindowText(SLabel2,'From :');
+	SetWindowAttr(SLabel2,1,8421440);
+	SEdit2:=CreateGadget(SPanel1,2,102,29,160,21);
+	setwindowtext(sedit2,iniread($configfile,'Email','sender',''));
+	SEdit3:=CreateGadget(SPanel1,2,102,52,160,21);
+	SEdit4:=CreateGadget(SPanel1,2,102,75,160,21);
+	SLabel3:=CreateGadget(SPanel1,1,4,56,69,13);
+	SetWindowText(SLabel3,'To :');
+	SetWindowAttr(SLabel3,1,8421440);
+	SLabel4:=CreateGadget(SPanel1,1,4,79,62,13);
+	SetWindowText(SLabel4,'Subject :');
+	SetWindowAttr(SLabel4,1,8421440);
+	SGroup1:=CreateGadget(SMail,9,273,0,150,104);
+	SetWindowText(SGroup1,'Send Type');
+	SRadioButton1:=CreateGadget(SGroup1,6,38,18,100,17);
+	SetWindowText(SRadioButton1,'Regular');
+	if iniread($configfile,'Email','type','regular')='regular' then
+		setwindowattr(sradiobutton1,8,1);
+	SRadioButton2:=CreateGadget(SGroup1,6,38,38,100,17);
+	SetWindowText(SRadioButton2,'Anonymous');
+	if iniread($configfile,'Email','type','regular')='anonymous' then
+		setwindowattr(sradiobutton2,8,1);
+	SButton1:=CreateGadget(SGroup1,4,38,65,75,25);
+	SetWindowText(SButton1,'Send');
+	SetEvent(SButton1,1,'/runscript [email] send');
+	SMemo1:=CreateGadget(SMail,3,0,107,423,192);
+	SPanel2:=CreateGadget(SMail,10,0,302,344,21);
+	SetWindowText(SPanel2,'Pirch X-Mailer v1.2 (c) 1998 Jellowe');
+	SetWindowAttr(SPanel2,1,8421440);
+	SButton2:=CreateGadget(SMail,4,348,302,75,21);
+	SetWindowText(SButton2,'About');
+	SetEvent(SButton2,1,'/runscript [emailread] about');
+end;
+if $cmd='send' then
+begin
+	if getwindowtext(smemo1) <>'' then
+	begin
+		$sfn:=$pirchpath+'sentmail\'+getwindowtext(sedit4)+'.txt';
+		if savetofile(smemo1,$sfn) then;
+		if (GetWindowAttr(sRadioButton2, 8)=1) then
+		begin
+			iniwrite($configfile,'Email','smtpip',getwindowtext(sedit1));
+			iniwrite($configfile,'Email','sender',getwindowtext(sedit2));
+			iniwrite($configfile,'Email','type','anonymous');
+			$ipadd:=getwindowtext(sEdit1);
+			$longip:=iptolongip($ipadd);
+			$from:=getwindowtext(sEdit2);
+			$to:=getwindowtext(sEdit3);
+			$subject:=getwindowtext(sEdit4);
+			$message:=getwindowtext(sMemo1);
+			sendmail := createwindow('Sending mail...', 150,120,210,90);
+			SLabel6 := creategadget(sendmail,1,10,19,80,20);
+			SetWindowText(SLabel6, 'Hold Up... Sending Anonymous Mail...');
+			command('/ctcp ', $me, ' DCC CHAT chat ', $longip, ' 25');
+			command('/timer XM1 1 10 /dccmsg ', $me, ' Nope ', $longip, ' ');
+			command('/timer XM2 1 11 /dccmsg ', $me, ' Mail from: ', $from, ' ');
+			command('/timer XM3 1 12 /dccmsg ', $me, ' RCPT to: ', $to, ' ');
+			command('/timer XM4 1 13 /dccmsg ', $me, ' Data');
+			command('/timer XM5 1 14 /dccmsg ',$me,' X-Authentication-Warning: No warnings.');
+			command('/timer XM6 1 15 /dccmsg ',$me,' X-Mailer: Pirch X-Mailer by Jellowe');
+			command('/timer XM7 1 16 /dccmsg ', $me, ' Subject: ', $subject, ' ');
+			command('/timer XM8 1 17 /dccmsg ', $me, ' From: ', $from, ' ');
+			command('/timer XM9 1 18 /dccmsg ', $me, ' To: ', $to, ' ');
+			command('/timer XM10 1 19 /dccmsg ', $me, ' Date: ', $date, ' ', $time, ' ');
+			command('/timer XM11 1 20 /dccmsg ',$me,' Message-ID: <s7h498hsd825nksd8254n8954jdf9844@aol.com>');
+			command('/timer XM12 1 21 /dccmsg ',$me,' X-UIDL: ahjk23458u345nj8');
+			command('/timer XM13 1 22 /dccmsg ',$me,' X-Mozilla-Status: 0000');
+			command('/timer XM14 1 23 /dccmsg ', $me, ' ', $message, ' ');
+			command('/timer XM15 1 24 /dccmsg ', $me, ' .');
+			command('/timer XM16 1 25 /dccmsg ', $me, ' QUIT');
+			command('/timer XM17 1 26 /close DCC-', $me, ' ');
+			command('/timer XM18 1 27 /runscript [email] done');
+			destroywindow(SMail);
+		end;
+		if (GetWindowAttr(SRadioButton1, 8)=1) then
+		begin
+			iniwrite($configfile,'Email','smtpip',getwindowtext(Edit1));
+			iniwrite($configfile,'Email','sender',getwindowtext(Edit2));
+			iniwrite($configfile,'Email','type','regular');
+			$ipadd := getwindowtext(SEdit1);
+			$longip := iptolongip($ipadd);
+			$from := getwindowtext(SEdit2);
+			$to := getwindowtext(SEdit3);
+			$subject := getwindowtext(SEdit4);
+			$message := getwindowtext(SMemo1);
+			sendmail := createwindow('Sending mail...', 150,120,210,90);
+			SLabel5 := creategadget(sendmail,1,10,19,80,20);
+			SetWindowText(SLabel5, 'Hold up... Sending Mail...');
+			command('/ctcp ', $me, ' DCC CHAT chat ', $longip, ' 25');
+			command('/timer XM1 1 10 /dccmsg ', $me, ' Nope ', $longip, ' ');
+			command('/timer XM2 1 11 /dccmsg ', $me, ' Mail from: ', $from, ' ');
+			command('/timer XM3 1 12 /dccmsg ', $me, ' RCPT to: ', $to, ' ');
+			command('/timer XM4 1 13 /dccmsg ', $me, ' Data');
+			command('/timer XM5 1 14 /dccmsg ', $me, ' Subject: ', $subject, ' ');
+			command('/timer XM6 1 15 /dccmsg ', $me, ' From: ', $from, ' ');
+			command('/timer XM7 1 16 /dccmsg ', $me, ' To: ', $to, ' ');
+			command('/timer XM8 1 17 /dccmsg ', $me, ' Date: ', $date, ' ', $time, ' ');
+			command('/timer XM9 1 18 /dccmsg ', $me, ' X-Mailer: Pirch X-Mailer by Jellowe. Pirch roqz yer nutz!');
+			command('/timer XM10 1 19 /dccmsg ', $me, ' ', $message, ' ');
+			command('/timer XM11 1 20 /dccmsg ', $me, ' .');
+			command('/timer XM12 1 21 /dccmsg ', $me, ' QUIT');
+			command('/timer XM13 1 22 /close DCC-', $me, ' ');
+			command('/timer XM14 1 23 /runscript [email] done');
+			destroywindow(SMail);
+		end;
+	end;
+end;
+if $cmd = 'done' then 
+begin
+	destroywindow(sendmail);
+	mailsent := createwindow('Mail Sent', 150,120,210,90);
+	SLabel7 := creategadget(mailsent, 1,10,19,80,20);
+	SetWindowText(SLabel7, 'Pirch X-Mail roqz!');
+end;

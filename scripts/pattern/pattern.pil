@@ -1,0 +1,25 @@
+{Made by BuzzLightBeer this pil will give your text 
+a nice little pattern}
+$bla := '';
+$inp := *1 ;
+i:=1;
+ran := random(14)+1;
+buzz := random(14)+1;
+Cheap := random(14)+1;
+sheep := random(14)+1;
+color := random(14)+1;
+while i<(strlen($inp)+1) do
+begin
+	$ran:=inttostr(ran);
+	$buzz:=inttostr(buzz);
+	$cheap:=inttostr(cheap);
+	$goat:=inttostr(sheep);
+	$color:=inttostr(color);
+	$bla := $bla+''+$ran+strcopy($inp,i,1)+'';
+	$bla := $bla+''+$buzz+strcopy($inp,i+1,1)+'';
+	$bla := $bla+''+$cheap+strcopy($inp,i+2,1)+'';
+	$bla := $bla+''+$goat+strcopy($inp,i+3,1)+'';
+                $bla := $bla+''+$color+strcopy($inp,i+4,1)+'';
+	i:=i+5;
+end;
+command('/msg ',$audience,'',$bla);

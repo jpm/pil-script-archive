@@ -1,0 +1,45 @@
+{Made by BuzzLightBeer - finished by blis}
+
+-Usage: alias < your choice >
+-/runscript [colour] *1
+
+$newtext:='';
+$msg := *1;
+$chan := $activewin;
+begin
+If $1='notice' then 
+	$a := *3
+else if $1='me' then
+	$a:=*2
+else if $1='msg' then
+	$a := *3
+else if $1='opnotice' then
+	$a := *2
+else if $1='quit' then
+	$a:=*2
+else
+	$a := *1;
+	for i := 1 to strlen($a) do
+	begin	
+		$chartemp:=strcopy($a,i,1);
+		randcolor:=random(7)+1;
+		randupp:=random(2);
+		randbold:=random(2);
+		if randupp = 1 then $chartemp:=strupper($chartemp);
+		$randcolor:=inttostr(randcolor);
+		$text:=''+$randcolor+$chartemp;
+		if randbold = 1 then $text:=''+$text+'';
+		$newtext:=$newtext+$text;
+	end;
+if $1='notice' then
+	command('/notice ',$2,' ',$newtext)
+else if $1='me' then
+	command('/me ',$newtext)
+else if $1='msg' then
+	command('/msg ',$2,' ',$newtext)
+else if $1='opnotice' then
+	command('/opnotice ',$chan,' ',$newtext)
+else if $1='quit' then 
+	command('/quit ',$newtext)
+else command('/msg ',$chan,' ',$newtext);
+end;

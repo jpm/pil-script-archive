@@ -1,0 +1,921 @@
+{SunScript Alt-text Version 1.1..  Created by Dot and bbb
+-
+Setup is kinda of harder then most of our PILs.. So ya gotta READ
+the help file for proper setup!  :)   If you did not get a help file you can
+at  http://www.adorable.com/sunscript/ 
+-
+}
+$altwords:=*1; $altword:=$1; $altword2:=*2; $altword4:=*4; $altwordss:=*3;
+if strupper($altword) = 'MSG' then begin
+$chanick:=strtoken($altword2); 
+$newmask:=strtoken($altword2);
+if strcopy(getwindowtext(altcombo),1,2) = '0 ' then begin
+$boxedin:='<'; $boxedin2:='>';
+end
+else if getwindowtext(altcombo) = 'None' then begin
+$boxedin:=''; $boxedin2:='';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '1 ' then begin
+$boxedin:='['; $boxedin2:=']';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '2 ' then begin
+$boxedin:='('; $boxedin2:=')'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '3 ' then begin
+$boxedin:='{'; $boxedin2:='}';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '4 ' then begin
+$boxedin:='*'; $boxedin2:='*'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '5 ' then begin
+$boxedin:='<'; $boxedin2:='->'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '6 ' then begin
+$boxedin:='~'; $boxedin2:='~'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '7 ' then begin
+$boxedin:=':'; $boxedin2:=':'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '8 ' then begin
+$boxedin:='^'; $boxedin2:='^'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '9 ' then begin
+$boxedin:='-='; $boxedin2:='=-'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '10' then begin
+$boxedin:='-'; $boxedin2:='-'; 
+end
+else if getwindowtext(altcombo) = 'Custom' then begin
+$boxedin:=getwindowtext(Edit1); $boxedin2:=getwindowtext(Edit2);
+end;
+if getwindowtext(combo2) <> 'None' then begin
+$colorss:=getwindowtext(Combo2);
+$colornum:=strtoken($colorss);
+strins(''+$colornum,$boxedin,1); strins('',$boxedin2,strlen($boxedin2)+1);
+end;
+if getwindowtext(Combother1) <> 'None' then begin
+if getwindowtext(Combother1) = 'Bold' then begin
+strins('',$boxedin,1); strins('',$boxedin2,strlen($boxedin2)+1);
+end
+else if getwindowtext(Combother1) = 'Underline' then begin
+strins('',$boxedin,1); strins('',$boxedin2,strlen($boxedin2)+1);
+end
+else if getwindowtext(Combother1) = 'Italic' then begin
+strins('',$boxedin,1); strins('',$boxedin2,strlen($boxedin2)+1);
+end
+else if getwindowtext(Combother1) = 'Fixed' then begin
+strins('',$boxedin,1); strins('',$boxedin2,strlen($boxedin2)+1);
+end
+end;
+if getwindowtext(Combo3) <> 'None' then begin
+$colorss2:=getwindowtext(Combo3);
+$colornum2:=strtoken($colorss2);
+strins(''+$colornum2,$altword4,1);
+end;
+command('/display > ',$newmask,' ',\19,$boxedin,$newmask,$boxedin2,' ',$altword4);
+end;
+if strupper($altword) = 'CHANNEL' then begin
+$chanick:=strtoken($altword2);
+$newmask:=strtoken($altword2);
+if listsearch(Combo21,$newmask) <> 0 then begin
+if getwindowtext(Combo17) = 'None' then begin
+$notebox:=''; $notebox2:='';
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '0 ' then begin
+$notebox:='<'; $notebox2:='>';
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '1 ' then begin
+$notebox:='['; $notebox2:=']';
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '2 ' then begin
+$notebox:='('; $notebox2:=')'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '3 ' then begin
+$notebox:='{'; $notebox2:='}';
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '4 ' then begin
+$notebox:='*'; $notebox2:='*'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '5 ' then begin
+$notebox:='<'; $notebox2:='->'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '6 ' then begin
+$notebox:='~'; $notebox2:='~'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '7 ' then begin
+$notebox:=':'; $notebox2:=':'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '8 ' then begin
+$notebox:='^'; $notebox2:='^'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '9 ' then begin
+$notebox:='-='; $notebox2:='=-'; 
+end
+else if strcopy(getwindowtext(Combo17),1,2) = '10' then begin
+$notebox:='-'; $notebox2:='-'; 
+end
+else if getwindowtext(Combo17) = 'Custom' then begin
+$notebox:=getwindowtext(Edit9); $notebox2:=getwindowtext(Edit10);
+end;
+if getwindowtext(Combo18) <> 'None' then begin
+$notecolor:=getwindowtext(Combo18);
+$notenum:=strtoken($notecolor);
+strins(''+$notenum,$notebox,1); strins('',$notebox2,strlen($notebox2)+1);
+end;
+if getwindowtext(Combo19) <> 'None' then begin
+if getwindowtext(Combo19) = 'Bold' then begin
+strins('',$notebox,1); strins('',$notebox2,strlen($notebox2)+1);
+end
+else if getwindowtext(Combo19) = 'Underline' then begin
+strins('',$notebox,1); strins('',$notebox2,strlen($notebox2)+1);
+end
+else if getwindowtext(Combo19) = 'Italic' then begin
+strins('',$notebox,1); strins('',$notebox2,strlen($notebox2)+1);
+end
+else if getwindowtext(Combo19) = 'Fixed' then begin
+strins('',$notebox,1); strins('',$notebox2,strlen($chanbox2)+1);
+end
+end;
+if getwindowtext(Combo20) <> 'None' then begin
+$notecolor2:=getwindowtext(Combo20);
+$notenum2:=strtoken($notecolor2);
+strins(''+$notenum2,$altword4,1);
+end;
+command('/display > ',$chanick,' ',\19,$notebox,$newmask,$notebox2,' ',$altword4);
+end
+else if isop($chanick,$newmask) <> 1 and listsearch(Combo21,$newmask) = 0 then begin
+if getwindowtext(altcombo) = 'None' then begin
+$chanbox:=''; $chanbox2:='';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '0 ' then begin
+$chanbox:='<'; $chanbox2:='>';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '1 ' then begin
+$chanbox:='['; $chanbox2:=']';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '2 ' then begin
+$chanbox:='('; $chanbox2:=')'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '3 ' then begin
+$chanbox:='{'; $chanbox2:='}';
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '4 ' then begin
+$chanbox:='*'; $chanbox2:='*'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '5 ' then begin
+$chanbox:='<'; $chanbox2:='->'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '6 ' then begin
+$chanbox:='~'; $chanbox2:='~'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '7 ' then begin
+$chanbox:=':'; $chanbox2:=':'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '8 ' then begin
+$chanbox:='^'; $chanbox2:='^'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '9 ' then begin
+$chanbox:='-='; $chanbox2:='=-'; 
+end
+else if strcopy(getwindowtext(altcombo),1,2) = '10' then begin
+$chanbox:='-'; $chanbox2:='-'; 
+end
+else if getwindowtext(altcombo) = 'Custom' then begin
+$chanbox:=getwindowtext(Edit1); $chanbox2:=getwindowtext(Edit2);
+end;
+if getwindowtext(combo2) <> 'None' then begin
+$chancolor:=getwindowtext(Combo2);
+$channum:=strtoken($chancolor);
+strins(''+$channum,$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end;
+if getwindowtext(Combother1) <> 'None' then begin
+if getwindowtext(Combother1) = 'Bold' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother1) = 'Underline' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother1) = 'Italic' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother1) = 'Fixed' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+end;
+if getwindowtext(Combo3) <> 'None' then begin
+$chancolor2:=getwindowtext(Combo3);
+$channum2:=strtoken($chancolor2);
+strins(''+$channum2,$altword4,1);
+end;
+command('/display > ',$chanick,' ',\19,$chanbox,$newmask,$chanbox2,' ',$altword4);
+end
+else if isop($chanick,$newmask) = 1 and listsearch(Combo21,$newmask) = 0 then begin
+if getwindowtext(Combo4) = 'None' then begin
+$chanbox:=''; $chanbox2:='';
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '0 ' then begin
+$chanbox:='<'; $chanbox2:='>';
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '1 ' then begin
+$chanbox:='['; $chanbox2:=']';
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '2 ' then begin
+$chanbox:='('; $chanbox2:=')'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '3 ' then begin
+$chanbox:='{'; $chanbox2:='}';
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '4 ' then begin
+$chanbox:='*'; $chanbox2:='*'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '5 ' then begin
+$chanbox:='<'; $chanbox2:='->'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '6 ' then begin
+$chanbox:='~'; $chanbox2:='~'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '7 ' then begin
+$chanbox:=':'; $chanbox2:=':'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '8 ' then begin
+$chanbox:='^'; $chanbox2:='^'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '9 ' then begin
+$chanbox:='-='; $chanbox2:='=-'; 
+end
+else if strcopy(getwindowtext(Combo4),1,2) = '10' then begin
+$chanbox:='-'; $chanbox2:='-'; 
+end
+else if getwindowtext(Combo4) = 'Custom' then begin
+$chanbox:=getwindowtext(Edit3); $chanbox2:=getwindowtext(Edit4);
+end;
+if getwindowtext(Combo5) <> 'None' then begin
+$chancolor:=getwindowtext(Combo5);
+$channum:=strtoken($chancolor);
+strins(''+$channum,$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end;
+if getwindowtext(Combother2) <> 'None' then begin
+if getwindowtext(Combother2) = 'Bold' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother2) = 'Underline' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother2) = 'Italic' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+else if getwindowtext(Combother2) = 'Fixed' then begin
+strins('',$chanbox,1); strins('',$chanbox2,strlen($chanbox2)+1);
+end
+end;
+if getwindowtext(Combo6) <> 'None' then begin
+$chancolor2:=getwindowtext(Combo6);
+$channum2:=strtoken($chancolor2);
+strins(''+$channum2,$altword4,1);
+end;
+command('/display > ',$chanick,' ',\19,$chanbox,$newmask,$chanbox2,' ',$altword4);
+end
+end;
+if strupper($altword) = 'DCC' then begin
+$chanick:=strtoken($altword2); 
+$newmask:=strtoken($altword2);
+if strcopy(getwindowtext(Combo9),1,2) = '0 ' then begin
+$dccbox:='<'; $dccbox2:='>';
+end
+else if getwindowtext(Combo9) = 'None' then begin
+$dccbox:=''; $dccbox2:='';
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '1 ' then begin
+$dccbox:='['; $dccbox2:=']';
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '2 ' then begin
+$dccbox:='('; $dccbox2:=')'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '3 ' then begin
+$dccbox:='{'; $dccbox2:='}';
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '4 ' then begin
+$dccbox:='*'; $dccbox2:='*'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '5 ' then begin
+$dccbox:='<'; $dccbox2:='->'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '6 ' then begin
+$dccbox:='~'; $dccbox2:='~'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '7 ' then begin
+$dccbox:=':'; $dccbox2:=':'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '8 ' then begin
+$dccbox:='^'; $dccbox2:='^'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '9 ' then begin
+$dccbox:='-='; $dccbox2:='=-'; 
+end
+else if strcopy(getwindowtext(Combo9),1,2) = '10' then begin
+$dccbox:='-'; $dccbox2:='-'; 
+end
+else if getwindowtext(Combo9) = 'Custom' then begin
+$dccbox:=getwindowtext(Edit5); $dccbox2:=getwindowtext(Edit6);
+end;
+if getwindowtext(Combo10) <> 'None' then begin
+$dcccolor:=getwindowtext(Combo10);
+$dccnum:=strtoken($dcccolor);
+strins(''+$dccnum,$dccbox,1); strins('',$dccbox2,strlen($dccbox2)+1);
+end;
+if getwindowtext(Combo11) <> 'None' then begin
+if getwindowtext(Combo11) = 'Bold' then begin
+strins('',$dccbox,1); strins('',$dccbox2,strlen($dccbox2)+1);
+end
+else if getwindowtext(Combo11) = 'Underline' then begin
+strins('',$dccbox,1); strins('',$dccbox2,strlen($dccbox2)+1);
+end
+else if getwindowtext(Combo11) = 'Italic' then begin
+strins('',$dccbox,1); strins('',$dccbox2,strlen($dccbox2)+1);
+end
+else if getwindowtext(Combo11) = 'Fixed' then begin
+strins('',$dccbox,1); strins('',$dccbox2,strlen($dccbox2)+1);
+end
+end;
+if getwindowtext(Combo12) <> 'None' then begin
+$dcccolor2:=getwindowtext(Combo12);
+$dccnum2:=strtoken($dcccolor2);
+strins(''+$dccnum2,$altword4,1);
+end;
+$newmask2:='DCC-'+$newmask;
+command('/display > ',$newmask2,' ',\19,$dccbox,$newmask,$dccbox2,' ',$altword4);
+end;
+if strupper($altword) = 'MECHAN' then begin
+$chanick:=strtoken($altword2);
+$altwordagain:=$altwordss;
+if strcopy($altwordss,1,1) = '/' then begin
+command($altwordss);
+end
+else if strcopy($altwordss,1,1) <> '/' then begin
+if strcopy(getwindowtext(Combo13),1,2) = '0 ' then begin
+$mebox:='<'; $mebox2:='>';
+end
+else if getwindowtext(Combo13) = 'None' then begin
+$mebox:=''; $mebox2:='';
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '1 ' then begin
+$mebox:='['; $mebox2:=']';
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '2 ' then begin
+$mebox:='('; $mebox2:=')'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '3 ' then begin
+$mebox:='{'; $mebox2:='}';
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '4 ' then begin
+$mebox:='*'; $mebox2:='*'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '5 ' then begin
+$mebox:='<'; $mebox2:='->'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '6 ' then begin
+$mebox:='~'; $mebox2:='~'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '7 ' then begin
+$mebox:=':'; $mebox2:=':'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '8 ' then begin
+$mebox:='^'; $mebox2:='^'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '9 ' then begin
+$mebox:='-='; $mebox2:='=-'; 
+end
+else if strcopy(getwindowtext(Combo13),1,2) = '10' then begin
+$mebox:='-'; $mebox2:='-'; 
+end
+else if getwindowtext(Combo13) = 'Custom' then begin
+$mebox:=getwindowtext(Edit7); $mebox2:=getwindowtext(Edit8);
+end;
+if getwindowtext(Combo14) <> 'None' then begin
+$mecolor:=getwindowtext(Combo14);
+$menum:=strtoken($mecolor);
+strins(''+$menum,$mebox,1); strins('',$mebox2,strlen($mebox2)+1);
+end;
+if getwindowtext(Combo15) <> 'None' then begin
+if getwindowtext(Combo15) = 'Bold' then begin
+strins('',$mebox,1); strins('',$mebox2,strlen($mebox2)+1);
+end
+else if getwindowtext(Combo15) = 'Underline' then begin
+strins('',$mebox,1); strins('',$mebox2,strlen($mebox2)+1);
+end
+else if getwindowtext(Combo15) = 'Italic' then begin
+strins('',$mebox,1); strins('',$mebox2,strlen($mebox2)+1);
+end
+else if getwindowtext(Combo15) = 'Fixed' then begin
+strins('',$mebox,1); strins('',$mebox2,strlen($mebox2)+1);
+end
+end;
+if getwindowtext(Combo16) <> 'None' then begin
+$mecolor2:=getwindowtext(Combo16);
+$menum2:=strtoken($mecolor2);
+strins(''+$menum2,$altwordss,1);
+end;
+command('/display > ',$chanick,' ',\19,$mebox,$me,$mebox2,' ',$altwordss);
+command('/verbose PRIVMSG ',$chanick,' :',$altwordagain);
+end;
+end;
+if strupper($altword) = 'START' then begin
+$ppath:=$pirchpath+'alttext.ini'; $events:=iniread($ppath,'window','event','001'); 
+editcolor:=strtoint(iniread($ppath,'window','text','16711935')); 
+editcolor2:=strtoint(iniread($ppath,'window','back','0'));
+startpos:=strtoint(iniread($ppath,'window','pos','154'));
+startpos2:=strtoint(iniread($ppath,'window','pos2','118'));
+vistart:=strtoint(iniread($ppath,'vis','check','0'));
+	Design:=CreateWindow('Alter Text - SunScript',startpos,startpos2,460,292);
+	if vistart = 1 then begin
+	setwindowattr(Design,7,0);
+	end;
+	SetWindowAttr(Design,12,2);
+	altpan:=CreateGadget(Design,10,0,0,451,263);
+	altgroup:=CreateGadget(altpan,9,2,0,181,46);
+	SetWindowText(altgroup,'Nickname boxing regular user');
+	altcombo:=CreateGadget(altgroup,8,3,17,73,21);
+	Edit1:=CreateGadget(altgroup,2,78,17,49,21);
+	SetWindowAttr(Edit1,1,editcolor2);
+	SetWindowAttr(Edit1,2,editcolor);
+	Edit2:=CreateGadget(altgroup,2,128,17,49,21);
+	SetWindowAttr(Edit2,1,editcolor2);
+	SetWindowAttr(Edit2,2,editcolor);
+	Group2:=CreateGadget(altpan,9,185,0,86,46);
+	SetWindowText(Group2,'Boxed Color');
+	Combo2:=CreateGadget(Group2,8,7,17,73,21);
+	Group3:=CreateGadget(altpan,9,359,0,86,46);
+	SetWindowText(Group3,'Text Color');
+	Combo3:=CreateGadget(Group3,8,7,17,73,23);
+	Group4:=CreateGadget(altpan,9,2,46,181,46);
+	SetWindowText(Group4,'OP Nickname Boxing');
+	Combo4:=CreateGadget(Group4,8,3,17,73,21);
+	Edit3:=CreateGadget(Group4,2,78,17,49,21);
+	SetWindowAttr(Edit3,1,editcolor2);
+	SetWindowAttr(Edit3,2,editcolor);
+	Edit4:=CreateGadget(Group4,2,128,17,49,21);
+	SetWindowAttr(Edit4,1,editcolor2);
+	SetWindowAttr(Edit4,2,editcolor);
+	Group5:=CreateGadget(altpan,9,185,46,86,46);
+	SetWindowText(Group5,'Boxed Color');
+	Combo5:=CreateGadget(Group5,8,7,17,73,21);
+	Group6:=CreateGadget(altpan,9,359,46,86,46);
+	SetWindowText(Group6,'Text Color');
+	Combo6:=CreateGadget(Group6,8,7,17,73,21);
+	Group7:=CreateGadget(altpan,9,272,0,86,46);
+	SetWindowText(Group7,'Special');
+	Combother1:=CreateGadget(Group7,8,7,17,73,21);
+	Dummy:=ListAppend(Combother1,'None');
+	Dummy:=ListAppend(Combother1,'Bold');
+	Dummy:=ListAppend(Combother1,'Underline');
+	Dummy:=ListAppend(Combother1,'Italics');
+	Dummy:=ListAppend(Combother1,'Fixed');
+	Group8:=CreateGadget(altpan,9,272,46,86,46);
+	SetWindowText(Group8,'Special');
+	Combother2:=CreateGadget(Group8,8,7,17,73,21);
+	Dummy:=ListAppend(Combother2,'None');
+	Dummy:=ListAppend(Combother2,'Bold');
+	Dummy:=ListAppend(Combother2,'Underline');
+	Dummy:=ListAppend(Combother2,'Italic');
+	Dummy:=ListAppend(Combother2,'Fixed');
+	Group9:=CreateGadget(altpan,9,2,92,181,46);
+	SetWindowText(Group9,'DCC Chat Nickname Boxing');
+	Combo9:=CreateGadget(Group9,8,3,17,73,21);
+	Edit5:=CreateGadget(Group9,2,78,17,49,21);
+	SetWindowAttr(Edit5,1,editcolor2);
+	SetWindowAttr(Edit5,2,editcolor);
+	Edit6:=CreateGadget(Group9,2,128,17,49,21);
+	SetWindowAttr(Edit6,1,editcolor2);
+	SetWindowAttr(Edit6,2,editcolor);
+	Group10:=CreateGadget(altpan,9,185,92,86,46);
+	SetWindowText(Group10,'Boxed Color');
+	Group11:=CreateGadget(altpan,9,272,92,86,46);
+	SetWindowText(Group11,'Special');
+	Group12:=CreateGadget(altpan,9,359,92,86,46);
+	SetWindowText(Group12,'Text Color');
+	Combo10:=CreateGadget(Group10,8,7,17,73,21);
+	Combo11:=CreateGadget(Group11,8,7,17,73,21);
+	Dummy:=ListAppend(Combo11,'None');
+	Dummy:=ListAppend(Combo11,'Bold');
+	Dummy:=ListAppend(Combo11,'Underline');
+	Dummy:=ListAppend(Combo11,'Italic');
+	Dummy:=ListAppend(Combo11,'Fixed');
+	Combo12:=CreateGadget(Group12,8,7,17,73,21);
+	Group13:=CreateGadget(altpan,9,2,138,181,46);
+	SetWindowText(Group13,'Your Nickname Boxing');
+	Combo13:=CreateGadget(Group13,8,3,17,73,21);
+	Edit7:=CreateGadget(Group13,2,78,17,49,21);
+	SetWindowAttr(Edit7,1,editcolor2);
+	SetWindowAttr(Edit7,2,editcolor);
+	Edit8:=CreateGadget(Group13,2,128,17,49,21);
+	SetWindowAttr(Edit8,1,editcolor2);
+	SetWindowAttr(Edit8,2,editcolor);
+	Group14:=CreateGadget(altpan,9,185,138,86,46);
+	SetWindowText(Group14,'Boxed Color');
+	Group15:=CreateGadget(altpan,9,272,138,86,46);
+	SetWindowText(Group15,'Special');
+	Group16:=CreateGadget(altpan,9,359,138,86,46);
+	SetWindowText(Group16,'Text Color');
+	Combo14:=CreateGadget(Group14,8,6,18,73,21);
+	Combo15:=CreateGadget(Group15,8,7,17,73,21);
+	Dummy:=ListAppend(Combo15,'None');
+	Dummy:=ListAppend(Combo15,'Bold');
+	Dummy:=ListAppend(Combo15,'Underline');
+	Dummy:=ListAppend(Combo15,'Italic');
+	Dummy:=ListAppend(Combo15,'Fixed');
+	Combo16:=CreateGadget(Group16,8,7,17,73,21);
+	Group17:=CreateGadget(altpan,9,1,184,181,74);
+	SetWindowText(Group17,'Special Person Boxing');
+	Combo17:=CreateGadget(Group17,8,3,17,73,21);
+	Edit9:=CreateGadget(Group17,2,78,17,49,21);
+	SetWindowAttr(Edit9,1,editcolor2);
+	SetWindowAttr(Edit9,2,editcolor);
+	Edit10:=CreateGadget(Group17,2,128,17,49,21);
+	SetWindowAttr(Edit10,1,editcolor2);
+	SetWindowAttr(Edit10,2,editcolor);
+	Group18:=CreateGadget(altpan,9,185,184,86,46);
+	SetWindowText(Group18,'Boxed Color');
+	Combo18:=CreateGadget(Group18,8,7,17,73,21);
+	Group19:=CreateGadget(altpan,9,272,184,86,46);
+	SetWindowText(Group19,'Special');
+	Combo19:=CreateGadget(Group19,8,7,17,73,21);
+	Dummy:=ListAppend(Combo19,'None');
+	Dummy:=ListAppend(Combo19,'Bold');
+	Dummy:=ListAppend(Combo19,'Underline');
+	Dummy:=ListAppend(Combo19,'Italic');
+	Dummy:=ListAppend(Combo19,'Fixed');
+	Group20:=CreateGadget(altpan,9,359,184,86,46);
+	SetWindowText(Group20,'Text Color');
+	Combo20:=CreateGadget(Group20,8,7,17,73,21);
+	Button1:=CreateGadget(altpan,4,186,233,65,25);
+	SetWindowText(Button1,'Minimize');
+	Button2:=CreateGadget(altpan,4,251,233,65,25);
+	SetWindowText(Button2,'Invisible');
+	Button3:=CreateGadget(altpan,4,316,233,65,25);
+	SetWindowText(Button3,'Options');
+	Button4:=CreateGadget(altpan,4,381,233,65,25);
+	SetWindowText(Button4,'About');
+	Combo21:=CreateGadget(Group17,8,3,45,73,21);
+	Button5:=CreateGadget(Group17,4,79,46,48,20);
+	SetWindowText(Button5,'Add');
+	Button6:=CreateGadget(Group17,4,128,46,48,20);
+	SetWindowText(Button6,'Delete');
+	setwindowtext(Edit1,iniread($ppath,'normalinfo','left','<'));
+	setwindowtext(Edit2,iniread($ppath,'normalinfo','right','>'));
+	setwindowtext(altcombo,iniread($ppath,'normalinfo','sym','0 < >'));
+	setwindowtext(Combo2,iniread($ppath,'normalinfo','boxcolor','None'));
+	setwindowtext(Combo3,iniread($ppath,'normalinfo','textcolor','None'));
+	setwindowtext(Combother1,iniread($ppath,'normalinfo','other','None'));
+	setwindowtext(Edit3,iniread($ppath,'opinfo','left','<'));
+	setwindowtext(Edit4,iniread($ppath,'opinfo','right','>'));
+	setwindowtext(Combo4,iniread($ppath,'opinfo','sym','0 < >'));
+	setwindowtext(Combo5,iniread($ppath,'opinfo','boxcolor','None'));
+	setwindowtext(Combo6,iniread($ppath,'opinfo','textcolor','None'));
+	setwindowtext(Combother2,iniread($ppath,'opinfo','other','None'));
+	setwindowtext(Edit5,iniread($ppath,'dccinfo','left','<'));
+	setwindowtext(Edit6,iniread($ppath,'dccinfo','right','>'));
+	setwindowtext(Combo9,iniread($ppath,'dccinfo','sym','0 < >'));
+	setwindowtext(Combo10,iniread($ppath,'dccinfo','boxcolor','None'));
+	setwindowtext(Combo12,iniread($ppath,'dccinfo','textcolor','None'));
+	setwindowtext(Combo11,iniread($ppath,'dccinfo','other','None'));
+	setwindowtext(Edit7,iniread($ppath,'yourinfo','left','<'));
+	setwindowtext(Edit8,iniread($ppath,'yourinfo','right','>'));
+	setwindowtext(Combo13,iniread($ppath,'yourinfo','sym','0 < >'));
+	setwindowtext(Combo14,iniread($ppath,'yourinfo','boxcolor','None'));
+	setwindowtext(Combo16,iniread($ppath,'yourinfo','textcolor','None'));
+	setwindowtext(Combo15,iniread($ppath,'yourinfo','other','None'));
+	setwindowtext(Edit9,iniread($ppath,'note','left','<'));
+	setwindowtext(Edit10,iniread($ppath,'note','right','>'));
+	setwindowtext(Combo17,iniread($ppath,'note','sym','0 < >'));
+	setwindowtext(Combo18,iniread($ppath,'note','boxcolor','None'));
+	setwindowtext(Combo19,iniread($ppath,'note','other','None'));
+	setwindowtext(Combo20,iniread($ppath,'note','textcolor','None'));
+	command('/enable -q ',$events);
+	setevent(Design,1,'/runscript [alttext] ~close');
+	setevent(Button1,1,'/runscript [alttext] min');
+	setevent(Button2,1,'/runscript [alttext] invisible');
+	setevent(Button3,1,'/runscript [alttext] optionplease');
+	Setevent(Button5,1,'/runscript [alttext] addme');
+	setevent(Button6,1,'/runscript [alttext] delme');
+	setevent(Button4,1,'/runscript [alttext] about');
+	idnum:=strtoint(iniread($ppath,'special','idnum','1'));
+	b:=0;
+	while b <> 13 do begin
+	b:=b+1;
+	appending:=listappend(altcombo,iniread($ppath,'design','des'+inttostr(b),'error in loading'));
+	appending2:=listappend(Combo4,iniread($ppath,'design','des'+inttostr(b),'error in loading'));
+	appending3:=listappend(Combo9,iniread($ppath,'design','des'+inttostr(b),'error in loading'));
+	appending4:=listappend(Combo17,iniread($ppath,'design','des'+inttostr(b),'error in loading'));
+	appending5:=listappend(Combo13,iniread($ppath,'design','des'+inttostr(b),'error in loading'));
+	end;
+	c:=0;
+	while c <> 17 do begin
+	c:=c+1;
+	appendcol:=listappend(Combo2,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol2:=listappend(Combo3,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol3:=listappend(Combo5,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol4:=listappend(Combo6,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol5:=listappend(Combo10,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol6:=listappend(Combo12,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol7:=listappend(Combo14,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol8:=listappend(Combo16,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol9:=listappend(Combo18,iniread($ppath,'color','col'+inttostr(c),'error in loading'));
+	appendcol10:=listappend(Combo20,iniread($ppath,'color','col'+inttostr(c),'error in loading'));	
+	end;
+	a := 0;
+	while a <> idnum do begin
+	a:=a+1;
+	altappend:=listappend(Combo21,iniread($ppath,'special','id'+inttostr(a),''));
+	end;
+end;
+if strupper($altword) = 'MIN' then begin
+setwindowattr(Design,7,0);
+altminwin:=CreateWindow('Min',0,0,60,20);
+SetWindowAttr(altminwin,12,0);
+altmax:=CreateGadget(altminwin,4,0,0,60,20);
+SetWindowText(altmax,'MAX');
+setevent(altmax,1,'/runscript [alttext] Mvisible');
+end;
+if strupper($altword) = 'MVISIBLE' then begin
+setwindowattr(Design,7,1);
+destroywindow(altminwin);
+end;
+if strupper($altword) = 'INVISIBLE' then begin
+if iniread($ppath,'new','new','0') = '0' then begin
+setwindowattr(Design,7,0);
+iniwrite($ppath,'new','new','1');
+command('/display > ',$activewin,' ',\9,iniread($ppath,'new','read','error reinstall pil'));
+end
+else if iniread($ppath,'new','new','0') = '1' then begin
+setwindowattr(Design,7,0);
+end
+end;
+if strupper($altword) = 'VISIBLE' then begin
+setwindowattr(Design,7,1);
+end;
+if $altword = 'addme' then begin
+if getwindowtext(Combo21) <> '' then begin
+altappend:=Listappend(Combo21,getwindowtext(Combo21));
+getnum:=strtoint(iniread($ppath,'special','idnum','0'))+1;
+iniwrite($ppath,'special','idnum',inttostr(getnum));
+setwindowtext(Combo21,'');
+end
+end;
+if $altword = 'delme' then begin
+if getwindowtext(Combo21) <> '' and listsearch(Combo21,getwindowtext(Combo21)) <> 0 then begin
+listdel:=listsearch(Combo21,getwindowtext(Combo21));
+byesdel:=listdelete(Combo21,listdel);
+Setwindowtext(Combo21,'');
+minusnum:=strtoint(iniread($ppath,'special','idnum','1'))-1;
+iniwrite($ppath,'special','idnum',inttostr(minusnum));
+end
+end;
+if $altword = 'optionplease' then begin
+	oDesign:=CreateWindow('Alter Text - SunScript',172,207,318,242);
+	SetWindowAttr(oDesign,12,2);
+	oGroup1:=CreateGadget(oDesign,9,0,0,246,142);
+	SetWindowText(oGroup1,'Options for alttext');
+	oLabel1:=CreateGadget(oGroup1,1,3,75,76,13);
+	SetWindowText(oLabel1,'Color for text');
+	oCombo1:=CreateGadget(oGroup1,8,105,68,89,21);
+	Dummy:=ListAppend(oCombo1,'Bright Pink');
+	Dummy:=ListAppend(oCombo1,'Black');
+	Dummy:=ListAppend(oCombo1,'White');
+	Dummy:=ListAppend(oCombo1,'Red');
+	Dummy:=ListAppend(oCombo1,'Blue');
+	Dummy:=ListAppend(oCombo1,'Green');
+	Dummy:=ListAppend(oCombo1,'Yellow');
+	Dummy:=ListAppend(oCombo1,'Teal');
+	Dummy:=ListAppend(oCombo1,'Aqua');
+	Dummy:=ListAppend(oCombo1,'Custom');
+	oEdit1:=CreateGadget(oGroup1,2,195,68,42,21);
+	oLabel2:=CreateGadget(oGroup1,1,4,97,95,13);
+	SetWindowText(oLabel2,'Background Color');
+	oCombo2:=CreateGadget(oGroup1,8,105,93,89,21);
+	Dummy:=ListAppend(oCombo2,'Bright Pink');
+	Dummy:=ListAppend(oCombo2,'Black');
+	Dummy:=ListAppend(oCombo2,'White');
+	Dummy:=ListAppend(oCombo2,'Red');
+	Dummy:=ListAppend(oCombo2,'Blue');
+	Dummy:=ListAppend(oCombo2,'Green');
+	Dummy:=ListAppend(oCombo2,'Yellow');
+	Dummy:=ListAppend(oCombo2,'Teal');
+	Dummy:=ListAppend(oCombo2,'Aqua');
+	Dummy:=ListAppend(oCombo2,'Custom');
+	oEdit2:=CreateGadget(oGroup1,2,195,94,42,21);
+	oLabel3:=CreateGadget(oGroup1,1,4,49,83,13);
+	SetWindowText(oLabel3,'Event Level');
+	oEdit3:=CreateGadget(oGroup1,2,105,44,89,21);
+	oLabel4:=CreateGadget(oGroup1,1,7,23,90,13);
+	SetWindowText(oLabel4,'Window Position');
+	oEdit4:=CreateGadget(oGroup1,2,105,21,42,21);
+	oLabel5:=CreateGadget(oGroup1,1,103,7,43,13);
+	SetWindowText(oLabel5,'Vertical');
+	oEdit5:=CreateGadget(oGroup1,2,152,21,42,21);
+	oLabel6:=CreateGadget(oGroup1,1,150,7,54,13);
+	SetWindowText(oLabel6,'Horizontal');
+	oButton1:=CreateGadget(oDesign,4,248,6,60,20);
+	SetWindowText(oButton1,'Save');
+	oButton2:=CreateGadget(oDesign,4,248,26,60,20);
+	SetWindowText(oButton2,'Cancel');
+	 oTextScroller1:=CreateGadget(oDesign,13,0,145,245,66);
+	oLabel7:=CreateGadget(oGroup1,1,4,122,73,13);
+	SetWindowText(oLabel7,'Start Invisible');
+	oCheckBox1:=CreateGadget(oGroup1,5,105,119,100,17);
+	SetWindowText(oCheckBox1,'Check if yes');
+	SetWindowAttr(oCheckBox1,8,0);
+	if vistart = 1 then begin
+	setwindowattr(oCheckBox1,8,1);
+	end
+	else if vistart = 0 then begin 
+	setwindowattr(oCheckBox1,8,0);
+	end;
+	appendnote:=listappend(otextscroller1,\16+'4NOTE All changes will take place after the PIL is closed compeletely and then restarted.');
+	Setevent(obutton1,1,'/runscript [alttext] optionme');
+	Setevent(obutton2,1,'/runscript [alttext] optioncloseme');
+	setwindowtext(oCombo1,iniread($ppath,'window','color','Bright Pink'));
+	setwindowtext(oCombo2,iniread($ppath,'window','color2','Black'));
+	setwindowtext(oEdit1,iniread($ppath,'window','text','16711935'));
+	setwindowtext(oEdit2,iniread($ppath,'window','back','0'));
+	setwindowtext(oEdit3,iniread($ppath,'window','event','001'));
+	setwindowtext(oEdit4,iniread($ppath,'window','pos','154'));
+	setwindowtext(oEdit5,iniread($ppath,'window','pos2','118'));
+end;
+if $altword = 'optionme' then begin
+if getwindowtext(oCombo1) <> '' then begin
+$coloroption:=getwindowtext(oCombo1);
+$coloroption2:=getwindowtext(oCombo2);
+if strupper($coloroption) = 'BRIGHT PINK' then
+$coloroption := '16711935'
+else if strupper($coloroption) = 'WHITE' then
+$coloroption := '16777215'
+else if strupper($coloroption) = 'BLACK' then
+$coloroption := '0'
+else if strupper($coloroption) = 'RED' then
+$coloroption := '255'
+else if strupper($coloroption) = 'BLUE' then
+$coloroption := '16711680'
+else if strupper($coloroption) = 'GREEN' then
+$coloroption := '65280'
+else if strupper($coloroption) = 'YELLOW' then
+$coloroption := '65535'
+else if strupper($coloroption) = 'TEAL' then
+$coloroption := '8421376'
+else if strupper($coloroption) = 'AQUA' then
+$coloroption := '16776960'
+else if $coloroption = '' then 
+$coloroption := '16776960'
+else if strupper($coloroption) = 'CUSTOM' then
+$coloroption := getwindowtext(oEdit1);
+if strupper($coloroption2) = 'BRIGHT PINK' then
+$coloroption2 := '16711935'
+else if strupper($coloroption2) = 'BLACK' then
+$coloroption2 := '0'
+else if strupper($coloroption2) = 'WHITE' then
+$coloroption2 := '16777215'
+else if strupper($coloroption2) = 'RED' then
+$coloroption2 := '255'
+else if strupper($coloroption2) = 'BLUE' then
+$coloroption2 := '16711680'
+else if strupper($coloroption2) = 'GREEN' then
+$coloroption2 := '65280'
+else if strupper($coloroption2) = 'YELLOW' then
+$coloroption2 := '65535'
+else if strupper($coloroption2) = 'TEAL' then
+$coloroption2 := '8421376'
+else if strupper($coloroption2) = 'AQUA' then
+$coloroption2 := '16776960'
+else if strupper($coloroption2) = 'CUSTOM' then
+$coloroption2 := getwindowtext(oEdit2)
+else if $coloroption = '' then 
+$coloroption := '0'
+end;
+if getwindowtext(oEdit3) <> '' then
+$optionlevel:=getwindowtext(oEdit3)
+else $optionlevel:='001';
+if getwindowtext(oEdit4) <> '' and getwindowtext(oEdit5) <> '' then begin
+$ver:=getwindowtext(oEdit4);
+$horz:=getwindowtext(oEdit5);
+end
+else if getwindowtext(oEdit4) = '' or getwindowtext(oEdit5) = '' then begin
+$ver:=getwindowtext(154);
+$horz:=getwindowtext(118);
+end;
+if getwindowtext(oCombo1) <> '' and getwindowtext(oCombo2) <> '' then begin
+$optioncolor:=getwindowtext(oCombo1);  $optioncolor2:=getwindowtext(oCombo2);  end
+else if getwindowtext(oCombo1) = '' or getwindowtext(oCombo2) = '' then begin
+$optioncolor:='Bright Pink'; $optioncolor2:='Black'; end;
+if getwindowattr(oCheckBox1,8) = 1 then begin
+$chk:='1';
+end
+else if getwindowattr(oCheckBox1,8) = 0 then begin
+$chk:='0';
+end;
+iniwrite($ppath,'window','text',$coloroption);
+iniwrite($ppath,'window','back',$coloroption2);
+iniwrite($ppath,'window','pos',$ver);
+iniwrite($ppath,'window','pos2',$horz);
+iniwrite($ppath,'window','event',$optionlevel);
+iniwrite($ppath,'window','color',$optioncolor);
+iniwrite($ppath,'window','color2',$optioncolor2);
+iniwrite($ppath,'vis','check',$chk);
+destroywindow(oDesign);
+end;
+if $altword = 'optioncloseme' then begin
+destroywindow(oDesign);
+end;
+if $altword = 'about' then begin
+aboutwin:=CreateWindow('About SunScript',208,196,375,163);
+aboutbox:=CreateGadget(aboutwin,3,0,0,302,136);
+SetWindowAttr(aboutbox,1,editcolor2);
+SetWindowAttr(aboutbox,2,editcolor);
+aboutbutton1:=CreateGadget(aboutwin,4,305,0,60,20);
+SetWindowText(aboutbutton1,'Home Page');
+aboutbutton2:=CreateGadget(aboutwin,4,305,20,60,20);
+SetWindowText(aboutbutton2,'Restart');
+aboutbutton3:=CreateGadget(aboutwin,4,305,40,60,20);
+SetWindowText(aboutbutton3,'Close');
+command('/timer aboutalttext -1 .1 /runscript [alttext] aboutalttextpil');
+setevent(aboutwin,1,'/timer aboutalttext die');
+setevent(aboutbutton1,1,'/loadurl http://www.adorable.com/sunscript');
+setevent(aboutbutton2,1,'/runscript [alttext] abouttextrestart');
+setevent(aboutbutton3,1,'/runscript [alttext] aboutclosing');
+d:=0;
+end;
+if $altword = 'aboutalttextpil' then begin
+$abouttxt:=iniread($ppath,'read','read','error error! re-install pil place ini file in pirch folder');
+if strcopy($abouttxt,1,6) <> 'Thanks' then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+if strlen($abouttxt) <> 281 then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+aboutlen:=strlen($abouttxt);
+aboutlen2:=strlen($abouttxt)+100;
+d:=d+1;
+if d <= aboutlen then begin
+setwindowtext(aboutbox,strcopy($abouttxt,1,d));
+end;
+if d = aboutlen then begin
+if d <= aboutlen2 then breathe;
+end
+else if d > aboutlen2 then begin
+d:=0;
+setwindowtext(aboutbox,'');
+end;
+end;
+if $altword = 'abouttextrestart' then begin
+command('/timer aboutalttext die');
+d:=0;
+setwindowtext(aboutbox,'');
+command('/timer aboutalttext -1 .1 /runscript [alttext] aboutalttextpil');
+end;
+if $altword = 'aboutclosing' then begin
+command('/timer aboutalttext die');
+d:=0;
+destroywindow(aboutwin);
+end;
+if $altword = '~close' then begin
+iniwrite($ppath,'normalinfo','left',getwindowtext(Edit1));
+iniwrite($ppath,'normalinfo','right',getwindowtext(Edit2));
+iniwrite($ppath,'normalinfo','sym',getwindowtext(altcombo));
+iniwrite($ppath,'normalinfo','boxcolor',getwindowtext(Combo2));
+iniwrite($ppath,'normalinfo','textcolor',getwindowtext(Combo3));
+iniwrite($ppath,'normalinfo','other',getwindowtext(Combother1));
+iniwrite($ppath,'opinfo','left',getwindowtext(Edit3));
+iniwrite($ppath,'opinfo','right',getwindowtext(Edit4));
+iniwrite($ppath,'opinfo','sym',getwindowtext(Combo4));
+iniwrite($ppath,'opinfo','boxcolor',getwindowtext(Combo5));
+iniwrite($ppath,'opinfo','textcolor',getwindowtext(Combo6));
+iniwrite($ppath,'opinfo','other',getwindowtext(Combother2));
+iniwrite($ppath,'dccinfo','left',getwindowtext(Edit5));
+iniwrite($ppath,'dccinfo','right',getwindowtext(Edit6));
+iniwrite($ppath,'dccinfo','sym',getwindowtext(Combo9));
+iniwrite($ppath,'dccinfo','boxcolor',getwindowtext(Combo10));
+iniwrite($ppath,'dccinfo','textcolor',getwindowtext(Combo12));
+iniwrite($ppath,'dccinfo','other',getwindowtext(Combo11));
+iniwrite($ppath,'yourinfo','left',getwindowtext(Edit7));
+iniwrite($ppath,'yourinfo','right',getwindowtext(Edit8));
+iniwrite($ppath,'yourinfo','sym',getwindowtext(Combo13));
+iniwrite($ppath,'yourinfo','boxcolor',getwindowtext(Combo14));
+iniwrite($ppath,'yourinfo','textcolor',getwindowtext(Combo16));
+iniwrite($ppath,'yourinfo','other',getwindowtext(Combo15));
+iniwrite($ppath,'note','left',getwindowtext(Edit9));
+iniwrite($ppath,'note','right',getwindowtext(Edit10));
+iniwrite($ppath,'note','sym',getwindowtext(Combo17));
+iniwrite($ppath,'note','boxcolor',getwindowtext(Combo18));
+iniwrite($ppath,'note','other',getwindowtext(Combo19));
+iniwrite($ppath,'note','textcolor',getwindowtext(Combo20));
+command('/disable -q ',$events);
+if listcount(Combo21) <> 0 then begin
+iniwrite($ppath,'special','idnum',inttostr(listcount(Combo21)));
+ab:= 1;
+for ab := 1 to listcount(Combo21) do begin
+$infolist:=listget(Combo21,ab);
+$infolist2:='id'+inttostr(ab);
+iniwrite($ppath,'special',$infolist2,$infolist);
+end
+end
+else if listcount(Combo21) = 0 then
+iniwrite($ppath,'special','idnum','0');
+end;

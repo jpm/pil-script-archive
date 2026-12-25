@@ -1,0 +1,127 @@
+{ usage: add the following alias: called SENDER
+-------------------------------
+/runscript [SENDER] create
+--------------------------------------------------------------
+then just type /sender to open it
+-------------------------------
+you wil need the folowing event :
+----------------------------------------------
+001-sender 
+and put this in it
+ON TEXT:!<your nickname> *:*:/runscript [sender] add $filename $nick dcc #
+ON NOTICE:!<your nickname> *:*:/runscript [sender] add $filename $nick dcc #
+ON NOTICE:!DCCSEND*:*:/runscript [sender] add $filename $nick dcc #
+ON NOTICE:!DCCTSEND*:*:/runscript [sender] add $filename $nick tdcc #
+ON NOTICE:!SEND*:*:/runscript [sender] add $filename $nick dcc #
+ON NOTICE:!TSEND*:*:/runscript [sender] add $filename $nick tdcc #
+-----------------------------------------------------------------------------------------------------------------------------
+add these popups to ur popups
+sender
+.sender on:/sender
+.enable sender events:/enable 001-sender
+.disable sender events:/disable 001-sender
+-----------------------------------------------------------------------------------------------------------------------------
+This pil was made by Ford Prefect on 21-1-1997.
+This is my first real attempt to make a pil.
+It is based on the sounder.pil modified by Samis
+The pil will gather all the wav/file request  to you by putting them in the window.
+This will prevent u from getting swamped with file requests,you can then select to whom u want to send the file and how
+DCC for mirc and other programs and TDCC for pirch and other programs that will support it.
+-----------------------------------------------------------------------------------------------------------------------------
+}
+$sounddir := $soundpath;
+$cmd := $1;
+$params := *2;
+maxlistsize := 50;
+if $cmd = 'create' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'SOUND SENDER already ONLINE');
+		writeln('-');
+		halt;
+	end;
+	$title := 'Sound Sender 0.5 by Ford_Prefect ' + $audience;
+	winid := createwindow($title,434,82,340,160);
+	setevent(winid,1,'/runscript [sender] close');
+	buttonpanel := creategadget(winid,10,1,1,82,44);  
+	setwindowattr(buttonpanel,3,1);
+	Filelistbox := creategadget(winid,7,2,2,100,148);
+	setwindowattr(filelistbox,3,5);
+	control := creategadget(ButtonPanel,4,0,0,156,20);
+	setevent(control,1,'/runscript [sender] send');
+	setwindowtext(control,'Send the file');
+	control := creategadget(ButtonPanel,4,156,0,174,20);
+	setevent(control,1,'/runscript [sender] clear');
+	setwindowtext(control,'Clear list');
+	control := creategadget(ButtonPanel,4,0,20,156,20);
+	setevent(control,1,'/runscript [sender] replace');
+	setwindowtext(control,'Replace Item');
+	control := creategadget(ButtonPanel,4,156,20,174,20);
+	setevent(control,1,'/runscript [sender] clearitem');
+	setwindowtext(control,'Clear Item');
+end
+if winid <> 0 then
+begin
+	if $cmd = 'close' then
+	begin
+		winid := 0;
+		writeln(\1,'SOUND SENDER is now OFf LINE');
+	end;
+	if $cmd = 'add' then
+	begin
+		if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+		index := listinsert(filelistbox,1,strtoken($params)+' requested by '+strtoken($params)+' with '+strtoken($params)+' in '+strtoken($params));
+	end;
+	if $cmd = 'replace' then
+	begin
+		if $replace <> '!' then
+		begin	
+			if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+			index := listinsert(filelistbox,1,$replace);
+			$replace := '!';
+		end;
+	end;
+	if $cmd = 'send' then
+	 begin
+		  index := listselection(filelistbox);
+		     if index > 0 then
+			begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$method := strtoken($s);
+			$junk := strtoken($s);
+	                                    $chan := strtoken($s);
+		if $method = 'tdcc' then
+			               begin	
+					command('/dcc tsend ',$nick,' ',$sounddir,$filename);
+					ok := listdelete(filelistbox,index);
+				end
+				else
+		                           begin
+					command('/dcc send ',$nick,' ',$sounddir,$filename);
+					    ok := listdelete(filelistbox,index);
+		                           end;
+			end; 
+		end;
+	if $cmd = 'clear' then
+		begin
+			listclear(filelistbox);
+		end;
+	if $cmd = 'clearitem' then
+		begin
+			index := listselection(filelistbox);
+			if index > 0 then
+			begin
+				$replace := listget(filelistbox,index);
+				ok := listdelete(filelistbox,index);
+			end;
+		end;
+end;

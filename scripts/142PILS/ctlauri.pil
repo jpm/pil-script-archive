@@ -1,0 +1,213 @@
+{			Lauri's Protection Program Ver 2.2
+		             © Copyright 1997 By Cat Technology
+-
+Note:  This PIL was origionally developed on 6/5/97 when lauri21 requested that I make her a PIL.  When I asked her
+	what kind of PIL she would like, she responded that she would enjoy a PIL that would protect her from 
+	"everything out there".  Well, this PIL won't do that, of course, but it is a darn good protection PIL.  I hope
+	that you enjoy using it.
+		- Jengas
+-
+About:  This PIL currently protects you from: Port Bombs, HD Kills, and CTCP Floods
+-
+Feature in Progress:  Nuke detection/protection!
+-
+Updates:  New Features:
+		1.  Protect against Multiple Clone Flooding
+		2.  Ping Flood Button
+		3.  Versoin Flood Button
+		4.  Userinfo Flood Button
+		5.  Cancel Floods Button
+		6.  ClearCache Feature for Smoother Running
+		7.  Flush Command
+		8.  Routed Notice's to Active Window
+		9.  Added Colors!
+		10.  AutoOff Timing System
+		11.  Reorganized Run Order for Ease of Operation
+		12.  Added Window Events
+-
+Events:	DCC:/runscript [CTLAURI] DCCHECK $3 $4 $nick $address
+	CLIENTINFO:/runscript [CTLAURI] CTCP CLIENTINFO $nick $address
+	PING:/runscript [CTLAURI] CTCP PING $nick $address
+	FINGER:/runscript [CTLAURI] CTCP FINGER $nick $address
+	USERINFO:/runscript [CTLAURI] CTCP USERINFO $nick $address
+	TIME:/runscript [CTLAURI] CTCP TIME $nick $address
+	PAGE:/runscript [CTLAURI] CTCP PAGE $nick $address
+	VERSION:/runscript [CTLAURI] CTCP VERSION $nick $address
+-
+Usage:  Event Activated
+-
+Written:  6/5/97
+Last Update:  6/9/97
+}
+{-----------Note - Altering the code below this line may cause this PIL to damage your computer, or run improperly----------------------}
+{-----------Warning - Cat Technology will take no responsibility for damages caused to your computer due to PIL alteration--------}
+If StrUpper($1)='DCCHECK' then
+begin
+	$ctcheck1 := $2;
+	$ctcheck2 := $3;
+	$ctnick := $4;
+	$ctaddress := $5;
+	$ctstartdisp := 'Detected: ' + $ctnick + ' has DCC attacked you!';
+	$ctwindow := $activewin;
+	If $ctcheck1 = '3353362454' then 
+	begin
+		Command('/close DCC-',$ctnick);
+		Command('/flush');
+		Command('/timer turnoff -1 120 /runscript [ctlauri] turnoff');
+		Command('/runscript [CTLAURI] START');
+	end;
+	If $ctcheck2 = '19' then 
+	begin
+		Command('/close DCC-',$ctnick);
+		Command('/flush');
+		Command('/timer turnoff -1 120 /runscript [ctlauri] turnoff');
+		Command('/runscript [CTLAURI] START');
+	end;
+end;
+If StrUpper($1)='CTCP' then
+begin
+	Command('/set ctcp off');
+	Command('/timer turnonb -1 60 /runscript [ctlauri] turnon');
+	Command('/timer turnoff -1 120 /runscript [ctlauri] turnoff');
+	$ctwhat := $2;
+	$ctnick := $3;
+	$ctaddress := $4;
+	$ctflood := 'YES';
+	$ctwindow := $activewin;
+	$ctstartdisp := 'Detected: ' + $ctnick + ' has CTCPd you - this May be Flooding!';
+	If $ctrunning = '' then Command('/runscript [CTLAURI] START');
+	$ctrunning := 'YES';
+end;
+If StrUpper($1)='START' then 
+begin
+	StartupScreen := CreateWindow('CT Protection System 2.2 Startup Screen',200,200,300,100);
+	SetWindowAttr(StartupScreen,12,2);
+	SetEvent(StartupScreen,1,'/runscript [CTLAURI] XSTARTB');
+	WLabel := CreateGadget(StartupScreen,2,5,5,280,15);
+	SetWindowAttr(WLabel,1,0);
+	SetWindowAttr(WLabel,2,66000);
+	SetWindowText(WLabel,'WARNING! CT Protection System has been Activated!');
+	ELabel := CreateGadget(StartupScreen,2,5,25,280,15);
+	SetWindowAttr(ELabel,1,0);
+	SetWindowAttr(ELabel,2,64000);
+	SetWindowText(ELabel,$ctstartdisp);
+	SAPanel := CreateGadget(StartupScreen,10,15,50,120,20);
+	SetWindowText(SAPanel,'');
+	AButton := CreateGadget(SAPanel,4,1,1,115,15);
+	SetWindowText(AButton,'Continue');
+	SetEvent(AButton,1,'/runscript [CTLAURI] CREATE');
+	SBPanel := CreateGadget(StartupScreen,10,155,50,120,20);
+	SetWindowText(SBPanel,'');
+	BButton := CreateGadget(SBPanel,4,1,1,115,15);
+	SetWindowText(BButton,'Exit');
+	SetEvent(BButton,1,'/runscript [CTLAURI] XSTART');
+end;
+If StrUpper($1)='CREATE' then
+begin
+	DestroyWindow(StartupScreen);
+	Command('/timer turnoff die');
+	$ctdata1 := 'Not Detected';
+	$ctdata2 := 'Not Detected';
+	$ctdata3 := 'Not Detected';
+	$ctdata4 := 'None';
+	If $ctcheck1 = '3353362454' then $ctdata2 := 'Detected';
+	If $ctcheck2 = '19' then $ctdata1 := 'Detected';
+	If $ctflood = 'YES' then 
+	begin
+		$ctdata3 := 'Detected';
+		$ctdata4 := $ctwhat;
+	end;
+	$ctdisplay1 := 'Protection System has been Activated for: ' + $ctnick;
+	$ctdisplay2 := 'Port 19 Flood(Port Bomb): ' + $ctdata1;
+	$ctdisplay3 := 'Hard Drive Fill(HD Kill): ' + $ctdata2;
+	$ctdisplay4 := 'CTCP Flood type: ' + $ctdata4 + ' is ' + $ctdata3;
+	CTLauri := CreateWindow('CT Protection System Ver 2.2',100,100,350,250);
+	SetWindowAttr(CTLauri,12,2);
+	SetEvent(CTLauri,1,'/runscript [CTLAURI] CTLAURIXB');
+	Label1 := CreateGadget(CTLauri,2,5,5,335,25);
+	SetWindowAttr(Label1,1,0);
+	SetWindowAttr(Label1,2,66000);
+	SetWindowText(Label1,$ctdisplay1);
+	Label2 := CreateGadget(CtLauri,2,5,35,335,25);
+	SetWindowAttr(Label2,1,0);
+	SetWindowAttr(Label2,2,64000);
+	SetWindowText(Label2,$ctdisplay2);	
+	Label3 := CreateGadget(CtLauri,2,5,65,335,25);
+	SetWindowAttr(Label3,1,0);
+	SetWindowAttr(Label3,2,64000);
+	SetWindowText(Label3,$ctdisplay3);	
+	Label4 := CreateGadget(CtLauri,2,5,95,335,25);
+	SetWindowAttr(Label4,1,0);
+	SetWindowAttr(Label4,2,64000);
+	SetWindowText(Label4,$ctdisplay4);	
+	Panel2:=CreateGadget(CTLauri,10,10,150,320,30);
+	SetWindowText(Panel2,'');
+	Button20:=CreateGadget(Panel2,4,1,1,79,25);
+	SetWindowText(Button20,'Ping Flood');
+	SetEvent(Button20,1,'/timer PFlood -1 5 /ctcp ' + $ctnick + ' ping');
+	Button21:=CreateGadget(Panel2,4,80,1,79,25);
+	SetWindowText(Button21,'Version Flood');
+	SetEvent(Button21,1,'/timer VFlood -1 5 /ctcp ' + $ctnick + ' version');
+	Button22:=CreateGadget(Panel2,4,160,1,79,25);
+	SetWindowText(Button22,'Userinfo Flood');
+	SetEvent(Button22,1,'/timer Tflood -1 5 /ctcp ' + $ctnick + ' userinfo');
+	Button23:=CreateGadget(Panel2,4,240,1,76,25);
+	SetWindowText(Button23,'Flood(s) Off');
+	SetEvent(Button23,1,'/runscript [CTLAURI] FLOODOFF');
+	APanel := CreateGadget(CTLauri,10,10,180,320,30);
+	SetWindowText(APanel,'');
+	AButton := CreateGadget(APanel,4,1,1,79,25);
+	SetWindowText(AButton,'Ignore');
+	SetEvent(AButton,1,'/ignore ' + $ctnick + '!' + $ctaddress + ' 3');
+	BButton := CreateGadget(APanel, 4,80,1,79,25);
+	SetWindowText(BButton,'Silence');
+	SetEvent(BButton,1,'/silence ' + $ctnick + '!' + $ctaddress + ' 3');
+	CButton := CreateGadget(APanel, 4,160,1,79,25);
+	SetWindowText(CButton,'Insult');
+	SetEvent(CButton,1,'/msg ' + $ctwindow + ' ' + $ctnick + ', you Slacker! Thanks to my Protection System, pathetic losers like yourself can no longer hurt me! Why dont you go attack yourself?  Then you just might have a chance! © 1997 Cat Technology ');
+	CButton := CreateGadget(APanel,4,240,1,76,25);
+	SetWindowText(CButton,'Exit');
+	SetEvent(CButton,1,'/runscript [CTLAURI] CTLAURIX');
+end;
+If StrUpper($1)='CTLAURIX' then
+begin
+	$ctrunning := '';
+	DestroyWindow(CTLauri);
+	Command('/clearcache');
+end;
+If StrUpper($1)='TURNON' then
+begin
+	Command('/timer turnonb die');
+	Command('/set ctcp on');
+end;
+If StrUpper($1)='FLOODOFF' then
+begin
+	Command('/timer pflood die');
+	Command('/timer vflood die');
+	Command('/timer tflood die');
+end;
+If StrUpper($1)='TURNOFF' then
+begin
+	Command('/timer turnoff die');
+	DestroyWindow(StartupScreen);
+	Command('/display > ',$ctwindow,' ',\9,' CT Protection System Ver 2.0 AutoOff');
+end;
+If StrUpper($1)='XSTART' then
+begin
+	Command('/timer turnoff die');
+	$ctrunning := '';
+	DestroyWindow(StartupScreen);
+	Command('/clearcache');
+end;
+If StrUpper($1)='XSTARTB' then
+begin
+	Command('/timer turnoff die');
+	$ctrunning := '';
+end;	
+If StrUpper($1)='CTLAURIXB' then
+begin
+	$ctrunning := '';
+	Command('/timer pflood die');
+	Command('/timer vflood die');
+	Command('/timer tflood die');
+end;

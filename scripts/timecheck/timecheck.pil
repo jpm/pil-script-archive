@@ -1,0 +1,53 @@
+{
+.x.x.x.x.x.x.x.x.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.
+.×.Originally found in the Great Whisper script!                        .×.
+.x.	Name: 		Time Check                             .x.
+.×.	Usage: 		ChanPop <TimeCheck>          .×.
+.x.	Version:	Mk II -- R v0.5 -- U v.92	                .x.
+.×.	revised by:  Wraith on 11/14/97 	                .×.
+.x. made it more personal, and added a bit `o color  8-)            .x.
+.x. Usage:  need this line in the main chanpop.irc drop menu tab in yer Popups tab:                                                        .x.
+.x.           .TimeCheck:/define timecheck= ($+) # l/compile [timecheck2] l/runscript [timecheck2] initiate                        .x.
+.x. and use the "pipe"  instead of the lowercase " L = l "  I have in the line, the pipe don't woik in this instructions!         .x.
+.x. Also: create a new Event level and add this:
+.x. Add Level:   191 : TimeCheck
+.x. Level User List:  *!*@*                                                          .x.
+.x. Event:  ON CTCPREPLY:TIME*:/runscript [timecheck2] response $nick *1                                                                 .x.
+.x. initiate this pil from the above command line off your drop menu, or make an aliases/popup for it, name it:  TIMECHECK:/define (and rest of the line)            .x.
+.x. and don't use the brackets ( ) around the dollar sign okay?  its just in here cause the the code won't show in these instructions w/ out em!  8-)                     .x.
+.x. oh, and add/change your city/state or whatevas to the $location1 and $location2  ' yerlocationHERE '  below          .x.
+.x. if you have any probs running this, visit:  irc.msn.com:6667  #PirchNewbie's and we'll be happy to help w/ it.             .x.
+.x. ohhh and one more thang, you can't run this pil in  #Pirch  ...don't ask me why, its juss the way it is  ;-)                       .x.
+.x.×.x.×.x.×.x.×.x.×.x.×.x.× .x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.
+}
+$action:=$1;
+$data:= *2 ;
+$location1:= ' yerlocationHERE ' ;
+$location2:= ' yerlocationHERE ' ;
+$nick:=strtoken($data);
+$blah:=strtoken($data);
+$blah:=strtoken($data);
+if strupper($timecheck)='#PIRCH' then 
+	begin
+	command('/display > ',$timecheck,' ',\15,' Cannot perform TimeCheck on #Pirch');
+	halt;
+	end;
+if $action='initiate' then
+begin
+	command('/enable -q 191');
+	command('/ctcp ',$timecheck,' time');
+	command('/me `s 10TimeCheck :::');
+	command('/verbose privmsg ' + $timecheck + ' :: 6 According to ' + $me + '  it is ' + $time + ' on ' + $day + ' the: ' + $date + ' in4 ' + $location1 + ' -12 ' + $location2  + ' ::');
+	command('/display > ' + $timecheck + ' <' + $me + '> 2 :: According to ' + $me + '  it is ' + $time + ' on ' + $day + ' the: ' + $date + ' in6 ' + $location1 + ' -12 ' + $location2 + ' ::');
+	command('/timer timecheck 1 60 /runscript [timecheck2] disable');
+end
+else if $action='disable' then
+begin
+	command('/disable -q 191');
+	command('/undefine timecheck');
+end
+else 
+begin
+	command('/verbose privmsg ' + $timecheck + ' ::: 12According to ' + $nick + ' it is ' + $data +  ' :::');
+	command('/display > ' + $timecheck + ' <' + $me + '> ::: 12According to ' + $nick + ' it is ' + $data + ' :::');
+end;

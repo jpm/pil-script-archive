@@ -1,0 +1,57 @@
+{CardFinder v.1 By: eLiXiR}
+{Well I this is .85.. PG added a lot of new stuff and I love it.. 
+USAGE: 
+/runscript [cardfinder] new
+Use this in an event/aliase/or a pup up.
+------------------------------------------------
+-I made this because I couldn't figure out which card was represented by which number.. 
+-Note:
+This is a small tool I use to make card games.. it basicly just shows you the number of the card being displayed -1 to 51.
+the number of the card is displayed in the little window below the card and the two + and - buttons do just that.. 
+------------------------
+If you find this usfull pleasse tell me so.. =)
+-=eLiXiR=-}
+{o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o}
+$cmd := $1;
+if $cmd = 'new' then
+begin
+x := 300;
+y := 200;
+w := 160;
+h := 60;
+Dealercard := 1;
+popup := createwindow('Card Finder v.1',x-80,y+70,95,195);
+setevent(popup,1,'/undefine cardfinder');
+About := creategadget(popup,10,3,147,82,25);
+setwindowtext(About,'By: eLiXiR');
+Plus := creategadget(popup,4,33,120,25,25);
+setwindowtext(Plus,'+');
+setevent(Plus,1,'/runscript [cardfinder] +');
+Minus := creategadget(popup,4,60,120,25,25);
+setwindowtext(Minus,'-');
+setevent(Minus,1,'/runscript [cardfinder] -');
+dealercardnum := creategadget(popup,10,3,120,25,25);
+gamewin := creategadget(popup,10,3,3,83,110);
+setwindowattr(gamewin,1,109090);
+card1 := creategadget(gamewin,11,3,5,70,95);
+setwindowattr(card1,20,Dealercard);
+setwindowtext(dealercardnum,inttostr(Dealercard));
+end;
+if $cmd = '+' then
+begin
+Dealercard := Dealercard +1;
+$tempcardplus := inttostr(Dealercard);
+setwindowattr(card1,20,Dealercard);
+dealercardnum := creategadget(popup,10,3,120,25,25);
+setwindowtext(dealercardnum,$tempcardplus);
+command('/define Cardfinder=',Dealercard);
+end;
+if $cmd = '-' then
+begin
+Dealercard := Dealercard -1;
+$tempcardminus := inttostr(Dealercard);
+setwindowattr(card1,20,Dealercard);
+dealercardnum := creategadget(popup,10,3,120,25,25);
+setwindowtext(dealercardnum,$tempcardminus);
+command('/define Cardfinder=',Dealercard);
+end;

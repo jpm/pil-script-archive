@@ -1,0 +1,20 @@
+{By palidin}
+{usage: /runscript [roses] nick
+or an alias RASBERRIES:/runscript [rasberries] *1
+or a popup nicklist RASBERRIES:/runscript [rasberries] $1}
+$target := '';
+$st := *1
+$ts := snicklist($st,1);
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '4 o1---- 1' + strlower(strcopy($source,i,1));
+		$target := $target + '6 o1---- 1' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+
+command('/verbose PRIVMSG ',$activewin,' :',$target,' 4Lollipops 1for ',$ts);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target,' 4Lollipops 1for ',$ts);
+{command('/msg ',$st,' ',$target);}

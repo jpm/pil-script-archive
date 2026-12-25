@@ -1,0 +1,60 @@
+if StrUpper($1)='CREATE' then
+begin
+	if FileMenu<>0 then
+	begin
+		DestroyWindow(FileMenu);
+	end;
+	FileMenu:=CreateWindow('File Menu',23,150,86,103);
+	SetWindowAttr(FileMenu,12,0);
+	FM2:=CreateGadget(FileMenu,4,5,-6,86,31);
+	SetWindowText(FM2,'New...');
+	SetEvent(FM2,1,'/runscript [ASCII] CLEAR');
+	FM3:=CreateGadget(FileMenu,4,5,22,86,28);
+	SetWindowText(FM3,'Open...');
+	SetEvent(FM3,1,'/runscript [ASCII] OPEN');
+	FM4:=CreateGadget(FileMenu,4,5,50,86,25);
+	SetWindowText(FM4,'Save...');
+	SetEvent(FM4,1,'/runscript [ASCII] SAVE');
+	FM5:=CreateGadget(FileMenu,4,-12,76,106,32);
+	SetWindowText(FM5,'Exit');
+	SetEvent(FM5,1,'/runscript [ASCII] DESTROY');
+	FPanel3:=CreateGadget(FileMenu,10,2,69,85,14);
+	SetWindowAttr(FPanel3,5,0);
+	FGroup1:=CreateGadget(FileMenu,9,24,71,60,7);
+	FPanel1:=CreateGadget(FileMenu,10,2,17,84,10);
+	SetWindowAttr(FPanel1,5,0);
+	FPanel2:=CreateGadget(FileMenu,10,2,43,84,12);
+	SetWindowAttr(FPanel2,5,0);
+	ImgPanel:=CreateGadget(FileMenu,10,2,0,20,103);
+	SetWindowAttr(ImgPanel,5,0);
+	img := creategadget(ImgPanel,14,0,0,20,103);
+	abar := loadfromfile(img,$pirchpath+'pirch32.bmp');
+	FBorderLL:=CreateGadget(FileMenu,10,0,0,1,105);
+	SetWindowAttr(FBorderLL,1,14671839);
+	SetWindowAttr(FBorderLL,5,0);
+	FBorderLR:=CreateGadget(FileMenu,10,1,0,1,105);
+	SetWindowAttr(FBorderLR,1,16777215);
+	SetWindowAttr(FBorderLR,5,0);
+	FBorderBT:=CreateGadget(FileMenu,10,1,101,86,1);
+	SetWindowAttr(FBorderBT,1,8421504);
+	SetWindowAttr(FBorderBT,5,0);
+	FBorderBB:=CreateGadget(FileMenu,10,0,102,86,1);
+	SetWindowAttr(FBorderBB,1,0);
+	SetWindowAttr(FBorderBB,5,0);
+	FBorderTT:=CreateGadget(FileMenu,10,0,0,86,1);
+	SetWindowAttr(FBorderTT,1,14671839);
+	SetWindowAttr(FBorderTT,5,0);
+	FBorderTB:=CreateGadget(FileMenu,10,1,1,86,1);
+	SetWindowAttr(FBorderTB,1,16777215);
+	SetWindowAttr(FBorderTB,5,0);
+	FBorderRL:=CreateGadget(FileMenu,10,84,1,1,100);
+	SetWindowAttr(FBorderRL,1,8421504);
+	SetWindowAttr(FBorderRL,5,0);
+	FBorderRR:=CreateGadget(FileMenu,10,85,0,1,105);
+	SetWindowAttr(FBorderRR,1,0);
+	SetWindowAttr(FBorderRR,5,0);
+end;
+if StrUpper($1)='BYE' then
+begin
+	DestroyWindow(FileMenu);
+end;

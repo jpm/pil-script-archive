@@ -1,0 +1,16 @@
+{By palidin}
+{usage: /runscript [roses] nick
+or an alias ROSES:/runscript [roses] *1
+or a popup nicklist ROSES:/runscript [roses] $1}
+$target := '';
+$ts := *1
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '4@3----1' + strlower(strcopy($source,i,1));
+		$target := $target + '13@9----1' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+command('/msg ',$audience,' ',$target,' 4ROSES 1for ',$ts);

@@ -1,0 +1,578 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+If your Pirch is in a different directory than "c:\Pirch32\" then change the $fpath variable below.
+}
+$fPath:='c:\PirchBeta\';
+$wNF:=$fPath+'Wopsctrlnicks.txt';
+$wTF:=$fPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$qq:='WhizzOptsCenter';
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=94;
+dBnHS:=2;
+dBnVS:=2;
+$fBscL:='floodbasic';
+$fAdvL:='floodadvanced';
+$fWBL:='floodwhizzbang';
+$fAWL:='floodantiwarfare';
+$cBscL:='clonebasic';
+$cAdvL:='cloneadvanced';
+$cWBL:='clonewhizzbang';
+$lngML:='langmain';
+$lngPbL:='langpublic';
+$lngPvL:='langprivate';
+$lngKL:='langkick';
+$lngBTL:='langbantimed';
+$lngBML:='langbanmins';
+$lngBFL:='langbanforever';
+$nCkML:='nickcheckermain';
+$nCkPbL:='nickcheckerpublic';
+$nCkPvL:='nickcheckerprivate';
+$nCkKL:='nickcheckerkick';
+$nCkBTL:='nickcheckerbantimed';
+$nCkBML:='nickcheckerbanmins';
+$nCkBFL:='nickcheckerbanforever';
+$fBsc:=IniRead($wTF,$q,$fBscL,$off);
+$fAdv:=IniRead($wTF,$q,$fAdvL,$off);
+$fWB:=IniRead($wTF,$q,$fWBL,$off);
+$fAW:=IniRead($wTF,$q,$fAWL,$off);
+$cBsc:=IniRead($wTF,$q,$cBscL,$off);
+$cAdv:=IniRead($wTF,$q,$cAdvL,$off);
+$cWB:=IniRead($wTF,$q,$cWBL,$off);
+$lngMn:=IniRead($wTF,$q,$lngML,$off);
+$lngPb:=IniRead($wTF,$q,$lngPbL,$off);
+$lngPv:=IniRead($wTF,$q,$lngPvL,$off);
+$lngK:=IniRead($wTF,$q,$lngKL,$off);
+$lngBT:=IniRead($wTF,$q,$lngBTL,$off);
+$lngBM:=IniRead($wTF,$q,$lngBML,'5');
+$lngBF:=IniRead($wTF,$q,$lngBFL,$off);
+$nCkMn:=IniRead($wTF,$q,$nCkML,$off);
+$nCkPb:=IniRead($wTF,$q,$nCkPbL,$off);
+$nCkPv:=IniRead($wTF,$q,$nCkPvL,$off);
+$nCkK:=IniRead($wTF,$q,$nCkKL,$off);
+$nCkBT:=IniRead($wTF,$q,$nCkBTL,$off);
+$nCkBM:=IniRead($wTF,$q,$nCkBML,'5');
+$nCkBF:=IniRead($wTF,$q,$nCkBFL,$off);
+if $cmd='create' then begin
+	mWnL:=StrToInt(IniRead($wTF,$qq,'mWnL','401'));
+	mWnT:=StrToInt(IniRead($wTF,$qq,'mWnT','52'));
+	mWnW:=109;
+	mWnH:=235;
+	mWn:=CreateWindow('Options',mWnL,mWnT,mWnW,mWnH);
+	SetEvent(mWn,1,'/runscript [whizzoptscenter] close');
+	mPn:=CreateGadget(mWn,10,1,1,mWnW-8,mWnH-24);
+		{floodBtn}
+	flBn:=CreateGadget(mPn,4,dBnHS,dBnVs,dBnW,dBnH);
+	SetWindowText(flBn,'Flood Protection');
+	SetEvent(flBn,1,'/runscript [whizzoptscenter] floods '+$ch);
+		{ClonesBtn}
+	clnBnT:=dBnVS+dBnH+dBnVS;
+	clnBn:=CreateGadget(mPn,4,dBnHS,clnBnT,dBnW,dBnH);
+	SetWindowText(clnBn,'Clone Detection');
+	SetEvent(clnBn,1,'/runscript [whizzoptscenter] clones '+$ch);
+		{LangBtn}
+	lngBnT:=clnBnT+dBnH+dBnVS;
+	lngBn:=CreateGadget(mPn,4,dBnHS,lngBnT,dBnW,dBnH);
+	SetWindowText(lngBn,'Language Control');
+	SetEvent(lngBn,1,'/runscript [whizzoptscenter] lang '+$ch);
+		{nTBtn}
+	nTBnT:=lngBnT+dBnH+dBnVS;
+	nTBn:=CreateGadget(mPn,4,dBnHS,nTBnT,dBnW,dBnH);
+	SetWindowText(nTBn,'Nick Tracker');
+	SetEvent(nTBn,1,'/runscript [whizzoptscenter] nicktrack '+$ch);
+		{nCBtn}
+	nCBnT:=nTBnT+dBnH+dBnVS;
+	nCBn:=CreateGadget(mPn,4,dBnHS,nCBnT,dBnW,dBnH);
+	SetWindowText(nCBn,'Nick Checker');
+	SetEvent(nCBn,1,'/runscript [whizzoptscenter] nickcheck '+$ch);
+		{aGBtn}
+	aGBnT:=nCBnT+dBnH+dBnVS;
+	aGBn:=CreateGadget(mPn,4,dBnHS,aGBnT,dBnW,dBnH);
+	SetWindowText(aGBn,'Auto-Greets');
+	SetEvent(aGBn,1,'/runscript [whizzoptscenter] greets '+$ch);
+		{redBtn}
+	redBnT:=aGBnT+dBnH+dBnVS;
+	redBn:=CreateGadget(mPn,4,dBnHS,redBnT,dBnW,dBnH);
+	SetWindowText(redBn,'Redirections');
+	SetEvent(redBn,1,'/runscript [whizzoptscenter] direct '+$ch);
+		{AutoPopupsBtn}
+	aPBnT:=redBnT+dBnH+dBnVS;
+	aPBn:=CreateGadget(mPn,4,dBnHS,aPBnT,dBnW,dBnH);
+	SetWindowText(aPBn,'Auto-Popups');
+	SetEvent(aPBn,1,'/runscript [whizzautopopups] create '+$ch+' '+$nick);
+		{EditsBtn}
+	edtsBnT:=aPBnT+dBnH+dBnVS;
+	edtsBn:=CreateGadget(mPn,4,dBnHS,edtsBnT,dBnW,dBnH);
+	SetWindowText(edtsBn,'Edits');
+	SetEvent(edtsBn,1,'/runscript [whizzoptscenter] edits '+$ch);
+end else if $cmd='close' then begin
+end else if $cmd='floods' then begin
+		{floodOptWin}
+	fOWnL:=StrToInt(IniRead($wTF,$qq,'fOWnL','510'));
+	fOWnT:=StrToInt(IniRead($wTF,$qq,'fOWnT','76'));
+	fOWnW:=109;
+	fOWnH:=121;
+	fOWn:=CreateWindow('Flood Options',fOWnL,fOWnT,fOWnW,fOWnH);
+	SetEvent(fOWn,1,'/runscript [whizzoptscenter] closefloodwin');
+	fOPn:=CreateGadget(fOWn,10,1,1,fOWnW-8,fOWnH-24);
+		{basicBtn}
+	bscBn:=CreateGadget(fOPn,4,dBnHS,dBnVs,dBnW,dBnH);
+	SetWindowText(bscBn,$fBsc+' Basic');
+	SetEvent(bscBn,1,'/runscript [whizzoptscenter] changebasic '+$ch);
+		{AdvancedBtn}
+	advBnT:=dBnVS+dBnH+dBnVS;
+	advBn:=CreateGadget(fOPn,4,dBnHS,clnBnT,dBnW,dBnH);
+	SetWindowText(advBn,$fAdv+' Advanced');
+	SetEvent(advBn,1,'/runscript [whizzoptscenter] changeadvanced '+$ch);
+		{wBBtn}
+	wBBnT:=advBnT+dBnH+dBnVS;
+	wBBn:=CreateGadget(fOPn,4,dBnHS,wBBnT,dBnW,dBnH);
+	SetWindowText(wBBn,$fWB+' WhizzBang!');
+	SetEvent(wBBn,1,'/runscript [whizzoptscenter] changeWB '+$ch);
+		{antiWarfareBtn}
+	aWBnT:=wBBnT+dBnH+dBnVS;
+	aWBn:=CreateGadget(fOPn,4,dBnHS,aWBnT,dBnW,dBnH);
+	SetWindowText(aWBn,$fAW+' Anti-Warfare');
+	SetEvent(aWBn,1,'/runscript [whizzoptscenter] changeAW '+$ch);
+end else if $cmd='closefloodwin' then begin
+end else if $cmd='changebasic' then begin
+	if $fBsc=$off then begin
+		SetWindowText(bscBn,$on+' Basic');
+		SetWindowText(advBn,$off+' Advanced');
+		SetWindowText(wBBn,$off+' WhizzBang!');
+		SetWindowText(aWBn,$off+' Anti-Warfare');
+		IniWrite($wTF,$q,$fBscL,$on);
+		IniWrite($wTF,$q,$fAdvL,$off);
+		IniWrite($wTF,$q,$fWBL,$off);
+		IniWrite($wTF,$q,$fAWL,$off);
+	end else begin
+		SetWindowText(bscBn,$off+' Basic');
+		IniWrite($wTF,$q,$fBscL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Flood-Basic: (not implemented) will turn on/off Basic flood protection.');
+end else if $cmd='changeadvanced' then begin
+	if $fAdv=$off then begin
+		SetWindowText(bscBn,$off+' Basic');
+		SetWindowText(advBn,$on+' Advanced');
+		SetWindowText(wBBn,$off+' WhizzBang!');
+		SetWindowText(aWBn,$off+' Anti-Warfare');
+		IniWrite($wTF,$q,$fBscL,$off);
+		IniWrite($wTF,$q,$fAdvL,$on);
+		IniWrite($wTF,$q,$fWBL,$off);
+		IniWrite($wTF,$q,$fAWL,$off);
+	end else begin
+		SetWindowText(advBn,$off+' Advanced');
+		IniWrite($wTF,$q,$fAdvL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Flood-Advanced: (not implemented) will turn on/off Advanced flood protection.');
+end else if $cmd='changeWB' then begin
+	if $fWB=$off then begin
+		SetWindowText(bscBn,$off+' Basic');
+		SetWindowText(advBn,$off+' Advanced');
+		SetWindowText(wBBn,$on+' WhizzBang!');
+		SetWindowText(aWBn,$off+' Anti-Warfare');
+		IniWrite($wTF,$q,$fBscL,$off);
+		IniWrite($wTF,$q,$fAdvL,$off);
+		IniWrite($wTF,$q,$fWBL,$on);
+		IniWrite($wTF,$q,$fAWL,$off);
+	end else begin
+		SetWindowText(wBBn,$off+' WhizzBang!');
+		IniWrite($wTF,$q,$fWBL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Flood-WhizzBang!: (not implemented) will turn on/off WhizzBang! flood protection.');
+end else if $cmd='changeAW' then begin
+	if $fAW=$off then begin
+		SetWindowText(bscBn,$off+' Basic');
+		SetWindowText(advBn,$off+' Advanced');
+		SetWindowText(wBBn,$off+' WhizzBang!');
+		SetWindowText(aWBn,$on+' Anti-Warfare');
+		IniWrite($wTF,$q,$fBscL,$off);
+		IniWrite($wTF,$q,$fAdvL,$off);
+		IniWrite($wTF,$q,$fWBL,$off);
+		IniWrite($wTF,$q,$fAWL,$on);
+	end else begin
+		SetWindowText(aWBn,$off+' Anti-Warfare');
+		IniWrite($wTF,$q,$fAWL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Flood-Anti-Warfare: (not implemented) will turn on/off Anti-Warfare flood protection.');
+end else if $cmd='clones' then begin
+		{ClonesOptWin}
+	cOWnL:=StrToInt(IniRead($wTF,$qq,'cOWnL','510'));
+	cOWnT:=StrToInt(IniRead($wTF,$qq,'cOWnT','98'));
+	cOWnW:=109;
+	cOWnH:=98;
+	cOWn:=CreateWindow('Clone Options',cOWnL,cOWnT,cOWnW,cOWnH);
+	SetEvent(cOWn,1,'/runscript [whizzoptscenter] closeclonewin');
+	cOPn:=CreateGadget(cOWn,10,1,1,cOWnW-8,cOWnH-24);
+		{basicCloneBtn}
+	bscCBn:=CreateGadget(cOPn,4,dBnHS,dBnVs,dBnW,dBnH);
+	SetWindowText(bscCBn,$cBsc+' Basic');
+	SetEvent(bscCBn,1,'/runscript [whizzoptscenter] changeclonebasic '+$ch);
+		{AdvancedCloneBtn}
+	advCBnT:=dBnVS+dBnH+dBnVS;
+	advCBn:=CreateGadget(cOPn,4,dBnHS,advCBnT,dBnW,dBnH);
+	SetWindowText(advCBn,$cAdv+' Advanced');
+	SetEvent(advCBn,1,'/runscript [whizzoptscenter] changecloneadvanced '+$ch);
+		{WhizzBangCloneBtn}
+	wBCBnT:=advCBnT+dBnH+dBnVS;
+	wBCBn:=CreateGadget(cOPn,4,dBnHS,wBCBnT,dBnW,dBnH);
+	SetWindowText(wBCBn,$cWB+' WhizzBang!');
+	SetEvent(wBCBn,1,'/runscript [whizzoptscenter] changeclonewhizzbang '+$ch);
+end else if $cmd='closeclonewin' then begin
+end else if $cmd='changeclonebasic' then begin
+	if $cBsc=$off then begin
+		SetWindowText(bscCBn,$on+' Basic');
+		SetWindowText(advCBn,$off+' Advanced');
+		SetWindowText(wBCBn,$off+' WhizzBang!');
+		IniWrite($wTF,$q,$cBscL,$on);
+		IniWrite($wTF,$q,$cAdvL,$off);
+		IniWrite($wTF,$q,$cWBL,$off);
+	end else begin
+		SetWindowText(bscCBn,$off+' Basic');
+		IniWrite($wTF,$q,$cBscL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Clone-Basic: (not implemented) will turn on/off Basic clone detection.');
+end else if $cmd='changecloneadvanced' then begin
+	if $cAdv=$off then begin
+		SetWindowText(bscCBn,$off+' Basic');
+		SetWindowText(advCBn,$on+' Advanced');
+		SetWindowText(wBCBn,$off+' WhizzBang!');
+		IniWrite($wTF,$q,$cBscL,$off);
+		IniWrite($wTF,$q,$cAdvL,$on);
+		IniWrite($wTF,$q,$cWBL,$off);
+	end else begin
+		SetWindowText(advCBn,$off+' Advanced');
+		IniWrite($wTF,$q,$cAdvL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Clone-Advanced: (not implemented) will turn on/off Advanced clone detection.');
+end else if $cmd='changeclonewhizzbang' then begin
+	if $cWB=$off then begin
+		SetWindowText(bscCBn,$off+' Basic');
+		SetWindowText(advCBn,$off+' Advanced');
+		SetWindowText(wBCBn,$on+' WhizzBang!');
+		IniWrite($wTF,$q,$cBscL,$off);
+		IniWrite($wTF,$q,$cAdvL,$off);
+		IniWrite($wTF,$q,$cWBL,$on);
+	end else begin
+		SetWindowText(wBCBn,$off+' WhizzBang!');
+		IniWrite($wTF,$q,$cWBL,$off);
+	end;
+	Command('/display > ',$ch,' Options>Clone-WhizzBang!: (not implemented) will turn on/off WhizzBang! clone detection.');
+end else if $cmd='lang' then begin
+		{LangOptWin}
+	lOWnL:=StrToInt(IniRead($wTF,$qq,'lOWnL','510'));
+	lOWnT:=StrToInt(IniRead($wTF,$qq,'lOWnT','121'));
+	lOWnW:=109;
+	lOWnH:=190;
+	lOWn:=CreateWindow('Language Control',lOWnL,lOWnT,lOWnW,lOWnH);
+	SetEvent(lOWn,1,'/runscript [whizzoptscenter] closelangwin '+$ch);
+	lOPn:=CreateGadget(lOWn,10,1,1,lOWnW-8,lOWnH-24);
+		{LangOnOffBtn}
+	lOOBn:=CreateGadget(lOPn,4,dBnHS,dBnVs,dBnW,dBnH);
+	SetWindowText(lOOBn,$lngMn+' Main');
+	SetEvent(lOOBn,1,'/runscript [whizzoptscenter] changelang '+$ch);
+		{LangPulicWarnBtn}
+	lPubWBnT:=dBnVS+dBnH+dBnVS;
+	lPubWBn:=CreateGadget(lOPn,4,dBnHS,lPubWBnT,dBnW,dBnH);
+	SetWindowText(lPubWBn,$lngPb+' Public Warn');
+	SetEvent(lPubWBn,1,'/runscript [whizzoptscenter] changepubwarn '+$ch);
+		{LangPrivateWarnBtn}
+	lPrvWBnT:=lPubWBnT+dBnH+dBnVS;
+	lPrvWBn:=CreateGadget(lOPn,4,dBnHS,lPrvWBnT,dBnW,dBnH);
+	SetWindowText(lPrvWBn,$lngPv+' Private Warn');
+	SetEvent(lPrvWBn,1,'/runscript [whizzoptscenter] changeprvwarn '+$ch);
+		{LangKickBtn}
+	lKBnT:=lPrvWBnT+dBnH+dBnVS;
+	lKBn:=CreateGadget(lOPn,4,dBnHS,lKBnT,dBnW,dBnH);
+	SetWindowText(lKBn,$lngK+' Kick');
+	SetEvent(lKBn,1,'/runscript [whizzoptscenter] changekickwarn '+$ch);
+		{LangBanForeverBtn}
+	lBFBnT:=lKBnT+dBnH+dBnVS;
+	lBFBn:=CreateGadget(lOPn,4,dBnHS,lBFBnT,dBnW,dBnH);
+	SetWindowText(lBFBn,$lngBF+' Ban Forever');
+	SetEvent(lBFBn,1,'/runscript [whizzoptscenter] changebanforeverwarn '+$ch);
+		{LangBanTimedBtn}
+	lBTBnT:=lBFBnT+dBnH+dBnVS;
+	lBTBn:=CreateGadget(lOPn,4,dBnHS,lBTBnT,dBnW,dBnH);
+	SetWindowText(lBTBn,$lngBT+' Ban Timed');
+	SetEvent(lBTBn,1,'/runscript [whizzoptscenter] changebantimedwarn '+$ch);
+		{LangBanTimedLabel}
+	lBTLblL:=dBnHS;
+	lBTLblT:=lBTBnT+dBnH+dBnVS;
+	lBTLblW:=60;
+	lBTLbl:=CreateGadget(lOPn,1,dBnHS,lBTLblT,lbTLblW,dBnH);
+	SetWindowText(lBTLbl,'Ban in mins:');
+		{LangBanTime}
+	lBTLsL:=lBTLblL+lBTLblW+dBnHS;
+	lBTLsT:=lBTLblT;
+	lBTLsW:=32;
+	lBTLs:=CreateGadget(lOPn,2,lBTLsL,lBTLsT,lBTLsW,dBnH);
+	SetWindowText(lBTLs,$lngBM);
+	if $lngMn=$off then begin
+		SetWindowAttr(lPubWBn,6,0);
+		SetWindowAttr(lPrvWBn,6,0);
+		SetWindowAttr(lKBn,6,0);
+		SetWindowAttr(lBTBn,6,0);
+		SetWindowAttr(lBFBn,6,0);
+		SetWindowAttr(lBTLs,6,0);
+	end else begin
+		if $lngK=$off then begin
+			SetWindowAttr(lBTBn,6,0);
+			SetWindowAttr(lBFBn,6,0);
+			SetWindowAttr(lBTLs,6,0);
+		end else begin
+			if $lngBT=$off then begin
+				SetWindowAttr(lBTLs,6,0);
+			end;
+		end;
+	end;
+end else if $cmd='closelangwin' then begin
+	IniWrite($wTF,$q,$lngBML,GetWindowText(lBTLs));
+end else if $cmd='edits' then begin
+	Command('/runscript [whizzeditcenter] unhide ',$ch);
+end else if $cmd='changelang' then begin
+	if $lngMn=$off then begin
+		Command('/enable WhizzLangCheck');
+		SetWindowText(lOOBn,$on+' Main');
+		SetWindowAttr(lPubWBn,6,1);
+		SetWindowAttr(lPrvWBn,6,1);
+		SetWindowAttr(lKBn,6,1);
+		if $lngK=$on then begin
+			SetWindowAttr(lBTBn,6,1);
+			SetWindowAttr(lBFBn,6,1);
+			if $lngBT=$on then begin
+				SetWindowAttr(lBTLs,6,1);
+			end;
+		end;
+		IniWrite($wTF,$q,$lngML,$on);
+	end else begin
+		Command('/disable WhizzLangCheck');
+		SetWindowText(lOOBn,$off+' Main');
+		SetWindowAttr(lPubWBn,6,0);
+		SetWindowAttr(lPrvWBn,6,0);
+		SetWindowAttr(lKBn,6,0);
+		SetWindowAttr(lBTBn,6,0);
+		SetWindowAttr(lBFBn,6,0);
+		SetWindowAttr(lBTLs,6,0);
+		IniWrite($wTF,$q,$lngML,$off);
+	end;
+end else if $cmd='changepubwarn' then begin
+	if $lngPb=$off then begin
+		SetWindowText(lPubWBn,$on+' Public Warn');
+		IniWrite($wTF,$q,$lngPbL,$on);
+	end else begin
+		SetWindowText(lPubWBn,$off+' Public Warn');
+		IniWrite($wTF,$q,$lngPbL,$off);
+	end;
+end else if $cmd='changeprvwarn' then begin
+	if $lngPv=$off then begin
+		SetWindowText(lPrvWBn,$on+' Private Warn');
+		IniWrite($wTF,$q,$lngPvL,$on);
+	end else begin
+		SetWindowText(lPrvWBn,$off+' Private Warn');
+		IniWrite($wTF,$q,$lngPvL,$off);
+	end;
+end else if $cmd='changekickwarn' then begin
+	if $lngK=$off then begin
+		SetWindowText(lKBn,$on+' Kick');
+		SetWindowAttr(lBTBn,6,1);
+		SetWindowAttr(lBFBn,6,1);
+		if $lngBT=$off then begin
+			SetWindowAttr(lBTLs,6,0);
+		end else begin
+			SetWindowAttr(lBTLs,6,1);
+		end;
+		IniWrite($wTF,$q,$lngKL,$on);
+	end else begin
+		SetWindowText(lKBn,$off+' Kick');
+		SetWindowAttr(lBTBn,6,0);
+		SetWindowAttr(lBFBn,6,0);
+		SetWindowAttr(lBTLs,6,0);
+		IniWrite($wTF,$q,$lngKL,$off);
+	end;
+end else if $cmd='changebantimedwarn' then begin
+	if $lngBT=$off then begin
+		SetWindowText(lBTBn,$on+' Ban Timed');
+		SetWindowText(lBFBn,$off+' Ban Forever');
+		SetWindowAttr(lBTLs,6,1);
+		IniWrite($wTF,$q,$lngBTL,$on);
+		IniWrite($wTF,$q,$lngBFL,$off);
+	end else begin
+		SetWindowText(lBTBn,$off+' Ban Timed');
+		SetWindowAttr(lBTLs,6,0);
+		IniWrite($wTF,$q,$lngBTL,$off);
+	end;
+end else if $cmd='changebanforeverwarn' then begin
+	if $lngBF=$off then begin
+		SetWindowText(lBFBn,$on+' Ban Forever');
+		SetWindowText(lBTBn,$off+' Ban Timed');
+		SetWindowAttr(lBTLs,6,0);
+		IniWrite($wTF,$q,$lngBFL,$on);
+		IniWrite($wTF,$q,$lngBTL,$off);
+	end else begin
+		SetWindowText(lBFBn,$off+' Ban Forever');
+		IniWrite($wTF,$q,$lngBFL,$off);
+	end;
+end else if $cmd='nicktrack' then begin
+	Command('/display > ',$ch,' Options>NickTracker: (not implemented) will include nick changes, warn list, kick list, voice, etc...');
+end else if $cmd='nickcheck' then begin
+		{NickCheckOptWin}
+	nCkWnL:=StrToInt(IniRead($wTF,$qq,'nCkWnL','510'));
+	nCkWnT:=StrToInt(IniRead($wTF,$qq,'nCkWnT','143'));
+	nCkWnW:=109;
+	nCkWnH:=190;
+	nCkWn:=CreateWindow('Nick Checker',nCkWnL,nCkWnT,nCkWnW,nCkWnH);
+	SetEvent(nCkWn,1,'/runscript [whizzoptscenter] closenickcheckerwin');
+	nCkPn:=CreateGadget(nCkWn,10,1,1,nCkWnW-8,nCkWnH-24);
+		{NickCheckerOnOffBtn}
+	nCkOOBn:=CreateGadget(nCkPn,4,dBnHS,dBnVs,dBnW,dBnH);
+	SetWindowText(nCkOOBn,$nCkMn+' Main');
+	SetEvent(nCkOOBn,1,'/runscript [whizzoptscenter] changenickchecker '+$ch);
+		{NickCheckerPulicWarnBtn}
+	nCkPubWBnT:=dBnVS+dBnH+dBnVS;
+	nCkPubWBn:=CreateGadget(nCkPn,4,dBnHS,nCkPubWBnT,dBnW,dBnH);
+	SetWindowText(nCkPubWBn,$nCkPb+' Public Warn');
+	SetEvent(nCkPubWBn,1,'/runscript [whizzoptscenter] changenickcheckerpubwarn '+$ch);
+		{NickCheckerPrivateWarnBtn}
+	nCkPrvWBnT:=nCkPubWBnT+dBnH+dBnVS;
+	nCkPrvWBn:=CreateGadget(nCkPn,4,dBnHS,nCkPrvWBnT,dBnW,dBnH);
+	SetWindowText(nCkPrvWBn,$nCkPv+' Private Warn');
+	SetEvent(nCkPrvWBn,1,'/runscript [whizzoptscenter] changenickcheckerprvwarn '+$ch);
+		{NickCheckerKickBtn}
+	nCkKBnT:=nCkPrvWBnT+dBnH+dBnVS;
+	nCkKBn:=CreateGadget(nCkPn,4,dBnHS,nCkKBnT,dBnW,dBnH);
+	SetWindowText(nCkKBn,$nCkK+' Kick');
+	SetEvent(nCkKBn,1,'/runscript [whizzoptscenter] changenickcheckerkickwarn '+$ch);
+		{NickCheckerBanForeverBtn}
+	nCkBFBnT:=nCkKBnT+dBnH+dBnVS;
+	nCkBFBn:=CreateGadget(nCkPn,4,dBnHS,nCkBFBnT,dBnW,dBnH);
+	SetWindowText(nCkBFBn,$nCkBF+' Ban Forever');
+	SetEvent(nCkBFBn,1,'/runscript [whizzoptscenter] changenickcheckerbanforeverwarn '+$ch);
+		{NickCheckerBanTimedBtn}
+	nCkBTBnT:=nCkBFBnT+dBnH+dBnVS;
+	nCkBTBn:=CreateGadget(nCkPn,4,dBnHS,nCkBTBnT,dBnW,dBnH);
+	SetWindowText(nCkBTBn,$nCkBT+' Ban Timed');
+	SetEvent(nCkBTBn,1,'/runscript [whizzoptscenter] changenickcheckerbantimedwarn '+$ch);
+		{NickCheckerBanTimedLabel}
+	nCkBTLblL:=dBnHS;
+	nCkBTLblT:=nCkBTBnT+dBnH+dBnVS;
+	nCkBTLblW:=60;
+	nCkBTLbl:=CreateGadget(nCkPn,1,dBnHS,nCkBTLblT,nCkBTLblW,dBnH);
+	SetWindowText(nCkBTLbl,'Ban in mins:');
+		{NickCheckerBanTime}
+	nCkBTLsL:=nCkBTLblL+nCkBTLblW+dBnHS;
+	nCkBTLsT:=nCkBTLblT;
+	nCkBTLsW:=32;
+	nCkBTLs:=CreateGadget(nCkPn,2,nCkBTLsL,nCkBTLsT,nCkBTLsW,dBnH);
+	SetWindowText(nCkBTLs,$nCkBM);
+	if $nCkMn=$off then begin
+		SetWindowAttr(nCkPubWBn,6,0);
+		SetWindowAttr(nCkPrvWBn,6,0);
+		SetWindowAttr(nCkKBn,6,0);
+		SetWindowAttr(nCkBTBn,6,0);
+		SetWindowAttr(nCkBFBn,6,0);
+		SetWindowAttr(nCkBTLs,6,0);
+	end else begin
+		if $nCkK=$off then begin
+			SetWindowAttr(nCkBTBn,6,0);
+			SetWindowAttr(nCkBFBn,6,0);
+			SetWindowAttr(nCkBTLs,6,0);
+		end else begin
+			if $nCkBT=$off then begin
+				SetWindowAttr(nCkBTLs,6,0);
+			end;
+		end;
+	end;
+end else if $cmd='closenickcheckerwin' then begin
+	IniWrite($wTF,$q,$nCkBML,GetWindowText(nCkBTLs));
+end else if $cmd='changenickchecker' then begin
+	if $nCkMn=$off then begin
+		SetWindowText(nCkOOBn,$on+' Main');
+		SetWindowAttr(nCkPubWBn,6,1);
+		SetWindowAttr(nCkPrvWBn,6,1);
+		SetWindowAttr(nCkKBn,6,1);
+		if $nCkK=$on then begin
+			SetWindowAttr(nCkBTBn,6,1);
+			SetWindowAttr(nCkBFBn,6,1);
+			if $nCkBT=$on then begin
+				SetWindowAttr(nCkBTLs,6,1);
+			end;
+		end;
+		IniWrite($wTF,$q,$nCkML,$on);
+	end else begin
+		SetWindowText(nCkOOBn,$off+' Main');
+		SetWindowAttr(nCkPubWBn,6,0);
+		SetWindowAttr(nCkPrvWBn,6,0);
+		SetWindowAttr(nCkKBn,6,0);
+		SetWindowAttr(nCkBTBn,6,0);
+		SetWindowAttr(nCkBFBn,6,0);
+		SetWindowAttr(nCkBTLs,6,0);
+		IniWrite($wTF,$q,$nCkML,$off);
+	end;
+end else if $cmd='changenickcheckerpubwarn' then begin
+	if $nCkPb=$off then begin
+		SetWindowText(nCkPubWBn,$on+' Public Warn');
+		IniWrite($wTF,$q,$nCkPbL,$on);
+	end else begin
+		SetWindowText(nCkPubWBn,$off+' Public Warn');
+		IniWrite($wTF,$q,$nCkPbL,$off);
+	end;
+end else if $cmd='changenickcheckerprvwarn' then begin
+	if $nCkPv=$off then begin
+		SetWindowText(nCkPrvWBn,$on+' Private Warn');
+		IniWrite($wTF,$q,$nCkPvL,$on);
+	end else begin
+		SetWindowText(nCkPrvWBn,$off+' Private Warn');
+		IniWrite($wTF,$q,$nCkPvL,$off);
+	end;
+end else if $cmd='changenickcheckerkickwarn' then begin
+	if $nCkK=$off then begin
+		SetWindowText(nCkKBn,$on+' Kick');
+		SetWindowAttr(nCkBTBn,6,1);
+		SetWindowAttr(nCkBFBn,6,1);
+		if $nCkBT=$off then begin
+			SetWindowAttr(nCkBTLs,6,0);
+		end else begin
+			SetWindowAttr(nCkBTLs,6,1);
+		end;
+		IniWrite($wTF,$q,$nCkKL,$on);
+	end else begin
+		SetWindowText(nCkKBn,$off+' Kick');
+		SetWindowAttr(nCkBTBn,6,0);
+		SetWindowAttr(nCkBFBn,6,0);
+		SetWindowAttr(nCkBTLs,6,0);
+		IniWrite($wTF,$q,$nCkKL,$off);
+	end;
+end else if $cmd='changenickcheckerbantimedwarn' then begin
+	if $nCkBT=$off then begin
+		SetWindowText(nCkBTBn,$on+' Ban Timed');
+		SetWindowText(nCkBFBn,$off+' Ban Forever');
+		SetWindowAttr(nCkBTLs,6,1);
+		IniWrite($wTF,$q,$nCkBTL,$on);
+		IniWrite($wTF,$q,$nCkBFL,$off);
+	end else begin
+		SetWindowText(nCkBTBn,$off+' Ban Timed');
+		SetWindowAttr(nCkBTLs,6,0);
+		IniWrite($wTF,$q,$nCkBTL,$off);
+	end;
+end else if $cmd='changenickcheckerbanforeverwarn' then begin
+	if $nCkBF=$off then begin
+		SetWindowText(nCkBFBn,$on+' Ban Forever');
+		SetWindowText(nCkBTBn,$off+' Ban Timed');
+		SetWindowAttr(nCkBTLs,6,0);
+		IniWrite($wTF,$q,$nCkBFL,$on);
+		IniWrite($wTF,$q,$nCkBTL,$off);
+	end else begin
+		SetWindowText(nCkBFBn,$off+' Ban Forever');
+		IniWrite($wTF,$q,$nCkBFL,$off);
+	end;
+end else if $cmd='greets' then begin
+	Command('/runscript [whizzgreetcenter] unhide x x');
+end else if $cmd='direct' then begin
+	Command('/display > ',$ch,' Options>Redirects: (not-implemented) will redirect ctcp, whois and server messages to the channel.');
+end;

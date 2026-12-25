@@ -1,0 +1,20 @@
+{Spin the Bottle...Simple...By Armagon
+To use you must add the event:
+ON TEXT:!spin:#:/runscript [bottle] $nick
+To an event called !BOTTLE <Caps are important>
+Also make popups like this...Or put any changes if needed/wanted
+-=Spin Da Bottle=-
+.Enable Da Bottle:/enable !BOTTLE 
+6 I have enabled Spin the Bottle To use type !spin
+.Disable Da Bottle:/disable !BOTTLE 
+6 I have disabled Spin the Bottle
+Otherwise have fun =)
+email me at magus2@msn.com If you have any comments and/or want something changed
+}
+$chan:=$activewin;
+$spinner :=$1;
+x:=nickcount($chan);
+randget:=random(x)+1;
+command('10'+$spinner+' spins the bottle...');
+command('It slowly comes to a stop and...');
+command('Lands on 12'+nicklist($chan,randget));

@@ -1,0 +1,27 @@
+{ÞÞ Full Color Channel Greet ÞÞ
+ÞÞ Nick "SPUDsr" ÞÞ
+ÞÞ ©Sailor, 02Nov 1997 "Spud@cornerpub.com" ÞÞ
+Usually found on the Dalnet, 6667, #Spud-Island or #help-for-newbies
+and STARCHAT 6667 #newbies
+ICQ #463982
+Member www.cyberangels.org
+usage: Put this in your Events "ON JOINED:#:/channelgreet" [no quotation marks]
+Make an Aliases called CHANNELGREET add this /timer greet 1 3 /runscript [channelgreet] *1
+It will AUTO greet every nick a different color when you join a channel
+Also see my Pil [CHANNELBYE]
+}
+$aspud := '4,0© 3,0¨ 13,0ª 6,0§ 11,0©';
+$espud := ' 2,0\=3,0a=4,0d=3,0Ê=5,0ù=6,0Ã=7,0È=8,0X=9,0L=10,0f=11,0j=12,0v=13,0x=14,0Ö ';
+$finlist :='';
+b:=2;
+for a := 0 to  strtoint($members) do
+begin
+	$persn :=  nicklist($audience,a); 
+	if ($persn <> $me) and ($persn <> 'X') and ($persn <> 'W') then
+	begin
+	$finlist := $finlist + ', '+inttostr(b)+',0'+$persn;		
+	b:=b+1;
+	if b=13 then b:=2;	
+	end;
+end;	
+command('/msg ',$audience,' '+$aspud + '10,8Greetings Everyone8,10Hello to all my Friends' + $finlist +'<=>'+$espud);

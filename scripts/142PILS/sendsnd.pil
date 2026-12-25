@@ -1,0 +1,13 @@
+{ For use as an auto sender for sounds. Searches subdirectories. 
+REQUIRED EVENT
+ON NOTICE:!DCCSEND*:*:/runscript [sendsnd] $nick $2
+}
+$nick := $1;
+$filename := $2;
+$fullname := whereis($filename,$soundpath);
+if $fullname <> '' then
+begin
+	command('/dcc send ',$nick,' ',$fullname);
+end
+else
+	writeln(char(1),'Ignoring autosend request for ',$filename,' from ',$nick);

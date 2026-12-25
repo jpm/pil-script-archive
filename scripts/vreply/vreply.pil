@@ -1,0 +1,80 @@
+{=================================================================================
+-- VReply by WrATh of --==ScRiPTaZ==-- This little PIL will tell the channel
+what a person's ctcp reply is. It could be useful if you have a BOT, Orwell maybe?
+For more PILz Scriptz and Botz, come to the --==ScRiPTaZ==-- homepage at:
+http://www.geocities.com/SiliconValley/Lakes/1917
+Or to my site, The Domain of WrATh MayheM at:
+htttp://www.echo-on.net/~mayhem/
+Required Event:
+ON CTCPREPLY:*:/runscript [vreply] reply $nick *1
+Opional Events:
+ON JOIN:#:/runscript [vreply] version $nick #
+ON TEXT:!version:*:/runscript [vreply] version $nick #
+ON TEXT:!version*:*:/runscript [vreply] version $2 #
+ON TEXT:!ping:*:/runscript [vreply] ping $nick #
+ON TEXT:!ping*:*:/runscript [vreply] ping $2 #
+ON TEXT:!userinfo:*:/runscript [vreply] userinfo $nick #
+ON TEXT:!userinfo*:*:/runscript [vreply] userinfo $2 #
+ON TEXT:!clientinfo:*:/runscript [vreply] clientinfo $nick #
+ON TEXT:!clientinfo*:*:/runscript [vreply] clientinfo $2 #
+ON TEXT:!finger:*:/runscript [vreply] finger $nick #
+ON TEXT:!finger*:*:/runscript [vreply] finger $2 #
+-
+Note: there's not 2 of the same events, for those who dont know that much about scripting, one event
+is to get a ctcp reply from you, and the matching one is to get a ctcp from a person who someone
+specifies.
+=================================================================================}
+$cmd:=$1;
+$dood:=$2;
+$chan:=$3;
+$dir := $pirchpath;
+$file:=$dir+'Version.ini';
+$win:=$activewin;
+{}
+if $cmd = 'reply' then begin
+$type:=$3;
+$call:=*4;
+$disp:=$2;
+$lchan := iniread($file,'CTCPReply',$dood,'nope');
+if $type = 'PING' then
+	command('/runscript [vreply] pingtime')
+else
+	command('/notice ',$lchan,' ',$disp,' --==['+$type+' REPLY]==-- ',$call);
+	command('/display > ',$win,' ',\1,'  ',$dood,' --==['+$type+' REPLY]==-- ',$call,' ',\1);
+end;
+{}
+if $cmd = 'pingtime' then begin
+	command('/display > ',$win,' ',\1,' ',$disp,' --==['+$type+' REPLY]==-- ',unixtime-strtoint($call),' seconds' ,\1);
+	command('/notice ',$lchan,' ',$disp,' --==['+$type+' REPLY]==-- ',unixtime-strtoint($call),' seconds');
+halt;
+end;
+{}
+if $cmd = 'ping' then begin
+	command('/ctcp ',$dood,' ping');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;
+{}
+if $cmd = 'userinfo' then begin
+	command('/ctcp ',$dood,' userinfo');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;
+{}
+if $cmd = 'clientinfo' then begin
+	command('/ctcp ',$dood,' clientinfo');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;
+{}
+if $cmd = 'clientinfo' then begin
+	command('/ctcp ',$dood,' clientinfo');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;
+{}
+if $cmd = 'clientinfo' then begin
+	command('/ctcp ',$dood,' clientinfo');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;
+{}
+if $cmd = 'version' then begin
+	command('/ctcp ',$dood,' version');
+	iniwrite($file,'CTCPReply',$dood,$chan);
+end;

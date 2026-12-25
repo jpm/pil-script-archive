@@ -1,0 +1,9 @@
+{the only thing you may need to edit is the directory for your favorite topic txt. included is 1liners.txt (my fav for topics)... 
+usage /runscript [topic]  ... or better yet.. /timer topic -1 250 /runscript [topic] .. ill be editing more in the future}
+$oldtopic := $topic;
+$filename := 'c:\warcomm\texts\blunders.txt';
+nothing := fileread($filename,0,$newtopic);
+	if ($newtopic <> $oldtopic) then
+	begin
+	command('/topic ',' ',$audience,' ', $newtopic)
+	end;

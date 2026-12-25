@@ -1,0 +1,458 @@
+{MP3 Player v.212 Originally By MAC-11}
+{Major Revisions by ErLangen in ***** July 1998 ************}
+{======================================
+What you need:
+-----------------------------------------------------------------------------
+1) YOU MUST HAVE an MP3 PLAYER INSTALLED!! I use WinAmp 1.91.
+	Use Pirch98. It Wont work with earlier versions.
+-----------------------------------------------------------------------------
+2) You MUST add mp3 to the D/L extension map   with the MP3 Player in the Helper App
+	      * *			      * *
+Any Mp3 song should play as :
+		/playmedia anysong.mp3
+-----------------------------------------------------------------------------
+3) You must have a valid Drivers License to run this pil. Dont drink and play mp3's.
+-----------------------------------------------------------------------------
+4) To Launch the Player in Random Mode:
+			/timer play 30 220 /runscript [mp3player] channel rp
+To Launch in Step Mode:
+	Click on a song and then type
+			/timer play 30 220 /runscript [mp3player] channel np
+To Launch in Single Play:
+			/runscript [mp3player] sp
+The PIL auto-creates so no need to type /run.... create (or start)
+-----------------------------------------------------------------------------
+5)  Events for IRC Trading of Mp3 songs:
+ON TEXT:@yourNick*:#:/runscript [mp3player] LIST $nick
+ON TEXT:@find*:#:/runscript [mp3player] find $nick *2
+--------------------------------------------------------------------------------
+6) Pop-Ups
+plych:/runscript [mp3player] channel     - for channel and msg window
+---------------------------------------------------------------------------------
+7) Handles a Catalog Find Utility and has a built in List Sender.
+The song list name is Date Stamped (cool )
+PIL Creates 3 Files:
+	1) a short private mp3 song  file list - "privmmdd.txt"
+	2) a long public mp3 song file list to be sent out - "Nickmmdd.txt"
+	3) a Dos Batch file - "Mp3player.bat"- that generates the other two files
+-------------------------------------------------------------------------------
+8) Most Important: set soundpath under...
+	Options/Preferences/Media/Default Sound Path
+		* * Dont Neglect This * *
+9) Known Issue:
+	There is a * breathe * loop in the Refresh section that is currently loopin
+70000 times for 200 songs or less. This number will need to be raised for
+more songs, or can be lowered for less songs. 
+	If on start up the list in the window turns up empty then most likely you
+have more songs and you need to raise above 70000. 
+=======================================
+Questions or Comments on this Release contact ErLanGen at <erlangen72@hotmail.com>
+=======================================}
+{CHANGE THE DIR BELOW}
+$SONGDIR := $soundpath;   {could use $soundpath or whatever you want}
+{======================}
+$dbatfn := $songdir+'MP3player.bat';
+$batfn := '"'+$dbatfn+'"';
+$cmd := StrUpper($1);
+if not create then
+begin
+	if not tstamp then
+begin
+{
+A Pil to add a date Stamp to the song
+list generated in [Mp3player]
+}
+$tday := $date;
+{
+Initialize
+}
+$dlz := '';
+$mlz := '';
+pos := 1;
+{
+}
+for i := 1 to strlen($tday) do
+begin
+	if (strcopy($tday,i,1)='/') and (pos=1) then
+	begin
+		pos := 2;
+		pos1 := i;
+	end;
+	if (strcopy($tday,i,1)='/') and (pos=2) then pos2 := i;
+end;
+test := pos1 + pos2;
+case test of
+6 : $mlz:='0';
+7 : $mlz:='0';
+8 : $dlz:='0';
+9 : {  nothing to change, use defaults };
+end;
+if test=6 then $dlz:=$mlz;
+$s1 := strcopy($tday,1,(pos1-1));
+$s1 := $mlz + $s1;
+$s2 := strcopy($tday,(pos1+1),(pos2-pos1-1));
+$s2 := $dlz +$s2;
+$s2 := $s1+$s2;
+$privlist := 'priv' +$s2+'.txt';
+$publist := strcopy($me,1,4)+$s2+'.txt';
+tstamp:=true;
+end;
+	Design:=CreateWindow('MP3 Player v.211 By MAC-11',324,138,230,210);
+	SetWindowAttr(Design,12,4);
+	FileList:=CreateGadget(Design,7,4,5,218,115);
+	Panel1:=CreateGadget(Design,10,4,155,218,29);
+	PlayChannel:=CreateGadget(Panel1,4,0,0,105,25);
+	SetWindowText(PlayChannel,'Play in &Channel');
+	SetEvent(PlayChannel,1,'/runscript [MP3PLAYER] channel SP');
+	PlayLocal:=CreateGadget(Panel1,4,109,0,105,25);
+	SetWindowText(PlayLocal,'Play &Local');
+	SetEvent(PlayLocal,1,'/runscript [MP3PLAYER] local');
+	Panel2:=CreateGadget(Design,10,4,125,218,29);
+	Button3:=CreateGadget(Panel2,4,0,0,105,25);
+	SetWindowText(Button3,'&Refresh');
+	SetEvent(Button3,1,'/runscript [MP3PLAYER] refresh /A');
+	Button4:=CreateGadget(Panel2,4,109,0,105,25);
+	SetWindowText(Button4,'&Minimize');
+	SetEvent(Button4,1,'/runscript [MP3PLAYER] min');
+{  Now check for todays songlist, if not there then call *refresh* and make one }
+	$dir := $songdir+$privlist;
+	create := true;
+	if not fileexists($dir)  then
+	begin
+	index := listappend(FileList,' Please wait... ');
+	writeln(' No Song List- time to make one ');
+	command('/runscript [mp3player] refresh /A');
+	$cmd :='';
+	end else begin
+	writeln('file list is in ',$dir);
+	Filename := loadfromfile(Filelist,$dir);
+	end;
+end;
+if $cmd='LOCAL' then
+begin
+	findex := listselection(filelist);
+	if findex =0 then findex := 1;
+	$song := listget(filelist,findex);
+	len := strlen($song);
+	$ext := strcopy($song,(len-2),3);
+	$fullname := whereis($song,$soundpath);
+	if fileexists($fullname) and ($ext = 'mp3') then
+	begin
+		command('/playmedia ',$song);
+	end;
+end;
+if $cmd='CHANNEL' then
+begin
+	if (StrUpper($2) = 'NP') and (not startnp) then
+	begin
+	findex := listselection(filelist);
+	if findex =0 then findex := 1;
+	startnp := true;
+	end;
+	if StrUpper($2) = 'RP' then
+	begin
+		findex := random(listcount(filelist)) + 1;
+	end else if StrUpper($2) = 'NP' then
+	begin
+		findex := findex + 1;
+	end else if StrUpper($2) = 'SP' then
+	begin
+	findex := listselection(filelist);
+	if findex =0 then findex := 1;
+	end;
+	$song := listget(filelist,findex);
+	len := strlen($song);
+	$ext := strcopy($song,(len-2),3);
+	$fullname := whereis($song,$songdir);
+	if fileexists($fullname) and ($song <> $olsong) and ($ext = 'mp3') then
+	begin
+	{writeln('The activewindow is ',$activewin);}
+	yy := filesize($fullname);
+	s1 := (yy mod 1000000 /10000 );
+	$s1 := inttostr(s1);
+	if s1< 10 then $s1:= '0'+$s1;
+	$songsize:= inttostr(yy /1000000)+'.'+$s1+' Mb';
+	command('/achan 0,6('+$songsize+' file) : 0,3Type 1,8!'+$me+'  ',$song,'   4<pIRCh8¨4, 988¨4Rocks>');
+	{ ',' 8,1-=(11,1MP38,1 PLAYER 4º8,1 By 12,1MAC-118,1)=- }
+	{SetWindowAttr(PlayChannel,6,0);}
+	if (StrUpper($2) = 'RP') or (StrUpper($2) ='NP') then command('/playmedia ',$song);
+	$olsong := $song
+end;
+end;
+if $cmd='LIST' then
+begin
+$temp := $2;
+$fullname :=whereis($publist,$soundpath);
+if (fileexists($fullname)) then
+begin
+if $temp <>$llnick then
+begin
+command('/dcc send '+$temp+' '+$fullname);
+writeln('/dcc send '+$temp+' '+$fullname);
+$llnick := $temp;
+end;
+end else
+begin
+		writeln(' No Public Song List- time to make one ');
+	command('/runscript [mp3player] refresh /D');
+	for y := 1 to 60000 do breathe;
+	$cmd := '';
+	if $temp <>$llnick then
+	begin
+		$fullname :=whereis($publist,$soundpath);
+		command('/dcc send '+$temp+' '+$fullname);
+		writeln('/dcc send '+$temp+' '+$fullname);
+		$llnick := $temp;
+	end;
+end;
+end;
+if $cmd = 'REFRESH' then
+begin
+	if not fileexists($dbatfn) then begin
+		writeln(' Creating Mp3player.bat ');
+		batgad := creategadget(design,7,10,10,40,40);	
+		setwindowattr(batgad,7,0);
+		$temp := $songdir;
+		strdel($temp,1,2);
+		bid := listappend(batgad,'@Echo off');
+		bid := listappend(batgad,'if %1==/A goto allsort');
+		bid := listappend(batgad,'if %1==/D goto fulsort');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':allsort');
+		bid := listappend(batgad,$soundpath);
+{Change to the DIR your Mp3 files are in}
+		bid := listappend(batgad,'cd'+$temp);
+{==============================}
+		bid := listappend(batgad,'dir *.mp3 /o:n /a-d /b /l > %2');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':fulsort');
+		bid := listappend(batgad,$soundpath);
+		bid := listappend(batgad,'cd'+$temp);
+{==============================}
+		bid := listappend(batgad,'dir *.mp3  /o:n  /a-d /l > %2');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':end');
+		bid := listappend(batgad,'exit');
+		bat := savetofile(batgad,$dbatfn);
+	end else writeln(' Batch file is there , run it');
+	if $2 = '/A' then begin
+	command('/run ',$batfn,' '+$2+' ',$privlist,' "',$SONGDIR,'*."');
+		for y := 1 to 70000 do breathe;
+		ptag := 0;
+	listclear(Filelist);	
+	wavlist := loadfromfile(Filelist,$dir);
+	command('/beep');
+	count := listcount(Filelist);
+	if count = 0 then writeln('No Mp3 files found or need to increase breathe time ');
+	end else if $2 = '/D' then begin
+			command('/run ',$batfn,' '+$2+' ',$publist,' "',$SONGDIR,'*."');
+		for y := 1 to 70000 do breathe;
+	end;
+end;
+if $cmd = 'MIN' then
+begin
+	Min:=CreateWindow('RA Player',600,33,89,54);
+	SetWindowAttr(Min,12,5);
+	Button1:=CreateGadget(Min,4,3,3,75,25);
+	SetWindowText(Button1,'Maximize');
+	SetWindowAttr(Button1,9,1);
+	SetEvent(Button1,1,'/runscript [MP3PLAYER] max');
+	setwindowattr(Design,7,0);
+end;
+if $cmd= 'MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;
+{
+A PIL to handle the < @Find *$string* > in the #mp3friends 
+Add: ON TEXT:@find*:#:/runscript [mp3player] find $nick *1
+}
+if $cmd = 'FIND' then begin
+$user := $2;
+$pattern := *3;
+$pattern := strlower($pattern);
+hit := 0;
+lynum := listcount(filelist);
+$lyn := inttostr(lynum);
+{ Will test *pattern* for blanks and multiple strings }
+{================================}
+{check for blanks}
+$msg := $pattern;
+$filz := '_';
+$h := strtoken($msg);
+if $pattern <>$h then 
+begin
+blnks := 1;
+writeln('string contains blanks, the first string = ',$h);
+$newstring := $h;
+while $msg <> '' do
+begin
+	blnks := blnks + 1;
+	$h := strtoken($msg);
+	$newstring := $newstring + $filz + $h;
+	writeln(' String number ',blnks,'  = *',$h,' *');
+end;
+$pattern := $newstring;
+end else
+{Check for up to 2 internal wildcards, making up to 3 strings}
+{=========================================}
+		{initialize counters}
+$patn1 := '';
+$patn2 := '';
+$patn3 := '';
+partl := 0;
+begx := 1;
+$partial := $pattern;
+$type := 'inand';
+xx := strlen($pattern);
+$strend := '*';
+$filz := '_';
+$olcheck := $oluser + $olpat;
+$check := $user + $pattern;
+		{check for dos wildcards}
+$s1 := strcopy($pattern,1,1);
+if(($s1 = '*') or ($s1 = '?')) and ($check<> $olcheck) then
+begin
+	for i := 2 to xx do
+	begin
+		$s1 := strcopy($pattern,i,1);
+		if($s1 = '*') or ($s1 = '?') then { internal WC found }
+		begin
+			partl := partl + 1;
+			if($s1 = '?') then 
+			begin
+				$type := 'exor';
+				writeln('type search is exor');
+			end;
+			xy := i - begx + 1;
+			if (partl = 1) then begin
+				$patn1 := strcopy($pattern,1,xy);
+				$s4 := strcopy($patn1,2,(xy-2));
+				if xy <  6 then
+				$s4 := $filz + $s4 + $filz;
+				$patn1 :=  $strend + $s4 +$strend; 
+				writeln('string number ',partl,' is ',$patn1);
+			end else if (partl = 2) then begin
+				$patn2 := strcopy($pattern,begx,xy);
+				$s4 := strcopy($patn2,2,(xy-2));
+				if xy <  6 then
+				$s4 := $filz + $s4 + $filz;
+				$patn2 := $strend + $s4 +$strend; 
+				writeln('string number ',partl,' is ',$patn2);
+			end else if (partl = 3) then begin
+				$patn3 := strcopy($pattern,begx,xy);
+				$s4 := strcopy($patn3,2,(xy-2));
+				if xy < 6 then
+				$s4 := $filz + $s4 + $filz;
+				$patn3 := $strend + $s4 +$strend; 
+				writeln('string number ',partl,' is ',$patn3);
+				$type := 'inand';
+			end;
+			begx := i;
+			end;
+	end;
+	
+{================ Now Do the Actual Search ==================================}
+	writeln(' requesting search of '+$lyn+' lines'+' looking for ',$pattern,' ',lynum);
+	j := 1;
+	while j <= lynum do
+	begin
+		$s2 := listget(filelist,j);
+		k := 1;
+		begn := 1;
+		if $s2 <> '' then begin
+			while k <= partl do
+			begin
+				if k = 1 then $patn := $patn1;
+				if k = 2 then $patn := $patn2;
+				if k = 3 then $patn := $patn3;
+			{add your string search here }
+				{dex := strmatch($patn,$s2);}
+{
+Character by Character string search to replace
+pil Function strmatch(). 
+}
+				yy := strlen($patn);
+				yy := yy - 1;
+				{ first charac. is a WC so get 2nd one }
+				$s6 := strcopy($patn,2,1);
+				begm := 2;
+				xx := strlen($s2);
+				dex := 0;
+				n := begn;
+				if $type = 'exor' then  n := 1;
+				while n <= xx do
+				begin
+					begn := n;
+					$s7 := strcopy($s2,n,1);
+					if $s7 = $s6 then 	 {match found}
+					begin
+						kk := begn;	
+						dex := 1;
+						m := begm + 1 ;
+						while m <= yy do
+						begin
+							kk := kk + 1;
+							$s8 := strcopy($patn,m,1);
+							$s7 := strcopy($s2,kk,1);
+							if $s7 <> $s8  then begin
+								dex := 0;
+								cdex := 0;
+								m := yy;
+								n := begn;
+							end;
+							m := m + 1;
+						end;
+			{if loop completes with success= partial hit, go on to next string}
+						if dex = 1 then n := xx;		
+					end;
+					n := n + 1;
+				end;
+				
+				if $type = 'exor' then begin
+					if dex <> 0 then begin
+						hit := hit + 1;
+						command('/notice '+$user+' '+$s2);
+						writeln($s2);
+						if hit > 4 then
+						begin
+							command('/notice '+$user+' '+'narrow search and try again');
+							j := lynum;
+						end;
+						k := partl;
+					end; 
+				 end;
+				if (dex = 0 ) and ($type = 'inand') then k := partl;
+				k := k + 1;
+			end;
+			if $type = 'inand' then begin
+				if dex <> 0 then begin
+					hit := hit + 1;
+					command('/notice '+$user+' '+$s2);
+					writeln($s2);
+					if hit > 4 then
+					begin
+						command('/notice '+$user+' '+'narrow search and try again');
+						j := lynum;
+					end;
+				
+				end;
+		
+			end;
+			j := j + 1;
+		end;
+	end;
+	{ Send no message, for no hits}
+	$hit := ' 0';
+	if hit <> 0 then begin
+		$hit := inttostr(hit);
+		command('/notice '+$user+' your search returned'+' '+$hit+' hits type @'+$me+' for my list');
+	end;
+	$oluser := $user;
+	$olpat := $pattern;
+	writeln('/msg '+$user+' your search returned'+$hit+' hits');
+end
+else
+command('/notice '+$user+' please try again ? ');
+end;

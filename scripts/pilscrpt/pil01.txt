@@ -1,0 +1,111 @@
+
+	So you wanna write PIL scripts huh? Well I hope these texts 
+will help you. I am mainly trying to help people who are totally
+clueless when it comes to scripting, but want to write cool stuff
+too =). If you know how to program then you can probably figure out
+the language yourself. It's similar to PASCAL.
+
+	The best place to start is the Pirch helpfile. (Does
+*anybody* ever read those things?) I didn't learn PIL scripting from 
+the helpfile, but i use the helpfile always. I mostly learned by 
+looking through other people's pils. Learning by example is a lot 
+easier in my opinion. These texts will take you step-by-step through
+the process of scripting, first with simple stuff, then progressing
+through more complex pils.
+
+
+	I am assuming the reader is familiar with creating aliases and
+most of the general irc and Pirch commands. Creating Pils follows a
+similar convention. Pil scripts are usually named with brackets, 
+like "[MYPIL]" to differentiate from regular aliases.
+
+
+	One of the easiest functions is "COMMAND". COMMAND simply 
+passes on a regular alias from within the pil script. You can use any
+supported irc command, or your own original alias with COMMAND. The 
+alias or command goes inside parenthesis. Freeform text must be 
+surrounded by single-quotes (apostrophes).
+
+Example1 -
+Create an alias called [COMMAND] and type the following:
+
+	begin
+		command('/motd');
+		command('/info');
+		command('/admin');
+	end;
+
+
+When you type "/runscript [COMMAND]" (without quotes), you should get
+the server MOTD, info and administrative info in your server window.
+Notice the single-quotes. This tells the pil script to pass on the 
+alias (whatever is inside the single-quotes) to the server. Also
+notice that there are semicolons at the end of every line.
+You could get the exact same results from a regular alias by just
+making an alias using this:
+
+		/motd
+		/info
+		/admin
+
+but you can do more with COMMAND. Like using variables to capture 
+text (strings) from the command line. 
+
+	/runscript [ANYPIL] Jellowe
+
+	$1	Would capture the first word after the pilname,
+		in this case, "Jellowe".
+	$2	Would capture the next word after Jellowe, 
+		and so on and so forth.
+	*1	When a * is used, it captures all text, like
+	
+	/runscript [ANYPIL] Jellowe is cool
+	
+	*1 	would capture "Jellowe is cool", and if you 
+		substitute *1 with *2 then it would capture
+		"is cool" and so on and so forth. Confused?
+		don't be. I'll cover it more later.
+
+so you could make a pil like 
+
+Example2 -
+[TEASE]
+
+	begin
+		command('/msg ',$1,' Hey ',$1,' I am much cooler than you!');
+	end;
+
+
+When you type "/runscript [tease] Jellowe", I should get a msg saying
+"Hey Jellowe I am much cooler than you!". Yeah i know i know, you could
+just type it in the regular way, but i'm writing this not you =).
+Have patience. The idea is that you can use COMMAND with other functions.
+Notice the single-quotes in this example. They stop just before $1 and
+begin again right after. That's because we want to include the string
+that $1 captured rather than the actual text "$1". If you put the $1
+in single-quotes too you would get something like...
+
+	$1: Hey $1 I am much cooler than you!
+	ERROR: $1 No such nick
+
+A good thing to do is rename the string so it is more easily remembered.
+Like in Example2 - 
+
+	$person:=$1
+	begin
+	     command('/msg ',$person,' Hey ',$person,' I am much cooler than you!');
+	end;
+
+
+Declaring $person as whatever $1 is, you can substitute $1 for $person.
+And remember, everything inside the single-quotes gets sent straight to
+the server just like it is.
+
+
+
+
+On to the next text!
+
+jellowe@usa.net
+2/13/98
+

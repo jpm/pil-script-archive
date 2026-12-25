@@ -1,0 +1,134 @@
+
+
+	In this file I will explain how to use dropdown combo boxes and list
+boxes, more specifically how to use ListInsert, ListAppend, ListGet, ListSearch, 
+ListDelete, ListClear, ListSelection, and ListCount.
+
+	First of all let's create a window with a listbox in it.
+
+
+	$cmd := $1;
+	if StrUpper($1)='CREATE' then
+	begin
+		Design:=CreateWindow('Design',186,171,293,194);
+		SetWindowAttr(Design,12,1);
+		ListBox1:=CreateGadget(Design,7,0,0,145,167);
+		z := listappend(listbox1,'Hello');
+		z := listappend(listbox1,'How');
+		z := listappend(listbox1,'are');
+		z := listappend(listbox1,'you');
+		z := listappend(listbox1,'today?');
+		z := listappend(listbox1,' ');
+		z := listappend(listbox1,'I');
+		z := listappend(listbox1,'am');
+		z := listappend(listbox1,'quite');
+		z := listappend(listbox1,'well');
+		z := listappend(listbox1,'thank');
+		z := listappend(listbox1,'you!');
+		Button1:=CreateGadget(Design,4,151,5,75,25);
+		SetWindowText(Button1,'Select');
+		SetEvent(Button1,1,'/runscript [listbox] select');
+		Label1:=CreateGadget(Design,1,151,37,134,13);
+		Label2:=CreateGadget(Design,1,150,51,135,13);
+		SetWindowText(Label2,'has been selected and');
+		Label3:=CreateGadget(Design,1,149,65,136,13);
+		Label4:=CreateGadget(Design,1,150,79,135,13);
+		SetWindowText(Label3,'deleted from the list.');
+		Button2:=CreateGadget(Design,4,151,114,75,25);
+		SetWindowText(Button2,'Clear List');
+		SetEvent(Button2,1,'/runscript [listbox] clear');
+		$total:=listcount(listbox1);
+		setwindowtext(label4,$total);
+	end;
+	if $cmd = 'select' then
+	begin
+		linenumber := listselection(listbox1);
+		$selected := listget(listbox1,linenumber);
+		setwindowtext(Label1,$selected);
+		linenumber2 := listsearch(listbox1,$selected);
+		listdelete(listbox1,linenumber2);
+		$total:=listcount(listbox1);
+		setwindowtext(label4,$total);
+	end;
+	if $cmd='clear' then
+	begin
+		listclear(listbox1);
+		$total:=listcount(listbox1);
+		setwindowtext(label4,$total);
+	end;
+
+
+	The first thing we do is create a window. To add a litbox use gadget 7.
+Next we use "ListAppend" to add items to the list. There are two buttons in this
+pil, one says "Select" and the other "Clear". If you hilight an item in the list
+box and press the "Select" button you will notice that the name of the item
+appears in one of the labels and is then deleted from the list. You will also
+notice that the number indicating how many items there are has been reduced by
+one. Let's examine these operations.
+
+	linenumber := listselection(listbox1);
+
+	"ListSelection" returns the line number of the hilighted item in the
+list. It is an integer (number value), not a string. If you try to use 
+"$linenumber" instead of "linenumber" you will get a Type Mismatch error.
+Now we have the line number of the selected item.
+
+	$selected := listget(listbox1,linenumber);
+
+	"ListGet" returns the actual item that is selected in string form. If
+the word "Hello" is selected, "$selected" will be equal to "Hello". You must
+specify which line number to get from the list. The integer variable
+"linenumber" does this for us in this example. If you wanted to get the first
+item in the list you could use 
+
+	$selected := listget(listbox1,1);
+
+
+	linenumber2 := listsearch(listbox1,$selected);
+	
+	"ListSearch" searches through the list until it finds the given string.
+If the string does not exist in the list, ListSearch returns "0". If it finds
+the string it returns the line number in integer form. We could've just used
+"linenumber" again, but I wanted to give this example =) . "$selected" is the
+string we give to search for. You could replace it with "Hello" if you wanted
+to search for the word "Hello" in the list. BTW, list procedures are case-
+sensitive. Now we have the line number of our search string.
+
+
+	listdelete(listbox1,linenumber2);
+
+
+	"ListDelete" removes an item from the list. You must specify a line 
+number to remove.
+
+
+		$total:=listcount(listbox1);
+		setwindowtext(label4,$total);
+
+
+	"ListCount" returns the number of items in the list. label4 will contain
+the number of items in the list after we delete one.
+
+
+	if $cmd='clear' then
+	begin
+		listclear(listbox1);
+		$total:=listcount(listbox1);
+		setwindowtext(label4,$total);
+	end;
+
+
+	If you press the "Clear" button, everything disappears, and the number
+is set to "0".  "ListClear" simply clears the list.
+
+
+
+
+	Combo Boxes use the same procedures, although you might not use some of 
+them, like ListGet, because you can also use "GetWindowText" with comboboxes.
+
+
+
+
+jellowe@usa.net
+8/16/98

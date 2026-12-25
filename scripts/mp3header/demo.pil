@@ -1,0 +1,27 @@
+function MegaBytes(bytes:value):string;
+begin
+	megabytes:=inttostr(bytes / (1048576))+'.'+inttostr(bytes mod 1048576 * 100 / 1048576);
+end;
+
+
+{$I [MP3HEADER]}
+
+{ As you see here, you only use one function and it will return }
+{ all of the information that you need... }
+
+begin
+	if filequery('','c:\','MP3 Files (*.mp3)'+\124+'*.mp3',$filename) then
+	begin
+		if GetSongInfo($filename,size,kbps,khz,secs,$stereo) then
+		begin
+			writeln('Filename : '+$filename);
+			writeln('Size : '+Megabytes(size));
+			writeln('Bitrate : ',kbps);
+			writeln('Frequency : ',khz);
+			writeln('Seconds : ',secs);
+			writeln('Stereo : '+$stereo);
+		end
+		else writeln('There was a problem retrieving song info.');
+	end
+	else writeln('File request cancelled by user.');
+end;

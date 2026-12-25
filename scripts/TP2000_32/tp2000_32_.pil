@@ -1,0 +1,902 @@
+{
+TextPlayer 2000 by Budman 
+Version 1.00
+Client : Pirch32
+02/16/99
+Help at Homepage below
+http://www.chatcircuit.com/pirchpopups/tp2000.html
+=======================================================
+Special thanks to Aixa, Captive, ^gal, and Tweedy for all the help
+ideas and testing :o)
+you guys are the best
+=======================================================
+}
+$cmd:=''; $cmd:=$1; $nick1:=$2; $chan:=$activewin; $inifile:=$pirchpath+'textplayer.ini'; $tpath:=iniread($inifile,'Textplayer','lastpath', ' ') ;
+if Strlower($cmd)='create' then
+	begin  iniwrite($inifile,'options','findchoice','1'); ttag := 0;  $batfn := $pirchpath+'txtlist.bat';  $txtlist := '"'+$pirchpath+'txtlist.txt"'; 
+	$txtsort := '"'+$pirchpath+'txtsort.txt"';  $txtbat := 'dir "'+$tpath+'*.txt" /b /l > '+$txtlist;  $txtbat1 := 'sort <'+$txtlist+ ' > '+$txtsort;
+	Design:=CreateWindow('TextPlayer 2000 for Pirch by Budman',512,139,289,195);
+	SetEvent(Design,1,'/runscript [tp2000] findchoice');
+	SetWindowAttr(Design,12,1);
+	Panel1:=CreateGadget(Design,10,0,0,50,18);
+	SetWindowText(Panel1,'Options');
+	SetWindowAttr(Panel1,1,0);
+	SetWindowAttr(Panel1,2,255);
+	Panel2:=CreateGadget(Design,10,0,21,50,18);
+	SetWindowText(Panel2,'Folders');
+	SetWindowAttr(Panel2,1,0);
+	SetWindowAttr(Panel2,2,255);
+	Panel3:=CreateGadget(Design,10,0,43,50,18);
+	SetWindowText(Panel3,'Move');
+	SetWindowAttr(Panel3,1,0);
+	SetWindowAttr(Panel3,2,255);
+	Panel4:=CreateGadget(Design,10,0,64,50,18);
+	SetWindowText(Panel4,'Dccsend');
+	SetWindowAttr(Panel4,1,0);
+	SetWindowAttr(Panel4,2,255);
+	Panel5:=CreateGadget(Design,10,0,86,50,18);
+	SetWindowText(Panel5,'Request');
+	SetWindowAttr(Panel5,1,0);
+	SetWindowAttr(Panel5,2,255);
+	Panel6:=CreateGadget(Design,10,0,108,50,18);
+	SetWindowText(Panel6,'Add Ons');
+	SetWindowAttr(Panel6,1,0);
+	SetWindowAttr(Panel6,2,255);
+	Panel7:=CreateGadget(Design,10,1,130,50,18);
+	SetWindowText(Panel7,'Settings');
+	SetWindowAttr(Panel7,1,0);
+	SetWindowAttr(Panel7,2,255);
+	Panel8:=CreateGadget(Design,10,0,151,50,18);
+	SetWindowText(Panel8,'Help');
+	SetWindowAttr(Panel8,1,0);
+	SetWindowAttr(Panel8,2,255);
+	Panel9:=CreateGadget(Design,10,232,1,50,26);
+	SetWindowText(Panel9,'PLAY');
+	SetWindowAttr(Panel9,1,0);
+	SetWindowAttr(Panel9,2,65280);
+	Panel10:=CreateGadget(Design,10,232,29,50,26);
+	SetWindowText(Panel10,'STOP');
+	SetWindowAttr(Panel10,1,0);
+	SetWindowAttr(Panel10,2,255);
+	Panel11:=CreateGadget(Design,10,232,57,50,26);
+	SetWindowText(Panel11,'Preview');
+	SetWindowAttr(Panel11,1,0);
+	SetWindowAttr(Panel11,2,16777215);
+	Panel12:=CreateGadget(Design,10,232,85,50,27);
+	SetWindowText(Panel12,'Edit');
+	SetWindowAttr(Panel12,1,0);
+	SetWindowAttr(Panel12,2,16776960);
+	Panel13:=CreateGadget(Design,10,232,114,50,26);
+	SetWindowText(Panel13,'Delete');
+	SetWindowAttr(Panel13,1,0);
+	SetWindowAttr(Panel13,2,65535);
+	Panel14:=CreateGadget(Design,10,232,143,50,26);
+	SetWindowText(Panel14,'Mini');
+	SetWindowAttr(Panel14,1,0);
+	SetWindowAttr(Panel14,2,12632256);
+	Panel15:=CreateGadget(Design,10,51,1,178,168);
+	SetWindowText(Panel15,'Panel15');
+	SetWindowAttr(Panel15,1,0);
+	PPause:=CreateGadget(Panel15,10,2,142,54,18);
+	SetWindowText(PPause,'Pause');
+	SetWindowAttr(PPause,2,0);
+	SetWindowAttr(PPause,1,12632256);
+	Presume:=CreateGadget(Panel15,10,117,142,54,18);
+	SetWindowText(Presume,'Resume');
+	SetWindowAttr(Presume,2,0);
+	SetWindowAttr(Presume,1,12632256);
+	TP2000:=CreateGadget(Panel15,10,64,142,45,18);
+	SetWindowText(TP2000,'TP2000');
+	SetWindowAttr(TP2000,1,0);
+	SetWindowAttr(TP2000,2,255);
+	SetWindowAttr(TP2000,5,0);
+	ListBox1:=CreateGadget(Panel15,7,0,0,172,139);
+		setwindowattr(ListBox1,6,1); 
+list := creategadget(ListBox1,7,0,0,245,100); 
+setwindowattr(list,3,5); 
+		txtbat1 := creategadget(ListBox1,7,0,0,100,30); 
+setwindowattr(txtbat1,7,0);  
+id := listappend(txtbat1,'@Echo off'); 
+id := listappend(txtbat1,$txtbat); 
+id := listappend(txtbat1,$txtbat1); 
+id := listappend(txtbat1,'exit'); 
+bat := savetofile(txtbat1,$batfn); 
+command('/run '+$batfn); 
+for x := 1 to 17000 do breathe; 
+txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');  
+count := listcount(list);  	
+if count = 0 then 
+txtlist := loadfromfile(list,$pirchpath+'txtsort.txt'); 
+	SetEvent(PPause,1,'/runscript [tp2000] pause');
+	SetEvent(Presume,1,'/runscript [tp2000] resume');
+	SetEvent(TP2000,1,'/runscript [tp2000] exit');
+	SetEvent(Panel1,1,'/runscript [tp2000] options');
+	SetEvent(Panel2,1,'/runscript [tp2000] folders');
+	SetEvent(Panel3,1,'/runscript [tp2000] move');
+	SetEvent(Panel4,1,'/runscript [tp2000] dccsend');
+	SetEvent(Panel5,1,'/runscript [tp2000] request');
+	SetEvent(Panel6,1,'/runscript [tp2000] addons');
+	SetEvent(Panel7,1,'/runscript [tp2000] settings');
+	SetEvent(Panel8,1,'/runscript [tp2000] help');
+	SetEvent(Panel9,1,'/runscript [tp2000] play');
+	SetEvent(Panel10,1,'/runscript [tp2000] stop');
+	SetEvent(Panel11,1,'/runscript [tp2000] preview');
+	SetEvent(Panel12,1,'/runscript [tp2000] edit');
+	SetEvent(Panel13,1,'/runscript [tp2000] delete');
+	SetEvent(Panel14,1,'/runscript [tp2000] mini');
+	SetEvent(Panelother,1,'/runscript [tp2000] otherfile');
+	$firstime:=iniread($inifile,'start','firsttime', ' ') ; if $firstime = '0' then command('/runscript [tp2000] firstime'); 
+	ReqPanel16:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowAttr(ReqPanel16,1,0);
+	SetWindowAttr(ReqPanel16,7,0);
+	ReqLabel1:=CreateGadget(ReqPanel16,1,52,0,72,13);
+	SetWindowText(ReqLabel1,'File Request ');
+	SetWindowAttr(ReqLabel1,1,0);
+	SetWindowAttr(ReqLabel1,2,255);
+	ReqPanel17:=CreateGadget(ReqPanel16,10,1,118,79,17);
+	SetWindowText(ReqPanel17,'Request File');
+	SetWindowAttr(ReqPanel17,1,65280);
+	SetWindowAttr(ReqPanel17,2,0);
+	SetEvent(ReqPanel17,1,'/runscript [tp2000] gogetit');
+	ReqPanel18:=CreateGadget(ReqPanel16,10,88,118,79,17);
+	SetWindowText(ReqPanel18,'Clear List');
+	SetWindowAttr(ReqPanel18,1,65280);
+	SetEvent(ReqPanel18,1,'/runscript [tp2000] goclearit');
+	$event:=iniread($inifile,'textplayer','event','0');
+	ReqPanel19:=CreateGadget(ReqPanel16,10,0,140,80,17);
+	SetWindowText(ReqPanel19,'Enable Events');
+	SetWindowAttr(ReqPanel19,1,255);
+	SetEvent(ReqPanel19,1,'/enable '+$event);
+	ReqPanel20:=CreateGadget(ReqPanel16,10,88,140,80,17);
+	SetWindowText(ReqPanel20,'Disable Events');
+	SetWindowAttr(ReqPanel20,1,255);
+	SetEvent(ReqPanel20,1,'/disable '+$event);
+	ReqListBox1:=CreateGadget(ReqPanel16,7,0,13,169,103);
+end;
+if Strlower($cmd)='firstime' then begin 	iniwrite($inifile,'start','firsttime', '1') ;
+	SetWindowAttr(Panel7,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 SETTINGS');
+	SetPanl16:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowText(SetPanl16,' ');
+	SetWindowAttr(SetPanl16,1,0);
+	SetEdit1:=CreateGadget(SetPanl16,2,75,26,90,21);
+	$settext:=iniread($inifile,'Textplayer','path',' ');
+	SetWindowText(SetEdit1,$settext);
+	SetEdit2:=CreateGadget(SetPanl16,2,75,52,90,21);
+	$setevent:=iniread($inifile,'Textplayer','event',' ');
+	SetWindowText(SetEdit2,$setevent);
+	SetEdit3:=CreateGadget(SetPanl16,2,75,78,90,21);
+	$seteditor:=iniread($inifile,'Textplayer','editor',' ');
+	SetWindowText(SetEdit3,$seteditor);
+	SetEdit4:=CreateGadget(SetPanl16,2,75,104,90,21);
+	$setsound:=iniread($inifile,'Textplayer','sound',' ');
+	SetWindowText(SetEdit4,$setsound);
+	SetLabel1:=CreateGadget(SetPanl16,1,10,30,57,13);
+	SetWindowText(SetLabel1,'Root Text');
+	SetWindowAttr(SetLabel1,1,0);
+	SetWindowAttr(SetLabel1,2,255);
+	SetLabel2:=CreateGadget(SetPanl16,1,10,57,63,13);
+	SetWindowText(SetLabel2,'Event Name');
+	SetWindowAttr(SetLabel2,1,0);
+	SetWindowAttr(SetLabel2,2,255);
+	SetLabel3:=CreateGadget(SetPanl16,1,10,84,50,13);
+	SetWindowText(SetLabel3,'SetEditor');
+	SetWindowAttr(SetLabel3,1,0);
+	SetWindowAttr(SetLabel3,2,255);
+	SetLabel4:=CreateGadget(SetPanl16,1,10,110,50,13);
+	SetWindowText(SetLabel4,'Sound Pil');
+	SetWindowAttr(SetLabel4,1,0);
+	SetWindowAttr(SetLabel4,2,255);
+	SetPanl18:=CreateGadget(SetPanl16,10,0,3,168,18);
+	SetWindowText(SetPanl18,'Select SettingsHere');
+	SetWindowAttr(SetPanl18,1,16776960);
+	SetWindowAttr(SetPanl18,2,0);
+	SetEvent(Panel7,1,'/runscript [tp2000] firstime2');
+	SetCheckBox1:=CreateGadget(SetPanl16,5,26,124,16,17);
+	SetWindowText(SetCheckBox1,'CheckBox1');
+	SetWindowAttr(SetCheckBox1,1,0);
+	$nine:=iniread($inifile,'Settings','ninenick','0');
+	SetWindowAttr(SetCheckBox1,8,strtoint($nine));
+	SetCheckBox2:=CreateGadget(SetPanl16,5,26,141,16,17);
+	SetWindowText(SetCheckBox2,'CheckBox2');
+	SetWindowAttr(SetCheckBox2,1,0);
+	$twelve:=iniread($inifile,'Settings','twelvenick','0');
+	SetWindowAttr(SetCheckBox2,8,strtoint($twelve));
+	SetLabel5:=CreateGadget(SetPanl16,1,50,126,90,13);
+	SetWindowText(SetLabel5,'9 Character Nick');
+	SetWindowAttr(SetLabel5,1,0);
+	SetWindowAttr(SetLabel5,2,255);
+	SetLabel6:=CreateGadget(SetPanl16,1,44,143,88,14);
+	SetWindowText(SetLabel6,'12 Character Nick');
+	SetWindowAttr(SetLabel6,1,0);
+	SetWindowAttr(SetLabel6,2,255);
+end;
+if Strlower($cmd)='firstime2' then begin $settext:=getwindowtext(setedit1); $setroot:=strcopy($settext,1,3);
+		$setevent:=getwindowtext(setedit2); $seteditor:=getwindowtext(setedit3); $setsound:=getwindowtext(setedit4);
+		setnine:=getwindowattr(SetCheckBox1,8); settwelve:=getwindowattr(SetCheckBox2,8);
+			iniwrite($inifile,'settings','ninenick', inttostr(setnine)) ; iniwrite($inifile,'settings','twelvenick', inttostr(settwelve)) ;
+			iniwrite($inifile,'Textplayer','path', $settext) ; iniwrite($inifile,'Textplayer','lastpath', $settext+'text\') ;
+			iniwrite($inifile,'Textplayer','root', $setroot) ; iniwrite($inifile,'Textplayer','event', $setevent) ;
+			iniwrite($inifile,'Textplayer','editor', $seteditor) ; iniwrite($inifile,'Textplayer','sound', $setsound) ;
+		Destroywindow(Design);
+	command('/runscript [tp2000] about');
+	command('/runscript [tp2000] create');
+end;
+if Strlower($cmd)='options' then  begin 	$hdron:=iniread($inifile,'Options','headeron', ' ') ; 	$hdroff:=iniread($inifile,'Options','headeroff', ' ') ;
+		$tglnon:=iniread($inifile,'Options','taglineon', ' ') ; 	$tglnoff:=iniread($inifile,'Options','taglineoff', ' '); 
+		$fldnrml:=iniread($inifile,'Options','floodnormal', ' ') ; 	$fldslw:=iniread($inifile,'Options','floodslow', ' ') ;
+		$fldslwst:=iniread($inifile,'Options','floodslower', ' ') ; $fldfst:=iniread($inifile,'Options','floodfast', ' ') ;
+		$fldfstr:=iniread($inifile,'Options','floodfaster', ' ') ; $fldfstst:=iniread($inifile,'Options','floodfastest', ' '); 
+	SetWindowAttr(Panel1,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 OPTIONS');
+	Poptions:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowAttr(Poptions,1,0);
+	RadioButton1:=CreateGadget(Poptions,5,27,18,17,17);
+	SetWindowText(RadioButton1,'RadioButton1');
+	SetWindowAttr(RadioButton1,1,0);
+if $hdron <>'0' then
+	SetWindowAttr(RadioButton1,8,1)
+else
+	SetWindowAttr(RadioButton1,8,0);
+	Label1:=CreateGadget(Poptions,1,45,0,72,13);
+	SetWindowText(Label1,'Header Status');
+	SetWindowAttr(Label1,1,0);
+	SetWindowAttr(Label1,2,16776960);
+	RadioButton2:=CreateGadget(Poptions,5,100,19,17,17);
+	SetWindowText(RadioButton2,'RadioButton2');
+	SetWindowAttr(RadioButton2,1,0);
+if $hdroff <>'0' then
+	SetWindowAttr(RadioButton2,8,1)
+else
+	SetWindowAttr(RadioButton2,8,0);
+	RadioButton3:=CreateGadget(Poptions,5,26,58,17,17);
+	SetWindowText(RadioButton3,'radiobutton3');
+	SetWindowAttr(RadioButton3,1,0);
+if $tglnon <>'0' then
+	SetWindowAttr(RadioButton3,8,1)
+else
+	SetWindowAttr(RadioButton3,8,0);
+	RadioButton4:=CreateGadget(Poptions,5,100,59,17,17);
+	SetWindowText(RadioButton4,'RadioButton4');
+	SetWindowAttr(RadioButton4,1,0);
+if $tglnoff <>'0' then
+	SetWindowAttr(RadioButton4,8,1)
+else
+	SetWindowAttr(RadioButton4,8,0);
+	Label2:=CreateGadget(Poptions,1,45,17,23,17);
+	SetWindowText(Label2,'ON');
+	SetWindowAttr(Label2,1,0);
+	SetWindowAttr(Label2,2,255);
+	Label3:=CreateGadget(Poptions,1,117,19,24,17);
+	SetWindowText(Label3,'OFF');
+	SetWindowAttr(Label3,1,0);
+	SetWindowAttr(Label3,2,255);
+	Label4:=CreateGadget(Poptions,1,40,40,75,13);
+	SetWindowText(Label4,'TagLine Status');
+	SetWindowAttr(Label4,1,0);
+	SetWindowAttr(Label4,2,16776960);
+	Label5:=CreateGadget(Poptions,1,44,58,30,17);
+	SetWindowText(Label5,'ON');
+	SetWindowAttr(Label5,1,0);
+	SetWindowAttr(Label5,2,255);
+	Label6:=CreateGadget(Poptions,1,117,59,31,17);
+	SetWindowText(Label6,'OFF');
+	SetWindowAttr(Label6,1,0);
+	SetWindowAttr(Label6,2,255);
+	Label7:=CreateGadget(Poptions,1,34,82,100,13);
+	SetWindowText(Label7,'FLOOD SETTINGS');
+	SetWindowAttr(Label7,1,0);
+	SetWindowAttr(Label7,2,16776960);
+	RadioButton5:=CreateGadget(Poptions,5,2,100,17,17);
+	SetWindowText(RadioButton5,'RadioButton5');
+	SetWindowAttr(RadioButton5,1,0);
+if $fldnrml <>'0' then
+	SetWindowAttr(RadioButton5,8,1)
+else
+	SetWindowAttr(RadioButton5,8,0);
+	RadioButton6:=CreateGadget(Poptions,5,2,120,17,17);
+	SetWindowText(RadioButton6,'RadioButton6');
+	SetWindowAttr(RadioButton6,1,0);
+if $fldslw <>'0' then
+	SetWindowAttr(RadioButton6,8,1)
+else
+	SetWindowAttr(RadioButton6,8,0);
+	RadioButton7:=CreateGadget(Poptions,5,2,140,17,17);
+	SetWindowText(RadioButton7,'RadioButton7');
+	SetWindowAttr(RadioButton7,1,0);
+if $fldslwst <>'0' then
+	SetWindowAttr(RadioButton7,8,1)
+else
+	SetWindowAttr(RadioButton7,8,0);
+	RadioButton8:=CreateGadget(Poptions,5,81,100,17,17);
+	SetWindowText(RadioButton8,'RadioButton8');
+	SetWindowAttr(RadioButton8,1,0);
+if $fldfst <>'0' then
+	SetWindowAttr(RadioButton8,8,1)
+else
+	SetWindowAttr(RadioButton8,8,0);
+	RadioButton9:=CreateGadget(Poptions,5,81,120,17,17);
+	SetWindowText(RadioButton9,'RadioButton9');
+	SetWindowAttr(RadioButton9,1,0);
+if $fldfstr <>'0' then
+	SetWindowAttr(RadioButton9,8,1)
+else
+	SetWindowAttr(RadioButton9,8,0);
+	RadioButton10:=CreateGadget(Poptions,5,81,140,17,17);
+	SetWindowText(RadioButton10,'RadioButton10');
+	SetWindowAttr(RadioButton10,1,0);
+if $fldfstst <>'0' then
+	SetWindowAttr(RadioButton10,8,1)
+else
+	SetWindowAttr(RadioButton10,8,0);
+	Label8:=CreateGadget(Poptions,1,20,100,60,17);
+	SetWindowText(Label8,'Normal');
+	SetWindowAttr(Label8,1,0);
+	SetWindowAttr(Label8,2,65280);
+	Label9:=CreateGadget(Poptions,1,20,120,60,17);
+	SetWindowText(Label9,'Slowest');
+	SetWindowAttr(Label9,1,0);
+	SetWindowAttr(Label9,2,65280);
+	Label10:=CreateGadget(Poptions,1,20,140,60,17);
+	SetWindowText(Label10,'Slow');
+	SetWindowAttr(Label10,1,0);
+	SetWindowAttr(Label10,2,65280);
+	Label11:=CreateGadget(Poptions,1,100,100,69,17);
+	SetWindowText(Label11,'Fast');
+	SetWindowAttr(Label11,1,0);
+	SetWindowAttr(Label11,2,65280);
+	Label12:=CreateGadget(Poptions,1,100,120,69,17);
+	SetWindowText(Label12,'Faster');
+	SetWindowAttr(Label12,1,0);
+	SetWindowAttr(Label12,2,65280);
+	Label13:=CreateGadget(Poptions,1,100,141,69,17);
+	SetWindowText(Label13,'Fastest');
+	SetWindowAttr(Label13,1,0);
+	SetWindowAttr(Label13,2,65280);
+	SetEvent(Panel1,1,'/runscript [tp2000] options2');
+end;
+if Strlower($cmd)='dccsend' then 	begin 	$chan:=$activewin; $nick1:=''; for i := 1 to snickcount($chan)do  $nick1:= snicklist($chan,i); 
+		select := listselection(list); if select > 0 then begin $text :=''; $text := listget(list,select);  command('/dcc send'+' '+$nick1+' '+$tpath+$text); 
+		command('/display > ',' ',$chan,' ',\1,' 4F1ile 12'+$text+' 4H1as 4B1een 4S1ent 4T1o12 '+$nick1); end ;
+end;
+if Strlower($cmd)='request' then begin
+	SetWindowAttr(Panel5,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 REQUEST');
+	SetWindowAttr(ReqPanel16,7,1);
+	SetEvent(Panel5,1,'/runscript [tp2000] request2');
+end;
+if Strlower($cmd)='gogetit' then  	begin 	$chan:=$activewin; $nick1:=''; 	for i := 1 to snickcount($chan)do 
+	$nick1:= snicklist($chan,i);  	select2 := listselection(ReqListBox1); if select2 > 0 then 	begin 
+	$gettext :=''; $gettext := listget(ReqListBox1,select2);  end ; $nick2:=StrToken($gettext); 	$file2:=StrToken($gettext); 
+	command('/notice '+$nick2+' '+'@dccsend '+$file2); de:=listdelete(ReqListBox1,listselection(ReqListBox1));
+end;
+if Strlower($cmd)='goclearit' then begin 	listclear(ReqListBox1);
+end;
+if Strlower($cmd)='folders' then 	begin 	$inifile:=$pirchpath+'textplayer.ini';
+	SetWindowAttr(Panel2,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 FOLDERS');
+	Pfolders:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowAttr(Pfolders,1,0);
+	Combo1:=CreateGadget(Pfolders,8,1,20,166,21);
+	SetWindowText(Combo1,iniread($inifile,'Textplayer','lastpath', ' '));
+		totalfolders:=strtoint(iniread($inifile,'folders','total','0')); if totalfolders>0 then begin for ctr:=1 to totalfolders do begin
+		success:=listappend(Combo1,iniread($inifile,'folders','folder'+inttostr(ctr), ' ')); end; 	end;
+{}{}{}
+{ sort routine by Captive }
+	begin
+	if ListCount(Combo1) > 1 then CheckTheLoop := True
+	else CheckTheLoop := False;
+	CheckingPosition := 2;
+	while CheckTheLoop do
+		begin
+		$line := ListGet(Combo1,CheckingPosition);
+		if ($line < ListGet(Combo1,CheckingPosition - 1)) then
+			begin
+			if not ListDelete(Combo1,CheckingPosition) then WriteLn('Could not delete entry to sort');
+			NewPositionFound := False;
+			NewPositionIndex := 1;
+			while (not NewPositionFound) do
+				begin
+				if ListGet(Combo1,NewPositionIndex) > $line then
+					begin
+					NewPositionFound := True;
+					if not ListInsert(Combo1,NewPositionIndex,$line) then WriteLn('Could not re-insert entry to sort');
+					end
+				else NewPositionIndex := NewPositionIndex + 1;
+				end;
+			end;
+		CheckingPosition := CheckingPosition + 1;
+		if CheckingPosition > ListCount(Combo1) then CheckTheLoop := False;
+	end;
+end; 
+		command('/REMINI ',$inifile,' ','folders','',''); num:=ListCount(Combo1); 	iniwrite($inifile,'folders','total',IntToStr(num));
+		If num<>0 then for i:=1 to num do iniwrite($inifile,'folders','folder'+IntToStr(i),ListGet(Combo1,i));
+	Pfoldersel:=CreateGadget(Pfolders,10,53,55,68,18);
+	SetWindowText(Pfoldersel,'Execute');
+	SetEvent(Pfoldersel,1,'/runscript [tp2000] fileselected ');
+	SetWindowAttr(Pfoldersel,1,65280);
+	SetWindowAttr(Pfoldersel,2,0);
+	Label1:=CreateGadget(Pfolders,1,48,3,69,13);
+	SetWindowText(Label1,'Select Folder');
+	SetWindowAttr(Label1,1,0);
+	SetWindowAttr(Label1,2,255);
+	Label2:=CreateGadget(Pfolders,1,41,80,118,13);
+	SetWindowText(Label2,'Add Folders Below');
+	SetWindowAttr(Label2,1,0);
+	SetWindowAttr(Label2,2,255);
+	AddEdit1:=CreateGadget(Pfolders,2,1,96,166,21);
+	SetWindowText(AddEdit1,'Enter Folder here(full path)');
+	Pfolderadd:=CreateGadget(Pfolders,10,4,128,68,18);
+	SetWindowText(Pfolderadd,'ADD');
+	SetWindowAttr(Pfolderadd,1,65280);
+	SetWindowAttr(Pfolderadd,2,0);
+	SetEvent(Pfolderadd,1,'/runscript [tp2000] addfolder');
+	Pfolderdel:=CreateGadget(Pfolders,10,98,128,68,18);
+	SetWindowText(Pfolderdel,'Delete');
+	SetWindowAttr(Pfolderdel,1,65280);
+	SetWindowAttr(Pfolderdel,2,0);
+	SetEvent(Pfolderdel,1,'/runscript [tp2000] delfolder');
+	SetEvent(Panel2,1,'/runscript [tp2000] folders2');
+end;
+if Strlower($cmd)='addfolder' then begin 	addfolders:=strtoint(iniread($inifile,'folders','total',' ')); addfolders:=addfolders+1; $newfolder:=getwindowtext(AddEdit1);
+		iniwrite($inifile,'folders','total',inttostr(addfolders)); iniwrite($inifile,'folders','folder'+inttostr(addfolders), $newfolder);
+		command('/display > ',' ',$chan,' ',\1,' 4F1older 12'+$newfolder+' 4H1as 4B1een 4A1dded 4T1o 4T1he 4L1ist ');
+		success:=listappend(Combo1,$newfolder);
+end;
+if Strlower($cmd)='delfolder' then begin 	$deleted:=GetWindowText(combo1); delit2:= ListSearch(combo1,$deleted); doit:=ListDelete(combo1,listsearch(combo1,$deleted));	
+		command('/display > ',' ',$chan,' ',\1,' 4F1older 12'+$deleted+' 4H1as 4B1een 4D1eleted 4F1rom 4T1he 4L1ist ');
+		command('/REMINI ',$inifile,' ','folders','',''); num:=ListCount(Combo1); iniwrite($inifile,'folders','total',IntToStr(num));
+		If num<>0 then for i:=1 to num do iniwrite($inifile,'folders','folder'+IntToStr(i),ListGet(Combo1,i));
+end;
+if Strlower($cmd)='fileselected' then 	begin 	listclear(txtlist);  	$tpath := getwindowtext(Combo1);  	iniwrite($inifile,'Textplayer','lastpath', $tpath) ;
+	ttag := 0;  	$batfn := $pirchpath+'txtlist.bat';  	$txtlist := '"'+$pirchpath+'txtlist.txt"';  	$txtsort := '"'+$pirchpath+'txtsort.txt"'; 
+	$txtbat := 'dir "'+$tpath+'*.txt" /b /l > '+$txtlist;  	$txtbat1 := 'sort <'+$txtlist+ ' > '+$txtsort;
+	SetWindowAttr(Pfolders,7,0);
+	SetWindowAttr(Panel2,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+		list := creategadget(ListBox1,7,0,0,245,100); setwindowattr(list,3,5);  txtbat1 := creategadget(ListBox1,7,0,0,100,30);
+		setwindowattr(txtbat1,7,0);  id := listappend(txtbat1,'@Echo off');  id := listappend(txtbat1,$txtbat); 
+		id := listappend(txtbat1,$txtbat1);  id := listappend(txtbat1,'exit');  bat := savetofile(txtbat1,$batfn);
+	 	command('/run '+$batfn);  for x := 1 to 17000 do breathe;  txtlist := loadfromfile(list,$pirchpath+'txtsort.txt'); 
+		count := listcount(list);  if count = 0 then  	txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');
+	SetEvent(Panel2,1,'/runscript [tp2000] folders');
+end;
+if Strlower($cmd)='move' then 	begin
+	SetWindowAttr(Panel3,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 MOVE');
+	Pmove:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowAttr(Pmove,1,0);
+	Label1:=CreateGadget(Pmove,1,50,4,63,13);
+	SetWindowText(Label1,'FILE MOVE');
+	SetWindowAttr(Label1,1,0);
+	SetWindowAttr(Label1,2,255);
+	Label2:=CreateGadget(Pmove,1,0,26,169,14);
+	SetWindowText(Label2,'Select the file to move from the ');
+	SetWindowAttr(Label2,1,0);
+	SetWindowAttr(Label2,2,65280);
+	Label3:=CreateGadget(Pmove,1,0,39,169,13);
+	SetWindowText(Label3,'regular play screen then select the');
+	SetWindowAttr(Label3,1,0);
+	SetWindowAttr(Label3,2,65280);
+	Label4:=CreateGadget(Pmove,1,0,52,169,13);
+	SetWindowText(Label4,'folder you want the file moved to ');
+	SetWindowAttr(Label4,1,0);
+	SetWindowAttr(Label4,2,65280);
+	Label5:=CreateGadget(Pmove,1,0,65,169,13);
+	SetWindowText(Label5,'then press the move button');
+	SetWindowAttr(Label5,1,0);
+	SetWindowAttr(Label5,2,65280);
+	Combo2:=CreateGadget(Pmove,8,1,109,165,21);
+	SetWindowText(Combo2,iniread($inifile,'Textplayer','lastpath', ' '));
+		totalfolders:=strtoint(iniread($inifile,'folders','total','0')); if totalfolders>0 then begin for ctr:=1 to totalfolders do
+		begin success:=listappend(Combo2,iniread($inifile,'folders','folder'+inttostr(ctr), ' ')); end; end;
+	Label6:=CreateGadget(Pmove,1,29,92,100,13);
+	SetWindowText(Label6,'Select Folder Below');
+	SetWindowAttr(Label6,1,0);
+	SetWindowAttr(Label6,2,16776960);
+	Pmovefolder:=CreateGadget(Pmove,10,40,135,84,21);
+	SetWindowText(Pmovefolder,'Move File');
+	SetWindowAttr(Pmovefolder,1,4259584);
+	SetEvent(Pmovefolder,1,'/runscript [tp2000] moveit');
+	SetEvent(Panel3,1,'/runscript [tp2000] move2');
+end;
+if Strlower($cmd)='moveit' then
+	begin
+		select1 := listselection(list); if select1 > 0 then 	begin 
+		$grabtext :=''; $grabtext := listget(list,select1); 
+		$grabfolder:=getwindowtext(combo2);
+			command('/filemove ',$tpath+$grabtext,' ',$grabfolder);
+			Command('/display > ',' ',$chan,' ',\1,' 4File '+$grabtext+' Has been moved to '+$grabfolder);  
+		listclear(txtlist); command('/run '+$batfn);  for x := 1 to 27000 do breathe; txtlist := loadfromfile(list,$pirchpath+'txtsort.txt'); 
+			command('/runscript [tp2000] move2'); 	end;
+end;
+if Strlower($cmd)='addons' then begin
+	SetWindowAttr(Panel6,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 ADD ONS');
+	AddPanel16:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowText(AddPanel16,' ');
+	SetWindowAttr(AddPanel16,1,0);
+	AddPanel17:=CreateGadget(AddPanel16,10,15,3,139,21);
+	SetWindowText(AddPanel17,'ADD ONS');
+	SetWindowAttr(AddPanel17,1,0);
+	SetWindowAttr(AddPanel17,2,255);
+	AddPanel18:=CreateGadget(AddPanel16,10,34,42,98,18);
+	SetWindowText(AddPanel18,'Run Sound Pil');
+	SetWindowAttr(AddPanel18,1,16776960);
+	SetWindowAttr(AddPanel18,2,0);
+		$sound1:=iniread($inifile,'Textplayer','sound',' ');
+	SetEvent(AddPanel18,1,'/runscript'+' ['+$sound1+'] '+'create');
+	AddPanel19:=CreateGadget(AddPanel16,10,34,70,99,18);
+	SetWindowText(AddPanel19,'Run Ascii Editor');
+	SetWindowAttr(AddPanel19,1,65280);
+		$editor:=iniread($inifile,'Textplayer','editor',' '); $path:=StrCopy($pirchpath,1,3); $editor1 := whereis($editor,$path);
+	SetEvent(AddPanel19,1,'/run '+$editor1);
+	AddPanel20:=CreateGadget(AddPanel16,10,35,98,98,18);
+	SetWindowText(AddPanel20,'Run NotePad');
+	SetWindowAttr(AddPanel20,1,65535);
+	SetEvent(AddPanel20,1,'/run notepad');
+	AddPanel21:=CreateGadget(AddPanel16,10,34,127,98,18);
+	SetWindowText(AddPanel21,'Run CharMap');
+	SetWindowAttr(AddPanel21,1,16777215);
+	SetEvent(AddPanel21,1,'/run charmap');
+	SetEvent(Panel6,1,'/runscript [tp2000] addons2');
+end;
+if Strlower($cmd)='settings' then 	begin
+	SetWindowAttr(Panel7,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 SETTINGS');
+	SetPanl16:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowText(SetPanl16,' ');
+	SetWindowAttr(SetPanl16,1,0);
+	SetEdit1:=CreateGadget(SetPanl16,2,75,26,90,21);
+	$settext:=iniread($inifile,'Textplayer','path',' ');
+	SetWindowText(SetEdit1,$settext);
+	SetEdit2:=CreateGadget(SetPanl16,2,75,52,90,21);
+	$setevent:=iniread($inifile,'Textplayer','event',' ');
+	SetWindowText(SetEdit2,$setevent);
+	SetEdit3:=CreateGadget(SetPanl16,2,75,78,90,21);
+	$seteditor:=iniread($inifile,'Textplayer','editor',' ');
+	SetWindowText(SetEdit3,$seteditor);
+	SetEdit4:=CreateGadget(SetPanl16,2,75,104,90,21);
+	$setsound:=iniread($inifile,'Textplayer','sound',' ');
+	SetWindowText(SetEdit4,$setsound);
+	SetLabel1:=CreateGadget(SetPanl16,1,10,30,57,13);
+	SetWindowText(SetLabel1,'Root Text');
+	SetWindowAttr(SetLabel1,1,0);
+	SetWindowAttr(SetLabel1,2,255);
+	SetLabel2:=CreateGadget(SetPanl16,1,10,57,63,13);
+	SetWindowText(SetLabel2,'Event Name');
+	SetWindowAttr(SetLabel2,1,0);
+	SetWindowAttr(SetLabel2,2,255);
+	SetLabel3:=CreateGadget(SetPanl16,1,10,84,50,13);
+	SetWindowText(SetLabel3,'Set Editor');
+	SetWindowAttr(SetLabel3,1,0);
+	SetWindowAttr(SetLabel3,2,255);
+	SetLabel4:=CreateGadget(SetPanl16,1,10,110,50,13);
+	SetWindowText(SetLabel4,'Sound Pil');
+	SetWindowAttr(SetLabel4,1,0);
+	SetWindowAttr(SetLabel4,2,255);
+	SetPanl18:=CreateGadget(SetPanl16,10,0,3,168,18);
+	SetWindowText(SetPanl18,'Select SettingsHere');
+	SetWindowAttr(SetPanl18,1,16776960);
+	SetWindowAttr(SetPanl18,2,0);
+	SetEvent(Panel7,1,'/runscript [tp2000] settings2');
+	SetCheckBox1:=CreateGadget(SetPanl16,5,26,124,16,17);
+	SetWindowText(SetCheckBox1,'CheckBox1');
+	SetWindowAttr(SetCheckBox1,1,0);
+	$nine:=iniread($inifile,'Settings','ninenick','0');
+	SetWindowAttr(SetCheckBox1,8,strtoint($nine));
+	SetCheckBox2:=CreateGadget(SetPanl16,5,26,141,16,17);
+	SetWindowText(SetCheckBox2,'CheckBox2');
+	SetWindowAttr(SetCheckBox2,1,0);
+	$twelve:=iniread($inifile,'Settings','twelvenick','0');
+	SetWindowAttr(SetCheckBox2,8,strtoint($twelve));
+	SetLabel5:=CreateGadget(SetPanl16,1,50,126,90,13);
+	SetWindowText(SetLabel5,'9 Character Nick');
+	SetWindowAttr(SetLabel5,1,0);
+	SetWindowAttr(SetLabel5,2,255);
+	SetLabel6:=CreateGadget(SetPanl16,1,44,143,88,14);
+	SetWindowText(SetLabel6,'12 Character Nick');
+	SetWindowAttr(SetLabel6,1,0);
+	SetWindowAttr(SetLabel6,2,255);
+end;
+if Strlower($cmd)='help' then 	begin
+	SetWindowAttr(Panel8,2,65280);
+	setwindowtext(Design,'TextPlayer 2000 HELP');
+	Help16:=CreateGadget(Panel15,10,0,0,174,164);
+	SetWindowAttr(Help16,1,255);
+	Help17:=CreateGadget(Help16,10,3,4,164,36);
+	SetWindowText(Help17,'HELP SECTION');
+	SetWindowAttr(Help17,1,16777215);
+	SetWindowAttr(Help17,2,255);
+	Help18:=CreateGadget(Help16,10,3,43,80,20);
+	SetWindowText(Help18,'Options');
+	Setevent(Help18,1,'/runscript [tp2000] whelp 1');
+	Help19:=CreateGadget(Help16,10,3,66,80,20);
+	SetWindowText(Help19,'Folders');
+	Setevent(Help19,1,'/runscript [tp2000] whelp 2');
+	Help20:=CreateGadget(Help16,10,3,90,80,20);
+	SetWindowText(Help20,'Move');
+	Setevent(Help20,1,'/runscript [tp2000] whelp 3');
+	Help21:=CreateGadget(Help16,10,3,113,80,20);
+	SetWindowText(Help21,'Dcc Send');
+	Setevent(Help21,1,'/runscript [tp2000] whelp 4');
+	Help22:=CreateGadget(Help16,10,3,136,80,20);
+	SetWindowText(Help22,'Request');
+	Setevent(Help22,1,'/runscript [tp2000] whelp 5');
+	Help23:=CreateGadget(Help16,10,87,43,80,20);
+	SetWindowText(Help23,'Add Ons');
+	Setevent(Help23,1,'/runscript [tp2000] whelp 6');
+	Help24:=CreateGadget(Help16,10,87,66,80,20);
+	SetWindowText(Help24,'Settings');
+	Setevent(Help24,1,'/runscript [tp2000] whelp 7');
+	Help25:=CreateGadget(Help16,10,87,89,80,20);
+	SetWindowText(Help25,'Play / Preview');
+	Setevent(Help25,1,'/runscript [tp2000] whelp 8');
+	Help26:=CreateGadget(Help16,10,88,112,80,20);
+	SetWindowText(Help26,'Edit / Delete');
+	Setevent(Help26,1,'/runscript [tp2000] whelp 9');
+	Help27:=CreateGadget(Help16,10,87,135,80,20);
+	SetWindowText(Help27,'About TP2000');
+	Setevent(Help27,1,'/runscript [tp2000] about');
+	Setevent(Panel8,1,'/runscript [tp2000] help2');
+end;
+if Strlower($cmd)='whelp' then 	begin 	$params := $2;
+		if $params= '1' then  	$choice:= 'options';	if $params= '2' then  	$choice:= 'folders';	
+		if $params= '3' then  	$choice:= 'move'; 	if $params= '4' then  	$choice:= 'dccsend';
+		if $params= '5' then  	$choice:= 'request';	if $params= '6' then  	$choice:= 'addons';	
+		if $params= '7' then  	$choice:= 'settings'; if $params= '8' then  	$choice:= 'play'; if $params= '9' then  	$choice:= 'edit';
+	Command('/display > ',' ',$chan,' ',\1,' 4<TP2000 HELP>',' For help with 12'+$choice+'4 Part of this Pil Please go to the following page');  
+	Command('/display > ',' ',$chan,' ',\1,' 4<TP2000 HELP>',' http://www.chatcircuit.com/pirchpopups/tp2000.html'+'#'+$choice);  
+end;
+if Strlower($cmd)='about' then 	begin
+	AboutDesign:=CreateWindow('About TextPlayer 2000 Pil by budman',154,154,325,320);
+	SetWindowAttr(AboutDesign,12,1);
+	AboutPanel1:=CreateGadget(AboutDesign,10,2,0,314,290);
+	SetWindowAttr(AboutPanel1,1,0);
+	SetWindowAttr(AboutPanel1,2,0);
+	AboutLabel1:=CreateGadget(AboutPanel1,1,4,28,300,13);
+	SetWindowText(AboutLabel1,'The TextPlayer 2000 Pil was Designed for  the Artists and ALL');
+	SetWindowAttr(AboutLabel1,1,0);
+	SetWindowAttr(AboutLabel1,2,255);
+	AboutLabel2:=CreateGadget(AboutPanel1,1,65,45,192,13);
+	SetWindowText(AboutLabel2,'user of Pirch (http://www.pirchat.com) ');
+	SetWindowAttr(AboutLabel2,1,0);
+	SetWindowAttr(AboutLabel2,2,255);
+	AboutLabel3:=CreateGadget(AboutPanel1,1,2,71,297,13);
+	SetWindowText(AboutLabel3,' I hope this Player will live up to the expectations that you have');
+	SetWindowAttr(AboutLabel3,1,0);
+	SetWindowAttr(AboutLabel3,2,255);
+	AboutLabel4:=CreateGadget(AboutPanel1,1,0,87,301,13);
+	SetWindowText(AboutLabel4,' of it. It will always remain a free Player for all to use. However if ');
+	SetWindowAttr(AboutLabel4,1,0);
+	SetWindowAttr(AboutLabel4,2,255);
+	AboutLabel5:=CreateGadget(AboutPanel1,1,0,102,297,13);
+	SetWindowText(AboutLabel5,' You alter it in any way it is prefered that you dont distribute the');
+	SetWindowAttr(AboutLabel5,1,0);
+	SetWindowAttr(AboutLabel5,2,255);
+	AboutLabel6:=CreateGadget(AboutPanel1,1,3,118,305,13);
+	SetWindowText(AboutLabel6,'Altered version to any other users without permision of the author');
+	SetWindowAttr(AboutLabel6,1,0);
+	SetWindowAttr(AboutLabel6,2,255);
+	AboutLabel7:=CreateGadget(AboutPanel1,1,3,168,269,17);
+	SetWindowText(AboutLabel7,'Very Special Thanks to : Aixa Captive ^gal and Tweedy');
+	SetWindowAttr(AboutLabel7,1,0);
+	SetWindowAttr(AboutLabel7,2,65535);
+	AboutLabel8:=CreateGadget(AboutPanel1,1,2,184,298,17);
+	SetWindowText(AboutLabel8,'Special Thanks : ops of #pirch-popups on Undernet PolarGeek');
+	SetWindowAttr(AboutLabel8,1,0);
+	SetWindowAttr(AboutLabel8,2,65280);
+	AboutLabel9:=CreateGadget(AboutPanel1,1,3,200,301,17);
+	SetWindowText(AboutLabel9,'Thanks : to all the artist out there both on mirc and pirch :o)');
+	SetWindowAttr(AboutLabel9,1,0);
+	SetWindowAttr(AboutLabel9,2,16777215);
+	AboutPanel2:=CreateGadget(AboutPanel1,10,80,1,150,20);
+	SetWindowText(AboutPanel2,'About TextPlayer 2000 Pil');
+	SetWindowAttr(AboutPanel2,1,16776960);
+	AboutPanel3:=CreateGadget(AboutPanel1,10,69,139,185,21);
+	SetWindowText(AboutPanel3,'Thanks');
+	SetWindowAttr(AboutPanel3,1,16776960);
+	AboutLabel10:=CreateGadget(AboutPanel1,1,135,216,47,13);
+	SetWindowText(AboutLabel10,'budman');
+	SetWindowAttr(AboutLabel10,1,0);
+	SetWindowAttr(AboutLabel10,2,255);
+	AboutPanel4:=CreateGadget(AboutPanel1,10,3,224,113,25);
+	SetWindowText(AboutPanel4,'Art Home pages');
+	SetWindowAttr(AboutPanel4,1,255);
+	SetEvent(AboutPanel4,1,'/runscript [tp2000] aboutbmpage');
+	AboutPanel5:=CreateGadget(AboutPanel1,10,3,256,113,25);
+	SetWindowText(AboutPanel5,'TextPlayer 2000 Page');
+	SetWindowAttr(AboutPanel5,1,255);
+	SetEvent(AboutPanel5,1,'/runscript [tp2000] abouttppage');
+	AboutPanel6:=CreateGadget(AboutPanel1,10,192,256,113,25);
+	SetWindowText(AboutPanel6,'Pirch Home Page');
+	SetWindowAttr(AboutPanel6,1,255);
+	SetEvent(AboutPanel6,1,'/runscript [tp2000] aboutpgpage');
+	AboutPanel7:=CreateGadget(AboutPanel1,10,193,223,113,25);
+	SetWindowText(AboutPanel7,'Find budman at ?');
+	SetWindowAttr(AboutPanel7,1,255);
+	SetEvent(AboutPanel7,1,'/runscript [tp2000] aboutfindme');
+	AboutLabel11:=CreateGadget(AboutPanel1,1,144,232,21,13);
+	SetWindowText(AboutLabel11,'TP');
+	SetWindowAttr(AboutLabel11,1,0);
+	SetWindowAttr(AboutLabel11,2,255);
+	AboutLabel12:=CreateGadget(AboutPanel1,1,140,245,30,13);
+	SetWindowText(AboutLabel12,'2000');
+	SetWindowAttr(AboutLabel12,1,0);
+	SetWindowAttr(AboutLabel12,2,255);
+	AboutPanel8:=CreateGadget(AboutPanel1,10,124,263,60,17);
+	SetWindowText(AboutPanel8,'Exit');
+	SetEvent(AboutPanel8,1,'/runscript [tp2000] aboutexit');
+	SetWindowAttr(AboutPanel8,1,16776960);
+end;
+if Strlower($cmd)='aboutexit' then   begin  destroywindow(AboutDesign);
+end;
+if Strlower($cmd)='aboutbmpage' then   begin   
+	command('/msg ',$chan,' ',' 4< Text Files >','  at http://members.xoom.com/Tweedy77/art.html');  
+	command('/display > ',' ',$chan,' ',\1,' 4< Text Files >','  at http://members.xoom.com/Tweedy77/art.html');  
+	command('/msg ',$chan,' ',' 4< Text Files >','  at http://users.tminet.com/popups/');  
+	command('/display > ',' ',$chan,' ',\1,' 4< Text Files >','  at http://users.tminet.com/popups/');  
+	command('/msg ',$chan,' ',' 4< Text Files >','  at http://www.geocities.com/SiliconValley/Heights/4350/ascii/art.html');  
+	command('/display > ',' ',$chan,' ',\1,' 4< Text Files >','  at http://www.geocities.com/SiliconValley/Heights/4350/ascii/art.html');  
+end;
+if Strlower($cmd)='aboutpgpage' then   begin 
+	command('/msg ',$chan,' ',' 4<Pirch98 HomePage>',' is at http://www.pirchat.com');  
+	command('/display > ',' ',$chan,' ',\1,' 4<Pirch98 HomePage>',' is at http://www.pirchat.com');  
+end;
+if Strlower($cmd)='abouttppage' then   begin 
+	command('/msg ',$chan,' ',' 4<TP2000 HomePage>',' is at http://www.chatcircuit.com/pirchpopups/tp2000.html');  
+	command('/display > ',' ',$chan,' ',\1,' 4<TP2000 HomePage>',' is at http://www.chatcircuit.com/pirchpopups/tp2000.html');  
+end;
+if Strlower($cmd)='aboutfindme' then   begin 
+	command('/display > ',' ',$chan,' ',\1,' 4<Server>',' us.undernet.org:6667  #pirch #pirch-popups');  
+	command('/display > ',' ',$chan,' ',\1,' 4<Server>',' webzone.dal.net:7000;   #pirch-popups');  
+	command('/display > ',' ',$chan,' ',\1,' 4<Server>',' irc.chatcircuit.com:6667 ');  
+end;
+if Strlower($cmd)='play' then   begin
+		select := listselection(list); if select > 0 then begin  $text :=''; $text := $tpath+listget(list,select); $select:='';$select:=listget(list,select);
+end;
+if $select <> '' then	begin iniwrite($inifile,'Textplayer','choice','play'); iniwrite($inifile,'Textplayer','file',$text); iniwrite($inifile,'Textplayer','text',$select);
+	command('/runscript [tp2001] ',$text,' ',$select); halt end else 
+if $select = '' then $playme:=iniread($inifile,'Textplayer','file','0'); $playme2:=iniread($inifile,'Textplayer','text','0');
+	iniwrite($inifile,'Textplayer','choice','play'); command('/runscript [tp2001] ',$playme,' ',$playme2); halt
+end;
+if Strlower($cmd)='stop' then 	begin 	$stop:='          2Ü4Û2Þ4     P2lay 4S2top     2Ü4Û2Þ';
+		command('/awin /playstop'); 	command('/msg '+$chan+' '+$stop); command('/display > ',$chan,' <',$me,'>'+$stop );
+end;
+if Strlower($cmd)='pause' then begin 	command('/awin /playpause'); command('/display > ',$chan,' ',\1,' 4,0 P1lay 4h1as 4b1een 4P1aused     4P1lease 4P1ress 4R1esume 4t1o 4C1ontinue0...' );
+end;
+if Strlower($cmd)='resume' then 	begin 	command('/awin /playresume'); command('/display > ',$chan,' ',\1,' 4,0 P1lay 4h1as 4b1een 4R1esumed0...' );
+end;
+if Strlower($cmd)='refresh' then begin  listclear(txtlist); command('/run '+$batfn);  for x := 1 to 27000 do breathe; txtlist := loadfromfile(list,$pirchpath+'txtsort.txt'); 
+end;
+if Strlower($cmd)='exit' then 	begin
+	YNDesign:=CreateWindow('Exit TP 2000 ?',386,391,137,79);
+	SetWindowAttr(YNDesign,12,2);
+	YNPanel1:=CreateGadget(YNDesign,10,0,0,127,51);
+	SetWindowText(YNPanel1,'YNPanel1');
+	SetWindowAttr(YNPanel1,1,0);
+	YNLabel1:=CreateGadget(YNPanel1,1,4,1,116,13);
+	SetWindowText(YNLabel1,'Please Press Yes or No');
+	SetWindowAttr(YNLabel1,1,0);
+	SetWindowAttr(YNLabel1,2,255);
+	YNButton1:=CreateGadget(YNPanel1,4,3,21,50,20);
+	SetWindowText(YNButton1,'YES');
+	setevent(YNButton1,1,'/runscript [tp2000] killyes');
+	YNButton2:=CreateGadget(YNPanel1,4,68,21,50,20);
+	SetWindowText(YNButton2,'NO');
+	setevent(YNButton2,1,'/runscript [tp2000] killno');
+end;
+if Strlower($cmd)='killyes' then 	begin 	iniwrite($inifile,'options','findchoice','0'); 	destroywindow(Design); destroywindow(YNDesign);
+end;
+if Strlower($cmd)='killno' then 	begin destroywindow(YNDesign);
+end;
+if Strlower($cmd)='preview' then begin  select := listselection(list); if select > 0 then 	begin  $text :=''; $text := $tpath+listget(list,select); 
+end;
+	iniwrite($inifile,'Textplayer','choice','preview'); command('/runscript [tp2001] ',$text); 
+end;
+if Strlower($cmd)='edit' then 	begin  select := listselection(list); if select > 0 then  begin   $text :=''; $text := $tpath+listget(list,select); command('/execute '+$text);  end;
+end;
+if Strlower($cmd)='delete' then  begin  delselect := listselection(list); if delselect > 0 then 	begin   $deltext :=''; $deltext := $tpath+listget(list,delselect); 
+		command('/filedel  '+$deltext); 	command('/display > ',' ',$chan,' ',\1,' 4,0  F1ile12 '+$deltext+' 4H1as 4b1een 4D1eleted ');  
+		listclear(txtlist); command('/run '+$batfn);  for x := 1 to 27000 do breathe; txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');  	end;
+end;
+if Strlower($cmd)='options2' then 	begin
+	hon:=getwindowattr(RadioButton1,8);
+	hoff:=getwindowattr(RadioButton2,8);
+	ton:=getwindowattr(RadioButton3,8);
+	toff:=getwindowattr(RadioButton4,8);
+	fnml:=getwindowattr(RadioButton5,8);
+	fslw:=getwindowattr(RadioButton6,8);
+	fslr:=getwindowattr(RadioButton7,8);
+	ffas:=getwindowattr(RadioButton8,8);
+	fstr:=getwindowattr(RadioButton9,8);
+	fsts:=getwindowattr(RadioButton10,8);
+	iniwrite($inifile,'Options','headeron', inttostr(hon)) ;
+	iniwrite($inifile,'Options','headeroff', inttostr(hoff)) ;
+	iniwrite($inifile,'Options','taglineon', inttostr(ton)) ;
+	iniwrite($inifile,'Options','taglineoff', inttostr(toff)) ;
+	iniwrite($inifile,'Options','floodnormal', inttostr(fnml)) ;
+	iniwrite($inifile,'Options','floodslow', inttostr(fslw)) ;
+	iniwrite($inifile,'Options','floodslower', inttostr(fslr));
+	iniwrite($inifile,'Options','floodfast', inttostr(ffas)) ;
+	iniwrite($inifile,'Options','floodfaster', inttostr(fstr)); 
+	iniwrite($inifile,'Options','floodfastest', inttostr(fsts)); 
+	SetEvent(Panel1,1,'/runscript [tp2000] options');
+	destroywindow(Poptions); 
+	SetWindowAttr(Panel1,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='folders2' then 	begin
+	SetEvent(Panel2,1,'/runscript [tp2000] folders'); 	destroywindow(Pfolders); 
+	SetWindowAttr(Panel2,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='move2' then 	begin
+	SetEvent(Panel3,1,'/runscript [tp2000] move');
+	SetWindowAttr(Panel3,2,255);
+	SetWindowAttr(Pmove,7,0);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='request2' then 	begin
+	SetEvent(Panel5,1,'/runscript [tp2000] request');
+	SetWindowAttr(ReqPanel16,7,0);		
+	SetWindowAttr(Panel5,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='addons2' then 	begin
+	SetEvent(Panel6,1,'/runscript [tp2000] addons'); 	destroywindow(AddPanel16); 
+	SetWindowAttr(Panel6,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='settings2' then 	begin 	$settext:=getwindowtext(setedit1); 	$setroot:=strcopy($settext,1,3);
+	$setevent:=getwindowtext(setedit2); 	$seteditor:=getwindowtext(setedit3); 	$setsound:=getwindowtext(setedit4);
+	setnine:=getwindowattr(SetCheckBox1,8); 	settwelve:=getwindowattr(SetCheckBox2,8); 	iniwrite($inifile,'settings','ninenick', inttostr(setnine)) ;
+	iniwrite($inifile,'settings','twelvenick', inttostr(settwelve)) ; 	iniwrite($inifile,'Textplayer','path', $settext) ; 	iniwrite($inifile,'Textplayer','root', $setroot) ;
+	iniwrite($inifile,'Textplayer','event', $setevent) ; 	iniwrite($inifile,'Textplayer','editor', $seteditor) ; 	iniwrite($inifile,'Textplayer','sound', $setsound) ;
+	SetEvent(Panel7,1,'/runscript [tp2000] settings'); 	destroywindow(setPanl16); 
+	SetWindowAttr(Panel7,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if Strlower($cmd)='help2' then 	begin
+	SetEvent(Panel8,1,'/runscript [tp2000] help'); 	destroywindow(help16); 
+	SetWindowAttr(Panel8,2,255);
+	setwindowtext(Design,'TextPlayer 2000 for Pirch by Budman');
+end;
+if StrUpper($cmd)='MINI' then  begin
+	setwindowattr(Design,7,0); 
+	Player:=CreateWindow('Text Player 2000',600,20,108,52);
+	SetWindowAttr(Player,12,5); 
+	Button1:=CreateGadget(Player,10,1,0,98,25); 
+	SetWindowText(Button1,'Maximize');
+	SetWindowAttr(Button1,1,65280);
+	SetEvent(Button1,1,'/runscript [tp2000]  MAX'); 
+end;
+if StrUpper($cmd)='MAX' then begin  	setwindowattr(Design,7,1); 	destroywindow(Player); 
+end;
+if StrUpper($cmd)='FINDCHOICE' then 	begin 	iniwrite($inifile,'options','findchoice','0');
+end;
+if StrUpper($cmd)='FIND' then  begin  $path :=iniread($inifile,'Textplayer','root',' '); 	$nick := $2; $filename := $3;
+	$fullname := whereis($filename,$path); if $fullname <> '' then 	begin
+	Command('/display > ',' ',$activewin,' < TP2000 FILE SEARCH >',' 4,0   F1ile 4E1xists4'+' '+$filename+'  ');  	halt
+end;
+if $fullname = '' then  begin  $findit:=iniread($inifile,'options','findchoice','0'); if $findit = '0' then
+		command('/notice '+$nick,' ','@DCCSEND',' ',$filename+' '+'4,0   P1lease 4S1end 4M1e 4T1hat 4F1ile      4I D1o 4N1ot 4H1ave 4I1t0...')
+	else 	ad:=listappend(ReqListBox1,$nick+' '+$filename); 	halt end;
+end
+if StrUpper($cmd)='SEND' then    begin 	$fullname:=''; $filename:=''; $path :=iniread($inifile,'Textplayer','root',' '); 	begin  $nick := $2;
+	$filename := $3; $fullname := whereis($filename,$path); if $fullname <> '' then begin $randwrd :=
+	char(random(26)+97)+char(random(26)+97)+char(random(26)+97)+char(random(26)+97);	
+	command('/timer dsnd',$randwrd,' 1 ',random(21)+20,' /dcc tsend ',$nick,' ',$fullname);	
+	command('/notice '+$nick,' ','4,0 -= T1P2000 4F1ILE 4S1ENDER 4=- '); 	halt
+end;
+if $fullname = '' then begin writeln(char(1),'Ignoring autosend request for ',$filename,' from ',$nick);  halt end; end
+end
+{
+© Copyright 1997,1998,1999 By Budman  All rights reserved.
+No part may be reproduced without the Author(s) permission
+Textplayer, TextplayerPlus, TextplayerGold, and TextPlayerElite's pils by
+budman aka steve farrington
+Aixa aka mary lehto
+TextPlayer 2000 pils by
+budman aka steve farrington
+}

@@ -1,0 +1,110 @@
+{Test file output}
+command('/callback 352 [SCANNER]');
+command('/callback 315 [SCANNER]');
+$cmd := strupper($1);
+$msg := *1;
+$sender := strtoken($msg);
+$numeric := strtoken($msg);
+$dest:=strtoken($msg);
+$one:=strtoken($msg);
+$two:=strtoken($msg);
+$three:=strtoken($msg);
+$four:=strtoken($msg);
+$five:=strtoken($msg);
+$six:=strtoken($msg);
+if $numeric='352' then 
+begin
+	tot := tot + 1;
+	$info:='16 12 '+inttostr(tot)+'6 - 4'+$five+'6 - 3 '+$four;
+	index:=listappend(Textscroller1,$info);
+	setwindowtext(Edit1,inttostr(tot));
+end;
+if $numeric='315' then
+begin
+	command('/callback -d 352');
+	command('/callback -d 315');
+	tot:=0;
+end;
+if $cmd='CREATE' then
+begin
+	Design:=CreateWindow('Global IRCop Scanner v 1.0',10,177,291,236);
+	SetWindowAttr(Design,12,2);
+	Group1:=CreateGadget(Design,9,0,0,282,131);
+	SetWindowText(Group1,'IRCop Scan Information');
+	TextScroller1:=CreateGadget(Group1,13,4,15,272,89);
+	Label1:=CreateGadget(Group1,1,7,111,110,13);
+	SetWindowText(Label1,'Total IRCops Globally:');
+	Edit1:=CreateGadget(Group1,2,118,106,33,21);
+	Button1:=CreateGadget(Design,4,1,133,75,25);
+	SetWindowText(Button1,'Clear');
+	SetEvent(Button1,1,'/runscript [scanner] clear');
+	Button2:=CreateGadget(Design,4,79,133,75,25);
+	SetWindowText(Button2,'Scan');
+	SetEvent(Button2,1,'/runscript [scanner] scan');
+	Group2:=CreateGadget(Design,9,156,132,126,77);
+	SetWindowText(Group2,'Continual Scan');
+	CheckBox1:=CreateGadget(Group2,5,5,14,100,17);
+	SetWindowText(CheckBox1,'Yes');
+	SetWindowAttr(CheckBox1,8,0);
+	Label2:=CreateGadget(Group2,1,3,32,42,13);
+	SetWindowText(Label2,'Update');
+	Edit2:=CreateGadget(Group2,2,42,28,34,21);
+	Label3:=CreateGadget(Group2,1,75,32,51,13);
+	SetWindowText(Label3,'Seconds');
+	Button3:=CreateGadget(Group2,4,4,53,116,20);
+	SetWindowText(Button3,'Start');
+	SetEvent(Button3,1,'/runscript [scanner] check');
+	Label4:=CreateGadget(Design,1,4,163,100,13);
+	SetWindowText(Label4,'You are currently on');
+	Edit3:=CreateGadget(Design,2,0,181,153,21);
+	setwindowtext(Edit3,$server);
+end
+else if $cmd = 'CLEAR' then
+begin
+	command('/timer scan die');
+	setwindowtext(Edit2,'');
+	listclear(Textscroller1);
+	setwindowattr(Checkbox1,8,0);
+	setwindowtext(Button3,'Start');
+	setevent(Button3,1,'/runscript [scanner] check');
+end
+else if $cmd = 'CHECK' then
+begin
+	on:=getwindowattr(Checkbox1,8);
+	if on = 1 then
+	begin
+		listclear(Textscroller1);
+		$ttime:=getwindowtext(Edit2);
+		time:=strtoint($ttime);
+		if time <= 0 then
+		begin
+			listclear(textscroller1);
+			index:=listappend(textscroller1,'Please assign a timer value greater than 0');
+		end
+		else if time > 0 then
+		begin
+		command('/timer scan -1 ',time,' /runscript [scanner] scan');
+		setwindowtext(Button3,'Stop');
+		setevent(Button3,1,'/runscript [scanner] scankill');
+		end;
+	end
+	else if on = 0 then
+	begin
+		listclear(textscroller1);
+		index:=listappend(TextScroller1,'Check the "YES" box to proceed');
+	end;
+end
+else if $cmd = 'SCANKILL' then
+begin
+	command('/timer scan die');
+	setwindowtext(Edit1,'');
+	listclear(Textscroller1);
+	setwindowattr(Checkbox1,8,0);
+	setwindowtext(Button3,'Start');
+	setevent(Button3,1,'/runscript [scanner] check');
+end
+else if $cmd = 'SCAN' then
+begin
+	listclear(textscroller1);
+	command('/who 0 o');
+end;

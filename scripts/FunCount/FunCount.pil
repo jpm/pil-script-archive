@@ -1,0 +1,40 @@
+{  FunCount.pil by Ghost`
+A modification of the Count.pil  that is included with Pirch.
+Usage:/runscript [Funcount]
+Counts the people in the channel, seperating ops and 
+nonops in a funny way
+Thanks to ANGEL for the original idea
+}
+ops := 0;
+nonops:= 0;
+usercount := strtoint($members);
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if $s = 'X' then 
+		nonops := nonops + 1;
+	if $s = 'W' then 
+		nonops := nonops + 1;
+	if isop($audience,$s) then
+		ops := ops + 1;
+	
+end;
+if nonops = 1 then
+	$s2 := ' non op';
+if nonops <> 1 then 
+	$s2 := ' non ops';
+ops := ops  - nonops;
+nonops := usercount - ops;
+if usercount > 0 then
+	percentageops:= ops * 100 / usercount
+else 
+	percentagenonops := 0;
+			
+if  usercount > 0 then
+	percentagenonops :=  nonops * 100 / usercount
+else
+	percentageops :=0
+if percentagenonops + percentageops < 100 then
+	percentageops := percentageops + 1
+command('/msg ',$audience,' 10There are now 4 ',$members, ' members 10in 3 ',$audience,' 10.There are 12 ',ops,' ops 10 ,one of which is actually a metal dog with rotating ears, and 12 ',nonops,$s2,' 10 ,who think that this really 4sux10 cause only lammers get ops nowadays 4:P~~');
+	    

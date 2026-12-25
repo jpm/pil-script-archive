@@ -1,0 +1,149 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : Small 'n' Sweet Channel Control.
+		     Made this puppy as small as possible to keep it useable
+		     for most channel ops. 
+}
+$chan := $activewin;
+$name:=snicklist($chan,1);
+$ZeroCenterVersion:= 'v0.4';
+if StrUpper($1)='CREATE' then
+begin
+	if ZeroCenter <> 0 then 
+	begin
+		destroywindow(ZeroCenter);
+		command('/runscript [zerocenter] close');
+		command('/runscript [zerocenter] create');
+		halt;
+	end;
+	ZeroCenter:=CreateWindow('Zérø Gravîty OpCenter ' + $ZeroCenterVersion,1,1,450,40);
+	SetEvent(ZeroCenter,1,'/runscript [zerocenter] close');
+	{}
+	GrantOps:=CreateGadget(ZeroCenter,4,0,0,25,17);
+	SetWindowText(GrantOps,'O+');
+	SetEvent(GrantOps,1,'/runscript [zerocenter] giveops');
+	{}
+	RevokeOps:=CreateGadget(ZeroCenter,4,25,0,25,17);
+	SetWindowText(RevokeOps,'O-');
+	SetEvent(RevokeOps,1,'/runscript [zerocenter] revokeops');
+	{}
+	DoBan:=CreateGadget(ZeroCenter,4,50,0,25,17);
+	SetWindowText(DoBan,'B+');
+	SetEvent(DoBan,1,'/runscript [zerocenter] nerdban');
+	{}
+	DoUnBan:=CreateGadget(ZeroCenter,4,75,0,25,17);
+	SetWindowText(DoUnBan,'B-');
+	SetEvent(DoUnBan,1,'/runscript [zerocenter] nerdunban');
+	{}
+	DoVoice:=CreateGadget(ZeroCenter,4,100,0,25,17);
+	SetWindowText(DoVoice,'V+');
+	SetEvent(DoVoice,1,'/runscript [zerocenter] dovoice');
+	{}
+	DoDeVoice:=CreateGadget(ZeroCenter,4,125,0,25,17);
+	SetWindowText(DoDeVoice,'V-');
+	SetEvent(DoDeVoice,1,'/runscript [zerocenter] dodevoice');
+	{}
+	DoKick:=CreateGadget(ZeroCenter,4,150,0,25,17);
+	SetWindowText(DoKick,'K!');
+	SetEvent(DoKick,1,'/runscript [zerocenter] dokick');
+	{}
+	DoKickBan:=CreateGadget(ZeroCenter,4,175,0,25,17);
+	SetWindowText(DoKickBan,'KB');
+	SetEvent(DoKickBan,1,'/runscript [zerocenter] dokickban');
+	{}
+	BanList:=CreateGadget(ZeroCenter,4,200,0,25,17);
+	SetWindowText(BanList,'BL');
+	SetEvent(BanList,1,'/runscript [zerocenter] banlist');
+	{}
+	AboutBox:=CreateGadget(ZeroCenter,4,225,0,18,17);
+	SetWindowText(AboutBox,'?');
+	SetEvent(AboutBox,1,'/runscript [zerocenter] about');
+	{}
+	SelectUsername:=CreateGadget(ZeroCenter,2,344,0,100,18);
+	SetWindowText(SelectUsername,$name);
+	SetWindowAttr(SelectUsername,1,0);
+	SetWindowAttr(SelectUsername,2,16744576);
+	SetWindowAttr(SelectUsername,3,4);
+	{}
+	ChannelName:=CreateGadget(ZeroCenter,2,244,0,100,18);
+	SetWindowText(ChannelName,$chan);
+	SetWindowAttr(ChannelName,1,0);
+	SetWindowAttr(ChannelName,2,16744576);
+	SetWindowAttr(ChannelName,3,4);
+end;
+if StrUpper($1)='GIVEOPS' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	if not isop($chan,$name) then 
+		command('/mode ' + $chan + ' +o ' + $name)
+	else halt;
+end;
+if StrUpper($1)='REVOKEOPS' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	if isop($chan,$name) then 
+		command('/mode ' + $chan + ' -o ' + $name)
+	else halt;
+end;
+if StrUpper($1)='NERDBAN' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/ban ' + $chan + ' ' + $name + ' 2');
+end;
+if StrUpper($1)='NERDUNBAN' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/unban ' + $chan + ' ' + $name);
+end;
+if StrUpper($1)='DOVOICE' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/mode ' + $chan + ' +v ' + $name);
+end;
+if StrUpper($1)='DODEVOICE' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/mode ' + $chan + ' -v ' + $name);
+end;
+if StrUpper($1)='DOKICK' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/kick ' + $chan + ' ' + $name + ' Alakazoo Alakazam -- Look at you -- We Dont give a damn');
+end;
+if StrUpper($1)='DOKICKBAN' then
+begin
+	$name := getwindowtext(SelectUserName);
+	$chan := getwindowtext(ChannelName);
+	command('/ban ' + $chan + ' ' + $name + ' 2');
+	command('/kick ' + $chan + ' ' + $name + ' Get out and STAY OUT!');
+end;
+if StrUpper($1)='BANLIST' then
+begin
+	$chan := getwindowtext(ChannelName);
+	command('/mode ' + $chan + ' +b');
+end;
+if StrUpper($1)='ABOUT' then
+begin
+	About:=CreateWindow('About',288,21,175,114);
+	About:=CreateGadget(About,9,0,0,144,103);
+	SetWindowAttr(About,3,5);
+	TextScroller:=CreateGadget(About,13,5,10,158,78);
+	Listclear(TextScroller);
+	i:=listappend(TextScroller,'Zérø Gravîty OpCenter ' + $ZeroCenterVersion);
+	i:=listappend(TextScroller,'(c) 1997 by ZeroFlow');
+	i:=listappend(TextScroller,' ');
+	i:=listappend(TextScroller,'please contact me at:');
+	i:=listappend(TextScroller,'ZeroFlow@Follower.com');
+end;
+if StrUpper($1)='CLOSE' then
+begin
+	ZeroCenter := 0;
+	{writeln(\1,'Zérø Gravîty OpCenter shutdown');}
+end;

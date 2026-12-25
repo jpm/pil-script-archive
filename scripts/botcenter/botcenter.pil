@@ -1,0 +1,515 @@
+{X/W Controler v.211 By MAC-11}
+{I added some Extended X/W commands and Hopefully Fixed the Bugs :)
+To install Add the aliase BOTCENTER /runscript [BOTCENTER] create}
+{Questions or Comments E-mail MAC11@INREACH.COM 
+or Look for Me On the Undernet in #PirchPil or #Pirch}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('X/W Controler v.211 By MAC-11',203,227,247,197);
+	Channel:=CreateGadget(Design,1,3,154,43,13);
+	SetWindowText(Channel,'Channel:');
+	Channel:=CreateGadget(Design,2,51,150,183,21);
+	SetWindowAttr(Channel,1,0);
+	SetWindowAttr(Channel,2,65535);
+	basic:=CreateGadget(Design,9,0,0,238,72);
+	SetWindowText(basic,'Basic Commands');
+	Button1:=CreateGadget(basic,4,3,15,75,25);
+	SetWindowText(Button1,'Login');
+	SetEvent(Button1,1,'/runscript [BOTCENTER] login');
+	Button2:=CreateGadget(basic,4,80,15,75,25);
+	SetWindowText(Button2,'OP');
+	SetEvent(Button2,1,'/runscript [BOTCENTER] ops');
+	Button3:=CreateGadget(basic,4,158,15,75,25);
+	SetWindowText(Button3,'Deop');
+	SetEvent(Button3,1,'/runscript [BOTCENTER] deops');
+	Button4:=CreateGadget(basic,4,3,42,75,25);
+	SetWindowText(Button4,'Kick');
+	SetEvent(Button4,1,'/runscript [BOTCENTER] kicks');
+	Button5:=CreateGadget(basic,4,80,42,75,25);
+	SetWindowText(Button5,'Ban');
+	SetEvent(Button5,1,'/runscript [BOTCENTER] bans');
+	Button6:=CreateGadget(basic,4,158,42,75,25);
+	SetWindowText(Button6,'Topic');
+	SetEvent(Button6,1,'/runscript [BOTCENTER] topics');
+	Extended:=CreateGadget(Design,9,0,75,238,72);
+	SetWindowText(Extended,'Extended Commands');
+	Button7:=CreateGadget(Extended,4,3,15,75,25);
+	SetWindowText(Button7,'Suspend');
+	SetEvent(Button7,1,'/runscript [BOTCENTER] suspends');
+	Button8:=CreateGadget(Extended,4,80,15,75,25);
+	SetWindowText(Button8,'UnSuspend');
+	SetEvent(Button8,1,'/runscript [BOTCENTER] unsuspends');
+	Button9:=CreateGadget(Extended,4,158,15,75,25);
+	SetWindowText(Button9,'Modinfo');
+	SetEvent(Button9,1,'/runscript [BOTCENTER] modinfo');
+	Button10:=CreateGadget(Extended,4,3,42,75,25);
+	SetWindowText(Button10,'Add User');
+	SetEvent(Button10,1,'/runscript [BOTCENTER] AddUser');
+	Button11:=CreateGadget(Extended,4,80,42,75,25);
+	SetWindowText(Button11,'Remove User');
+	SetEvent(Button11,1,'/runscript [BOTCENTER] remuser');
+	Button12:=CreateGadget(Extended,4,158,42,75,25);
+	SetWindowText(Button12,'Join/Part');
+	SetEvent(Button12,1,'/runscript [BOTCENTER] Join-Part');
+end;
+{}
+{================== BASIC COMMANDS ==================}
+{}
+{================== LOGIN ==================} 
+if StrUpper($1)='LOGIN' then
+begin
+	Login:=CreateWindow('Login',240,132,175,100);
+	LoginGroup:=CreateGadget(Login,9,1,0,162,43);
+	SetWindowText(LoginGroup,'Login Info');
+	LoginPW:=CreateGadget(LoginGroup,2,58,14,100,22);
+	SetWindowAttr(LoginPW,1,0);
+	SetWindowAttr(LoginPW,2,65535);
+	Label2:=CreateGadget(LoginGroup,1,3,20,53,11);
+	SetWindowText(Label2,'PassWord:');
+	LoginW:=CreateGadget(Login,4,88,50,75,25);
+	SetWindowText(LoginW,'W');
+	SetEvent(LoginW,1,'/runscript [BOTCENTER] LW');
+	LoginX:=CreateGadget(Login,4,1,50,75,25);
+	SetWindowText(LoginX,'X');
+	SetEvent(LoginX,1,'/runscript [BOTCENTER] LX');
+end;
+if StrUpper($1)='LW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$PWLogin := getwindowtext(LoginPW);
+	command('/msg w@channels2.undernet.org login ',$Channel,' ',$PWLogin);
+end;
+if StrUpper($1)='LX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$PWLogin := getwindowtext(LoginPW);
+	command('/msg x@channels.undernet.org login ',$Channel,' ',$PWLogin);
+end;
+{================== OPS ==================} 
+if StrUpper($1)='OPS' then
+begin
+	Ops:=CreateWindow('OPs',194,84,170,95);
+	OpsGroup:=CreateGadget(Ops,9,0,0,160,40);
+	SetWindowText(OpsGroup,'Enter The Nick You Wanna Op');
+	OpsName:=CreateGadget(OpsGroup,2,5,14,150,21);
+	SetWindowAttr(OpsName,1,0);
+	SetWindowAttr(OpsName,2,65535);
+	OpsX:=CreateGadget(Ops,4,2,45,75,25);
+	SetWindowText(OpsX,'X');
+	SetEvent(OpsX,1,'/runscript [BOTCENTER] OPX');
+	OPSW:=CreateGadget(Ops,4,85,45,75,25);
+	SetWindowText(OPSW,'W');
+	SetEvent(OPSW,1,'/runscript [BOTCENTER] OPSW');
+end;
+if StrUpper($1)='OPW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$OPNICK := getwindowtext(OPNICK);
+	command('/msg w@channels2.undernet.org op ',$Channel,' ',$OPNICK);
+end;
+if StrUpper($1)='OPX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$OPNICK := getwindowtext(OPNICK);
+	command('/msg x@channels.undernet.org op ',$Channel,' ',$OPNICK);
+end;
+{================== DEOPS ==================} 
+if StrUpper($1)='DEOPS' then
+begin
+	DEOPS:=CreateWindow('DeOps',285,83,182,100);
+	DEOPGROUP:=CreateGadget(DEOPS,9,1,0,174,43);
+	SetWindowText(DEOPGROUP,'Enter The Nick You Wanna DeOp');
+	DEOPNICK:=CreateGadget(DEOPGROUP,2,4,14,166,22);
+	SetWindowAttr(DEOPNICK,1,0);
+	SetWindowAttr(DEOPNICK,2,65535);
+	DEOPW:=CreateGadget(DEOPS,4,1,50,80,25);
+	SetWindowText(DEOPW,'W');
+	SetEvent(DEOPW,1,'/runscript [BOTCENTER] DEOPW');
+	DEOPX:=CreateGadget(DEOPS,4,95,50,80,25);
+	SetWindowText(DEOPX,'X');
+	SetEvent(DEOPX,1,'/runscript [BOTCENTER] DEOPX');
+end;
+if StrUpper($1)='DEOPW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$DEOPNICK := getwindowtext(DEOPNICK);
+	command('/msg w@channels2.undernet.org op ',$Channel,' ',$DEOPNICK);
+end;
+if StrUpper($1)='DEOPX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$DEOPNICK := getwindowtext(DEOPNICK);
+	command('/msg x@channels.undernet.org op ',$Channel,' ',$DEOPNICK);
+end;
+{================== KICKS ==================} 
+if StrUpper($1)='KICKS' then
+begin
+	Kicks:=CreateWindow('Kicks (Requires 50+)',194,84,174,130);
+	OpsGroup:=CreateGadget(Kicks,9,0,0,160,73);
+	SetWindowText(OpsGroup,'Enter The Info On The Kick');
+	KICKNICK:=CreateGadget(OpsGroup,2,31,21,121,21);
+	SetWindowAttr(KICKNICK,1,0);
+	SetWindowAttr(KICKNICK,2,65535);
+	KICKX:=CreateGadget(Kicks,4,2,80,75,25);
+	SetWindowText(KICKX,'X');
+	SetEvent(KickX,1,'/runscript [BOTCENTER] KickX');
+	KICKW:=CreateGadget(Kicks,4,88,80,75,25);
+	SetWindowText(KICKW,'W');
+	SetEvent(KICKW,1,'/runscript [BOTCENTER] KickW');
+	KICKNICKLabel:=CreateGadget(OpsGroup,1,2,24,29,13);
+	SetWindowText(KICKNICKLabel,'Nick:');
+	KICKREASON:=CreateGadget(OpsGroup,2,42,45,110,21);
+	SetWindowAttr(KICKREASON,1,0);
+	SetWindowAttr(KICKREASON,2,65535);
+	Label2:=CreateGadget(OpsGroup,1,2,50,40,13);
+	SetWindowText(Label2,'Reason:');
+end;
+if StrUpper($1)='KICKW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$KICKREASON := getwindowtext(KICKREASON);
+	$KICKNICK := getwindowtext(KICKNICK);
+	command('/msg w@channels2.undernet.org kick ',$Channel,' ',$KICKNICK,' ',$KICKREASON);
+end;
+if StrUpper($1)='KICKX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$KICKREASON := getwindowtext(KICKREASON);
+	$KICKNICK := getwindowtext(KICKNICK);
+	command('/msg x@channels.undernet.org kick ',$Channel,' ',KICKNICK,' ',$KICKREASON);
+end;
+{================== BANS ==================} 
+if StrUpper($1)='BANS' then
+begin
+	BANS:=CreateWindow('Ban (Requires 75+)',226,105,170,200);
+	OpsGroup:=CreateGadget(BANS,9,0,0,160,73);
+	SetWindowText(OpsGroup,'Enter The Info On The Ban');
+	BANNICK:=CreateGadget(OpsGroup,2,31,20,121,21);
+	SetWindowAttr(BANNICK,1,0);
+	SetWindowAttr(BANNICK,2,65535);
+	BANX:=CreateGadget(BANS,4,2,150,75,25);
+	SetWindowText(BANX,'X');
+	SetEvent(BANX,1,'/runscript [BOTCENTER] BANX');
+	BANW:=CreateGadget(BANS,4,85,150,75,25);
+	SetWindowText(BANW,'W');
+	SetEvent(BANW,1,'/runscript [BOTCENTER] BANW');
+	BANNICKLabel:=CreateGadget(OpsGroup,1,2,24,29,13);
+	SetWindowText(BANNICKLabel,'Nick:');
+	BANREASON:=CreateGadget(OpsGroup,2,42,45,110,21);
+	SetWindowAttr(BANREASON,1,0);
+	SetWindowAttr(BANREASON,2,65535);
+	BANREASONLABEL:=CreateGadget(OpsGroup,1,2,50,40,13);
+	SetWindowText(BANREASONLABEL,'Reason:');
+	Group2:=CreateGadget(BANS,9,0,75,160,70);
+	SetWindowText(Group2,'Time and Access Of The Ban');
+	BANTIMELABEL:=CreateGadget(Group2,1,2,16,29,13);
+	SetWindowText(BANTIMELABEL,'Time:');
+	BANTIME:=CreateGadget(Group2,2,30,14,123,21);
+	SetWindowAttr(BANTIME,1,0);
+	SetWindowAttr(BANTIME,2,65535);
+	BANACCESSLABEL:=CreateGadget(Group2,1,2,42,38,13);
+	SetWindowText(BANACCESSLABEL,'Access:');
+	BANACCESS:=CreateGadget(Group2,2,42,38,110,21);
+	SetWindowAttr(BANACCESS,1,0);
+	SetWindowAttr(BANACCESS,2,65535);
+end;
+if StrUpper($1)='BANW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$BANNICK := getwindowtext(BANNICK);
+	$BANREASON := getwindowtext(BANREASON);
+	$BANTIME := getwindowtext(BANTIME);
+	$BANACCESS := getwindowtext(BANACCESS);
+	command('/msg w@channels2.undernet.org ban ',$Channel,' ',$BANNICK,' ',$BANTIME,' ',$BANACCESS,' ',$BANREASON);
+end;
+if StrUpper($1)='BANX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$BANNICK := getwindowtext(BANNICK);
+	$BANREASON := getwindowtext(BANREASON);
+	$BANTIME := getwindowtext(BANTIME);
+	$BANACCESS := getwindowtext(BANACCESS);
+	command('/msg x@channels.undernet.org ban ',$Channel,' ',$BANNICK,' ',$BANTIME,' ',$BANACCESS,' ',$BANREASON);
+end;
+{================== TOPIC ==================} 
+if StrUpper($1)='TOPICS' then
+begin
+	Topic:=CreateWindow('Topic Change (Requires 50+)',194,84,170,101);
+	TopicGroup:=CreateGadget(Topic,9,0,0,160,40);
+	SetWindowText(TopicGroup,'Enter The New Topic');
+	TopicChange:=CreateGadget(TopicGroup,2,5,14,150,21);
+	SetWindowAttr(TopicChange,1,0);
+	SetWindowAttr(TopicChange,2,65535);
+	TopicX:=CreateGadget(Topic,4,2,45,75,25);
+	SetWindowText(TopicX,'X');
+	SetEvent(TopicX,1,'/runscript [BOTCENTER] TopicX');
+	TopicW:=CreateGadget(Topic,4,85,45,75,25);
+	SetWindowText(TopicW,'W');
+	SetEvent(TopicW,1,'/runscript [BOTCENTER] TopicW');
+end;
+if StrUpper($1)='TOPICX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$TOPICCHANGE := getwindowtext(TopicChange);
+	command('/msg x@channels.undernet.org topic ',$Channel,' ',$TOPICCHANGE);
+end;
+if StrUpper($1)='TOPICW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$TOPICCHANGE := getwindowtext(TOPICCHANGE);
+	command('/msg w@channels2.undernet.org topic ',$Channel,' ',$TOPICCHANGE);
+end;
+{}
+{================== EXTENDED COMMANDS ==================}
+{}
+{================== SUSPEND ==================} 
+if StrUpper($1)='SUSPENDS' then
+begin
+	Suspend:=CreateWindow('Suspend (Requires 100+ )',132,132,170,170);
+	SuspendGroup:=CreateGadget(Suspend,9,0,0,164,62);
+	SetWindowText(SuspendGroup,'Enter The Info On The Suspend');
+	SuspendNick:=CreateGadget(SuspendGroup,2,29,15,130,21);
+	SetWindowAttr(SuspendNick,1,0);
+	SetWindowAttr(SuspendNick,2,65535);
+	SuspendNickLabel:=CreateGadget(SuspendGroup,1,2,18,27,13);
+	SetWindowText(SuspendNickLabel,'Nick:');
+	SuspenTimeLabel:=CreateGadget(SuspendGroup,1,2,40,26,13);
+	SetWindowText(SuspenTimeLabel,'Time:');
+	SuspendTime:=CreateGadget(SuspendGroup,2,29,38,130,21);
+	SetWindowAttr(SuspendTime,1,0);
+	SetWindowAttr(SuspendTime,2,65535);
+	SuspendTimeGroup:=CreateGadget(Suspend,9,0,62,164,55);
+	SetWindowText(SuspendTimeGroup,'Time Setup');
+	SuspendSec:=CreateGadget(SuspendTimeGroup,6,4,15,63,17);
+	SetWindowText(SuspendSec,'Seconds');
+	suspendMin:=CreateGadget(SuspendTimeGroup,6,75,15,62,17);
+	SetWindowText(suspendMin,'Minutes');
+	SuspendHour:=CreateGadget(SuspendTimeGroup,6,4,35,52,17);
+	SetWindowText(SuspendHour,'Hours');
+	SuspendDay:=CreateGadget(SuspendTimeGroup,6,75,35,45,17);
+	SetWindowText(SuspendDay,'Days');
+	SuspendX:=CreateGadget(Suspend,4,2,120,75,25);
+	SetWindowText(SuspendX,'X');
+	SetEvent(SuspendX,1,'/runscript [BOTCENTER] SuspendX');
+	SuspendW:=CreateGadget(Suspend,4,85,120,75,25);
+	SetWindowText(SuspendW,'W');
+	SetEvent(SuspendW,1,'/runscript [BOTCENTER] SuspendW');
+end;
+if StrUpper($1)='SUSPENDW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$SuspendNick := getwindowtext(SuspendNick);
+	$SuspendTime := getwindowtext(SuspendTime);
+	if GetWindowAttr(SuspendSec,8)=1 then command('/msg w@channels2.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' s');
+	if GetWindowAttr(SuspendMin,8)=1 then command('/msg w@channels2.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' m');
+	if GetWindowAttr(SuspendHour,8)=1 then command('/msg w@channels2.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' h');
+	if GetWindowAttr(SuspendDay,8)=1 then command('/msg w@channels2.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' d');
+	halt;
+end;
+if StrUpper($1)='SUSPENDX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$SuspendNick := getwindowtext(SuspendNick);
+	$SuspendTime := getwindowtext(SuspendTime);
+	if GetWindowAttr(SuspendSec,8)=1 then command('/msg x@channels.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' s');
+	if GetWindowAttr(SuspendMin,8)=1 then command('/msg x@channels.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' m');
+	if GetWindowAttr(SuspendHour,8)=1 then command('/msg x@channels.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' h');
+	if GetWindowAttr(SuspendDay,8)=1 then command('/msg x@channels.undernet.org suspend ',$Channel,' ',$SuspendNick,' ',$SuspendTime,' d');
+	halt;
+end;
+{================== UNSUSPEND ==================} 
+if StrUpper($1)='UNSUSPENDS' then
+begin
+	UnSuspend:=CreateWindow('UnSuspend (Requires 100+)',349,133,170,95);
+	Group1:=CreateGadget(UnSuspend,9,0,0,164,41);
+	SetWindowText(Group1,'Enter The Nick');
+	UnSuspendNick:=CreateGadget(Group1,2,4,15,155,21);
+	SetWindowAttr(UnSuspendNick,1,0);
+	SetWindowAttr(UnSuspendNick,2,65535);
+	UnSupendX:=CreateGadget(UnSuspend,4,2,45,75,25);
+	SetWindowText(UnSupendX,'X');
+	SetEvent(UnSupendX,1,'/runscript [BOTCENTER] UnsuspendX');
+	UnsuspendW:=CreateGadget(UnSuspend,4,85,45,75,25);
+	SetWindowText(UnsuspendW,'W');
+	SetEvent(UnsuspendW,1,'/runscript [BOTCENTER] UnSuspendW');
+end;
+if StrUpper($1)='UNSUSPENDX' then
+begin
+	$channel := getwindowtext(Channel);
+	$UNSUSPENDNICK := getwindowtext(UNSUSPENDNICK);
+	command('/msg x@channels.undernet.org unsuspend ',$Channel,' ',$UNSUSPENDNICK);
+end;
+if StrUpper($1)='UNSUSPENDW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$UNSUSPENDNICK := getwindowtext(UNSUSPENDNICK);
+	command('/msg w@channels2.undernet.org unsuspend ',$Channel,' ',$UNSUSPENDNICK);
+end;
+{================== MODINFO ==================} 
+if StrUpper($1)='MODINFO' then
+begin
+	modinfo:=CreateWindow('Modify Info (Requires 400+)',253,107,170,180);
+	ModInfoGroup:=CreateGadget(modinfo,9,0,0,164,68);
+	SetWindowText(ModInfoGroup,'Enter The Info On The Change');
+	ModinfoNickLabel:=CreateGadget(ModInfoGroup,1,3,20,24,13);
+	SetWindowText(ModinfoNickLabel,'Nick:');
+	ModInfoNick:=CreateGadget(ModInfoGroup,2,30,15,130,21);
+	SetWindowAttr(ModInfoNick,1,0);
+	SetWindowAttr(ModInfoNick,2,65535);
+	ModInfoVaiableLabel:=CreateGadget(ModInfoGroup,1,3,44,40,13);
+	SetWindowText(ModInfoVaiableLabel,'Variable:');
+	ModInfoVariable:=CreateGadget(ModInfoGroup,2,44,40,115,21);
+	SetWindowAttr(ModInfoVariable,1,0);
+	SetWindowAttr(ModInfoVariable,2,65535);
+	ModinfoVariableGroup:=CreateGadget(modinfo,9,0,70,164,55);
+	SetWindowText(ModinfoVariableGroup,'Variable To Change');
+	ModInfoAccess:=CreateGadget(ModinfoVariableGroup,6,5,15,56,17);
+	SetWindowText(ModInfoAccess,'Access');
+	ModInfoAutoOp:=CreateGadget(ModinfoVariableGroup,6,70,15,65,17);
+	SetWindowText(ModInfoAutoOp,'AutoOp');
+	ModInfoMatch:=CreateGadget(ModinfoVariableGroup,6,5,35,50,17);
+	SetWindowText(ModInfoMatch,'Match');
+	ModInfoRem:=CreateGadget(ModinfoVariableGroup,6,70,35,88,17);
+	SetWindowText(ModInfoRem,'Remove Pass');
+	modinfoX:=CreateGadget(modinfo,4,4,130,75,25);
+	SetWindowText(modinfoX,'X');
+	SetEvent(modinfoX,1,'/runscript [BOTCENTER] modinfoX');
+	ModInfoW:=CreateGadget(modinfo,4,88,130,75,25);
+	SetWindowText(ModInfoW,'W');
+	SetEvent(ModInfoW,1,'/runscript [BOTCENTER] ModInfoW');
+end;
+if StrUpper($1)='MODINFOX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$ModInfoNick := getwindowtext(ModInfoNick);
+	$ModInfoVariable := getwindowtext(ModInfoVariable);
+	if GetWindowAttr(ModInfoAccess,8)=1 then command('/msg x@channels.undernet.org modinfo ',$Channel,' access ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoAutoOp,8)=1 then command('/msg x@channels.undernet.org modinfo ',$Channel,' autoop ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoMatch,8)=1 then command('/msg x@channels.undernet.org modinfo ',$Channel,' match ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoRem,8)=1 then command('/msg x@channels.undernet.org modinfo ',$Channel,' rempass ',$ModInfoNick,' ',$ModInfoVariable);
+	halt;
+end;
+if StrUpper($1)='MODINFOW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$ModInfoNick := getwindowtext(ModInfoNick);
+	$ModInfoVariable := getwindowtext(ModInfoVariable);
+	if GetWindowAttr(ModInfoAccess,8)=1 then command('/msg w@channels2.undernet.org modinfo ',$Channel,' access ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoAutoOp,8)=1 then command('/msg w@channels2.undernet.org modinfo ',$Channel,' autoop ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoMatch,8)=1 then command('/msg w@channels2.undernet.org modinfo ',$Channel,' match ',$ModInfoNick,' ',$ModInfoVariable);
+	if GetWindowAttr(ModInfoRem,8)=1 then command('/msg w@channels2.undernet.org modinfo ',$Channel,' rempass ',$ModInfoNick,' ',$ModInfoVariable);
+	halt;
+end;
+{================== ADDUSER ==================}
+if StrUpper($1)='ADDUSER' then
+begin
+	Adduser:=CreateWindow('Add User (Requires 400+)',300,121,170,145);
+	AddUserGroup:=CreateGadget(Adduser,9,0,0,164,91);
+	SetWindowText(AddUserGroup,'Enter The Info');
+	AdduserNickLabel:=CreateGadget(AddUserGroup,1,4,22,28,13);
+	SetWindowText(AdduserNickLabel,'Nick:');
+	AddUserNick:=CreateGadget(AddUserGroup,2,30,18,129,21);
+	SetWindowAttr(AddUserNick,1,0);
+	SetWindowAttr(AddUserNick,2,65535);
+	AddUserAccessLabel:=CreateGadget(AddUserGroup,1,4,46,40,13);
+	SetWindowText(AddUserAccessLabel,'Access:');
+	AdduserAccess:=CreateGadget(AddUserGroup,2,44,42,115,21);
+	SetWindowAttr(AdduserAccess,1,0);
+	SetWindowAttr(AdduserAccess,2,65535);
+	AdduserPwLabel:=CreateGadget(AddUserGroup,1,4,68,22,13);
+	SetWindowText(AdduserPwLabel,'PW:');
+	AdduserPW:=CreateGadget(AddUserGroup,2,26,65,133,21);
+	SetWindowAttr(AdduserPW,1,0);
+	SetWindowAttr(AdduserPW,2,65535);
+	AddUserX:=CreateGadget(Adduser,4,2,96,75,25);
+	SetWindowText(AddUserX,'X');
+	SetEvent(AddUserX,1,'/runscript [BOTCENTER] AddUserX');
+	AddUserW:=CreateGadget(Adduser,4,88,96,75,25);
+	SetWindowText(AddUserW,'W');
+	SetEvent(AddUserW,1,'/runscript [BOTCENTER] AddUserW');
+end;
+if StrUpper($1)='ADDUSERX' then
+begin
+	$channel := getwindowtext(Channel);
+	$ADDUSERNICK := getwindowtext(ADDUSERNICK);
+	$ADDUSERACCESS := getwindowtext(ADDUSERACCESS);
+	$ADDUSERPW := getwindowtext(ADDUSERPW);
+	command('/msg x@channels.undernet.org adduser ',$Channel,' ',$ADDUSERNICK,' ',$ADDUSERACCESS,' ',$ADDUSERPW);
+end;
+if StrUpper($1)='ADDUSERW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$ADDUSERNICK := getwindowtext(ADDUSERNICK);
+	$ADDUSERACCESS := getwindowtext(ADDUSERACCESS);
+	$ADDUSERPW := getwindowtext(ADDUSERPW);
+	command('/msg w@channels2.undernet.org adduser ',$Channel,' ',$ADDUSERNICK,' ',$ADDUSERACCESS,' ',$ADDUSERPW);
+end;
+{================== REMOVE USER ==================} 
+if StrUpper($1)='REMUSER' then
+begin
+	RemUser:=CreateWindow('Remove User (Requires 400+)',258,103,170,95);
+	RemUserGroup:=CreateGadget(RemUser,9,0,0,160,40);
+	SetWindowText(RemUserGroup,'Enter The Nick');
+	RemUserName:=CreateGadget(RemUserGroup,2,5,14,150,21);
+	SetWindowAttr(RemUserName,1,0);
+	SetWindowAttr(RemUserName,2,65535);
+	RemuserX:=CreateGadget(RemUser,4,2,45,75,25);
+	SetWindowText(RemuserX,'X');
+	SetEvent(RemuserX,1,'/runscript [BOTCENTER] ReUserX');
+	REMUSERW:=CreateGadget(RemUser,4,85,45,75,25);
+	SetWindowText(REMUSERW,'W');
+	SetEvent(REMUSERW,1,'/runscript [BOTCENTER] RemUserW');
+end;
+if StrUpper($1)='REMUSERW' then 
+begin
+	$channel := getwindowtext(Channel);
+	$REMUSERNICK := getwindowtext(RemUserName);
+	command('/msg w@channels2.undernet.org remuser ',$Channel,' ',$REMUSERNICK);
+end;
+if StrUpper($1)='REMUSERX' then 
+begin
+	$channel := getwindowtext(Channel);
+	$REMUSERNICK := getwindowtext(RemUserName);
+	command('/msg x@channels.undernet.org remuser ',$Channel,' ',$REMUSERNICK);
+end;
+{================== JOIN/PART ==================} 
+if StrUpper($1)='JOIN-PART' then
+begin
+	JOINPART:=CreateWindow('JoinPart (Requires 450+)',247,107,170,115);
+	JoinGroup:=CreateGadget(JOINPART,9,0,0,164,45);
+	SetWindowText(JoinGroup,'Join');
+	JOINX:=CreateGadget(JoinGroup,4,4,15,75,25);
+	SetWindowText(JOINX,'X');
+	SetEvent(JOINX,1,'/runscript [BOTCENTER] JOINX');
+	JOINW:=CreateGadget(JoinGroup,4,85,15,75,25);
+	SetWindowText(JOINW,'W');
+	SetEvent(JOINW,1,'/runscript [BOTCENTER] JOINW');
+	PartGroup:=CreateGadget(JOINPART,9,0,45,164,45);
+	SetWindowText(PartGroup,'Part');
+	PARTX:=CreateGadget(PartGroup,4,4,15,75,25);
+	SetWindowText(PARTX,'X');
+	SetEvent(PARTX,1,'/runscript [BOTCENTER] PARTX');
+	PARTW:=CreateGadget(PartGroup,4,85,15,75,25);
+	SetWindowText(PARTW,'W');
+	SetEvent(PARTW,1,'/runscript [BOTCENTER] PARTW');
+end;
+if StrUpper($1)='JOINW' then 
+begin
+	$channel := getwindowtext(Channel);
+	command('/msg w@channels2.undernet.org join ',$Channel);
+end;
+if StrUpper($1)='JOINX' then 
+begin
+	$channel := getwindowtext(Channel);
+	command('/msg x@channels.undernet.org join ',$Channel);
+end;
+if StrUpper($1)='PARTX' then 
+begin
+	$channel := getwindowtext(Channel);
+	command('/msg w@channels2.undernet.org part ',$Channel);
+end;
+if StrUpper($1)='PARTX' then 
+begin
+	$channel := getwindowtext(Channel);
+	command('/msg x@channels.undernet.org part ',$Channel);
+end;

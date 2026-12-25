@@ -1,0 +1,24 @@
+{
+====== relog.pil  v 1.1 ====== written by MtnMan ======== 10/19/96
+Usage: Repasses/relogs with W when they join the channel .... good for netsplits.
+Also perfoms a /whois when any other nick joins.
+Needed:  You will need to create an alias called REPASS and you will also have
+to add an event to you 000 unknown users event level
+------------REPASS alias--add as many login lines as you would like.  Specify channel and password---------
+/msg W@channels2.undernet.org login <channel> <password>
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------add this event to your 000 user levels------------------------------------------
+ON JOIN:#<specify channel>:/runscript [relog] $nick
+----------------------------------------------------------------------------------------------------------------
+NOTE: If you already have an ON JOIN event for that channel just append that event
+with: /runscript [relog] $nick
+}
+$nickcheck := $1;
+if $nickcheck = 'W' then         
+	begin
+		command('/repass');
+	end
+else
+	begin
+		command('/whois ',$nickcheck);
+	end;

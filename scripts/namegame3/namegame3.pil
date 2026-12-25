@@ -1,0 +1,26 @@
+{Name-Game Version 3 - a Pil that removes first letter (except vowell) from a nick
+and returns...the 'bananna fana namegame' for FUN! 
+usage: /runscript [namegame3]  <name> 
+you should have an alias like ngame: /runscript [namgame3] *1 
+and an event (for others to play) like ON TEXT:*!ngame*:#:/runscript [namegame3] $2
+*born in #KoachsWorkshop (microsoft network irc] -- pirch rescue, recovery, and rumpus!*
+*by grip 04/97* <and with much thanks to Koach and line 23!>*
+*revised* to prevent nick string 'uck' and 'itch' use 05/97*}
+$target := '';
+$source := *1;
+$frown := '8(12,8:(8) ';
+while strlen($source) > 0 do
+begin
+	$word := strtoken($source);
+	$c := strcopy($word,1,1);
+	if strpos(strupper($c),'AEIOU') = 0 then
+	begin
+		strdel($word,1,1);
+		$word := $word;
+	end;
+	$target := $target + $word+' ';
+end;
+if strpos('UCK',strupper($target)) + strpos('ITCH',strupper($target)) + strpos('YCH',strupper($target)) + strpos('YTCH',strupper($target)) + strpos('ICH',strupper($target)) <>0 then
+command('/msg ',$audience,' ','5Sorry...',' ',$c,$target,' ','4your name prevents you from participation in ','12The Name Game',' ',$frown,' ','3try again with a different ','6nick')
+else if strpos('UCK',$target) + strpos('ITCH',$target)  + strpos('YCH',strupper($target)) + strpos('YTCH',strupper($target)) + strpos('ICH',strupper($target)) = 0 then
+command('/msg ',$audience,' ','5...',' ',$c,$target,' ','5...',' ',$c,$target,' ','4bo',' ','b',$target,'12bananna fana fo',' ','f',$target,' ','3FE',' ','FI',' ','FO',' ','F',$target,' ','6...',$c,$target,' ','1(if you want to play the name-game type 12!ngame nick1)');

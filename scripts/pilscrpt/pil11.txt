@@ -1,0 +1,41 @@
+
+    As you probably know, Pirch doesn't support Mp3 files. Here is a 
+pil that will play them, and display the media tag as well. This 
+accurately simulates Mp3 support.
+
+
+*** mp3 ***
+    first put this in event level 000-Unknowns.
+
+	ON SOUND:*.mp3;*.mp2:#:/runscript [mp3] $1 $nick
+
+    then make this pil...
+
+[MP3]
+
+	$winamp:='c:\progra~1\winamp\winamp.exe';
+	$filename:=$1;
+	$nick:=$2
+	$fullname:=whereis($filename,$soundpath);
+	if $fullname <>'' then
+	begin
+		command('/run ',$winamp,' ',$fullname);
+		command('/display > ',$activewin,' ',\11,' ',$filename,' played by ',$nick);
+	end;
+
+
+    First we set the path to the mp3 player. Then we get the full path
+of the mp3 file by using WHEREIS.
+
+	Syntax: whereis(filename,dirctory)
+
+    WHEREIS will return the full path (i.e. c:\media\techno.mp3). Next
+we make sure the file exists by using boolean "<>" (greater than or
+less than) '' (nothing). If the file exists, we use COMMAND to run
+the mp3 player with the full path to the mp3 file as an argument.
+Then the next line displays the media tag with the filename and the
+person who played it.
+
+
+jellowe@usa.net
+3/22/98

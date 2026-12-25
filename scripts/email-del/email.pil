@@ -1,0 +1,208 @@
+{ E-mail control Centre 2.0 by Deleted
+	You can Email me at: deleted@deathsdoor.com
+	You need to edit the following things
+Here are short examples: (READ EmailReadme.txt!!!!!)
+(If you dont read EmailReadme.txt, you wont have the events!!!)
+$popip := '128.932.23.253'  <-- IP address of POP3 server, (/dns mail.name.net)
+$smtpip := '1222.22.22.2' <-- IP Address of SMTP Server, " "
+$euser := 'bob' <-- If your addy whuz bob@dumb.net bob is yer username
+$epass := 'crapblah' <-- The password to check your email
+}
+$popip := 'POP3 SERVER IP';
+$smtpip :='SMTP SERVER IP';
+$euser := 'YOUR USERNAME';
+$epass := 'YOUR PASSWORD';
+{ To run this you type:   /runscript [email] run }
+
+
+
+
+{ DONT EDIT ANYTHING BELOW HERE }
+$clevel := '0001-CHECK';
+$rlevel := '0002-READ';
+if StrUpper($1)='RUN' then
+begin
+	mainwin:=CreateWindow('E-mail Control Centre - By Deleted',109,157,325,130);
+	SetWindowAttr(mainwin,12,2);
+	Group1:=CreateGadget(mainwin,9,0,0,313,98);
+	SetWindowText(Group1,'Email Control Panel');
+	Panel1:=CreateGadget(Group1,10,2,12,307,83);
+	SetWindowText(Panel1,'Panel1');
+	checkbtn:=CreateGadget(Panel1,4,0,0,101,79);
+	SetWindowText(checkbtn,'Check E-Mail');
+	SetEvent(checkbtn,1,'/runscript [email] CHECK');
+	sendbtn:=CreateGadget(Panel1,4,101,0,101,79);
+	SetWindowText(sendbtn,'Send E-mail');
+	SetEvent(sendbtn,1,'/runscript [email] SEND');
+	setupbtn:=CreateGadget(Panel1,4,202,0,101,79);
+	SetWindowText(setupbtn,'Exit');
+	SetEvent(setupbtn,1,'/runscript [email] EXIT');
+	command('/disable ',$rlevel);
+	command('/disable ',$clevel);
+	command('/enable')
+end;
+if StrUpper($1)='SEND' then begin
+		Main := createwindow('Send E-Mail',100,100,535,350);
+	Text2 := creategadget(main,2,5,58,125,20);		{From}
+		Label2 := creategadget(main,1,5,45,80,10);
+		setwindowtext(Label2,'From:');
+	Text3 := creategadget(main,2,5,93,125,20);		{To}
+		Label3 := creategadget(main,1,5,80,80,10);
+		setwindowtext(Label3,'To:');
+	Text4 := creategadget(main,2,5,128,125,20);		{Topic}
+		Label4 := creategadget(main,1,5,115,80,20);
+		setwindowtext(Label4,'Topic of Message:');
+	Text5 := creategadget(main,3,145,22,375,300);		{Message Text}
+		Label5 := creategadget(main,1,145,7,170,10);
+		setwindowtext(Label5,'Type message here:');
+	Send := creategadget(main,4,5,160,125,20);		{Send E-Mail Button}
+		setwindowtext(send,'Send E-Mail');
+		setevent(send,1,'/runscript [email] normal');
+	Anonymous := creategadget(main,4,5,183,125,20);		{Anonymous Send Button}
+		setwindowtext(anonymous,'Anonymous Send');
+		setevent(anonymous,1,'/runscript [email] anonymous');
+end;
+if StrUpper($1)='NORMAL' then begin
+	$from:=getwindowtext(Text2);
+	$fullip:=getwindowtext(Text1);
+	$to:=getwindowtext(Text3);
+	$subject:=getwindowtext(Text4);
+	$message:=getwindowtext(Text5);
+	$ipaddr := iptolongip($smtpip);
+	mailsend := createwindow('Sending mail...',90,100,210,90);
+	Label6 := creategadget(mailsend,1,10,19,80,20);
+	setwindowtext(Label6,'Sending E-Mail...');
+	command('/ctcp ',$me,' DCC CHAT chat ',$ipaddr,' 25');
+	command('/timer MAIL1 1 10 /dccmsg ',$me,' helo ',$ipaddr,' ');
+	command('/timer MAIL2 1 11 /dccmsg ',$me,' MAIL from:',$from,' ');
+	command('/timer MAIL3 1 12 /dccmsg ',$me,' RCPT to: ',$to,' ');
+	command('/timer MAIL4 1 13 /dccmsg ',$me,' DATA');
+	command('/timer MAIL5 1 14 /dccmsg ',$me,' Subject: ',$subject,' ');
+	command('/timer MAIL6 1 15 /dccmsg ',$me,' Date: ',$date,' ');
+	command('/timer MAIL7 1 16 /dccmsg ',$me,' From: ',$from,' ');
+	command('/timer MAIL8 1 17 /dccmsg ',$me,' To: ',$to,' ');
+	command('/timer MAIL9 1 18 /dccmsg ',$me,' ',$message,' ');
+	command('/timer MAIL10 1 19 /dccmsg ',$me,' .');
+	command('/timer MAIL11 1 20 /dccmsg ',$me,' QUIT');
+	command('/timer MAIL12 1 21 /close DCC-',$me,' ');
+	command('/timer MAIL13 1 22 /runscript [email] done');
+	destroywindow(main);
+end;
+if StrUpper($1)='ANONYMOUS' then begin
+	$from:=getwindowtext(Text2);
+	$fullip:=getwindowtext(Text1);
+	$to:=getwindowtext(Text3);
+	$subject:=getwindowtext(Text4);
+	$message:=getwindowtext(Text5);
+	$ipaddr := iptolongip($fullip);
+	mailsend := createwindow('Sending mail...',90,100,210,90);
+	Label6 := creategadget(mailsend,1,10,19,80,20);
+	setwindowtext(Label6,'Sending E-Mail...');
+	command('/ctcp ',$me,' DCC CHAT chat ',$ipaddr,' 25');
+	command('/timer MAIL1 1 10 /dccmsg ',$me,' helo ',$ipaddr,' ');
+	command('/timer MAIL2 1 11 /dccmsg ',$me,' MAIL from:',$from,' ');
+	command('/timer MAIL3 1 12 /dccmsg ',$me,' RCPT to: ',$to,' ');
+	command('/timer MAIL4 1 13 /dccmsg ',$me,' DATA');
+	command('/timer MAIL5 1 14 /dccmsg ',$me,' Subject: ',$subject,' ');
+	command('/timer MAIL6 1 15 /dccmsg ',$me,' Date: ',$date,' ');
+	command('/timer MAIL7 1 16 /dccmsg ',$me,' From: ',$from,' ');
+	command('/timer MAIL8 1 17 /dccmsg ',$me,' To: ',$to,' ');
+	command('/timer MAIL9 1 18 /dccmsg ',$me,' ',$message,' ');
+	command('/timer MAIL10 1 19 /dccmsg ',$me,' .');
+	command('/timer MAIL11 1 20 /dccmsg ',$me,' QUIT');
+	command('/timer MAIL12 1 21 /close DCC-',$me,' ');
+	command('/timer MAIL13 1 22 /runscript [email] done');
+	destroywindow(main);
+end;
+if StrUpper($1)='DONE' then begin
+	destroywindow(mailsend);
+	mailsent := createwindow('Mail Sent',90,100,210,90);
+	Label10 := creategadget(mailsent,1,10,19,80,20);
+	setwindowtext(label10,'E-Mail sent succesfully.');
+end;
+if StrUpper($1)='CHECK' then
+begin
+	checkwin:=CreateWindow('Check Control Panel',60,235,225,175);
+	SetWindowAttr(checkwin,12,2);
+	rmailtxt:=CreateGadget(checkwin,1,0,41,70,13);
+	SetWindowText(rmailtxt,'Read E-mail #:');
+	read:=CreateGadget(checkwin,2,81,37,17,19);
+	SetWindowText(read,'1');
+	Label2:=CreateGadget(checkwin,1,0,77,73,13);
+	SetWindowText(Label2,'Delete E-mail #:');
+	delete:=CreateGadget(checkwin,2,81,72,17,21);
+	SetWindowText(delete,'1');
+	Panel1:=CreateGadget(checkwin,10,118,36,79,24);
+	SetWindowText(Panel1,'Panel1');
+	readbtn:=CreateGadget(Panel1,4,0,0,75,20);
+	SetWindowText(readbtn,'Read E-mail');
+	SetEvent(readbtn,1,'/runscript [email] READ');
+	Panel2:=CreateGadget(checkwin,10,117,72,79,24);
+	SetWindowText(Panel2,'Panel2');
+	dbtn:=CreateGadget(Panel2,4,0,0,75,20);
+	SetWindowText(dbtn,'Delete E-mail');
+	SetEvent(dbtn,1,'/runscript [email] DELETED');
+	Border:=CreateGadget(checkwin,10,67,104,84,31);
+	cancle:=CreateGadget(Border,4,0,0,80,27);
+	SetWindowText(cancle,'Cancle/Done');
+	SetEvent(cancle,1,'/runscript [EMAIL] SHUTCHCK');
+	Label3:=CreateGadget(checkwin,1,25,4,50,13);
+	SetWindowText(Label3,'You Have:');
+	amount:=CreateGadget(checkwin,2,87,0,23,21);
+	Label4:=CreateGadget(checkwin,1,118,4,74,13);
+	SetWindowText(Label4,'email messages');
+	command('/enable');
+	$epip := iptolongip($popip);
+	command('/enable ',$clevel);
+	command('/ctcp ',$me,' DCC CHAT chat ',$epip,' 110');
+end;
+if StrUpper($1)='EXIT' then
+begin
+	destroywindow(mainwin)
+end;
+if StrUpper($1)='SHUTCHCK' then
+begin
+	destroywindow(checkwin);
+	command('/close DCC-',$me);
+	command('/close @Email Server');
+end;
+if StrUpper($1)='DELETED' then
+begin
+	command('/disable ',$rlevel);
+	$deletemsg := getwindowtext(delete);
+	command ('/dccmsg ',$me,' dele ',$deletemsg);
+	blahwin:=CreateWindow('Message Deleted...',101,131,232,64);
+	SetWindowAttr(blahwin,12,5);
+	Label1:=CreateGadget(blahwin,1,10,11,91,13);
+	SetWindowText(Label1,'Message Deleted...');
+end;
+if StrUpper($1)='READ' then
+begin
+	$rmsg := getwindowtext(read);
+	command('/enable ',$rlevel);
+	command('/dccmsg ',$me,' RETR ',$rmsg);
+	command('/timer 982 1 4 /disable ',$rlevel);
+end;
+if StrUpper($1)='CLOSEDOWN' then
+begin
+	destroywindow(Design);
+	destroywindow(sendwin);
+	command('/close DCC-',$me);
+end;
+if StrUpper($1)='LOGIN' then
+begin
+	command('/dccmsg ',$me,' USER ',$euser);
+	command('/dccmsg ',$me,' PASS ',$epass);
+end;
+if StrUpper($1)='AMOUNT' then
+begin
+	$eamount := $2;
+	setwindowtext(amount,$eamount);
+	command('/disable ',$clevel);
+end;
+if StrUpper($1)='DISPLAY' then
+begin
+	$etext := *2;
+	command('/newwindow @Email Server');
+	command('/display > @Email Server ',$etext);
+end;

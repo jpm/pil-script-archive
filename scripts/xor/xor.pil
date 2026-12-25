@@ -1,0 +1,22 @@
+{
+===============================================================
+XOR Encryption by Jellowe
+===============================================================
+Syntax:	
+
+	function XorCrypt($s: string): string;
+
+===============================================================
+XOR message once to encrypt, XOR encrypted message again to
+decrypt.
+===============================================================
+}
+
+function XorCrypt(pStr: string): string;
+var	pIndex: value;
+	pXOR: string;
+begin
+	for pIndex:=1 to StrLen(pStr) do
+	pXOR:=pXOR+Char(Ord(StrCopy(pStr,pIndex,1)) bitxor pIndex);
+	XorCrypt:=pXOR;
+end;

@@ -1,0 +1,18 @@
+{
+This is kinda unusual...but so you know...the first parameter is translated
+ exactly so you can put background codes and stuff in it.
+}
+$s:=*2;
+$o:='';
+for x:=1 to strlen($s) do
+begin
+$it:=strcopy($s,x,1);
+$o:=$o+'';
+w:=random(3)+1;
+if w=1 then clr:=1;
+if w=2 then clr:=14;
+if w=3 then clr:=15;
+$o:=$o+inttostr(clr);
+$o:=$o+$it;
+end;
+command($1,' ',$o);

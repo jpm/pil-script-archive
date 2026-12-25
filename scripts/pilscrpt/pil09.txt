@@ -1,0 +1,148 @@
+
+     In this text I will explain how to use ini files. I've used a lot
+of scripts, and most of the good ones use ini files for things like
+Enemy lists and friends lists, configuration settings for the script,
+!seen bots, etc.
+
+     Let's take a look at an ini file. Using notepad or other editor, 
+open your Pirch32.ini file. You should see something like this:
+
+	[User]
+	ServerPref=pensacola.fl.us.chatnet.org:6669
+	Name=Jellowe B. Afreyd
+	EMail=jellowe@usa.net
+	Nick1=Jellowe
+	Nick2=MiniteL
+	ident=RazzBerry
+	system=UNIX
+	identenabled=true
+	mi=true
+	ms=true
+	mw=true
+	Pw=
+	autoconn=true
+	NetworkPref=ChatNet
+
+
+     This should look familiar. This is the info you type in before
+you click connect. The first line is "[User]". [User] is the SECTION.
+In each section you have KEYS. "ServerPref", "Name", "EMail" are all
+KEYS. The VALUE is what's on the right side of the equal sign. 
+
+     First let's go over the commands /writeini and /remini.
+
+     ini files use the following structure:
+
+	<command> <filename> <section> <key> <value>
+e.g.    /WRITEINI c:\pirch32.ini User EMail jellowe@usa.net
+
+     If you type in that exact command line, a new pirch32.ini file
+will be written into your c:\ dir, including the lines
+
+	[User]
+	EMail=jellowe@usa.net
+     
+Notice there are no brackets "[ ]" around "User" in the command. They are 
+automatically added when the file is written to. A very important fact
+to remember is that if *ANY* part of the command line is missing, the
+file will not be written to at all. 
+
+     /REMINI does the opposite of /writeini. One difference. With 
+/remini, you don't have to give the entire <s> <k> <v> in the command
+line. Let's say you wanted to delete the "jellowe@usa.net" out of the
+above example. 
+
+	/remini c:\pirch32.ini User EMail jellowe@usa.net
+
+     This would delete "EMail=jellowe@usa.net". The whole thing. Or...
+
+	/remini c:\pirch32.ini User
+
+     Would delete the whole "[User]" section.
+
+
+     In a pil script, to write and read from an ini file we use 
+"iniwrite" and "iniread". IniWrite is basically the same as /writeini.
+
+	z := writeini('c:\pirch32.ini','User','EMail','jellowe@usa.net');
+
+     This would be the same as the above alias. IniRead works the same
+way. Let's say we wanted to read the email address from the above
+example. 
+
+	$email := iniread('c:\pirch32.ini','User','EMail','jellowe@usa.net');
+	writeln($email);
+
+     This would write "jellowe@usa.net" into the server window. But 
+what if instead of "jellowe@usa.net", the file contained "fred@soho.com"?
+IniRead returns whatever value is present if something different is 
+specified. Example...
+
+	ini file -
+		[Friends]
+		Jellowe=yes
+		BillyB=no
+
+	[check] 
+	
+	$person := $1;
+	$inifile := $pirchpath + 'friends.ini';
+	$check := iniread($inifile,'Friends',$person,'blah');
+		if $check = 'yes' then
+		writeln($person + ' is on the Friends list.')
+		else
+		writeln($person + ' is not on the Friends list,');
+	
+    If you type "/runscript [check] Jellowe" you will get the message
+"Jellowe is on the Friends list." but if you type "/runscript [check]
+BillyB (or any other nick)" you will get the message "<nick> is not
+on the Friends list." IniRead checks to see if Jellowe=yes. Since there
+was no "blah" after Jellowe=, IniRead returned what was there ("yes")
+and captured it into the variable "$check". Then if $check was equal
+to "yes", it would give the "is on" message. In the case of /runscript
+[check] BillyB, "no" is returned, resulting in the "is not on" message.
+
+     
+
+Example13-
+!SeenBot
+
+    In your event level 000-Unknowns (or a new level if you 
+    prefer) add the following lines:
+
+	ON JOIN:#:/writeini c:\your-P-dir\seen.ini Joined $nick Last Joined # $date $time
+	ON PART:#:/writeini c:\your-P-dir\seen.ini Parted $nick Last Parted # $date $time
+	ON TEXT:#:!seen*:/runscript [seen] $2 #
+
+
+[SEEN]
+
+	$person:=$1;
+	$chan:=$2;
+	$inifile:=$pirchpath + 'system\seen.ini';
+	begin
+		$joined:=iniread($inifile,'Joined',$person,'blah');
+		$parted:=iniread($inifile,'Parted',$person,'blah');
+		if not ($joined = 'blah') then
+		command('/msg ',$chan,' ',$person,' ',$joined);
+		if not ($parted = 'blah') then
+		command('/msg ',$chan,' ',$person,' ',$parted);
+		if $joined = 'blah' and $parted = 'blah' then
+		command('/msg ',$chan,' ',$person,' has not been seen on ',$chan);
+	end;
+
+
+
+*** Note ***
+Windows has a 64k limit on ini files. When your "seen" file gets to 64k
+in size you will get error messages like "Can't write to file" or
+something. One way to get around this is instead of using an ini file,
+use a ".dat" file instead. you can write to and read from "seen.dat" as
+well as you could from "seen.ini" and a dat file can be waaay big. You
+might want to clean it out every once in a while. Maybe I'll write a
+more advanced seen pil that clears the file every 10 days or so.
+
+
+jellowe@usa.net
+3/13/98
+

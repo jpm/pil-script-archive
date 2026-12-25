@@ -1,0 +1,142 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$cmd:=$1;
+$nick:=$2;
+if $cmd='hearts' then begin
+	Command('/notice ',$nick,' 4(¯`·.¸(¯`·.¸12 ',$nick,' 4 ¸.·´¯)¸.·´¯)');
+	Command('/notice ',$nick,' 4(_¸.·´(_¸.·´12 ',$nick,' 4 `·.¸_)`·.¸_)');
+end else if $cmd='vibrant' then begin
+	Command('/notice ',$nick,' 6* * * * * * * * *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)6* * * * * * * * *');
+	Command('/notice ',$nick,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('/notice ',$nick,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('/notice ',$nick,' 6* * * * * * * * *12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)6* * * * * * * * *');
+end else if $cmd='cool' then begin
+	Command('12_¸,.»¬=æ¤º²°`11,12 ',$nick,' 12,16`°²º¤æ=¬«.,¸_');
+end else if $cmd='bunny' then begin
+	Command(' 0,0......13,0(Y)');
+	Command(' 0,0.....13,0(12°13-12°13)');
+	Command(' 13,0 3--13()3-,-13()3--<{4@');
+	Command(' 0,0...13,0(_)-(_)');
+	Command(' 4A lovely rose for the loveliest rose....12For you2 ',$nick,'');
+end else if $cmd='angel' then begin
+	Command('                    11(___)');
+	Command('  13____ ___          8 _ _           13________');
+	Command('   13\____x-`--\\x    8// 8\\    13x//--`-x____/');
+	Command('    13\_____x---\\ 8 (( 12~7 12~8 )) 13 //---x_____/');
+	Command('       13\_____x--\*8((7\4 = 7/8))13*/--x_____/');
+	Command('          13\___x \-*8))) (((13*- x___/');
+	Command('            13\___*_/8((( )))13\_*___/');
+	Command('                    8)) ((');
+	Command('/me thinks 12',$nick,' is an angel. };-)');
+{8.'`~;`~`4O13~~~~*`;.'6O11~~~~*`;.'`~;`~`1O14~~~*`;~'13O2~~~*`;.'3O5~~~~*`1
+Atomsmasher 9.'`~;`~`12O4~~~~*`;.'8O10~~~~*`;.'`~;`~`11O13~~~*`;~'1O4~~~*`;.'9O2~~~~*`1
+Atomsmasher 6.'`~;`~`12O13~~~~*`;.'4O3~~~~*`;.'`~;`~`1O13~~~*`;}
+{<EditoR> 13,1         (\                                                          
+<EditoR> 13,1        (\ \                                                         
+<EditoR> 13,1       ( ~\ \   7_______                                              
+<EditoR> 13,1      (*   \ \ 7<:<:<:>:>                                             
+<EditoR> 13,1     ( ~ *  \ \8(((//15^^\                                              
+<EditoR> 13,1    (*     ~ \8((((15/ 12e e                                              
+<EditoR> 13,1    (  * ~  * 
+8))))15c 4u 15)                                             
+<EditoR> 13,1    (*    *   8////15'0_15/~`                                              
+<EditoR> 13,1     (~ *    8(((( 0`.`\                                               
+<EditoR> 13,1     `(.~   ~ 8)))0`\ \))15_.-.                                          
+<EditoR> 13,1       `(  ~ *8(() 0`\_15.-'`` 8God created angels                        
+<EditoR> 13,1         `(.__.0* `-*.      8  to pop in and out of peoples lives,     
+<EditoR> 0,1            .*   ~  *.     8Then He invented the internet             
+<EditoR> 0,1          .*.  *   ~ *.    8  so people could have the same ability!  
+<EditoR> 0,1         .*    .    . *.   8And PolarGeek wrote 9PIRCH                 
+<EditoR> 0,1        .*  ~     *    *.  8  to make it easy....                     
+<EditoR> 0,1       .*      *     ~  *.                                           
+<EditoR> 0,1     .*    ~      .     *.                                           
+<EditoR> 0,1   .*   *   .  ~   *  ~ *.                                           
+<EditoR> 0,1..*  ~     *     ~     *.                                            
+<EditoR> 0,1 ~~* ~~* ~~* ~~* ~~* ~~*                                            }
+{<Ster> 12                OOOOOOOOOOOOO
+<Ster> 12                OOOOOOOOOOOOOO
+<Ster> 12                OOOOOOOOOOOOOO
+<Ster> 12                 OOOOOOOOOOOOOO
+<Ster> 12                 OOOOOOOOOOOOOO
+<Ster> 12                 OOOOOOOOOOOOOO
+<Ster> 12                 OOOOOOOOOOOOOO
+<Ster> 12                  OOOOOOOOOOOOOO
+<Ster> 12                  OOOOOOOOOOOOOO
+<Ster> 12                  OOOOOOOOOOOOOO
+<Ster> 12                   OOOOOOOOOOOOOO
+<Ster> 12                   OOOOOOOOOOOOOO
+<Ster> 12                   OOOOO14 \_
+\_
+12O
+<Ster> 12                   OOOO14 \/  \/  \
+<Ster> 12                   OOOO14 (1o14   )1o14  )
+<Ster> 12                   O14/c   \__/ --.
+<Ster> 12                   O14\_   ,     -'
+<Ster> 12                    O14
+'\_______)
+<Ster> 14                     
+_)
+<Ster> 14                     
+<Ster> 6                     OOOOOOO
+<Ster> 14                    /       \
+<Ster> "I know a play when I see one. I just loved 'Cats'."
+<Ster> The angel looks ok}
+{<Ster> .                 ___________    ____
+<Ster> .          ______/   \__//   \__/____\
+<Ster> .        _/   \_/  :           //____\\
+<Ster> .       /
+:  :  ..      /        \
+<Ster> .      
+::     ::      \        /
+<Ster> .      
+:
+\ \______/
+<Ster> .      
+\  /  
+<Ster> .       \
+/ 
+\
+<Ster> .        
+/ /_\ \
+<Ster> .        
+__ 
+___ 
+/  /    \
+<Ster> .         \_-_/  \_-_/ 
+____ 
+/__/      \
+<Ster> .                      _\_--_/    \      /
+<Ster> .                     /____             /
+<Ster> .                    /     \           /
+<Ster> .                    \______\_________/
+<Ster> .
+<Ster> .              YES....YOU!}
+{<Ster> . 12          .
+<Ster> .       12    
+<Ster> .      12 \. 4 * 12 ./
+<Ster> .       12.4 * * *12  .
+<Ster> .   13  -=*  11,12POP!13  *=-
+<Ster> .   12    . 4* * * 12 .
+<Ster> .  12     /.4  *  12.\
+<Ster> .   12        
+}
+{<Ster> .14                  ,d888888888b,
+<Ster> .14               ,dP"'         `"Qb,
+<Ster> .14         ,d88buP"               "Qud88b,
+<Ster> .14        dP"   8'   ..       ..   `8   "Qb
+<Ster> .14       dP" 13.::148 _ :.12@14;  4_14  ;12@14.: _ 813::.14 "Qb
+<Ster> .14      ,8' 13.::14dP"       4`.'14       "Qb13::.14 `8,
+<Ster> .14      dP 13.:::148(      1`--^--'14      )813:::.14 Qb
+<Ster> .14      8' 13::::14"Qba,..,       ,..,adP"13::::14 `8
+<Ster> .14     ,8  13::::::,14p`""         ""'q13,::::::14  8,
+<Ster> .14    ,d' 13.:::::,14d'               `b13,:::::.14 `b,
+<Ster> .14   ,d' 13.::::::14d'                 `b13::::::.14 `b
+<Ster> .14  ,d' q888q8b,8    ,p       q,    8,d8p888p `b,
+<Ster> .14  d' d",  ;  `b,   8,       ,8   ,d'  ;  ,"b `b
+<Ster> .14 ,8  8 `  `   `b,  `b,     ,d'  ,d'   '  ' 8  8
+<Ster> .14  q, `b,       `b  a88a. .a88a  d'       ,d' ,p
+<Ster> .14  `q,  `b,      8      8.8      8      ,d"  ,p'
+<Ster> .14   `"Q888`b,    `Q8888P" "Q8888P'    ,d'888P"'
+<Ster> .14           "Q888P"             "Q888P"}
+end;

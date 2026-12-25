@@ -1,0 +1,10 @@
+Dkey := ord($1);
+$in := *2;
+$out := '';
+for i := 1 to strlen($in) do
+begin
+$letter := strcopy($in,i,1);
+$letter := char(ord($letter) - Dkey);
+$out := $out + $letter;
+end;
+command('/display > ',$audience,' ',\3,' [Decrypted]: ',\3,' ',$out);

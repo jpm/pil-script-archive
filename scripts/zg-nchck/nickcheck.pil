@@ -1,0 +1,16 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : Makes sure no abusive nicks are used in the channel.
+}
+$nick2check:=$1;
+$channel:=$2;
+if strmatch('*shit*',$nick2check) or strmatch('*fuck*',$nick2check) or
+	strmatch('*cock*',$nick2check) or strmatch('*cunt*',$nick2check) or 
+	strmatch('*asshole*',$nick2check) or strmatch('*iamhorney*',$nick2check) or
+	strmatch('*whore*',$nick2check) or strmatch('*slut*',$nick2check) or
+	strmatch('*fukoff*',$nick2check) or strmatch('*nigger*',$nick2check)
+then
+begin
+	command('/mode ',$channel,' +b ',$nick2check,'!*@*');
+	command('/kick ',$channel,' ',$nick2check,' Abusive nicks or user@hosts not tolerated on this channel.');
+end;

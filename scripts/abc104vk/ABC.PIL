@@ -1,0 +1,467 @@
+{ Place both ABC.PIL and ABCHELP.INI in your PIRCH32 dir, and after installing
+ABC.PIL run it with:
+/runscript [abc] edit
+and then hit help.}
+$pil := 'abc';
+$abcver := '1.04vk';
+$alevel := '000-Away';
+$cfgfile := $pirchpath + 'abcntrol.ini';
+if not fileexists($cfgfile) then begin
+		iniwrite($cfgfile,'PirchPIL','Program','ABControl v' + $abcver);
+		iniwrite($cfgfile,'PirchPIL','Author','SiLVEiN');
+		iniwrite($cfgfile,'PirchPIL','RelGroup','Virtual Killers');
+		iniwrite($cfgfile,'PirchPIL','Purpose','Simplify random away/back quotes');
+		iniwrite($cfgfile,'General','LastAwy','0');
+		iniwrite($cfgfile,'General','LastBck','0');
+		iniwrite($cfgfile,'General','Random','1');
+		iniwrite($cfgfile,'General','Timer','0');
+		iniwrite($cfgfile,'General','TLen','3000');
+		iniwrite($cfgfile,'General','NickChange','0');
+		iniwrite($cfgfile,'General','NewNick','');
+		iniwrite($cfgfile,'General','OldNick','');
+		iniwrite($cfgfile,'General','Page','0');
+		iniwrite($cfgfile,'General','MSG','0');
+		iniwrite($cfgfile,'Page','PageCount','0');
+		iniwrite($cfgfile,'Message','MsgCount','0');
+		iniwrite($cfgfile,'Away','AwyCount','0');
+		iniwrite($cfgfile,'Back','BckCount','0');
+		end;
+$cmd := $1;
+$comment := *2
+if strlower($cmd) = 'away' then begin
+		if strtoint(iniread($cfgfile,'General','Random','0')) = 0 then begin
+			if strtoint(iniread($cfgfile,'General','LastAwy','0')) = strtoint(iniread($cfgfile,'Away','AwyCount','0')) then $line := '1'
+			else begin
+				tno := strtoint(iniread($cfgfile,'General','LastAwy','0')) + 1;
+				$line := inttostr(tno + 1);
+				end
+			end
+		else if strtoint(iniread($cfgfile,'General','Random','0')) = 1 then begin
+			tno := strtoint(iniread($cfgfile,'Away','AwyCount','0')) - 1;
+			tno := random(tno) + 1;
+			$line := inttostr(tno);
+			end;
+		if strtoint(iniread($cfgfile,'General','Page','0')) = 1 then $p := 'y'
+		else $p := 'n';
+		if strtoint(iniread($cfgfile,'General','MSG','0')) = 1 then $m := 'y'
+		else $m := 'n';
+		command('/achan /me is away....  ',$comment,' - ',iniread($cfgfile,'Away','Awy' + $line,'') + ' [ABC v' + $abcver + ': P/' + $p + ' M/' + $m+ ']');
+		if (strtoint(iniread($cfgfile,'General','NickChange','0')) = 1) and (times < 1) then begin
+				iniwrite($cfgfile,'General','OldNick',$me);
+				command('/nick ',iniread($cfgfile,'General','NewNick',$nick));
+			end;
+		if (strtoint(iniread($cfgfile,'General','Timer','0')) = 1) and (times < 1) then begin
+		command('/timer ABCv',$abcver,' -1 ',iniread($cfgfile,'General','TLen','error'),' /runscript [',$pil,'] away ',$comment);
+			end;
+		if times < 1 then begin
+			command('/aserv /away ','Away since ',$time,' ',$day,' ',$date,' :',$comment,'');
+			iniwrite($cfgfile,'General','Current','1');
+			end;
+		times := times + 1;
+		iniwrite($cfgfile,'General','LastAwy',$line);
+	end
+else if strlower($cmd) = 'back' then begin
+		if strtoint(iniread($cfgfile,'General','Random','0')) = 0 then begin
+			if strtoint(iniread($cfgfile,'General','LastBck','0')) = strtoint(iniread($cfgfile,'Back','BckCount','0')) then $line := '1'
+			else begin
+				tno := strtoint(iniread($cfgfile,'General','LastBck','0')) + 1;
+				$line := inttostr(tno + 1);
+				end
+			end
+		else if strtoint(iniread($cfgfile,'General','Random','0')) = 1 then begin
+			tno := strtoint(iniread($cfgfile,'Back','BckCount','0')) - 1;
+			tno := random(tno) + 1;
+			$line := inttostr(tno);
+			end;
+		if strtoint(iniread($cfgfile,'General','NickChange','0')) = 1 then command('/nick ',iniread($cfgfile,'General','OldNick',$nick));
+		command('/achan /me is back....  ',$comment,' - ',iniread($cfgfile,'Back','Bck' + $line,'') + ' [ABC v' + $abcver + ']');
+		if strtoint(iniread($cfgfile,'General','Timer','0')) = 1 then command('/timer ABCv',$abcver,' die');
+		command('/aserv /away');
+		times := 0;
+		iniwrite($cfgfile,'General','Current','0');
+		iniwrite($cfgfile,'General','LastBck',$line);
+		if (strtoint(iniread($cfgfile,'Page','PageCount','0')) > 0) or (strtoint(iniread($cfgfile,'Message','MsgCount','0')) > 0) then command('/runscript [',$pil,'] mpv');
+	end
+else if $cmd = 'page' then begin
+		$nick := strtoken($comment);
+		if (strtoint(iniread($cfgfile,'General','Page','0')) = 1) and (strtoint(iniread($cfgfile,'General','Current','0')) = 1) then begin
+			PNo := strtoint(iniread($cfgfile,'Page','PageCount','0')) + 1;
+			iniwrite($cfgfile,'Page','Page' + inttostr(Pno),$nick + ' paged at ' + $time + '  ' +$day + '  '+ $date);
+			iniwrite($cfgfile,'Page','PageCount',inttostr(Pno));
+			command('/msg ',$nick,' Your page has been noted.');
+			end
+		else command('/msg ',$nick,' Pageing is currently disabled.');
+	end
+else if $cmd = 'msg' then begin
+		$nick := strtoken($comment);
+		if (strtoint(iniread($cfgfile,'General','MSG','0')) = 1) and (strtoint(iniread($cfgfile,'General','Current','0')) = 1) then begin
+			MNo := strtoint(iniread($cfgfile,'Message','MsgCount','0')) + 1;
+			iniwrite($cfgfile,'Message','Msg' + inttostr(MNo),$nick + ':' + $comment);
+			iniwrite($cfgfile,'Message','MsgCount',inttostr(MNo));
+			command('/msg ',$nick,' Your message has been saved.');
+			end
+		else command('/msg ',$nick,' Messageing is currently disabled.');
+	end
+else if $cmd = 'mpv' then begin
+		backwin := createwindow('ABControl v' + $abcver + ' - Messages/Pages',100,100,400,200);
+			setevent(backwin,1,'/runscript [' + $pil + '] mpvc');
+		pagep := creategadget(backwin,10,1,1,20,20);
+			setwindowattr(pagep,1,rgb(0,0,0));
+		pageb := creategadget(backwin,4,26,1,165,20);
+			setwindowtext(pageb,'Pages');
+			setevent(pageb,1,'/runscript [' + $pil + '] mpvp');
+		msgp := creategadget(backwin,10,196,1,20,20);
+			setwindowattr(msgp,1,rgb(0,0,0));
+		msgb := creategadget(backwin,4,221,1,170,20);
+			setwindowtext(msgb,'Messages');
+			setevent(msgb,1,'/runscript [' + $pil + '] mpvm');
+		nfolist := creategadget(backwin,7,1,26,390,150);
+	end
+else if $cmd = 'mpvm' then begin
+		setwindowattr(msgp,1,rgb(0,0,255));
+		setwindowattr(pagep,1,rgb(0,0,0));
+		listclear(nfolist);
+		msgs := strtoint(iniread($cfgfile,'Message','MsgCount','0'));
+		if msgs > 0 then for i := 1 to  msgs do begin
+			if listappend(nfolist,iniread($cfgfile,'Message','Msg' + inttostr(i),'error')) then;
+			end
+		else if listappend(nfolist,'No Messages.') then;
+		end
+else if $cmd = 'mpvp' then begin
+		setwindowattr(pagep,1,rgb(0,0,255));
+		setwindowattr(msgp,1,rgb(0,0,0));
+		listclear(nfolist);
+		pages := strtoint(iniread($cfgfile,'Page','PageCount','0'));
+		if pages > 0 then for i := 1 to  pages do begin
+			if listappend(nfolist,iniread($cfgfile,'Page','Page' + inttostr(i),'error')) then;
+			end
+		else if listappend(nfolist,'No Pages.') then;
+		end
+else if $cmd = 'mpvc' then begin
+	for i := 1 to strtoint(iniread($cfgfile,'Message','MsgCount','0')) do iniwrite($cfgfile,'Message','Msg' + inttostr(i),'');
+		iniwrite($cfgfile,'Message','MsgCount','0');
+	for i := 1 to strtoint(iniread($cfgfile,'Page','PageCount','0')) do iniwrite($cfgfile,'Page','Page' + inttostr(i),'');
+		iniwrite($cfgfile,'Page','PageCount','0');
+	end
+else if $cmd = 'edit' then begin
+		abcwin := createwindow('ABControl v' + $abcver + ' - Setup/Options',50,100,400,200);
+		glight := creategadget(abcwin,10,5,5,20,20);
+			setwindowattr(glight,1,rgb(0,0,0));
+		gbut := creategadget(abcwin,4,31,5,100,20);
+			setwindowtext(gbut,'General');
+			setevent(gbut,1,'/runscript [' + $pil + '] gopt');
+		alight := creategadget(abcwin,10,136,5,20,20);
+			setwindowattr(alight,1,rgb(0,0,0));
+		abut := creategadget(abcwin,4,161,5,100,20);
+			setwindowtext(abut,'Away');
+			setevent(abut,1,'/runscript [' + $pil + '] aopt');
+		blight := creategadget(abcwin,10,266,5,20,20);
+			setwindowattr(blight,1,rgb(0,0,0));
+		bbut := creategadget(abcwin,4,291,5,100,20);
+			setwindowtext(bbut,'Back');
+			setevent(bbut,1,'/runscript [' + $pil + '] bopt');
+		xwin := creategadget(abcwin,7,5,30,310,145);
+			if listappend(xwin,'ABControl v' + $abcver + ' by SiLVEiN - Away/Back Controls') then
+			if listappend(xwin,'Find me in #pirchpil and #vkillers on UnderNet.') then
+			if listappend(xwin,' ') then
+			if listappend(xwin,'If yer really stuck, go ahead and hit Help,') then
+			if listappend(xwin,'It might not kill ya...') then
+			if listappend(xwin,' ') then
+			if listappend(xwin,'(C) 1996 SiLVEiN') then;
+		$labels := '&Add &Delete &Edit &Toggle &Help &Quit';
+		$commands := 'add del edt tog help quit';
+		for i := 0 to 5 do begin
+			control := creategadget(abcwin,4,320,(30 + (i * 25)),70,20);
+				setwindowtext(control,strtoken($labels));
+setevent(control,1,'/runscript [' + $pil + '] ' + strtoken($commands));
+			end;
+	end
+else if $cmd = 'gopt' then begin
+		setwindowattr(glight,1,rgb(0,0,255));
+		setwindowattr(alight,1,rgb(0,0,0));
+		setwindowattr(blight,1,rgb(0,0,0));
+		listclear(xwin);
+		if listappend(xwin,'Last message...') then;
+		if listappend(xwin,'Away: ' + iniread($cfgfile,'Away','Awy' + iniread($cfgfile,'General','LastAwy','0'),'error')) then;
+		if listappend(xwin,'Back: ' + iniread($cfgfile,'Back','Bck' + iniread($cfgfile,'General','LastBck','0'),'error')) then;
+		rflag := strtoint(iniread($cfgfile,'General','Random','2'));
+		if rflag = 0 then begin
+			if listappend(xwin,'Randomize: No') then;
+			end
+		else if rflag = 1 then begin
+			if listappend(xwin,'Randomize: Yes') then;
+			end
+		else if rflag = 2 then begin
+			if listappend(xwin,'Error getting Random status') then;
+			end;
+		rflag := strtoint(iniread($cfgfile,'General','Timer','2'));
+		if rflag = 0 then begin
+			if listappend(xwin,'Timer: Off') then;
+			end
+		else if rflag = 1 then begin
+			length := strtoint(iniread($cfgfile,'General','TLen','error'));
+			if length >= 60 then begin
+				min := length / 60;
+				sec := length mod min;
+				$length := inttostr(min) + 'm' + inttostr(sec) + 's';
+				end
+			else if length < 60 then $length := inttostr(length) + 's';
+			if listappend(xwin,'Timer: On, ' + $length) then;
+			end
+		else if rflag = 2 then begin
+			if listappend(xwin,'Error getting Timer status') then;
+			end;
+		rflag := strtoint(iniread($cfgfile,'General','NickChange','2'));
+		if rflag = 0 then begin
+			if listappend(xwin,'Nick Change: Off') then;
+			end
+		else if rflag = 1 then begin
+			$nnick := iniread($cfgfile,'General','NewNick','error');
+			if listappend(xwin,'Nick Change: On, ' + $nnick) then;
+			end
+		else if rflag = 2 then begin
+			if listappend(xwin,'Error getting Nick status') then;
+			end;
+		rflag := strtoint(iniread($cfgfile,'General','Page','2'));
+		if rflag = 0 then begin
+			if listappend(xwin,'Pager: Off') then;
+			end
+		else if rflag = 1 then begin
+			if listappend(xwin,'Pager: On') then;
+			end
+		else if rflag = 2 then begin
+			if listappend(xwin,'Error getting Pager status') then;
+			end;
+		rflag := strtoint(iniread($cfgfile,'General','MSG','2'));
+		if rflag = 0 then begin
+			if listappend(xwin,'Messages: Off') then;
+			end
+		else if rflag = 1 then begin
+			if listappend(xwin,'Messages: On') then;
+			end
+		else if rflag = 2 then begin
+			if listappend(xwin,'Error getting Message status') then;
+			end;
+	end
+else if $cmd = 'aopt' then begin
+		setwindowattr(alight,1,rgb(0,0,255));
+		setwindowattr(glight,1,rgb(0,0,0));
+		setwindowattr(blight,1,rgb(0,0,0));
+		listclear(xwin);
+		for i := 1 to strtoint(iniread($cfgfile,'Away','AwyCount','0')) do if listappend(xwin,iniread($cfgfile,'Away','Awy' + inttostr(i),'error')) then;
+	end
+else if $cmd = 'bopt' then begin
+		setwindowattr(blight,1,rgb(0,0,255));
+		setwindowattr(glight,1,rgb(0,0,0));
+		setwindowattr(alight,1,rgb(0,0,0));
+		listclear(xwin);
+		for i := 1 to strtoint(iniread($cfgfile,'Back','BckCount','0')) do if listappend(xwin,iniread($cfgfile,'Back','Bck' + inttostr(i),'error')) then;
+	end
+else if $cmd = 'help' then begin
+		helpwin := createwindow('ABControl v' + $abcver + ' - Help System',450,100,300,200);
+		helpl := creategadget(helpwin,7,5,5,285,170);
+		if not fileexists($pirchpath + 'abchelp.ini') then begin
+			if listappend(helpl,'Help file not found.') then;
+			end
+		else for i := 1 to strtoint(iniread($pirchpath + 'abchelp.ini','ABCHelp','LineCount','0')) do if listappend(helpl,iniread($pirchpath + 'abchelp.ini','ABCHelp','Line' + inttostr(i),'error')) then;
+	end
+else if $cmd = 'error' then begin
+		errorwin := createwindow('ABControl v' + $abcver + ' - Error message',50,300,400,50);
+		error := creategadget(errorwin,10,5,5,385,20);
+			setwindowattr(error,1,rgb(0,0,0));
+			setwindowattr(error,2,rgb(255,255,255));
+			setwindowtext(error,$comment);
+	end
+else if $cmd = 'init' then begin
+		if strtoint(iniread($cfgfile,'General','Current','0')) = 1 then command('/display > ',$activewin,' You are still marked away...  Resetting.');
+		iniwrite($cfgfile,'General','Current','0');
+		command('/disable ',$alevel);
+	end
+else if $cmd = 'features' then command('/msg ',strtoken($comment),' ABControl v',$abcver,' features: Random/Sequential messages, Timer, Pager, Message recording, Nick change capability, GUI interface.')
+else if $cmd = 'quit' then destroywindow(abcwin)
+else if $cmd = 'helpq' then destroywindow(helpwin)
+else if (abcwin <> 0)  and (getwindowattr(glight,1) = rgb(0,0,0)) then begin
+	if $cmd = 'add' then begin
+			fpos := listcount(xwin) + 1;
+			if getwindowattr(alight,1) = rgb(0,0,255) then begin
+				$sec := 'Away';
+				$secf := 'Awy';
+				end
+			else if getwindowattr(blight,1) = rgb(0,0,255) then begin
+				$sec := 'Back';
+				$secf := 'Bck';
+				end;
+			addwin := createwindow('Adding to ' + strlower($sec),100,100,300,80);
+				addlabel := creategadget(addwin,1,5,5,285,20);
+				setwindowtext(addlabel,'Enter string to add:');
+				addtype := creategadget(addwin,2,5,30,220,20);
+				cbut := creategadget(addwin,4,230,30,60,20);
+				setwindowtext(cbut,'Continue');
+				setevent(cbut,1,'/runscript [' + $pil + '] addwrite ' + inttostr(fpos) + ' null');
+		end
+	else if $cmd = 'addwrite' then begin
+			$addstring := getwindowtext(addtype);
+			if getwindowattr(alight,1) = rgb(0,0,255) then begin
+				$sec := 'Away';
+				$secf := 'Awy';
+				end
+			else if getwindowattr(blight,1) = rgb(0,0,255) then begin
+				$sec := 'Back';
+				$secf := 'Bck';
+				end;
+			sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0')) + 1;
+			iniwrite($cfgfile,$sec,$secf + inttostr(sec),$addstring);
+			iniwrite($cfgfile,$sec,$secf + 'Count',inttostr(sec));
+			if listappend(xwin,iniread($cfgfile,$sec,$secf + inttostr(sec),'error')) then;
+			destroywindow(addwin);
+		end
+	else if $cmd = 'del' then begin
+			del := listselection(xwin);
+if del = 0 then command('/runscript [',$pil,'] error No item selected')
+			else begin
+				if getwindowattr(alight,1) = rgb(0,0,255) then begin
+					$sec := 'Away';
+					$secf := 'Awy';
+					end
+				else if getwindowattr(blight,1) = rgb(0,0,255) then begin
+					$sec := 'Back';
+					$secf := 'Bck';
+					end;
+				sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+				for i := del to sec do	iniwrite($cfgfile,$sec,$secf + inttostr(i),iniread($cfgfile,$sec,$secf + inttostr(i + 1),'error'));
+				iniwrite($cfgfile,$sec,$secf + (iniread($cfgfile,$sec,$secf + 'Count','0')),'');
+				iniwrite($cfgfile,$sec,$secf + 'Count',inttostr(strtoint(iniread($cfgfile,$sec,$secf + 'Count','0')) - 1));
+				if listdelete(xwin,del) then;
+				end;
+		end
+	else if $cmd = 'edt' then begin
+			edt := listselection(xwin);
+if edt = 0 then command('/runscript [',$pil,'] error No item selected')
+			else begin
+				if getwindowattr(alight,1) = rgb(0,0,255) then begin
+					$sec := 'Away';
+					$secf := 'Awy';
+					end
+				else if getwindowattr(blight,1) = rgb(0,0,255) then begin
+					$sec := 'Back';
+					$secf := 'Bck';
+					end;
+				sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+				edtwin := createwindow('Editing ' + strlower($sec),100,100,300,80);
+					edtlabel := creategadget(edtwin,1,5,5,285,20);
+					setwindowtext(edtlabel,'Edit string:');
+					edttype := creategadget(edtwin,2,5,30,220,20);
+					setwindowtext(edttype,iniread($cfgfile,$sec,$secf + inttostr(listselection(xwin)),'error'));
+					cbut := creategadget(edtwin,4,230,30,60,20);
+					setwindowtext(cbut,'Continue');
+setevent(cbut,1,'/runscript [' + $pil + '] edtwrite ' + inttostr(edt) + ' null');
+				end;
+		end
+	else if $cmd = 'edtwrite' then begin
+			$editstring := getwindowtext(edttype);
+			if getwindowattr(alight,1) = rgb(0,0,255) then begin
+				$sec := 'Away';
+				$secf := 'Awy';
+				end
+			else if getwindowattr(blight,1) = rgb(0,0,255) then begin
+				$sec := 'Back';
+				$secf := 'Bck';
+				end;
+			sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+			if listdelete(xwin,edt) then if listinsert(xwin,edt,$editstring) then;
+			iniwrite($cfgfile,$sec,$secf + inttostr(edt),$editstring);
+			destroywindow(edtwin);
+		end
+else if $cmd = 'tog' then command('/runscript [',$pil,'] error Toggle command unavailable for this page');
+	end
+else if (abcwin <> 0) and (getwindowattr(glight,1) = rgb(0,0,255)) then begin
+	if $cmd = 'tog' then begin
+		if listselection(xwin) = 4 then begin
+			if strtoint(iniread($cfgfile,'General','Random','2')) = 0 then iniwrite($cfgfile,'General','Random','1')
+			else if strtoint(iniread($cfgfile,'General','Random','2')) = 1 then iniwrite($cfgfile,'General','Random','0')
+			else if strtoint(iniread($cfgfile,'General','Random','2')) = 2 then if listappend(xwin,'Error writing to file') then;
+			command('/runscript [',$pil,'] gopt');
+			end
+		else if listselection(xwin) = 5 then begin
+			if strtoint(iniread($cfgfile,'General','Timer','2')) = 0 then iniwrite($cfgfile,'General','Timer','1')
+			else if strtoint(iniread($cfgfile,'General','Timer','2')) = 1 then iniwrite($cfgfile,'General','Timer','0')
+			else if strtoint(iniread($cfgfile,'General','Timer','2')) = 2 then if listappend(xwin,'Error writing to file') then;
+			command('/runscript [',$pil,'] gopt');
+			end
+		else if listselection(xwin) = 6 then begin
+			if strtoint(iniread($cfgfile,'General','NickChange','2')) = 0 then iniwrite($cfgfile,'General','NickChange','1')
+			else if strtoint(iniread($cfgfile,'General','NickChange','2')) = 1 then iniwrite($cfgfile,'General','NickChange','0')
+			else if strtoint(iniread($cfgfile,'General','NickChange','2')) = 2 then if listappend(xwin,'Error writing to file') then;
+			command('/runscript [',$pil,'] gopt');
+			end
+		else if listselection(xwin) = 7 then begin
+			if strtoint(iniread($cfgfile,'General','Page','2')) = 0 then iniwrite($cfgfile,'General','Page','1')
+			else if strtoint(iniread($cfgfile,'General','Page','2')) = 1 then iniwrite($cfgfile,'General','Page','0')
+			else if strtoint(iniread($cfgfile,'General','Page','2')) = 2 then if listappend(xwin,'Error writing to file') then;
+			command('/runscript [',$pil,'] gopt');
+			end
+		else if listselection(xwin) = 8 then begin
+			if strtoint(iniread($cfgfile,'General','MSG','2')) = 0 then iniwrite($cfgfile,'General','MSG','1')
+			else if strtoint(iniread($cfgfile,'General','MSG','2')) = 1 then iniwrite($cfgfile,'General','MSG','0')
+			else if strtoint(iniread($cfgfile,'General','MSG','2')) = 2 then if listappend(xwin,'Error writing to file') then;
+			command('/runscript [',$pil,'] gopt');
+			end
+else command('/runscript [',$pil,'] error Toggle command unavailable for this item');
+		end
+	else if $cmd = 'edt' then begin
+		if listselection(xwin) = 5 then begin
+			edtwin := createwindow('Editing General',100,100,300,80);
+			edtlabel := creategadget(edtwin,1,5,5,285,20);
+				setwindowtext(edtlabel,'Edit string:');
+			edttype := creategadget(edtwin,2,5,30,220,20);
+			length := strtoint(iniread($cfgfile,'General','TLen','error'));
+				if length >= 60 then begin
+				min := length / 60;
+				sec := length mod min;
+				$length := inttostr(min) + 'm' + inttostr(sec) + 's';
+				end
+			else if length < 60 then $length := inttostr(length) + 's';
+				setwindowtext(edttype,$length);
+			cbut := creategadget(edtwin,4,230,30,60,20);
+			setwindowtext(cbut,'Continue');
+			setevent(cbut,1,'/runscript [' + $pil + '] edtwrite ' + inttostr(edt) + ' null');
+			end
+		else if listselection(xwin) = 6 then begin
+			if strtoint(iniread($cfgfile,'General','NickChange','0')) = 1 then begin
+				edtwin := createwindow('Editing General',100,100,300,80);
+				edtlabel := creategadget(edtwin,1,5,5,285,20);
+					setwindowtext(edtlabel,'Edit string:');
+				edttype := creategadget(edtwin,2,5,30,220,20);
+				if listselection(xwin) = 6 then setwindowtext(edttype,iniread($cfgfile,'General','NewNick','error'));
+				cbut := creategadget(edtwin,4,230,30,60,20);
+				setwindowtext(cbut,'Continue');
+				setevent(cbut,1,'/runscript [' + $pil + '] edtwrite ' + inttostr(edt) + ' null');
+				end;
+			end
+else command('/runscript [',$pil,'] error Edit command unavailable for this item');
+		end
+	else if $cmd = 'edtwrite' then begin
+		$edt := getwindowtext(edttype);
+		if listselection(xwin) = 5 then begin
+			time := 0;
+			$x := strcopy($edt,1,1);
+			for i := 1 to strlen($edt) do begin
+				if ($x = 'm') or ($x = 's') then begin
+					if $x = 'm' then time := time + (strtoint($xi) * 60)
+					else if $x = 's' then time := time + strtoint($xi);
+					$xi := '';
+					end
+				else $xi := $xi + $x;
+				strdel($edt,1,1);
+				$x := strcopy($edt,1,1);
+				end;
+if time = 0 then command('/runscript [',$pil,'] error Bad time input.')
+			else iniwrite($cfgfile,'General','TLen',inttostr(time));
+			end
+		else if listselection(xwin) = 6 then iniwrite($cfgfile,'General','NewNick',$edt);
+		destroywindow(edtwin);
+		command('/runscript [',$pil,'] gopt');
+		end
+	else if $cmd = 'add' then command('/runscript [',$pil,'] error Add command unavailable on this page')
+	else if $cmd = 'del' then command('/runscript [',$pil,'] error Delete command unavailable on this page');
+	end;

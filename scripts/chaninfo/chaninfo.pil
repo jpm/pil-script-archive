@@ -1,0 +1,31 @@
+{
+ChanInfo.PIL by: Quick
+-
+This will display the current channel(s) the user is in.
+USAGE: /runscript [chaninfo] chaninfo nick
+ALIASES: /runscript [chaninfo] chaninfo $$1
+POPUP Channel Info: /runscript [chaninfo] chaninfo $$1
+-
+}
+$aw := $activewin;
+if StrUpper($1)='CHANINFO' then 
+	begin
+		command('/callback 319 [CHANINFO]');
+		command('/quote whois ',$2);
+	end;
+if not($1='DO') then
+	begin
+		$info :=*1;
+		$userchannel :=strtoken($info);
+		$userchannel :=strtoken($info);
+	end
+if $userchannel='319' then
+	begin
+		$userchannel :=strtoken($info);
+		$userchannel :=strtoken($info);
+		$chan :=strcopy($info,1, strlen($info));
+			command('/display > ',$aw,' [----------------------------------------------------]');
+			command('/display > ',$aw,' [Current channel(s) for ',$userchannel,']');
+			command('/display > ',$aw,' [Channel(s)] ',$chan);
+			command('/display > ',$aw,' [----------------------------------------------------]');
+	end;

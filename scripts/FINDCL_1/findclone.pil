@@ -1,0 +1,109 @@
+{ Clone Finder - Written by GTi
+This will list all the nicks that have clones in a channel, and it will
+tell you what the clones of each nick are.
+Popups - Channel Main Pane
+List All Clones
+.List:/runscript [FINDCLONE] # No
+.List to Channel:/runscript [FINDCLONE] Yes
+This is the first release, I have only done premliminary testing on this.
+So far it hasn't had any problems, but I am sure they could possibly occur.
+Send any problems to gti@fbibbs.com
+Also visit my web page at www.fbibbs.com, dedicated to Pirch and my script
+Enjoy
+GTi
+}
+$all := *2;	
+$clonefile := $pirchpath + 'fclone.ini';
+if flag <> 1 then	
+begin
+	$cchan := $1;
+	$sendto := $2;
+	iniwrite($clonefile, 'CLONES', 'Num', '0');
+	command('/callback 352 [FINDCLONE]');
+	command('/callback 315 [FINDCLONE]');
+	flag := 1;
+	clonecount := 0;
+	command('/who ',$cchan);
+end;
+$code := strtoken($all);
+if $code = '352' then
+begin
+	$clonetmp := strtoken($all);
+	$clonechn := strtoken($all);
+	$clonename := strtoken($all);
+	$cloneadd := strtoken($all);
+	$cloneserver := strtoken($all);
+	$clonenik := strtoken($all);
+	$clonetmp := strtoken ($all);
+	$clonehops := strtoken ($all);
+	clonecount := clonecount + 1;
+	$clonec := inttostr(clonecount);
+	$clonew := $clonenik +  ' ' + $cloneadd;
+	iniwrite($clonefile,'CLONES','Clone' + $clonec , $clonew);
+	iniwrite($clonefile,'CLONES','Num',$clonec);
+	halt;
+	breathe;
+end;
+if $code = '315' then
+begin
+	command('/callback -d 315');
+	command('/callback -d 352');
+	flag := 0;
+	clonecount := 0;
+	numclones := 0;
+$numclone := iniread($clonefile,'CLONES','Num','Nope');
+number := strtoint($numclone);
+$clones := '';
+start := 2;
+command('/display > ',$cchan,' ',\16,'2[-----------------------------------------------------------------------------------------------------------------------------------------------]');
+if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :2[-----------------------------------------------------------------------------------------------------------------------------------------------]');
+command('/display > ',$cchan,' ',\16,'4   Clonelist 2for 12', $cchan);
+if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :4   Clonelist 2for 12', $cchan);
+for i := 1 to number do
+		begin
+			breathe;
+			$search := iniread($clonefile,'CLONES','Clone'+inttostr(i),'Nope');
+			$snick := strtoken($search);
+			$sadd := $search;
+			for j := start to number do
+						begin
+							breathe;
+							$compare := iniread($clonefile,'CLONES','Clone'+inttostr(j),'Nope');
+							$cnick := strtoken($compare);
+							$cadd := $compare;
+							if $sadd = $cadd  and $cnick <> 'Null' then
+									begin
+										if $clones <> '' then $clones := $clones + ' and ' + $cnick	
+										else
+										begin
+											$clones := $cnick;
+											numclones := numclones +1;
+										end;
+										iniwrite($clonefile,'CLONES','Clone'+inttostr(j),'Null');
+										numclones := numclones + 1;
+									end;
+						end;
+			start := start + 1;
+			if $clones <> '' then 
+					begin
+						command('/display > ',$cchan,' ',\16,'12 ',$snick,' 2is a clone of 4',$clones,' 2from12 ',$sadd);
+						if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :12 ',$snick,' 2is a clone of 4',$clones,' 2from12 ',$sadd);
+						$clones := '';
+					end;
+		end;
+if numclones = 0 then 
+		begin
+			command('/display > ',$cchan,' ',\16,'12No clones found.');
+			if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :12No clones found.');
+		end;
+if numclones > 0 then 
+		begin
+			command('/display > ',$cchan,' ',\16,'12Total Number of Clones:2 ',inttostr(numclones));
+			if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :2Total Number of Clones:12 ',inttostr(numclones));
+		end;
+command('/display > ',$cchan,' ',\16,'4   End of CloneList for 12',$cchan);
+if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :4   End of CloneList for 12',$cchan);
+command('/display > ',$cchan,' ',\16,'2[-----------------------------------------------------------------------------------------------------------------------------------------------]');
+if $sendto = 'Yes' then command('/verbose privmsg ',$cchan,' :2[-----------------------------------------------------------------------------------------------------------------------------------------------]');
+$sendto := 'No';
+end;

@@ -1,0 +1,802 @@
+$word:=$1; $word2:=*2; $word3:=strtoken($word2); $word4:=*4;
+if $word3 = '324' then begin
+$tempvarmode:=strtoken($word4);
+$mode3:=strtoken($word4);
+$mhuh3:=strtoken($word4);
+$mhuh4:=strtoken($word4);
+command('/runscript [cntrl2] ckmode');
+end;
+if strupper($word) = 'MIN' then begin
+minwin:=CreateWindow('Control v3 by dot and bbb',strtoint(iniread($pirchpath+'control3.ini','pos','min1','0')),strtoint(iniread($pirchpath+'control3.ini','pos','min2','15')),167,60);
+setwindowattr(minwin,7,0);
+SetWindowAttr(minwin,12,1);
+Buttonmin1:=CreateGadget(minwin,4,0,0,20,17);
+SetWindowText(Buttonmin1,'O');
+Buttonmin2:=CreateGadget(minwin,4,20,0,20,17);
+SetWindowText(Buttonmin2,'D');
+Buttonmin3:=CreateGadget(minwin,4,40,0,20,17);
+SetWindowText(Buttonmin3,'K');
+Buttonmin4:=CreateGadget(minwin,4,60,0,20,17);
+SetWindowText(Buttonmin4,'B');
+Buttonmin5:=CreateGadget(minwin,4,80,0,20,17);
+SetWindowText(Buttonmin5,'T');
+Buttonmin6:=CreateGadget(minwin,4,100,0,20,17);
+SetWindowText(Buttonmin6,'V');
+Buttonmin7:=CreateGadget(minwin,4,120,0,20,17);
+SetWindowText(Buttonmin7,'M');
+Buttonmin8:=CreateGadget(minwin,4,140,0,20,17);
+SetWindowText(Buttonmin8,'MC');
+Buttonmin9:=CreateGadget(minwin,4,0,17,20,17);
+SetWindowText(Buttonmin9,'QO');
+Buttonmin10:=CreateGadget(minwin,4,20,17,20,17);
+SetWindowText(Buttonmin10,'QD');
+Buttonmin11:=CreateGadget(minwin,4,40,17,20,17);
+SetWindowText(Buttonmin11,'QK');
+buttonmin12:=CreateGadget(minwin,4,60,17,20,17);
+SetWindowText(buttonmin12,'QB');
+Buttonmin14:=CreateGadget(minwin,4,100,17,20,17);
+SetWindowText(Buttonmin14,'MX');
+Buttonmin15:=CreateGadget(minwin,4,120,17,20,17);
+SetWindowText(Buttonmin15,'H');
+Buttonmin13:=CreateGadget(minwin,4,80,17,20,17);
+SetWindowText(Buttonmin13,'O');
+Buttonmin16:=CreateGadget(minwin,4,140,17,20,17);
+SetWindowText(Buttonmin16,'A');
+setevent(buttonmin1,1,'/runscript [control] OP');
+setevent(buttonmin2,1,'/runscript [control] DEOP');
+setevent(buttonmin3,1,'/runscript [control] KICK');
+setevent(buttonmin4,1,'/runscript [control] BAN');
+setevent(buttonmin5,1,'/runscript [control] TOPIC');
+setevent(buttonmin6,1,'/runscript [cntrl2] VOICE');
+setevent(buttonmin7,1,'/runscript [cntrl2] MODE');
+setevent(buttonmin8,1,'/runscript [cntrl2] MISC');
+setevent(buttonmin9,1,'/runscript [cntrl2] QOP');
+setevent(buttonmin10,1,'/runscript [cntrl2] QDEOP');
+setevent(buttonmin11,1,'/runscript [cntrl2] QKICK');
+setevent(buttonmin12,1,'/runscript [cntrl2] QBAN');
+setevent(buttonmin13,1,'/runscript [c3option] OPTION');
+setevent(buttonmin14,1,'/runscript [cntrl2] startminagainnow');
+setevent(buttonmin15,1,'/runscript [cntrl2] cv3');
+setevent(buttonmin16,1,'/runscript [cntrl2] ABOUT');
+setwindowattr(minwin,7,1);
+end;
+if $word = 'cv3' then begin
+	setwindowattr(minwin,7,0);
+	minhidedesign:=CreateWindow('Cv3',0,0,65,42);
+	Buttonminhide1:=CreateGadget(minhidedesign,4,0,0,60,20);
+	SetWindowText(Buttonminhide1,'Un-Hide');
+	setevent(minhidedesign,1,'/runscript [cntrl2] undominhide2');
+	setevent(buttonminhide1,1,'/runscript [cntrl2] undominhide');
+end;
+if $word = 'undominhide' then begin
+	destroywindow(minhidedesign);
+end;
+if $word = 'undominhide2' then begin
+	setwindowattr(minwin,7,1);
+end;
+if $word = 'startminagainnow' then begin
+command('/runscript [control] start');
+destroywindow(minwin);
+end;
+if strupper($word) = 'QOP' then begin
+if iniread($pirchpath+'control3.ini','opcntrl','qop','0') = '1' and isop($activewin,$me) = 1  then begin
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected to QOP');
+end
+else if snickcount($activewin) <> 0 then begin
+a:=1; $opnicks:=''; $opo:='';
+for a := 1 to snickcount($activewin) do begin
+if snicklist($activewin,a) = $me then begin
+command('/display > ',$activewin,' ',\16,'Your already a OP'); end
+else if isop($activewin,snicklist($activewin,a)) = 1 then begin
+command('/display > ',$activewin,' ',\16,snicklist($activewin,a),' is already a OP'); end
+else if isop($activewin,snicklist($activewin,a)) <> 1 then begin
+$qopnick22:=snicklist($activewin,a);
+$opnicks:=$opnicks+snicklist($activewin,a)+' '; $opo:=$opo+'o';
+opnum:=strtoint(iniread($pirchpath+'control3.ini','infopan','op','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','op',inttostr(opnum));
+command('/runscript [control] opdisplay');
+if iniread($pirchpath+'control3.ini','opcntrl','message','0')  = '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  <> '1' then begin
+command('/VERBOSE NOTICE ',snicklist($activewin,a),' :',iniread($pirchpath+'control3.ini','opcntrl','boxmessage','Your Welcome')) end
+else if iniread($pirchpath+'control3.ini','opcntrl','message','0')  = '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  = '1' then begin
+command('/VERBOSE NOTICE ',snicklist($activewin,a),' :',iniread($pirchpath+'control3.ini','opcntrl','boxmessage','Your Welcome'),' ',iniread($pirchpath+'control3.ini','infopan','op','0'),' ',iniread($pirchpath+'control3.ini','infopan','opsay','OPED')) end
+else if iniread($pirchpath+'control3.ini','opcntrl','message','0')  <> '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  = '1' then begin
+command('/VERBOSE NOTICE ',snicklist($activewin,a),' : ',iniread($pirchpath+'control3.ini','infopan','op','0'),' ',iniread($pirchpath+'control3.ini','infopan','opsay','OPED')) end;
+if iniread($pirchpath+'control3.ini','opcntrl','view','0') = '1' then begin
+if iniread($pirchpath+'control3.ini','opcntrl','message','0')  = '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  <> '1' then begin
+command('/display > ',$activewin,' ',\1,snicklist($activewin,a),': ',iniread($pirchpath+'control3.ini','opcntrl','boxmessage','Your Welcome')); end
+else if iniread($pirchpath+'control3.ini','opcntrl','message','0')  = '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  = '1' then begin
+command('/display > ',$activewin,' ',\1,snicklist($activewin,a),': ',iniread($pirchpath+'control3.ini','opcntrl','boxmessage','Your Welcome'),' ',iniread($pirchpath+'control3.ini','infopan','op','0'),' ',iniread($pirchpath+'control3.ini','infopan','opsay','OPED')); end
+else if iniread($pirchpath+'control3.ini','opcntrl','message','0')  <> '1' and iniread($pirchpath+'control3.ini','opcntrl','total','0')  = '1' then begin
+command('/display > ',$activewin,' ',\1,snicklist($activewin,a),': ',iniread($pirchpath+'control3.ini','infopan','op','0'),' ',iniread($pirchpath+'control3.ini','infopan','opsay','OPED')); end; end;
+if iniread($pirchpath+'control3.ini','opcntrl','custom','0') = '1' then begin
+$qopcommand:=iniread($pirchpath+'control3.ini','opcntrl','custommessage','');
+while strpos('$chan',$qopcommand) <> 0 do begin qopindex := strpos('$chan',$qopcommand); strdel($qopcommand,qopindex,5); strins($activewin,$qopcommand,qopindex); end;
+while strpos('$me',$qopcommand) <> 0 do begin qopindex2 := strpos('$me',$qopcommand); strdel($qopcommand,qopindex2,3); strins($me,$qopcommand,qopindex2); end;
+while strpos('$nick',$qopcommand) <> 0 do begin qopindex3 := strpos('$nick',$qopcommand); strdel($qopcommand,qopindex3,5); strins($qopnick22,$qopcommand,qopindex3); end;
+command($qopcommand); end;
+end; end;
+if $opo <> '' then begin
+command('/mode ',$activewin,' ',$opo,' ',$opnicks); end;
+if iniread($pirchpath+'control3.ini','opcntrl','sound','0') = '1' then begin
+command('/sound ',$activewin,' ',iniread($pirchpath+'control3.ini','opcntrl','soundmessage','yay.wav')); end;
+end; end
+else if iniread($pirchpath+'control3.ini','opcntrl','qop','0') = '0' and isop($activewin,$me) = 1 then begin
+a:=1; $opnicks:=''; $opo:='';
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected to QOP');
+end
+else if snickcount($activewin) <> 0 then begin
+for a := 1 to snickcount($activewin) do begin
+if snicklist($activewin,a) = $me then begin
+command('/display > ',$activewin,' ',\16,'Your already a OP'); end
+else if isop($activewin,snicklist($activewin,a)) = 1 then begin
+command('/display > ',$activewin,' ',\16,snicklist($activewin,a),' is already a OP'); end
+else if isop($activewin,snicklist($activewin,a)) <> 1 then begin
+$opnicks:=$opnicks+snicklist($activewin,a)+' '; $opo:=$opo+'o';
+opnum:=strtoint(iniread($pirchpath+'control3.ini','infopan','op','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','op',inttostr(opnum));
+command('/runscript [control] opdisplay');
+end;  end;
+if $opo <> '' then begin
+command('/mode ',$activewin,' ',$opo,' ',$opnicks); end;
+end; end
+else if isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin
+command('/display > ',$activewin,' ',\16,'Your not oped in ',$activewin); end
+else if strcopy($activewin,1,1) <> '#' then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end; end;
+if strupper($word) = 'QDEOP' then begin
+if iniread($pirchpath+'control3.ini','deopcntrl','qdeop','0') = '1' and isop($activewin,$me) = 1  then begin
+a:=1; $deopnicks:=''; $deopo:='';
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected to DEOP');
+end
+else if snickcount($activewin) <> 0 then begin
+a:=1; $deopnicks:=''; $deopo:='';
+for a := 1 to snickcount($activewin) do begin
+if isop($activewin,snicklist($activewin,a)) <> 1 then begin
+command('/display > ',$activewin,' ',\16,snicklist($activewin,a),' is not a OP'); end
+else if isop($activewin,snicklist($activewin,a)) = 1 then begin
+$deopnicks:=$deopnicks+snicklist($activewin,a)+' '; $deopo:=$deopo+'o';
+if iniread($pirchpath+'control3.ini','deopcntrl','qdeop','0')  = '1' then begin
+if iniread($pirchpath+'control3.ini','deopcntrl','message','0')  = '1' then begin
+command('/VERBOSE NOTICE ',snicklist($activewin,a),' :',iniread($pirchpath+'control3.ini','deopcntrl','boxmessage','Oops')) end; end;
+if iniread($pirchpath+'control3.ini','deopcntrl','view','0') = '1' then begin
+if iniread($pirchpath+'control3.ini','deopcntrl','message','0')  = '1' then begin
+command('/display > ',$activewin,' ',\1,snicklist($activewin,a),': ',iniread($pirchpath+'control3.ini','deopcntrl','boxmessage','Oops')); end; end;
+if iniread($pirchpath+'control3.ini','deopcntrl','custom','0') = '1' then begin
+$qdeopcommand:=iniread($pirchpath+'control3.ini','deopcntrl','custommessage','');
+while strpos('$chan',$qdeopcommand) <> 0 do begin qdeopindex := strpos('$chan',$qdeopcommand); strdel($qdeopcommand,qdeopindex,5); strins($activewin,$qdeopcommand,qdeopindex); end;
+while strpos('$me',$qdeopcommand) <> 0 do begin qdeopindex2 := strpos('$me',$qdeopcommand); strdel($qdeopcommand,qdeopindex2,3); strins($me,$qdeopcommand,qdeopindex2); end;
+while strpos('$nick',$qdeopcommand) <> 0 do begin qdeopindex3 := strpos('$nick',$qdeopcommand); strdel($qdeopcommand,qdeopindex3,5); strins($qdeopnick22,$qdeopcommand,qdeopindex3); end;
+command($qdeopcommand); end;
+end; end;
+if $deopo <> '' then begin
+command('/mode ',$activewin,' -',$deopo,' ',$deopnicks); end;
+if iniread($pirchpath+'control3.ini','deopcntrl','sound','0') = '1' then begin
+command('/sound ',$activewin,' ',iniread($pirchpath+'control3.ini','deopcntrl','soundmessage','oops.wav')); end;
+end; end
+else if iniread($pirchpath+'control3.ini','deopcntrl','qdeop','0') = '0' and isop($activewin,$me) = 1  then begin
+a:=1; $deopnicks:=''; $deopo:='';
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected to DEOP');
+end
+else if snickcount($activewin) <> 0 then begin
+for a := 1 to snickcount($activewin) do begin
+if isop($activewin,snicklist($activewin,a)) <> 1 then begin
+command('/display > ',$activewin,' ',\16,snicklist($activewin,a),' is not a OP'); end
+else if isop($activewin,snicklist($activewin,a)) = 1 then begin
+$deopnicks:=$deopnicks+snicklist($activewin,a)+' '; $deopo:=$deopo+'o';
+end; end; end;
+if $deopo <> '' then begin
+command('/mode ',$activewin,' -',$deopo,' ',$deopnicks); end;
+end
+else if isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin
+command('/display > ',$activewin,' ',\16,'Your not oped in ',$activewin); end
+else if strcopy($activewin,1,1) <> '#' then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end; 
+end;
+if strupper($word) = 'QKICK' and isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin
+command('/display > ',$activewin,' ',\16,'Your not oped in ',$activewin); end
+else if strcopy($activewin,1,1) <> '#' then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end
+else if strupper($word) = 'QKICK' and isop($activewin,$me) = 1 and iniread($pirchpath+'control3.ini','kickcntrl','qkick','0') = '1' then begin
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected for QKICK');
+end
+else if snickcount($activewin) <> 0 then begin
+qk:=1;
+for qk := 1 to snickcount($activewin) do begin
+$qkickinvite:=snicklist($activewin,qk);
+$qkmessage:='';
+qkicknumk:=strtoint(iniread($pirchpath+'control3.ini','infopan','kick','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','kick',inttostr(qkicknumk));
+command('/runscript [control] kickdisplay');
+if iniread($pirchpath+'control3.ini','kickcntrl','display','0') = '1' then begin
+$qkmessage:=iniread($pirchpath+'control3.ini','kickcntrl','msg','byebye'); end;
+if iniread($pirchpath+'control3.ini','kickcntrl','count','0') = '1' then begin
+$qkmessage:=$qkmessage+' '+iniread($pirchpath+'control3.ini','infopan','kick','0')+' '+iniread($pirchpath+'control3.ini','infopan','kicksay','kicked')+'';  end;
+if iniread($pirchpath+'control3.ini','kickcntrl','malias','') = '1' then begin
+$qkickcommand:=iniread($pirchpath+'control3.ini','kickcntrl','malias','');
+while strpos('$chan',$qkickcommand) <> 0 do begin qkickindex := strpos('$chan',$qkickcommand); strdel($qkickcommand,qkickindex,5); strins($activewin,$qkickcommand,qkickindex); end;
+while strpos('$me',$qkickcommand) <> 0 do begin qkickindex2 := strpos('$me',$qkickcommand); strdel($qkickcommand,qkickindex2,3); strins($me,$qkickcommand,qkickindex2); end;
+while strpos('$nick',$qkickcommand) <> 0 do begin qkickindex3 := strpos('$nick',$qkickcommand); strdel($qkickcommand,qkickindex3,5); strins($qkickinvite,$qkickcommand,qkickindex3); end;
+command($qkickcommand); end;
+if iniread($pirchpath+'control3.ini','kickcntrl','skick','0') = '1' and iniread($pirchpath+'control3.ini','kickcntrl','ban','0') <> '1' then begin
+command('/userhost ',snicklist($activewin,qk),' > /runscript [control] kicktemp $nick $ident $port $domain');
+command('/ban ',$activewin,' ',snicklist($activewin,qk),' 4'); end
+else if iniread($pirchpath+'control3.ini','kickcntrl','skick','0') <> '1' and iniread($pirchpath+'control3.ini','kickcntrl','ban','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qk)); end
+else if iniread($pirchpath+'control3.ini','kickcntrl','skick','0') = '1' and iniread($pirchpath+'control3.ini','kickcntrl','ban','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qk)); end;
+command('/kick ',$activewin,' ',snicklist($activewin,qk),' ',$qkmessage);
+if iniread($pirchpath+'control3.ini','kickcntrl','invite','0') = '1'  then begin
+command('/invite ',$qkickinvite,' ',$activewin); end;
+end;
+if iniread($pirchpath+'control3.ini','kickcntrl','sound','0') = '1'  then begin
+command('/sound ',$activewin,' ',iniread($pirchpath+'control3.ini','kickcntrl','wav','bye.wav')); end;
+end; end
+else if strupper($word) = 'QKICK' and isop($activewin,$me) = 1 and iniread($pirchpath+'control3.ini','kickcntrl','qkick','0') <> '1' then begin
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected for QKICK');
+end
+else if snickcount($activewin) <> 0 then begin
+qk:=1;
+for qk := 1 to snickcount($activewin) do begin
+qkicknumk:=strtoint(iniread($pirchpath+'control3.ini','infopan','kick','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','kick',inttostr(qkicknumk));
+command('/runscript [control] kickdisplay');
+command('/kick ',$activewin,' ',snicklist($activewin,qk));
+end; end; end;
+if strupper($word) = 'QBAN' and isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin command('/display > ',$activewin,' ',\16,'Your not oped in ',$activewin); end else if strcopy($activewin,1,1) <> '#' then begin command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end
+else if strupper($word) = 'QBAN' and isop($activewin,$me) = 1 and iniread($pirchpath+'control3.ini','bancntrl','qban','0') = '1' then begin
+if snickcount($activewin) = 0 then begin command('/display > ',$activewin,' ',\16,'No nicknames are selected for BAN'); 
+end
+else if snickcount($activewin) <> 0 then begin
+qbcount:=1;
+for qbcount := 1 to snickcount($activewin) do begin
+$qbannick22:=snicklist($activewin,qbcount);
+qbannumb:=strtoint(iniread($pirchpath+'control3.ini','infopan','ban','0'))+1; iniwrite($pirchpath+'control3.ini','infopan','ban',inttostr(qbannumb));
+command('/runscript [control] bandisplay');
+if iniread($pirchpath+'control3.ini','bancntrl','radio1','1') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount)); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio2','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 0'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio3','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 1'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio4','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 2'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio5','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 3'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio6','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 4'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio7','0') = '1' then begin
+command('/ban ',$activewin,' ',snicklist($activewin,qbcount),' 5'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','timed','0') = '1' then begin
+if iniread($pirchpath+'control3.ini','bancntrl','radio1','1') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio2','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 0'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio3','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 1'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio4','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 2'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio5','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 3'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio6','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 4'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','radio7','0') = '1' then begin
+command('/timer ',snicklist($activewin,qbcount),'temp 1 ',iniread($pirchpath+'control3.ini','bancntrl','secs','500'),' /unban ',$activewin,' ',$qbannick22,' 5'); end;
+end;
+if iniread($pirchpath+'control3.ini','bancntrl','msg','0') = '1' or iniread($pirchpath+'control3.ini','bancntrl','count','0') = '1' then begin
+$banmessage:='';
+if iniread($pirchpath+'control3.ini','bancntrl','msg','0') = '1' then begin
+$banmessage:=iniread($pirchpath+'control3.ini','bancntrl','txt','oops'); end;
+if iniread($pirchpath+'control3.ini','bancntrl','count','0') = '1' then begin
+$banmessage:=$banmessage+' '+iniread($pirchpath+'control3.ini','infopan','ban','0')+' '+iniread($pirchpath+'control3.ini','infopan','bansay','banned')+''; end;
+command('/verbose notice ',snicklist($activewin,qbcount),' :',$banmessage);
+if iniread($pirchpath+'control3.ini','bancntrl','show','0') = '1' then begin
+command('/display > ',$activewin,' ',\1,$me,': *',snicklist($activewin,qbcount),'* ',$banmessage); end;
+if iniread($pirchpath+'control3.ini','bancntrl','alias','0') = '1' then begin
+$bancommand:=iniread($pirchpath+'control3.ini','bancntrl','cmd','');
+while strpos('$chan',$bancommand) <> 0 do begin qbanindex := strpos('$chan',$bancommand); strdel($bancommand,qbanindex,5); strins($activewin,$bancommand,qbanindex); end;
+while strpos('$me',$bancommand) <> 0 do begin qbanindex2 := strpos('$me',$bancommand); strdel($bancommand,qbanindex2,3); strins($me,$bancommand,qbanindex2); end;
+while strpos('$nick',$bancommand) <> 0 do begin qbanindex3 := strpos('$nick',$bancommand); strdel($bancommand,qbanindex3,5); strins($qbannick22,$bancommand,qbanindex3); end;
+command($bancommand); end;
+end;
+if iniread($pirchpath+'control3.ini','bancntrl','kick','0') = '1' then begin
+qbkicknumk:=strtoint(iniread($pirchpath+'control3.ini','infopan','kick','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','kick',inttostr(qbkicknumk));
+command('/runscript [control] kickdisplay');
+breathe; breathe;
+command('/kick ',$activewin,' ',$qbannick22); end;
+end; end; end
+else if strupper($word) = 'QBAN' and isop($activewin,$me) = 1 and iniread($pirchpath+'control3.ini','bancntrl','qban','0') <> '1' then begin
+if snickcount($activewin) = 0 then begin command('/display > ',$activewin,' ',\16,'No nicknames are selected for BAN'); 
+end
+else if snickcount($activewin) <> 0 then begin
+qbcount:=1;
+for qbcount := 1 to snickcount($activewin) do begin
+$qbannick22:=snicklist($activewin,qbcount);
+command('/ban ',$activewin,' ',$qbannick22);
+qbannumb:=strtoint(iniread($pirchpath+'control3.ini','infopan','ban','0'))+1; iniwrite($pirchpath+'control3.ini','infopan','ban',inttostr(qbannumb));
+command('/runscript [control] bandisplay'); end; end;
+end;
+if strupper($word) = 'MODE' then begin
+	modewin:=CreateWindow('Mode Control',strtoint(iniread($pirchpath+'control3.ini','pos','mode1','0')),strtoint(iniread($pirchpath+'control3.ini','pos','mode2','130')),186,273);
+	setwindowattr(modewin,7,0);
+	modepicbg:=creategadget(modewin,14,0,0,186,273);
+	modepicbg2:=loadfromfile(modepicbg,$pirchpath+iniread($pirchpath+'control3.ini','color','mode','c3pic.bmp'));
+	SetWindowAttr(modewin,12,1);
+	panelmode1:=CreateGadget(modewin,10,0,0,179,223);
+	modecheck2:=CreateGadget(panelmode1,5,5,19,142,17);
+	SetWindowText(modecheck2,'No outside message (+n)');
+	modecheck3:=CreateGadget(panelmode1,5,5,37,128,17);
+	SetWindowText(modecheck3,'Only ops set topic (+t)');
+	modecheck1:=CreateGadget(panelmode1,5,5,1,100,17);
+	SetWindowText(modecheck1,'Invite only (+i)');
+	modecheck4:=CreateGadget(panelmode1,5,5,55,126,17);
+	SetWindowText(modecheck4,'Channel is keyed (+k)');
+	modecheck5:=CreateGadget(panelmode1,5,5,73,125,17);
+	SetWindowText(modecheck5,'Limit members (+l)');
+	modecheck6:=CreateGadget(panelmode1,5,5,91,98,17);
+	SetWindowText(modecheck6,'Moderated (+m)');
+	modecheck7:=CreateGadget(panelmode1,5,5,109,100,17);
+	SetWindowText(modecheck7,'Private (+p)');
+	modecheck8:=CreateGadget(panelmode1,5,5,127,74,17);
+	SetWindowText(modecheck8,'Secret (+s)');
+	Editmode1:=CreateGadget(panelmode1,2,130,55,42,17);
+	Editmode2:=CreateGadget(panelmode1,2,130,74,42,17);
+	Groupmode1:=CreateGadget(panelmode1,9,4,145,168,71);
+	SetWindowText(Groupmode1,'Select one');
+	Radiomode1:=CreateGadget(Groupmode1,6,5,13,58,17);
+	SetWindowText(Radiomode1,'Manual');
+	Radiomode2:=CreateGadget(Groupmode1,6,5,33,52,17);
+	SetWindowText(Radiomode2,'Preset');
+	Editmode3:=CreateGadget(Groupmode1,2,76,30,88,17);
+	Radiomode3:=CreateGadget(Groupmode1,6,5,52,116,17);
+	SetWindowText(Radiomode3,'Mode random word');
+	Buttonmode1:=CreateGadget(modewin,4,1,225,90,20);
+	SetWindowText(Buttonmode1,'Change mode');
+	Buttonmode2:=CreateGadget(modewin,4,91,225,89,20);
+	SetWindowText(Buttonmode2,'Close');
+	setevent(buttonmode1,1,'/runscript [cntrl2] setmode');
+	setevent(buttonmode2,1,'/runscript [cntrl2] closemodenow');
+	setevent(modewin,1,'/runscript [cntrl2] closingmodeplease');
+	setwindowattr(editmode1,1,strtoint(iniread($pirchpath+'control3.ini','mode','back','0')));
+	setwindowattr(editmode1,2,strtoint(iniread($pirchpath+'control3.ini','mode','font','16711935')));
+	setwindowattr(editmode2,1,strtoint(iniread($pirchpath+'control3.ini','mode','back','0')));
+	setwindowattr(editmode2,2,strtoint(iniread($pirchpath+'control3.ini','mode','font','16711935')));
+	setwindowattr(editmode3,1,strtoint(iniread($pirchpath+'control3.ini','mode','back','0')));
+	setwindowattr(editmode3,2,strtoint(iniread($pirchpath+'control3.ini','mode','font','16711935')));
+	setwindowattr(radiomode1,8,strtoint(iniread($pirchpath+'control3.ini','mode','radio1','1')));
+	setwindowattr(radiomode2,8,strtoint(iniread($pirchpath+'control3.ini','mode','radio2','0')));
+	setwindowattr(radiomode3,8,strtoint(iniread($pirchpath+'control3.ini','mode','radio3','0')));
+	setwindowtext(editmode3,iniread($pirchpath+'control3.ini','mode','pre','nt'));	
+	if strcopy($activewin,1,1) = '#' then begin
+	command('/callback 324 [cntrl2]');
+	command('/mode ',$activewin); end;
+	setwindowattr(modewin,7,1);
+end;
+if $word = 'ckmode' then begin
+$mode2:=$mode3; 
+mnum:=1;
+while mnum < strlen($mode2)+1 do
+begin
+$ccmode:= strcopy($mode2,mnum,1); mnum:= mnum+1;
+if $ccmode = 'i' then setwindowattr(modecheck1,8,1);
+if $ccmode = 'n' then setwindowattr(modecheck2,8,1);
+if $ccmode = 't' then setwindowattr(modecheck3,8,1);
+if $ccmode = 'k' then setwindowattr(modecheck4,8,1);
+if $ccmode = 'l' then setwindowattr(modecheck5,8,1);
+if $ccmode = 'm' then setwindowattr(modecheck6,8,1);
+if $ccmode = 'p' then setwindowattr(modecheck7,8,1);
+if $ccmode = 's' then setwindowattr(modecheck8,8,1);
+if getwindowattr(modecheck4,8) = 1 and getwindowattr(modecheck5,8) <> 1 then setwindowtext(editmode1,$mhuh3);
+if getwindowattr(modecheck5,8) = 1 and getwindowattr(modecheck4,8) <> 1 then setwindowtext(editmode2,$mhuh3);
+if getwindowattr(modecheck4,8) = 1 and getwindowattr(modecheck5,8) = 1 then begin setwindowtext(editmode1,$mhuh4); setwindowtext(editmode2,$mhuh3); end;
+command('/callback -d 324');
+end; end;
+if $word = 'setmode' and getwindowattr(radiomode1,8) = 1 then begin
+if strcopy($activewin,1,1) = '#' and isop($activewin,$me) = 1 then begin
+$tempmodevar:=''; $tempmode2:='';
+if getwindowattr(modecheck1,8) = 1 then
+$tempmodevar:=$tempmodevar+'i'; 
+if getwindowattr(modecheck2,8) = 1 then
+$tempmodevar:=$tempmodevar+'n'; 
+if getwindowattr(modecheck3,8) = 1 then
+$tempmodevar:=$tempmodevar+'t'; 
+if getwindowattr(modecheck5,8) = 1 and getwindowattr(modecheck4,8) <> 1 then begin
+if getwindowtext(editmode2) <> '' then begin
+$tempmodevar:=$tempmodevar+'l'; 
+$tempmode2:=getwindowtext(editmode2); end 
+else if getwindowtext(editmode2) = '' then begin
+command('/display > ',$activewin,' ',\16,'Please type a number in the box for limit'); end; end;
+if getwindowattr(modecheck4,8) = 1 and getwindowattr(modecheck5,8) <> 1 then begin
+if getwindowtext(editmode1) <> '' then begin
+$tempmodevar:=$tempmodevar+'k'; 
+$tempmode2:=getwindowtext(editmode1); end 
+else if getwindowtext(editmode1) = '' then begin
+command('/display > ',$activewin,' ',\16,'Please type a password in the box'); end; end;
+if getwindowattr(modecheck4,8) = 1 and getwindowattr(modecheck5,8) = 1 then begin
+if getwindowtext(editmode1) <> '' and getwindowtext(editmode2) <> '' then begin
+$tempmodevar:=$tempmodevar+'lk'; 
+$tempmode2:=getwindowtext(editmode2)+' '+getwindowtext(editmode1); end 
+else if getwindowtext(editmode2) = '' or getwindowtext(editmode1) then begin
+command('/display > ',$activewin,' ',\16,'Please fill in the number/pw in the right box above'); end; end;
+if getwindowattr(modecheck6,8) = 1 then
+$tempmodevar:=$tempmodevar+'m'; 
+if getwindowattr(modecheck7,8) = 1 then
+$tempmodevar:=$tempmodevar+'p'; 
+if getwindowattr(modecheck8,8) = 1 then
+$tempmodevar:=$tempmodevar+'s'; 
+if getwindowattr(modecheck4,8) = 1 then begin
+command('/mode ',$activewin,' -intklmps ',getwindowtext(editmode1)); end
+else if getwindowattr(modecheck4,8) <> 1 then begin
+command('/mode ',$activewin,' -intlmps'); end;
+command('/mode ',$activewin,' ',$tempmodevar,' ',$tempmode2);
+end
+else if strcopy($activewin,1,1) <> '#' or isop($activewin,$me) <> 1 then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel.. or your not OPED'); end;
+end
+else if $word = 'setmode' and getwindowattr(radiomode2,8) = 1 then begin
+if strcopy($activewin,1,1) = '#' and isop($activewin,$me) = 1 then begin
+if getwindowtext(editmode3) <> '' then begin
+if getwindowattr(modecheck4,8) = 1 then begin
+command('/mode ',$activewin,' -intklmps ',getwindowtext(editmode1)); end
+else if getwindowattr(modecheck4,8) <> 1 then begin
+command('/mode ',$activewin,' -intlmps'); end;
+command('/mode ',$activewin,' ',getwindowtext(editmode3));  end
+else if getwindowtext(editmode3) = '' then begin
+command('/display > ',$activewin,' ',\16,'Please type a mode in the box'); end;
+end
+else if strcopy($activewin,1,1) <> '#' or isop($activewin,$me) <> 1 then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel.. or your not OPED'); end;
+end
+else if $word = 'setmode' and getwindowattr(radiomode3,8) = 1 then begin
+if strcopy($activewin,1,1) = '#' and isop($activewin,$me) = 1 then begin
+if fileexists($pirchpath+'cmode.txt') = 1 then begin
+readmode:=fileread($pirchpath+'cmode.txt',0,$modeword);
+if getwindowattr(modecheck4,8) = 1 then begin
+command('/mode ',$activewin,' -intklmps ',getwindowtext(editmode1));
+end
+else if getwindowattr(modecheck4,8) <> 1 then begin
+command('/mode ',$activewin,' -intlmps'); end;
+command('/mode ',$activewin,' ',$modeword); 
+command('/runscript [cntrl2] moderead');
+end
+else if fileexists($pirchpath+'cmode.txt') <> 1 then begin
+command('/display > ',$activewin,' ',\16,'Cannot find cmode.txt in your pirch folder'); end;
+end else if strcopy($activewin,1,1) <> '#' or isop($activewin,$me) <> 1 then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel.. or your not OPED'); end;
+end;
+if $word = 'moderead' then begin
+setwindowattr(modecheck1,8,0);
+setwindowattr(modecheck2,8,0);
+setwindowattr(modecheck3,8,0);
+setwindowattr(modecheck4,8,0);
+setwindowattr(modecheck5,8,0);
+setwindowattr(modecheck6,8,0);
+setwindowattr(modecheck7,8,0);
+command('/callback 324 [cntrl2]');
+command('/mode ',$activewin);setwindowattr(modecheck8,8,0);
+end;
+if $word = 'closingmodeplease' then begin
+iniwrite($pirchpath+'control3.ini','mode','radio1',inttostr(getwindowattr(radiomode1,8)));
+iniwrite($pirchpath+'control3.ini','mode','radio2',inttostr(getwindowattr(radiomode2,8)));
+iniwrite($pirchpath+'control3.ini','mode','radio3',inttostr(getwindowattr(radiomode3,8)));
+iniwrite($pirchpath+'control3.ini','mode','pre',getwindowtext(editmode3));
+end;
+if $word = 'closemodenow' then begin
+destroywindow(modewin); end;
+if strupper($word) = 'VOICE' then begin
+	voicewin:=CreateWindow('Voice Control',strtoint(iniread($pirchpath+'control3.ini','pos','voice1','0')),strtoint(iniread($pirchpath+'control3.ini','pos','voice2','130')),260,159);
+	SetWindowAttr(voicewin,7,0);
+	voicepicbg:=creategadget(voicewin,14,0,0,260,159);
+	voicepicbg2:=loadfromfile(voicepicbg,$pirchpath+iniread($pirchpath+'control3.ini','color','voice','c3pic.bmp'));
+	SetWindowAttr(voicewin,12,1);
+	Panelvoice1:=CreateGadget(voicewin,10,0,0,191,131);
+	Groupvoice1:=CreateGadget(Panelvoice1,9,4,0,180,60);
+	SetWindowText(Groupvoice1,'Message');
+	Editvoice1:=CreateGadget(Groupvoice1,2,4,32,172,21);
+	Checkvoice1:=CreateGadget(Groupvoice1,5,5,13,78,17);
+	SetWindowText(Checkvoice1,'Send notice');
+	Checkvoice2:=CreateGadget(Groupvoice1,5,97,13,75,17);
+	SetWindowText(Checkvoice2,'See notice');
+	Groupvoice2:=CreateGadget(Panelvoice1,9,4,63,180,60);
+	SetWindowText(Groupvoice2,'Custom Aliases');
+	Editvoice2:=CreateGadget(Groupvoice2,2,4,32,172,21);
+	Checkvoice3:=CreateGadget(Groupvoice2,5,5,13,75,17);
+	SetWindowText(Checkvoice3,'Do aliases');
+	buttonvoice1:=CreateGadget(voicewin,4,193,2,60,20);
+	SetWindowText(buttonvoice1,'Add Voice');
+	Buttonvoice2:=CreateGadget(voicewin,4,193,22,60,20);
+	SetWindowText(Buttonvoice2,'Take Voice');
+	Buttonvoice3:=CreateGadget(voicewin,4,193,42,60,20);
+	SetWindowText(Buttonvoice3,'Close');
+	setevent(Buttonvoice1,1,'/runscript [cntrl2] voiceadd');
+	setevent(buttonvoice2,1,'/runscript [cntrl2] voicemin');
+	setevent(buttonvoice3,1,'/runscript [cntrl2] voiceclose2');
+	setevent(voicewin,1,'/runscript [cntrl2] voiceclose');
+	setwindowattr(editvoice1,1,strtoint(iniread($pirchpath+'control3.ini','voice','back','0')));
+	setwindowattr(editvoice1,2,strtoint(iniread($pirchpath+'control3.ini','voice','font','16711935')));
+	setwindowattr(editvoice2,1,strtoint(iniread($pirchpath+'control3.ini','voice','back','0')));
+	setwindowattr(editvoice2,2,strtoint(iniread($pirchpath+'control3.ini','voice','font','16711935')));
+	setwindowattr(checkvoice1,8,strtoint(iniread($pirchpath+'control3.ini','voice','check1','0')));
+	setwindowattr(checkvoice2,8,strtoint(iniread($pirchpath+'control3.ini','voice','check2','0')));
+	setwindowattr(checkvoice3,8,strtoint(iniread($pirchpath+'control3.ini','voice','check3','0')));
+	setwindowtext(editvoice1,iniread($pirchpath+'control3.ini','voice','edit1','Ohhh'));
+	setwindowtext(editvoice2,iniread($pirchpath+'control3.ini','voice','edit2','/msg $nick i see'));
+	SetWindowAttr(voicewin,7,1);
+	
+end;
+if $word = 'voiceadd' and isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin
+command('/display > ',$activewin,' ',\16,'Your not opped in ',$activewin); end
+else if strcopy($activewin,1,1) <> '#' then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end
+else if $word = 'voiceadd' and isop($activewin,$me) = 1 then begin
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected for VOICE'); end
+else if snickcount($activewin) <> 0 then begin
+vcount:=1; $voicenames:=''; $voicevs:='';
+for vcount := 1 to snickcount($activewin) do begin
+$voicename:=snicklist($activewin,vcount);
+$voicenames:=$voicenames+' '+snicklist($activewin,vcount);
+$voicevs:=$voicevs+'v';
+if getwindowattr(checkvoice1,8) = 1 then begin
+command('/verbose NOTICE ',$voicename,' :',getwindowtext(editvoice1)); end;
+if getwindowattr(checkvoice2,8) = 1 then begin
+command('/display > ',$activewin,' ',\1,'*',$voicename,'* ',getwindowtext(editvoice1)); end;
+if getwindowattr(checkvoice3,8) = 1 then begin
+$voicecommand:=getwindowtext(editvoice2);
+while strpos('$chan',$voicecommand) <> 0 do begin voiceindex := strpos('$chan',$voicecommand); strdel($voicecommand,voiceindex,5); strins($activewin,$voicecommand,voiceindex); end;
+while strpos('$me',$voicecommand) <> 0 do begin voiceindex2 := strpos('$me',$voicecommand); strdel($voicecommand,voiceindex2,3); strins($me,$voicecommand,voiceindex2); end;
+while strpos('$nick',$voicecommand) <> 0 do begin voiceindex3 := strpos('$nick',$voicecommand); strdel($voicecommand,voiceindex3,5); strins($voicename,$voicecommand,voiceindex3); end;
+command($voicecommand); end;
+end; command('/mode ',$activewin,' ',$voicevs,' ',$voicenames);
+end; end;
+if $word = 'voicemin' and isop($activewin,$me) <> 1 then begin
+if strcopy($activewin,1,1) = '#' then begin
+command('/display > ',$activewin,' ',\16,'Your not opped in ',$activewin); end
+else if strcopy($activewin,1,1) <> '#' then begin
+command('/display > ',$activewin,' ',\16,'The current window is not a channel'); end;
+end
+else if $word = 'voicemin' and isop($activewin,$me) = 1 then begin
+if snickcount($activewin) = 0 then begin
+command('/display > ',$activewin,' ',\16,'No nicknames are selected for TAKE VOICE'); end
+else if snickcount($activewin) <> 0 then begin
+vcount:=1; $voicenames:=''; $voicevs:='';
+for vcount := 1 to snickcount($activewin) do begin
+$voicename:=snicklist($activewin,vcount);
+$voicenames:=$voicenames+' '+snicklist($activewin,vcount);
+$voicevs:=$voicevs+'v';
+if getwindowattr(checkvoice1,8) = 1 then begin
+command('/verbose NOTICE ',$voicename,' :',getwindowtext(editvoice1)); end;
+if getwindowattr(checkvoice2,8) = 1 then begin
+command('/display > ',$activewin,' ',\1,'*',$voicename,'* ',getwindowtext(editvoice1)); end;
+if getwindowattr(checkvoice3,8) = 1 then begin
+$voicecommand:=getwindowtext(editvoice2);
+while strpos('$chan',$voicecommand) <> 0 do begin voiceindex := strpos('$chan',$voicecommand); strdel($voicecommand,voiceindex,5); strins($activewin,$voicecommand,voiceindex); end;
+while strpos('$me',$voicecommand) <> 0 do begin voiceindex2 := strpos('$me',$voicecommand); strdel($voicecommand,voiceindex2,3); strins($me,$voicecommand,voiceindex2); end;
+while strpos('$nick',$voicecommand) <> 0 do begin voiceindex3 := strpos('$nick',$voicecommand); strdel($voicecommand,voiceindex3,5); strins($voicename,$voicecommand,voiceindex3); end;
+command($voicecommand); end;
+end; command('/mode ',$activewin,' -',$voicevs,' ',$voicenames);
+end; end;
+if $word = 'voiceclose2' then begin
+destroywindow(voicewin); end;
+if $word = 'voiceclose' then begin
+iniwrite($pirchpath+'control3.ini','voice','check1',inttostr(getwindowattr(checkvoice1,8)));
+iniwrite($pirchpath+'control3.ini','voice','check2',inttostr(getwindowattr(checkvoice2,8)));
+iniwrite($pirchpath+'control3.ini','voice','check3',inttostr(getwindowattr(checkvoice3,8)));
+iniwrite($pirchpath+'control3.ini','voice','edit1',getwindowtext(editvoice1));
+iniwrite($pirchpath+'control3.ini','voice','edit2',getwindowtext(editvoice2));
+end;
+if strupper($word) = 'MISC' then begin
+	miscwin:=CreateWindow('Misc Control3 window',strtoint(iniread($pirchpath+'control3.ini','pos','misc1','0')),strtoint(iniread($pirchpath+'control3.ini','pos','misc2','130')),306,67);
+	SetWindowAttr(miscwin,7,0);
+	SetWindowAttr(miscwin,12,1);
+	Buttonmisc1:=CreateGadget(miscwin,4,0,0,60,20);
+	Buttonmisc2:=CreateGadget(miscwin,4,60,0,60,20);
+	SetWindowText(Buttonmisc2,'Button2');
+	Buttonmisc3:=CreateGadget(miscwin,4,120,0,60,20);
+	SetWindowText(Buttonmisc3,'Button3');
+	Buttonmisc4:=CreateGadget(miscwin,4,180,0,60,20);
+	SetWindowText(Buttonmisc4,'Button4');
+	Buttonmisc5:=CreateGadget(miscwin,4,240,0,60,20);
+	SetWindowText(Buttonmisc5,'Button5');
+	Buttonmisc10:=CreateGadget(miscwin,4,0,20,300,20);
+	SetWindowText(Buttonmisc10,'Options');
+	SetWindowText(Buttonmisc1,iniread($pirchpath+'control3.ini','misc','button1','button1'));
+	SetWindowText(Buttonmisc2,iniread($pirchpath+'control3.ini','misc','button2','button2'));
+	SetWindowText(Buttonmisc3,iniread($pirchpath+'control3.ini','misc','button3','button3'));
+	SetWindowText(Buttonmisc4,iniread($pirchpath+'control3.ini','misc','button4','button4'));
+	SetWindowText(Buttonmisc5,iniread($pirchpath+'control3.ini','misc','button5','button5'));
+	setevent(buttonmisc1,1,'/runscript [cntrl2] miscevent1');
+	setevent(buttonmisc2,1,'/runscript [cntrl2] miscevent2');
+	setevent(buttonmisc3,1,'/runscript [cntrl2] miscevent3');
+	setevent(buttonmisc4,1,'/runscript [cntrl2] miscevent4');
+	setevent(buttonmisc5,1,'/runscript [cntrl2] miscevent5');
+	setevent(buttonmisc10,1,'/runscript [cntrl2] miscoptions');
+	SetWindowAttr(miscwin,7,1);
+end;
+if $word = 'miscevent1' then begin
+command(iniread($pirchpath+'control3.ini','misc','button1e','No event set')); end;
+if $word = 'miscevent2' then begin
+command(iniread($pirchpath+'control3.ini','misc','button2e','No event set')); end;
+if $word = 'miscevent3' then begin
+command(iniread($pirchpath+'control3.ini','misc','button3e','No event set')); end;
+if $word = 'miscevent4' then begin
+command(iniread($pirchpath+'control3.ini','misc','button4e','No event set')); end;
+if $word = 'miscevent5' then begin
+command(iniread($pirchpath+'control3.ini','misc','button5e','No event set')); end;
+if $word = 'miscoptions' then begin
+	miscoptwin:=CreateWindow('Options for misc',strtoint(iniread($pirchpath+'control3.ini','pos','misc1','0')),strtoint(iniread($pirchpath+'control3.ini','pos','misc2','130'))+40,295,157);
+	SetWindowAttr(miscoptwin,7,0);
+	SetWindowAttr(miscoptwin,12,1);
+	miscpicbg1:=creategadget(miscoptwin,14,0,0,295,157);
+	miscpicbg12:=loadfromfile(miscpicbg1,$pirchpath+iniread($pirchpath+'control3.ini','color','options','c3pic2.bmp'));
+	Panelmiscopt1:=CreateGadget(miscoptwin,10,0,0,226,130);
+	Editmiscopt1:=CreateGadget(Panelmiscopt1,2,49,15,77,21);
+	Labelmiscopt1:=CreateGadget(Panelmiscopt1,1,49,1,40,13);
+	SetWindowText(Labelmiscopt1,'Name');
+	Label2:=CreateGadget(Panelmiscopt1,1,127,1,64,13);
+	SetWindowText(Label2,'Event string');
+	Editmiscopt2:=CreateGadget(Panelmiscopt1,2,127,15,94,21);
+	Labelmiscopt3:=CreateGadget(Panelmiscopt1,1,1,23,44,13);
+	SetWindowText(Labelmiscopt3,'Button1');
+	Editmiscopt3:=CreateGadget(Panelmiscopt1,2,49,37,77,21);
+	editmiscopt4:=CreateGadget(Panelmiscopt1,2,127,37,94,21);
+	Labelmiscopt4:=CreateGadget(Panelmiscopt1,1,1,45,43,13);
+	SetWindowText(Labelmiscopt4,'Button2');
+	Labelmiscopt5:=CreateGadget(Panelmiscopt1,1,1,66,42,13);
+	SetWindowText(Labelmiscopt5,'Button3');
+	Editmiscopt5:=CreateGadget(Panelmiscopt1,2,49,59,77,21);
+	Editmiscopt6:=CreateGadget(Panelmiscopt1,2,127,59,94,21);
+	Labelmiscopt6:=CreateGadget(Panelmiscopt1,1,1,88,44,13);
+	SetWindowText(Labelmiscopt6,'Button4');
+	Editmiscopt7:=CreateGadget(Panelmiscopt1,2,49,81,77,21);
+	Editmiscopt8:=CreateGadget(Panelmiscopt1,2,127,81,94,21);
+	Labelmiscopt7:=CreateGadget(Panelmiscopt1,1,1,109,45,13);
+	SetWindowText(Labelmiscopt7,'Button5');
+	Editmiscopt9:=CreateGadget(Panelmiscopt1,2,49,103,77,21);
+	Editmiscopt10:=CreateGadget(Panelmiscopt1,2,127,103,94,21);
+	Buttonmiscopt1:=CreateGadget(miscoptwin,4,228,0,60,20);
+	SetWindowText(Buttonmiscopt1,'Save');
+	Buttonmiscopt2:=CreateGadget(miscoptwin,4,228,20,60,20);
+	SetWindowText(Buttonmiscopt2,'Cancel');
+	setevent(Buttonmiscopt1,1,'/runscript [cntrl2] miscchange');
+	setevent(Buttonmiscopt2,1,'/runscript [cntrl2] miscoptnever');
+	setwindowattr(Editmiscopt1,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt1,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt2,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt2,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt3,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt3,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt4,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt4,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt5,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt5,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt6,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt6,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt7,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt7,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt8,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt8,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt9,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt9,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowattr(Editmiscopt10,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+	setwindowattr(Editmiscopt10,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+	setwindowtext(Editmiscopt1,iniread($pirchpath+'control3.ini','misc','button1','Button1'));
+	setwindowtext(Editmiscopt2,iniread($pirchpath+'control3.ini','misc','button1e','No event set'));
+	setwindowtext(Editmiscopt3,iniread($pirchpath+'control3.ini','misc','button2','Button2'));
+	setwindowtext(Editmiscopt4,iniread($pirchpath+'control3.ini','misc','button2e','No event set'));
+	setwindowtext(Editmiscopt5,iniread($pirchpath+'control3.ini','misc','button3','Button3'));
+	setwindowtext(Editmiscopt6,iniread($pirchpath+'control3.ini','misc','button3e','No event set'));
+	setwindowtext(Editmiscopt7,iniread($pirchpath+'control3.ini','misc','button4','Button4'));
+	setwindowtext(Editmiscopt8,iniread($pirchpath+'control3.ini','misc','button4e','No event set'));
+	setwindowtext(Editmiscopt9,iniread($pirchpath+'control3.ini','misc','button5','Button5'));
+	setwindowtext(Editmiscopt10,iniread($pirchpath+'control3.ini','misc','button5e','No event set'));
+	SetWindowAttr(miscoptwin,7,1);
+end;
+if $word = 'miscchange' then begin
+iniwrite($pirchpath+'control3.ini','misc','button1',getwindowtext(Editmiscopt1)); 
+iniwrite($pirchpath+'control3.ini','misc','button1e',getwindowtext(Editmiscopt2)); 
+iniwrite($pirchpath+'control3.ini','misc','button2',getwindowtext(Editmiscopt3)); 
+iniwrite($pirchpath+'control3.ini','misc','button2e',getwindowtext(Editmiscopt4)); 
+iniwrite($pirchpath+'control3.ini','misc','button3',getwindowtext(Editmiscopt5)); 
+iniwrite($pirchpath+'control3.ini','misc','button3e',getwindowtext(Editmiscopt6)); 
+iniwrite($pirchpath+'control3.ini','misc','button4',getwindowtext(Editmiscopt7)); 
+iniwrite($pirchpath+'control3.ini','misc','button4e',getwindowtext(Editmiscopt8)); 
+iniwrite($pirchpath+'control3.ini','misc','button5',getwindowtext(Editmiscopt9)); 
+iniwrite($pirchpath+'control3.ini','misc','button5e',getwindowtext(Editmiscopt10)); 
+destroywindow(miscoptwin);
+destroywindow(miscwin);
+command('/runscript [cntrl2] misc');
+end;
+if $word = 'miscoptnever' then begin
+destroywindow(miscoptwin); end;
+if $word = 'addop' then begin
+opnumevent:=strtoint(iniread($pirchpath+'control3.ini','infopan','op','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','op',inttostr(opnumevent));
+command('/runscript [control] opdisplay');
+end;
+if $word = 'addkick' then begin
+kicknumevent:=strtoint(iniread($pirchpath+'control3.ini','infopan','kick','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','kick',inttostr(kicknumevent));
+command('/runscript [control] kickdisplay');
+end;
+if $word = 'addban' then begin
+bannumevent:=strtoint(iniread($pirchpath+'control3.ini','infopan','ban','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','ban',inttostr(bannumevent));
+command('/runscript [control] bandisplay');
+end;
+if $word = 'addtopic' then begin
+topicnumevent:=strtoint(iniread($pirchpath+'control3.ini','infopan','topic','0'))+1;
+iniwrite($pirchpath+'control3.ini','infopan','topic',inttostr(topicnumevent));
+command('/runscript [control] topicdisplay');
+end;
+if strupper($word) = 'ABOUT' then begin
+aboutwin:=CreateWindow('About Dot and bbb',strtoint(iniread($pirchpath+'control3.ini','pos','about1','150')),strtoint(iniread($pirchpath+'control3.ini','pos','about2','150')),375,163);
+setwindowattr(aboutwin,7,0);
+aboutpicbg:=creategadget(aboutwin,14,0,0,375,163);
+aboutpicbg2:=loadfromfile(aboutpicbg,$pirchpath+iniread($pirchpath+'control3.ini','color','options','c3pic2.bmp'));
+aboutbox:=CreateGadget(aboutwin,3,0,0,302,136);
+SetWindowAttr(aboutbox,1,strtoint(iniread($pirchpath+'control3.ini','pos','back','0')));
+SetWindowAttr(aboutbox,2,strtoint(iniread($pirchpath+'control3.ini','pos','font','16711935')));
+aboutbutton1:=CreateGadget(aboutwin,4,305,0,60,20);
+SetWindowText(aboutbutton1,'Home Page');
+aboutbutton2:=CreateGadget(aboutwin,4,305,20,60,20);
+SetWindowText(aboutbutton2,'Restart');
+aboutbutton3:=CreateGadget(aboutwin,4,305,40,60,20);
+SetWindowText(aboutbutton3,'Close');
+command('/timer aboutcontrol -1 .1 /runscript [cntrl2] aboutcontrol2');
+setevent(aboutwin,1,'/timer aboutcontrol die');
+setevent(aboutbutton1,1,'/loadurl http://www.adorable.com/pil/');
+setevent(aboutbutton2,1,'/runscript [cntrl2] aboutcontrol3');
+setevent(aboutbutton3,1,'/runscript [cntrl2] aboutclosing');
+d:=0;
+setwindowattr(aboutwin,7,1);
+end;
+if $word = 'aboutcontrol2' then begin
+$abouttxt:=iniread($pirchpath+'control3.ini','read','info','error error! re-install pil place ini file in pirch folder');
+if strcopy($abouttxt,1,6) <> 'Thanks' then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+if strlen($abouttxt) <> 214 then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+aboutlen:=strlen($abouttxt);
+aboutlen2:=strlen($abouttxt)+100;
+d:=d+1;
+if d <= aboutlen then begin
+setwindowtext(aboutbox,strcopy($abouttxt,1,d));
+end;
+if d = aboutlen then begin
+if d <= aboutlen2 then breathe;
+end
+else if d > aboutlen2 then begin
+d:=0;
+setwindowtext(aboutbox,'');
+end;
+end;
+if $word = 'aboutcontrol3' then begin
+command('/timer aboutcontrol die');
+d:=0;
+setwindowtext(aboutbox,'');
+command('/timer aboutcontrol -1 .1 /runscript [cntrl2] aboutcontrol2');
+end;
+if $word = 'aboutclosing' then begin
+command('/timer aboutcontrol die');
+d:=0;
+destroywindow(aboutwin);
+end;

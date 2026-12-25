@@ -1,0 +1,31 @@
+{
+Channel Hoppa Thingy - By Pachunka
+
+Got the idea from Jellowe`s GetOps Pil =)
+
+Make an alias called HOP, and insert this as the command:
+/runscript [Hop] Hop
+
+Have fun! =)
+}
+{$p-}
+$cmds:=*1;
+$cmd:=strlower(strtoken($cmds));
+if $cmd='hop'then begin
+	$chan:=$audience;
+	if not nickcount($chan)then halt;
+	if $topic<>''then command('/callback 332 [Hop]');
+	command('/callback part [Hop]');
+	command('/callback join [Hop]');
+	command('/quote part ',$chan,' :*KaBoiNG*');
+	command('/quote join ',$chan);
+end else begin
+	$rpl:=strlower(strtoken($cmds));
+	if $rpl='part'then begin
+		command('/display > ',$chan,' ',\3,'Parting channel...');
+		command('/callback -d part');
+	end else if $rpl='join'then begin
+		command('/display > ',$chan,' ',\2,'Hop complete');
+		command('/callback -d join');
+	end else if $rpl='332'then command('/callback -d 332');
+end;

@@ -1,0 +1,69 @@
+
+    I guess you're ready for something a little more fun and useful.
+Have you ever used "$read" in an alias? "$read" reads a line from a
+text file. For example, if you have a text file of popups, you could 
+make a popup like this:
+
+	Popups
+	.Channel Hellos:$read c:\pirch32\hello.txt
+
+    When you click this popup, "$read" will read a random line from
+the text file and send it to the channel.
+    
+    In a pil script "fileread" does the same thing. With fileread you
+can specify a particular line to read by using a line number, or use
+zero to read a random line.
+
+Example7 - Random quit messages
+
+    First make a text file called quits.txt:
+
+	Hey, what's this button d...........
+	Connection Reset by... Hey wait...
+	EOF from Parents
+	Excess Blood
+	Insert cheesy quit message here
+	go out and get some cultuture like I am
+	Destiny, the crooked schemer, says the dead shall rise again. 
+	If you're fighting to live, It's ok to die! 
+	Oh no! They found me!
+
+    Then make this alias:
+[QUITS]
+
+	begin
+		$textfile:=$pirchpath + 'quits.txt';
+		n:=fileread($textfile,0,$quitmessage);
+		command('/quit ',$quitmessage);
+	end;
+
+
+    Here's how it works. First we declare "$textfile" as 
+c:\YourPirchDir\quits.txt. "$pirchpath" is your pirch directory. If you
+have Pirch installed in c:\Pirch32, then "$pirchpath + 'quits.txt'"
+would equal "c:\pirch32\quits.txt". Next we have the FILEREAD function.
+The "n" at the beginning of the line is not significant in this
+particular example. FILEREAD reads from "$textfile" at line "0" (zero
+means a random line), and captures the line it reads into the variable
+"$quitmessage". On the next line, COMMAND gives the QUIT command and
+uses "$quitmessage" (the random line) as a quit message.
+
+    To use this pil, place the quits.txt that you made into your Pirch
+directory. Then make the pil called [QUITS]. Then make a popup like:
+
+	Quit
+	.Regular:/quit See ya!
+	.Random Quit:/runscript [quit]
+
+    or another alias like:
+	
+	RQUIT:/runscript [quit]
+
+    Add your own quit messages, or copy your favorite one-liners to
+quits.txt. Have fun!
+
+
+
+
+jellowe@usa.net
+2/15/98

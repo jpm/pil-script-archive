@@ -1,0 +1,56 @@
+{ NOTE THIS PIL WAS WRITEN BY MrVampire
+if u have any problems with this pil please e-mail me
+at         MrVampire@mailcity.com       subject hugs.pil
+=====================================================================================
+NOTE IF U HAVE MY OPSBAR SCRIPT U WILL NOT NEED 
+THESE POPUPS BUT IF U JUST HAVE THE PIL THE POPUPS
+ARE REQUIERD!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+=====================================================================================
+				REQUIERD POPUPS
+==================================	 
+================================
+Hug'sandluvs
+.Hearts:/runscript [hugs] hearts $1
+.Vibrant:/runscript [hugs] vibrant $1
+.mix:/runscript [hugs] mix $1
+.squish:/runscript [hugs] squish $1
+.littleheart:/runscript [hugs] littlehart $1
+.gently:/runscript [hugs] gently $1
+.kiss:/runscript [hugs] kiss $1
+.backroom:/runscript backroom $1
+=====================================================================================
+}
+$cmd:=$1;
+$nick:=$2;
+if $cmd='hearts' then begin
+	Command('',,' 4(¯`·.¸(¯`·.¸12 ',$nick,' 4 ¸.·´¯)¸.·´¯)');
+	Command('',,' 4(_¸.·´(_¸.·´12 ',$nick,' 4 `·.¸_)`·.¸_)');
+end else if $cmd='vibrant' then begin
+	Command('',,' 6* * * * * * * * *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)6* * * * * * * * *');
+	Command('',,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('',,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('',,' 6* * * * * * * * *12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)6* * * * * * * * *');
+end else if $cmd='mix' then begin
+	Command('',,' 4                 (¯`·.¸(¯`·.¸12 ',$nick,' 4 ¸.·´¯)¸.·´¯)');
+	Command('',,' 6* * * * * * * * *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)6* * * * * * * * *');
+	Command('',,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('',,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('',,' 6* * * * * * * * *12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)6* * * * * * * * *');
+	Command('',,' 4                 (_¸.·´(_¸.·´12 ',$nick,' 4 `·.¸_)`·.¸_)');
+end else if $cmd='squish' then begin 
+	Command('',,' 6* * * * * * * * *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)6* * * * * * * * *');
+	Command('',,' 6(((12 Æ¥Æ¥Æ¥Æ¥Æ 6((( 12Þ¥Þ 6(((4¤3 ',$nick,' 4¤6)))12¥Þ¥6 )))12 ¥ÞÆ¥6 )))');
+	Command('',,' 6(((12 Æ¥Æ¥Æ¥Æ¥Æ 6((( 12Þ¥Þ 6(((4¤3 ',$nick,' 4¤6)))12¥Þ¥6 )))12 ¥ÞÆ¥6 )))');
+	Command('',,' 6* * * * * * * * *12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)6* * * * * * * * *');
+end else if $cmd='littlehart' then begin
+	Command('',,' 4*© *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)4* © *');
+	Command('',,' 6(((12 ¥¥¥¥ 6( 12¥©¥ 6(4¤3 ',$nick,' 4¤6)12¥¥¥6 )12 ¥¥¥¥6 )');
+	Command('',,' 4* ©*12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)4*© *');
+end else if $cmd='gently' then begin
+	Command('',,' 4*© *12(¯`·.¸13(¯`·.¸$nick¸.·´¯)12¸.·´¯)4*© *');
+	Command('',,' 4* ©*12(_¸.·´13(_¸.·´$nick`·.¸_)12`·.¸_)4*© *');
+end else if $cmd='kiss' then begin
+	Command('',,' 5 $nick may i give u a big wet one');
+end else if $cmd='backroom' then begin 
+	Command('',,' 6 $nick may we go in the backroom together i have a suprise for ya');
+end;	

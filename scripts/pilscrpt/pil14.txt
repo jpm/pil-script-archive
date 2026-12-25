@@ -1,0 +1,123 @@
+
+		Using Loops
+
+	In this lesson I will show you how to create and use loops. I will not
+use any examples of Pirch 1.0's "repeat-until" statements. A Pirch98 specific
+section will be created soon.
+
+	What is a loop? A loop is just a command or procedure or function or
+combination of these that is executed a number of times until a specified
+criteria is met. I will cover "while-do" loops and "for-to-do" loops.
+
+______________________________________________________________________________
+
+While ... Do		Use when you want to check a condition before the 
+			loop is executed.
+
+For ... to ... Do	Use this when you know how many times you want the 
+			loop to repeat itself.
+______________________________________________________________________________
+
+		Using "While ... Do"
+
+	Save this pil as "[whiledo]" and execute it by giving the command
+"/runscript [whiledo]".
+
+______________________________________________________________________________
+
+	{ sample pil - [whiledo] }
+	num := 0
+	begin
+		while num < 10 do
+		begin
+			writeln(\1,num,' is less than 10');
+			num := (num + 1);
+		end;
+		writeln(\1,num,' equals 10');
+	end;
+______________________________________________________________________________
+
+	You should have gotten a list in the server window that looks something
+like this...
+
+|Note| 0 is less than 10
+|Note| 1 is less than 10
+|Note| 2 is less than 10
+
+and so on and so on until the number at the beginning equals 9. Then you should
+see at the bottom of the list "|Note| 10 equals 10".
+
+Explanation...
+
+"num" is given an initial value of 0 (zero). in line 4, we check to see if
+"num" is a number that is lesser in value than "10". Since we know that "num"
+equals 0, the condition results as true, so the loop is carried out. The loop
+consists of writing the message to the screen, then adding a value of 1 (one)
+to "num". You can see as the pil is executing the value of "num" is increased
+by one until finally "num" is equal in value to 10. When this occurs, the 
+condition is false, so the loop is skipped, and the final message is written
+to the screen.
+
+
+
+
+
+
+
+		Using For ... to ... Do
+
+	If you know how many times you want your command or group of commands
+executed, a "for-to-do" loop is the best to use. It is also a bit simpler to
+understand than the "while-do" loop, easier to get the hang of.
+
+	Save this pil as "[fortodo]" and execute it by giving the command
+"/runscript [fortodo]".
+
+______________________________________________________________________________
+
+
+	{ sample pil - [fortodo] }
+	for a := 1 to 10 do
+	writeln('a is equal to ',a);
+
+______________________________________________________________________________
+
+
+	In this example you will get a list similar to that of the first
+example. "a" is given an initial value of 1 (one). Each time the loop is 
+executed, "a" is increased in value by 1. You can see the value of a as the 
+pil is executed.
+
+______________________________________________________________________________
+
+
+		More examples...
+
+______________________________________________________________________________
+
+
+	{ colors - that's a CTRL+K in line 5 }
+	for a := 1 to 15 do
+	begin
+		$a := inttostr(a);
+		command('/display ',\1,' ',$a,' Sample Text...');
+	end;
+
+______________________________________________________________________________
+
+
+	{ remove the letter 'p' from any word containing it }
+	{ use "/runscript [thisscript] penelope piper" }
+	$name := strlower(*1);
+	while strpos('p',$name) do
+	begin
+		index := strpos('p',$name);
+		strdel($name,index,1);
+	end;
+	writeln($name);
+
+______________________________________________________________________________
+
+
+</Jellowe>
+01/13/98

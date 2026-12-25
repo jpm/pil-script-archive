@@ -1,0 +1,19 @@
+{this script should look like this *t*e*s*t* *t*e*s*t*  if you enter /runscript [star] test test}
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	if strcopy($source,i,1) <> ' ' then
+		$target := $target+\2+'*'+\2;
+		$target := $target+\3+strcopy($source,i,1)+\3;
+	if strcopy($source,i,1) = ' ' then
+		 $target := $target+'*'+strcopy($source,i,1)+' ';
+	if strcopy($source,i+1,1) <> ' ' then
+		$target := $target+ '*';
+		$target := $target+\31+strcopy($source,i+1,1)+\31;
+	if strcopy($source,i+1,1) = ' ' then
+		$target := $target+'*'+strcopy($source,i+1,1)+' ';
+	i:=i+2;
+end;
+command($target);

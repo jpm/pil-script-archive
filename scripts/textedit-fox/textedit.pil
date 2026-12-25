@@ -1,0 +1,80 @@
+{
+FoxMulder's TextEditor v1.5 (32-bit)
+Official release - November 15, 1997
+Copyright (c) 1997 #Cafeetje Entertainment Systems, FoxMulder
+-
+		            http://www.cafeetje.net
+		            foxmulder@hisemail.com
+-
+This product is registered to: No1, it's FreeWare! ;-)
+Serial Number: 0123-456789
+Expires: Never
+}
+{To make "FoxMulder's TextEditor" work you have to create two aliases
+named: TextEdit1 and TextEdit2. These aliases have to look like this:
+	TEXTEDIT1: /Runscript [TextEdit] openfile $file "What file do you want to open?"
+	TEXTEDIT2: /Runscript [TextEdit] saveas $file "What's the name of the file you want to save?"
+-
+A popup for this PIL script can look something like this: FoxMulder's TextEditor: /Runscript [TextEdit] start
+or you can ofcource start it manually with: /Runscript [TextEdit] start
+-
+Have lotsa fun with it ;-) Cya around the web!
+FoxMulder
+}
+$eerste := $1;
+$filenaam := *2;
+if $eerste = 'start' then
+	begin
+		main:= createwindow('FoxMulder`s Text Editor', 100, 58, 565, 406);
+			SetWindowAttr(main,12,1);
+		Panel1:= creategadget(main, 10, 154, 0, 244, 25);
+			SetWindowText(Panel1, '');
+		Button1:= creategadget(Panel1, 4, 55, 0, 55, 21);
+			SetEvent(Button1,1,'/textedit1');
+		SetWindowText(Button1, '&Open');
+			Button2:= creategadget(Panel1, 4, 165, 0, 75, 21);
+		SetEvent(Button2,1,'/textedit2');
+			SetWindowText(Button2, 'Save &as');
+		Button3:= creategadget(Panel1, 4, 0, 0, 55, 21);
+			SetWindowText(Button3, '&New');
+			SetEvent(Button3,1,'/runscript [textedit] new');
+		Button4:= creategadget(Panel1, 4, 110, 0, 55, 21);
+			SetEvent(Button4,1,'/runscript [textedit] save');
+			SetWindowText(Button4, '&Save');
+		Memo1:= creategadget(main, 3, 0, 25, 559, 336);
+			SetWindowText(Memo1, '');
+		Panel2:= creategadget(main, 10, 0, 362, 559, 21);
+			SetWindowText(Panel2, '');
+		Label1:= creategadget(Panel2, 1, 4, 3, 20, 16);
+			SetWindowText(Label1, 'File:');
+		Label2:= creategadget(Panel2, 1, 29, 3, 99, 13);
+		setwindowattr(Panel1, 7, 1);
+		setwindowattr(Button1, 7, 1);
+		setwindowattr(Button2, 7, 1);
+		setwindowattr(Button3, 7, 1);
+		setwindowattr(Button4, 7, 1);
+		setwindowattr(Memo1, 7, 1);
+		setwindowattr(Panel2, 7, 1);
+		setwindowattr(Label1, 7, 1);
+		setwindowattr(Label2, 7, 1);
+	end;
+if $eerste = 'new' then 
+	begin
+		SetWindowText(Memo1, '');
+		SetWindowtext(Label2, '');
+	end;
+if $eerste = 'openfile' then
+	begin
+		tekst := LoadFromFile(Memo1, $filenaam);
+		SetWindowText(Label2, $filenaam);
+	end;
+if $eerste = 'save' then
+	begin
+		$naam := GetWindowtext(label2);
+		tekst := SaveToFile(memo1,$naam);
+	end;
+if $eerste = 'saveas' then
+	begin
+		tekst := SaveToFile(memo1,$filenaam);
+		SetWindowText(Label2, $filenaam);
+	end;

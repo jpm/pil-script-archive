@@ -1,0 +1,8 @@
+$target := '';
+$source := *1 ;
+for i := 1 to strlen($source) do
+if i mod 2 = 0 then
+	$target := $target+strlower(strcopy($source,i,1))
+else
+	$target := $target+strupper(strcopy($source,i,1));
+	command('/msg ',$audience,' ',$target);

@@ -1,0 +1,71 @@
+$s := $pirchpath + 'psg.ini';
+$msg := ' 4,0(¯`·.¸2,0P3,0h4,0e5,0a6,0k7,0a10,0z12,0o13,0y14,0d4,0¸.·´¯) 12 Sound Grabber';
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Phreakazoyd Sound Grabber',251,1,262,144);
+	SetWindowAttr(Design,12,2);
+	ListBox1:=CreateGadget(Design,7,0,2,185,115);
+	Button1:=CreateGadget(Design,4,187,7,67,21);
+	SetWindowText(Button1,'!Nick Get');
+	setevent(Button1,1,'/runscript [psg] get nick');
+	Button2:=CreateGadget(Design,4,187,28,67,21);
+	SetWindowText(Button2,'!DccSend');
+	setevent(Button2,1,'/runscript [psg] get dccs');
+	Button3:=CreateGadget(Design,4,187,49,67,21);
+	SetWindowText(Button3,'!Tsend');
+	setevent(Button3,1,'/runscript [psg] get tsend');
+	Button4:=CreateGadget(Design,4,187,70,67,21);
+	SetWindowText(Button4,'Clear');
+	setevent(Button4,1,'/runscript [psg] clear');
+	Button5:=CreateGadget(Design,4,187,91,67,21);
+	SetWindowText(Button5,'Close');
+	setevent(Button5,1,'/runscript [psg] close');
+	command('/filedel -q ',$s);
+end
+else if strupper($1) = 'SOUND' then
+begin
+	$nick := $2;
+	$filename := $3;
+	$channel := $4;
+	$howmany := iniread($s,'Sounds','Total','0');
+	hm := strtoint($howmany);
+	hm := hm + 1;
+	$data := $nick + ' ' + $filename + ' ' + $channel;
+	iniwrite($s,'Sounds',inttostr(hm),$data);
+	iniwrite($s,'Sounds','Total',inttostr(hm));
+	index := listappend(ListBox1,$nick + ' played '+$filename);
+end
+else if strupper($1) = 'GET' then
+begin
+	whereisit := listselection(ListBox1);
+	$data := iniread($s,'Sounds',inttostr(whereisit),'NONE');
+	$nick := strtoken($data);
+	$filename := strtoken($data);
+	$chan := strtoken($data);
+	If $data <> 'NONE' then
+	begin
+		If strupper($2) = 'NICK' then
+		begin
+			command('/msg ',$chan,' !',$nick,' ',$filename,' ',$msg);
+			command('/display > ',$chan,' <',$me,'> !',$nick,' ',$filename,' ',$msg);
+		end
+		else if strupper($2) = 'DCCS' then
+		begin
+			command('/notice ',$nick,' !DCCSEND ',$filename,' ',$msg);
+		end
+		else if strupper($2) = 'TSEND' then
+		begin
+			command('/notice ',$nick,' !TSEND ',$filename,' ',$msg);
+		end;
+	end;
+end
+else if strupper($1) = 'CLEAR' then
+begin
+	command('/filedel -q ',$s);
+	listclear(Listbox1);
+end
+else if strupper($1) = 'CLOSE' then
+begin
+	destroywindow(Design);
+	halt;
+end;

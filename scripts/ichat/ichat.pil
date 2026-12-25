@@ -1,0 +1,60 @@
+{Interactive Chat GUI PIL By ZoneM}
+{Required Events:  Create a Level Called ICHAT and level users: *!*@*
+In it put:
+ON CHAT:`ICHAT` START*:/runscript [ichat] create $nick (Pipe [over the backslash]) /dccmsg $nick `ICHAT` ART :-
+ON CHAT:`ICHAT` ART*:/runscript [ichat] create $nick :-
+ON NICK:/runscript [ichat] nick $nick $newnick :-
+ON CHAT:`ICHAT`*:/runscript [ichat] $nick *2 :-
+}
+{It's a good idea to keep this PIL Minimized}
+{Popup:  YOU MUST PUT THIS IN MSG WINDOWS POPUPS and to be used ONLY during DCC Chats}
+{ICHAT:/dccmsg $nick `ICHAT` START}
+{-------------------------------BTW, DON'T COPY A BIT OF THIS!  OR YER DEAD AND A RIPPER-------------------------}
+{ This pilscript GUI was designed using SePuLCRuM's GUI Designer}
+{Greetz to The #newbies op gang, Polar Geek, rupi, dano, kendric,whizkid,gigabyte,rvl and Gigem + Kool-M}
+{You can get the latest version of the PiL Gui designer, by typing /fetch http://huizen.dds.nl/~ccpo/pgdes.zip }
+{END OF HEADER}
+if $1 = 'create' then begin
+	$para := $2;
+	if SePGuiWiNK5 <> 0 then begin command('/dccmsg ',$para,' Sorry Im Talkin to someone else now!'); halt; end;
+	$person := $2;
+	SePGuiWiNK5:=createwindow('Talking With '+$person,21, 60, 489, 313);
+	setevent(SePGuiWiNK5,1,'/runscript [ICHAT] end');
+	textK51:=creategadget(SePGuiWiNK5,2,0,118,406,19);
+	setwindowtext(textK51,'');
+	setwindowattr(textK51,2,-2147483640);
+	setwindowattr(textK51,1,16777215);
+	textK52:=creategadget(SePGuiWiNK5,2,0,268,480,19);
+	setwindowtext(textK52,'');
+	setwindowattr(textK52,2,-2147483640);
+	setwindowattr(textK52,1,16777215);
+	{setwindowattr(textK52,6,0);}
+	buttonK51:=creategadget(SePGuiWiNK5,4,408,118,72,19);
+	setwindowtext(buttonK51,'Send Line');
+	setwindowattr(buttonK51,9,1);
+	setevent(buttonK51,1,'/runscript [ICHAT] addit');
+	scrollerK51:=creategadget(SePGuiWiNK5,13,0,2,480,113);
+	setwindowtext(scrollerK51,'Scroller 1');
+	scrollerK52:=creategadget(SePGuiWiNK5,13,0,140,480,125);
+	setwindowtext(scrollerK52,'Scroller 2');
+	$oldtxt := getwindowtext(TextK51);
+	while getwindowtext(TextK51) =  $oldtxt do breathe;
+	command('/runscript [ICHAT] change');
+end;
+if $1 = 'change' then begin
+	command('/dccmsg ',$person,' `ICHAT` INT ',getwindowtext(TextK51));
+	$oldtxt := getwindowtext(TextK51);
+	while getwindowtext(TextK51) =  $oldtxt do breathe;
+	command('/runscript [ICHAT] change');
+end;
+if $1 = 'addit' then begin
+	index := listappend(scrollerK51,$Time+'>  '+getwindowtext(textK51));
+	command('/dccmsg ',$person,' `ICHAT` ADDLOG ',getwindowtext(textK51));
+	setwindowtext(textK51,'');
+	command('/runscript [ichat] change');
+end;
+if $1 = 'end' then begin command('/dccmsg ',$person,' `ICHAT` END'); SePGuiWinK5 := 0; halt; end;
+if $1 = 'nick' and $2 = $person then $person := $3;
+if $2 = 'INT' then begin setwindowtext(TextK52,*3); end;
+if $2 = 'ADDLOG' then begin $allofitg := *3; index := listappend(scrollerK52,$Time+'>  '+$allofitg); setwindowtext(TextK52,''); end;
+if $2 = 'END' then begin index := listappend(scrollerK51,'5CHAT ENDED'); index := listappend(scrollerK52,'5CHAT ENDED'); halt; end;

@@ -1,0 +1,39 @@
+{Un-Morse Code, By EthanHunt}{Modified KP1 Pil from Sepulcrum}
+{ON TEXT:m@rse code*:#:/runscript [unmorse] *1}
+$targetstring := ''; 
+$kstr := *1; $f := '';
+$kstr := strupper($kstr);
+begin
+for i := 1 to strlen($kstr) do
+begin
+	$x:=strcopy($kstr,i,1);
+	if $x='.- ' then $x:='A';
+	if $x='-... ' then $x:='B';
+	if $x='-.-. ' then $x:='C';
+	if $x='-.. ' then $x:='D';
+	if $x='. ' then $x:='E';
+	if $x='..-. ' then $x:='F';
+	if $x='--. ' then  $x:='G';
+	if $x='.... ' then $x:='H';
+	if $x='.. ' then $x:='I';
+	if $x='.--- ' then $x:='J';
+	if $x='-.- ' then $x:='K';
+	if $x='.-.. ' then $x:='L';
+	if $x='-- ' then $x:='M';
+	if $x='-. ' then $x:='N';
+	if $x='--- ' then $x:='O';
+	if $x='.--. ' then $x:='P';
+	if $x='--.- ' then $x:='Q';
+	if $x='-.- ' then $x:='R';
+	if $x='... ' then $x:='S';
+	if $x='- ' then $x:='T';
+	if $x='..- ' then $x:='U';
+	if $x='...- ' then $x:='V';
+	if $x='.-- ' then $x:='W';
+	if $x='-..- ' then $x:='X';
+	if $x='-..- ' then $x:='Y';
+	if $x='--.. ' then $x:='Z';
+	$f:=$f+$x;
+end;
+command('/notice ',$me,' m@rse decode: ',$f);
+end

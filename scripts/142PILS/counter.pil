@@ -1,0 +1,24 @@
+{Counter v.1
+USAGE: /runscript [counter] <filename>  <channel name> <Nick>
+EG: /runscript [counter] c:\pirch32\counters\ $+ # # $nick
+Note: To use this you must first create a file with the desired time and date plus the number to start counting with.
+File:#UTOPIA43 (no extension is needed.)
+line#1) <date> -- <time>  (don't write the line#? line.. just wat follows)
+line#2} <counter number>
+Remember give me some credit...}
+$filename := $1;
+$C := $2;
+$N := $3;
+if fileread($filename,2,$S) then
+begin
+i := strtoint($S);
+i := i + 1;
+$S := inttostr(i);
+end;
+if fileread($filename,1,$D) then
+begin
+end;
+if filewrite($filename,-2,$S) then
+begin
+command('/notice ',$N,' -={UTOPIA·43[ ',$N,' You are the ',$S,' to join ',$C,' since ',$D,']}=-');
+end;      

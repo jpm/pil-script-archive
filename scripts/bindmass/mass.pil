@@ -1,0 +1,409 @@
+{ mass commands by bind } { 1.6.7 }
+{ Give Propper Credit... where due }
+{ Pirch Script Page
+	http://www.j51.com/pirch
+Pirch WebRing
+	http://www.j51.com/~wolff/pring.html
+}
+{ REPORT ALL BUGS ASAP to wolff@j51.com }
+{ !!! WARNING MASS KICKBAN IS VERY SLOW!!!!!!! }
+$awin := $activewin;
+$moi:=$me;
+$cmd := $1;
+if StrUpper($1) = 'KICK' then begin
+	$chan:=$3;
+	if StrUpper($2) = 'NOP' then begin
+		command('/display > ',$awin,' MassKicking NONOPs ',$chan);
+			for i := 1 to nickcount($chan) do begin
+				$nick1 := nicklist($chan,i);
+				if IsOp($chan,$nick1) then begin end else
+				if $nick1 = $moi then begin end else
+				command('/kick ',$chan,' ',$nick1,' MassKick NONOPs');
+			end;
+	halt;
+	end;
+	if StrUpper($2) = 'ALL'  then begin	
+		command('/display > ',$awin,' MassKicking ',$chan);
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if $nick1 = $moi then begin end else
+			command('/kick ',$chan,' ',$nick1,' MassKick ALL');
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'OP' then begin
+		command('/display > ',$awin,' MassKicking OPs ',$chan);
+			for i := 1 to nickcount($chan) do begin
+				$nick1:=nicklist($chan,i);
+				if IsOp($chan,$nick1) then begin 
+					if $nick1 = $moi then begin end else 
+					command('/kick ',$chan,' ',$nick1,' MassKick OPs');
+			end;	
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'VOICE' then begin
+		command('/display > ',$awin,' MassKicking VOICED ',$chan);
+			for i := 1 to nickcount($chan) do begin
+				$nick1:=nicklist($chan,i);
+				if HasVoice($chan,$nick1) then begin
+					if $nick1 = $moi then begin end else
+					command('/kick ',$chan,' ',$nick1,' MassKick VOICED');
+			end;
+		end;
+	halt;
+	end;
+	command('/display > ',$awin,' Error: Format /mass (kick ban deop op msg invite notice) (all op nop voice) #channel');
+halt;
+end;
+if StrUpper($1) = 'BAN' then begin
+{ !!! WARNING MASS KICKBAN IS VERY SLOW!!!!!!! }
+	$chan:=$3;
+	$type:=$4;
+	if StrUpper($2) = 'NOP' then begin
+		command('/display > ',$awin,' MassKickBaning NONOPs ',$chan);
+		for i := 1 to nickcount($chan) do begin
+			$nick1 := nicklist($chan,i);
+			if IsOp($chan,$nick1) then begin end else
+			if $nick1 = $moi then begin end else
+			command('/ban ',$chan,' ',$nick1,' ',$type);
+			command('/kick ',$chan,' ',$nick1,' MassKickBan NONOPs');
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'ALL'  then begin	
+		command('/display > ',$awin,' MassKickBaning ',$chan);
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if $nick1 = $moi then begin end else
+			command('/ban ',$chan,' ',$nick1,' ',$type);
+			command('/kick ',$chan,' ',$nick1,' MassKickBan ALL');
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'OP' then begin
+		command('/display > ',$awin,' MassKickBaning OPs ',$chan);
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if IsOp($chan,$nick1) then begin
+				if $nick1 = $moi then begin end else
+				command('/ban ',$chan,' ',$nick1,' ',$type);
+				command('/kick ',$chan,' ',$nick1,' MassKickBan OP');
+			end;
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'VOICE' then begin
+		command('/display > ',$awin,' MassKickBaning VOICED ',$chan);
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if HasVoice($chan,$nick1) then begin
+				if $nick1 = $moi then begin end else
+				command('/ban ',$chan,' ',$nick1,' ',$type);
+				command('/kick ',$chan,' ',$nick1,' MassKickBan VOICED');
+			end;
+		end;
+	halt;
+	end;
+command('/display > ',$awin,' Error: Format /mass (kick ban deop op msg invite notice) (all op nop voice) #channel');
+halt;
+end;
+if StrUpper($1) = 'INVITE' then begin
+	$chan:=$3;
+	$type:=$4;
+	if StrUpper($2) = 'NOP' then begin
+		command('/display > ',$awin,' MassInviting NONOPs ',$chan,' to ',$type);
+		for i := 1 to nickcount($chan) do begin
+			$nick1 := nicklist($chan,i);
+			if IsOp($chan,$nick1) then begin end else
+			if $nick1 = $moi then begin end else
+			command('/invite ',$nick1,' ',$type);
+		end;
+	end;
+	if StrUpper($2) = 'ALL'  then begin	
+		command('/display > ',$awin,' MassInviting ALL ',$chan,' to ',$type);
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if $nick1 = $moi then begin end else
+			command('/invite ',$nick1,' ',$type);
+		end;
+	end;
+	if StrUpper($2) = 'OP' then begin
+		command('/display > ',$awin,' MassInviting OPs ',$chan,' to ',$type);
+			for i := 1 to nickcount($chan) do begin
+				$nick1:=nicklist($chan,i);
+				if IsOp($chan,$nick1) then begin 
+					if $nick1 = $moi then begin end else
+					command('/invite ',$nick1,' ',$type);
+				end;
+			end;
+		end;
+	if StrUpper($2) = 'VOICE' then begin
+		command('/display > ',$awin,' MassInviting VOICED ',$chan,' to ',$type);
+			for i := 1 to nickcount($chan) do begin
+				$nick1:=nicklist($chan,i);
+				if HasVoice($chan,$nick1) then begin 
+					if $nick1 = $moi then begin end else
+					command('/invite ',$nick1,' ',$type);
+				end;
+			end;
+		end;
+command('/display > ',$awin,' Error: Format /mass (kick ban deop op msg invite notice) (all op nop voice) #channel');
+halt;
+end;
+if StrUpper($1) = 'MSG' then begin
+	$chan:=$3;
+	$m:=$4;
+	if StrUpper($2) = 'NOP' then begin
+	command('/display > ',$awin,' MassQUERYing NonOps ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 0) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/query ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'ALL' then begin
+	command('/display > ',$awin,' MassQUERYing All ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) { and (isop($chan,$nick1) = 0) } then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/query ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'OP' then begin
+	command('/display > ',$awin,' MassQUERYing Ops ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 1) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/query ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'VOICED' then begin
+	command('/display > ',$awin,' MassQUERYing Voiced ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (HasVoice($chan,$nick1) = 0) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/query ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+command('/display > ',$awin,' Error: Format /mass (kick ban deop op msg invite notice) (all op nop voice) #channel');
+halt;
+end;
+if StrUpper($1) = 'NOTICE' then begin
+	$chan:=$3;
+	$m:=$4;
+	if StrUpper($2) = 'NOP' then begin
+	command('/display > ',$awin,' MassNOTICEing NonOps ',$chan,' (',$m,')');
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 0) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/notice ',$ops,' [MassNotice/NOPs] ',$m);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'ALL' then begin
+	command('/display > ',$awin,' MassNOTICEing All ',$chan,' (',$m,')');
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) { and (isop($chan,$nick1) = 0) } then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/notice ',$ops,' [MassNotice] ',$m);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'OP' then begin
+	command('/display > ',$awin,' MassNOTICEing Ops ',$chan,' (',$m,')');
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 1) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/notice ',$ops,' [MassNotice/OPS] ',$m);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+if StrUpper($2) = 'VOICED' then begin
+	command('/display > ',$awin,' MassNOTICEing Voiced ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (HasVoice($chan,$nick1) = 0) then begin
+		$ops:=$ops+','+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	end;	
+	command('/notice ',$ops,' [MassNotice/Voiced] ',$m);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+command('/display > ',$awin,' Error: Format /mass (kick ban deop op msg invite notice) (all op nop voice) #channel');
+halt;
+end;
+if $cmd = 'OP' then begin $chan:=$2;
+command('/display > ',$awin,' MassOPing ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 0) then begin
+		$ops:=$ops+' '+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	if r = 4 then begin 
+		command('/mode ',$chan,' +oooo ',$ops);
+		r:=0;
+		$stats:='';
+		$ops:='';
+	end;	
+	command('/mode ',$chan,' +',$stats,' ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+halt;
+end;
+if $cmd = 'DEOP' then begin $chan:=$2;
+command('/display > ',$awin,' MassDEOPing ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (isop($chan,$nick1) = 1) then begin
+		$ops:=$ops+' '+$nick1;
+		r:=r+1;
+		$stats:=$stats+'o';
+	end;
+	if r = 4 then begin 
+		command('/mode ',$chan,' -oooo ',$ops);
+		r:=0;
+		$stats:='';
+		$ops:='';
+	end;	
+	command('/mode ',$chan,' -',$stats,' ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+end;
+halt;
+end;
+if $cmd = 'VOICE' then begin $chan:=$2;
+command('/display > ',$awin,' MassVOICEing ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (HasVoice($chan,$nick1) = 0) then begin
+		$ops:=$ops+' '+$nick1;
+		r:=r+1;
+		$stats:=$stats+'v';
+	end;
+	if r = 4 then begin 
+		command('/mode ',$chan,' +vvvv ',$ops);
+		r:=0;
+		$stats:='';
+		$ops:='';
+	end;
+	end;	
+	command('/mode ',$chan,' +',$stats,' ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+halt;
+end;
+if $cmd = 'DEVOICE' then begin $chan:=$2;
+command('/display > ',$awin,' MassDEVOICEing ',$chan);
+	r:=0;
+	$stats:='';
+	$ops:='';
+	for i := 1 to nickcount($chan) do begin
+	$nick1:=nicklist($chan,i);
+	if ($nick1 <> $moi) and (HasVoice($chan,$nick1) = 1) then begin
+		$ops:=$ops+' '+$nick1;
+		r:=r+1;
+		$stats:=$stats+'v';
+	end;
+	if r = 4 then begin 
+		command('/mode ',$chan,' -vvvv ',$ops);
+		r:=0;
+		$stats:='';
+		$ops:='';
+	end;
+	end;	
+	command('/mode ',$chan,' -',$stats,' ',$ops);	
+	r:=0;	
+	$stats:='';	
+	$ops:='';			
+halt;
+end;

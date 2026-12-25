@@ -1,0 +1,690 @@
+{to start it.. /runscript [guitest] start guibuilder.ini}
+$cmd := $1;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'START' then
+begin
+$u43path := $pirchpath;
+$INIFile := $2;
+R := 255;
+G := 255;
+B := 255;
+ax := 1;
+ay := 120;
+aw := 200;
+ah := 200;
+mx := ax;
+my := ay;
+mw := aw;
+mh := ah;
+x := 1;
+y := 1;
+w := 120;
+h := 30;
+color := 0;
+type := 2;
+tx := x;
+ty := y;
+tw := w;
+th := h;
+tc := color;
+$tt := 'Edit';
+{-------------------------}
+	$MainLabel := 'Gui Builder by:eLiXiR X:'+ inttostr(ax) + ' Y:' +inttostr(ay)+ ' W:' +inttostr(aw)+ ' H:' +inttostr(ah);
+	GUITester := createwindow($MainLabel,ax,ay,aw,ah);
+	TestWindow := creategadget(GUITester,type,1,1,w,20);
+	setwindowtext(TestWindow,'This is a test window');
+	command('/runscript [guitest] control');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'CONTROL' then
+begin
+	if gui = 1 then command('/runscript [guitest] error A second attemp was made at starting th controller window. This is a regular Error...ignore it');
+	if fileexists($u43path+$INIFile) = 0 then command('/runscript [guitest] error The File used for loading/saving/virtual memory was not found in ',$u34path+$INIFile,' If this is an error please try to restart pirch then see if it works..');
+	gui := 1;
+	Step := 1;
+	$win := '1';
+	$Gadgets := 'Label Edit Memo Button ChkBox Radio ListBox Combo Group Panel Card Grid TextScroller';
+	$sample := 'Child Window Text.';
+	Controller := createwindow('GUI Builder Controller by: eLiXiR ',1,1,640,105);
+	setevent(Controller,1,'/runscript [guitest] clean');
+{-Boxes'n'Labels-}
+	Label := creategadget(Controller,1,0,2,180,20);
+	setwindowtext(Label,'    X        Y        W       H       R       G       B    Type Selector     Text in the TestWindows               Window Names and Attributes        ');
+	setwindowattr(Label,1,6579300); setwindowattr(Label,2,16777215);
+	Xwin := creategadget(Controller,2,0,20,30,20); setwindowtext(Xwin,inttostr(x));
+	Ywin := creategadget(Controller,2,32,20,30,20);  setwindowtext(Ywin,inttostr(y));
+	Wwin := creategadget(Controller,2,64,20,30,20);  setwindowtext(Wwin,inttostr(w));
+	Hwin := creategadget(Controller,2,96,20,30,20);  setwindowtext(Hwin,inttostr(h));
+	Rwin := creategadget(Controller,2,128,20,26,20); setwindowtext(Rwin,inttostr(R));
+	Gwin := creategadget(Controller,2,155,20,26,20); setwindowtext(Gwin,inttostr(G));
+	Bwin := creategadget(Controller,2,182,20,26,20); setwindowtext(Bwin,inttostr(B));
+	Twin := creategadget(Controller,8,210,20,80,20); setwindowtext(Twin,'Edit');
+	StepBox := creategadget(Controller,2,128,41,30,17); setwindowtext(StepBox,inttostr(Step)); 
+	StepLabel := creategadget(Controller,1,160,42,40,17); setwindowtext(StepLabel,'Step Num');
+	MainName := creategadget(Controller,2,447,20,105,20); setwindowtext(MainName,'MainName');
+	ChildName := creategadget(Controller,2,447,41,105,20); setwindowtext(ChildName,'ChildName');
+	MainLabel := creategadget(Controller,4,555,20,75,20); setwindowtext(MainLabel,'MainName');
+	ChildLabel := creategadget(Controller,4,555,41,75,20); setwindowtext(ChildLabel,'ChildName');
+	SetEvent1 := creategadget(Controller,2,447,61,105,20); setwindowtext(SetEvent1,'SetEvent');
+	SetEventLabel := creategadget(Controller,4,555,61,75,20); setwindowtext(SetEventLabel,'SetEvent');
+	MainText := creategadget(Controller,2,290,20,155,20); setwindowtext(MainText,'Main Window'); 
+	SampleText := creategadget(Controller,2,290,41,155,20); setwindowtext(SampleText,$sample); 
+	StickList := creategadget(Controller,8,47,62,45,30); setwindowtext(StickList,'1'); 
+	StickBut := creategadget(Controller,4,92,62,40,20); setwindowtext(StickBut,'Stick'); setevent(StickBut,1,'/runscript [guitest] Stick');
+	StickWinLabel := creategadget(Controller,4,1,62,46,20); setwindowtext(StickWinLabel,'Stick(s)'); setevent(StickWinLabel,1,'/runscript [guitest] changestick');
+	CodeBut := creategadget(Controller,4,210,62,39,20); setwindowtext(CodeBut,'Code'); setevent(CodeBut,1,'/runscript [guitest] code');
+	RefreshBut := creategadget(Controller,4,249,62,42,20); setwindowtext(RefreshBut,'Refresh'); setevent(RefreshBut,1,'/runscript [guitest] refresh');
+	GaboutBut := creategadget(Controller,4,620,1,13,16); setwindowtext(GaboutBut,'?'); setevent(GaboutBut,1,'/runscript [guitest] about');
+	CodeAllBut := creategadget(Controller,4,291,62,50,20); setwindowtext(CodeAllBut,'Code All'); setevent(CodeAllBut,1,'/runscript [guitest] codeall');
+	SaveINIBut := creategadget(Controller,4,342,62,50,20); setwindowtext(SaveINIBut,'Save.INI'); setevent(SaveINIBut,1,'/runscript [guitest] save');
+	LoadINIBut := creategadget(Controller,4,393,62,50,20); setwindowtext(LoadINIBut,'Load.INI'); setevent(LoadINIBut,1,'/runscript [guitest] ini');
+{-------------------}
+	GChange := creategadget(Controller,4,132,62,35,20);
+	setwindowtext(GChange,'Child');
+	setevent(GChange,1,'/runscript [guitest] gchange');
+	MChange := creategadget(Controller,4,167,62,40,20);
+	setwindowtext(MChange,'Parent');
+	setevent(MChange,1,'/runscript [guitest] main');
+	InteractiveBut := creategadget(Controller,4,210,42,80,20); setwindowtext(InteractiveBut,'Display:Off'); 
+		setevent(InteractiveBut,1,'/runscript [guitest] interactive');
+	Xplus := creategadget(Controller,4,1,42,15,15); setwindowtext(Xplus,'+'); setevent(Xplus,1,'/runscript [guitest] xplus');
+		setevent(Xplus,1,'/runscript [guitest] xplus');
+	Xmin := creategadget(Controller,4,16,42,15,15); setwindowtext(Xmin,'-'); setevent(Xmin,1,'/runscript [guitest] xplus');
+		setevent(Xmin,1,'/runscript [guitest] xmin');
+	Yplus := creategadget(Controller,4,32,42,15,15); setwindowtext(Yplus,'+'); setevent(Yplus,1,'/runscript [guitest] yplus');
+		setevent(Yplus,1,'/runscript [guitest] yplus');
+	Ymin := creategadget(Controller,4,47,42,15,15); setwindowtext(Ymin,'-'); setevent(Ymin,1,'/runscript [guitest] yplus');
+		setevent(Ymin,1,'/runscript [guitest] ymin');
+	Wplus := creategadget(Controller,4,64,42,15,15); setwindowtext(Wplus,'+'); setevent(Wplus,1,'/runscript [guitest] wplus');
+		setevent(Wplus,1,'/runscript [guitest] wplus');
+	Wmin := creategadget(Controller,4,79,42,15,15); setwindowtext(Wmin,'-'); setevent(Wmin,1,'/runscript [guitest] wplus');
+		setevent(Wmin,1,'/runscript [guitest] wmin');
+	Hplus := creategadget(Controller,4,96,42,15,15); setwindowtext(Hplus,'+'); setevent(Hplus,1,'/runscript [guitest] hplus');
+		setevent(Hplus,1,'/runscript [guitest] hplus');
+	Hmin := creategadget(Controller,4,111,42,15,15); setwindowtext(Hmin,'-'); setevent(Hmin,1,'/runscript [guitest] hplus');
+		setevent(Hmin,1,'/runscript [guitest] hmin');
+	for GL := 1 to 13 do 
+	begin 
+		result := listappend(Twin,strtoken($Gadgets))
+	end;
+	for SL := 1 to 10 do 
+	begin 
+		result := listappend(StickList,inttostr(SL));
+	end;
+Interactive := 0;	
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'INTERACTIVE' then 
+begin 
+	writeln('Interactive');
+	if Interactive = 0 then 
+	begin
+		setwindowtext(Xwin,inttostr(tx));
+		setwindowtext(Ywin,inttostr(ty));
+		setwindowtext(Wwin,inttostr(tw));
+		setwindowtext(Hwin,inttostr(th));
+		setwindowtext(Cwin,inttostr(tc));
+		setwindowtext(Twin,$tt);
+		writeln('Interactive Test');
+		Interactive := 1;
+		setwindowtext(InteractiveBut,'Display:Test');
+		halt;
+	end;
+	if Interactive = 1 then 
+	begin
+		
+		tx := strtoint(getwindowtext(Xwin));
+		ty := strtoint(getwindowtext(Ywin));
+		tw := strtoint(getwindowtext(Wwin));
+		th := strtoint(getwindowtext(Hwin));
+		tc := strtoint(getwindowtext(Cwin));
+		$tt := getwindowtext(Twin);
+		setwindowtext(Xwin,inttostr(mx));
+		setwindowtext(Ywin,inttostr(my));
+		setwindowtext(Wwin,inttostr(mw));
+		setwindowtext(Hwin,inttostr(mh));
+		writeln('Interactive Main');
+		Interactive := 2;
+		setwindowtext(InteractiveBut,'Display:Main');
+		halt;
+	end;
+	if Interactive = 2 then 
+	begin
+		mx := strtoint(getwindowtext(Xwin));
+		my := strtoint(getwindowtext(Ywin));
+		mw := strtoint(getwindowtext(Wwin));
+		mh := strtoint(getwindowtext(Hwin));
+		writeln('Interactive Off');
+		Interactive := 0;
+		setwindowtext(InteractiveBut,'Display:Off');
+		halt;
+	end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'GCHANGE' then 
+begin 
+	if Interactive = 2 then halt;
+	x := strtoint(getwindowtext(Xwin));
+	y := strtoint(getwindowtext(Ywin));
+	w := strtoint(getwindowtext(Wwin));
+	h := strtoint(getwindowtext(Hwin));
+	R := strtoint(getwindowtext(Rwin));
+	G := strtoint(getwindowtext(Gwin));
+	B := strtoint(getwindowtext(Bwin)); 
+	$search := getwindowtext(Twin);
+	type := listsearch(Twin,$search);
+if (type = 12) OR (type > 13) then command('/runscript [guitest] error Those type #',inttostr(type),' is not available yet or ar not available in PIL');
+{-----------------------}
+	destroywindow(TestWindow);
+	TestWindow := creategadget(GUITester,type,x,y,w,h);
+if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(TestWindow,getwindowtext(SampleText)); 
+if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(TestWindow,1,rgb(R,G,B));
+if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(TestWindow,getwindowtext(SampleText));
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'MAIN' then 
+begin 
+	if Interactive = 1 then halt;
+	ax := strtoint(getwindowtext(Xwin));
+	ay := strtoint(getwindowtext(Ywin));
+	aw := strtoint(getwindowtext(Wwin));
+	ah := strtoint(getwindowtext(Hwin));
+	$search := getwindowtext(Twin);
+	type := listsearch(Twin,$search);
+{-----------------------}
+	destroywindow(GUITester);
+	$MainLabel := 'Gui Builder X:'+ inttostr(ax) + '  Y:' +inttostr(ay)+ '  W:' +inttostr(aw)+ '  H:' +inttostr(ah);
+	GUITester := createwindow($MainLabel,ax,ay,aw,ah);	
+	TestWindow := creategadget(GUITester,type,1,1,w,20);
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if (strupper($cmd) = 'XPLUS') OR (strupper($cmd) = 'XMIN') OR (strupper($cmd) = 'YPLUS') OR (strupper($cmd) = 'YMIN') OR (strupper($cmd) = 'WPLUS') OR (strupper($cmd) = 'WMIN') OR (strupper($cmd) = 'HPLUS') OR (strupper($cmd) = 'HMIN') then 
+begin 
+	$search := getwindowtext(Twin);
+	type := listsearch(Twin,$search);
+if (type = 12) OR (type > 13) then command('/runscript [guitest] error Those type #',inttostr(type),' is not available yet or ar not available in PIL');
+R := strtoint(getwindowtext(Rwin));
+G := strtoint(getwindowtext(Gwin));
+B := strtoint(getwindowtext(Bwin)); 
+	Step := strtoint(getwindowtext(StepBox));
+	if (strupper($cmd) = 'XPLUS') OR (strupper($cmd) = 'XMIN') then 
+	begin 
+		if Interactive = 1 then 
+		begin
+			x := strtoint(getwindowtext(Xwin));
+			if strupper($cmd) = 'XPLUS' then x := x + Step;
+			if strupper($cmd) = 'XMIN' then x := x - Step;
+			setwindowtext(Xwin,inttostr(x));	
+			destroywindow(TestWindow);
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 2 then 
+		begin
+			ax := strtoint(getwindowtext(Xwin));
+			if strupper($cmd) = 'XPLUS' then ax := ax + Step;
+			if strupper($cmd) = 'XMIN' then ax := ax - Step;
+			setwindowtext(Xwin,inttostr(ax));
+			destroywindow(GUITester);
+			$MainLabel := 'Gui Builder X:'+ inttostr(ax) + '  Y:' +inttostr(ay)+ '  W:' +inttostr(aw)+ '  H:' +inttostr(ah);
+			GUITester := createwindow($MainLabel,ax,ay,aw,ah);	
+			TestWindow := creategadget(GUITester,type,1,1,w,20);
+		end;
+		if Interactive = 0 then  
+		begin
+			x := strtoint(getwindowtext(Xwin));
+			if strupper($cmd) = 'XPLUS' then x := x + Step;
+			if strupper($cmd) = 'XMIN' then x := x - Step;
+			setwindowtext(Xwin,inttostr(x));
+		end;
+	end;
+	if (strupper($cmd) = 'YPLUS') OR (strupper($cmd) = 'YMIN') then 
+	begin 
+		if Interactive = 1 then 
+		begin
+			y := strtoint(getwindowtext(Ywin));
+			if strupper($cmd) = 'YPLUS' then y := y + Step;
+			if strupper($cmd) = 'YMIN' then y := y - Step;
+			setwindowtext(Ywin,inttostr(y));	
+			destroywindow(TestWindow);
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 2 then 
+		begin
+			ay := strtoint(getwindowtext(Ywin));
+			if strupper($cmd) = 'YPLUS' then ay := ay + Step;
+			if strupper($cmd) = 'YMIN' then ay := ay - Step;
+			setwindowtext(Ywin,inttostr(ay));
+			destroywindow(GUITester);
+			$MainLabel := 'Gui Builder X:'+ inttostr(ax) + '  Y:' +inttostr(ay)+ '  W:' +inttostr(aw)+ '  H:' +inttostr(ah);
+			GUITester := createwindow($MainLabel,ax,ay,aw,ah);	
+			TestWindow := creategadget(GUITester,type,1,1,w,20);
+		end;
+		if Interactive = 0 then  
+		begin
+			y := strtoint(getwindowtext(Ywin));
+			if strupper($cmd) = 'YPLUS' then y := y + Step;
+			if strupper($cmd) = 'YMIN' then y := y - Step;
+			setwindowtext(Ywin,inttostr(y));
+		end;
+	end;
+	if (strupper($cmd) = 'WPLUS') OR (strupper($cmd) = 'WMIN') then 
+	begin 
+		if Interactive = 1 then 
+		begin
+			w := strtoint(getwindowtext(Wwin));
+			if strupper($cmd) = 'WPLUS' then w := w + Step;
+			if strupper($cmd) = 'WMIN' then w := w - Step;
+			setwindowtext(Wwin,inttostr(w));	
+			destroywindow(TestWindow);
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 2 then 
+		begin
+			aw := strtoint(getwindowtext(Wwin));
+			if strupper($cmd) = 'WPLUS' then aw := aw + Step;
+			if strupper($cmd) = 'WMIN' then aw := aw - Step;
+			setwindowtext(Wwin,inttostr(aw));
+			destroywindow(GUITester);
+			$MainLabel := 'Gui Builder X:'+ inttostr(ax) + '  Y:' +inttostr(ay)+ '  W:' +inttostr(aw)+ '  H:' +inttostr(ah);
+			GUITester := createwindow($MainLabel,ax,ay,aw,ah);	
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 0 then  
+		begin
+			w := strtoint(getwindowtext(Wwin));
+			if strupper($cmd) = 'WPLUS' then w := w + Step;
+			if strupper($cmd) = 'WMIN' then w := w - Step;
+			setwindowtext(Wwin,inttostr(w));
+		end;
+	end;
+	if (strupper($cmd) = 'HPLUS') OR (strupper($cmd) = 'HMIN') then 
+	begin 
+		if Interactive = 1 then 
+		begin
+			h := strtoint(getwindowtext(Hwin));
+			if strupper($cmd) = 'HPLUS' then h := h + Step;
+			if strupper($cmd) = 'HMIN' then h := h - Step;
+			setwindowtext(Hwin,inttostr(h));
+			destroywindow(TestWindow);
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 2 then 
+		begin
+			ah := strtoint(getwindowtext(Hwin));
+			if strupper($cmd) = 'HPLUS' then ah := ah + Step;
+			if strupper($cmd) = 'HMIN' then ah := ah - Step;
+			setwindowtext(Hwin,inttostr(ah));
+			destroywindow(GUITester);
+			$MainLabel := 'Gui Builder X:'+ inttostr(ax) + '  Y:' +inttostr(ay)+ '  W:' +inttostr(aw)+ '  H:' +inttostr(ah);
+			GUITester := createwindow($MainLabel,ax,ay,aw,ah);	
+			TestWindow := creategadget(GUITester,type,x,y,w,h);
+		end;
+		if Interactive = 0 then  
+		begin
+			h := strtoint(getwindowtext(Hwin));
+			if strupper($cmd) = 'HPLUS' then h := h + Step;
+			if strupper($cmd) = 'HMIN' then h := h - Step;
+			setwindowtext(Hwin,inttostr(h));
+		end;
+	end;
+if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(TestWindow,getwindowtext(SampleText)); 
+if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(TestWindow,1,rgb(R,G,B));
+if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(TestWindow,getwindowtext(SampleText));
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if (strupper($cmd) = 'CODE') then 
+begin 
+	if CodeFlag = 1 then 
+	begin 
+		$Main := getwindowtext(MainName)+' := createwindow('+$P+getwindowtext(MainText)+$P+','+inttostr(ax)+','+inttostr(ay)+','+inttostr(aw)+','+inttostr(ah)+');';
+		$Test := getwindowtext(ChildName)+' := creategadget('+getwindowtext(MainName)+','+inttostr(type)+','+inttostr(x)+','+inttostr(y)+','+inttostr(w)+','+inttostr(h)+');';
+		$TestText := 'setwindowtext('+getwindowtext(ChildName)+','+$P+getwindowtext(SampleText)+$P+');';
+		$attr := 'setwindowattr('+getwindowtext(ChildName)+',1,rgb('+getwindowtext(Rwin)+','+getwindowtext(Gwin)+','+getwindowtext(Bwin)+'));';
+		$list := 'result := listappend('+getwindowtext(ChildName)+','+$P+getwindowtext(SampleText)+$P+');';
+		$SetEvent1 := 'setevent('+getwindowtext(ChildName)+',1,'+$P+getwindowtext(SetEvent1)+$P+');';
+		result := listappend(CodeBox,$Main);
+		result := listappend(CodeBox,$Test);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 8) OR (type = 9) OR (type = 10) then result := listappend(CodeBox,$TestText);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) OR (type = 10) then result := listappend(CodeBox,$attr);
+		if (type = 7) OR (type = 8) OR (type = 13) then result := listappend(CodeBox,$list);
+		if type = 4 then result := listappend(CodeBox,$SetEvent1);
+		result := listappend(CodeBox,'{------------------------------------------------------------------}');
+	end;
+	if CodeFlag = 0 then 
+	begin
+		CodeFlag := 1;
+		CodeWin := createwindow('Code Viewer Window',275,106,366,250); setevent(CodeWin,1,'/runscript [guitest] codeclean');
+		CodeLabel := creategadget(CodeWin,9,1,1,357,224); setwindowtext(CodeLabel,'Gui Code Window');
+		CodeBox := creategadget(CodeWin,13,5,15,348,204);
+	end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if (strupper($cmd) = 'STICK') OR (strupper($cmd) = 'CHANGESTICK') then 
+begin
+writeln('Stick');
+{----------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'STICK' then 
+begin
+if fileexists($u43path+$INIFile) = 0 then command('/runscript [guitest] error The file '+$u43path+'GUIBuilder.ini  was not found. This file is needed to use Multiple Child windows');
+iniwrite($u43path+$INIFile,$win,'R',getwindowtext(Rwin));
+iniwrite($u43path+$INIFile,$win,'G',getwindowtext(Gwin));
+iniwrite($u43path+$INIFile,$win,'B',getwindowtext(Bwin));
+iniwrite($u43path+$INIFile,$win,'X',getwindowtext(Xwin));
+iniwrite($u43path+$INIFile,$win,'Y',getwindowtext(Ywin));
+iniwrite($u43path+$INIFile,$win,'W',getwindowtext(Wwin));
+iniwrite($u43path+$INIFile,$win,'H',getwindowtext(Hwin));
+iniwrite($u43path+$INIFile,$win,'type',getwindowtext(Twin));
+iniwrite($u43path+$INIFile,$win,'childtext',getwindowtext(SampleText));
+iniwrite($u43path+$INIFile,$win,'parentlabel',getwindowtext(MainText));
+iniwrite($u43path+$INIFile,$win,'event',getwindowtext(SetEvent1));
+iniwrite($u43path+$INIFile,$win,'child',getwindowtext(ChildName));
+iniwrite($u43path+$INIFile,$win,'parent',getwindowtext(MainName));
+end;
+{-----------------------------------------------------------------}
+$win := getwindowtext(StickList);
+{-----------------------------------------------------------------}
+if strupper($cmd) = 'CHANGESTICK' then 
+begin
+$win := getwindowtext(StickList);
+setwindowtext(Rwin,iniread($u43path+$INIFile,$win,'R','0'));
+setwindowtext(Gwin,iniread($u43path+$INIFile,$win,'G','0'));
+setwindowtext(Bwin,iniread($u43path+$INIFile,$win,'B','0'));
+setwindowtext(Xwin,iniread($u43path+$INIFile,$win,'X','0'));
+setwindowtext(Ywin,iniread($u43path+$INIFile,$win,'Y','0'));
+setwindowtext(Wwin,iniread($u43path+$INIFile,$win,'W','0'));
+setwindowtext(Hwin,iniread($u43path+$INIFile,$win,'H','0'));
+setwindowtext(Twin,iniread($u43path+$INIFile,$win,'type','Edit'));
+setwindowtext(SampleText,iniread($u43path+$INIFile,$win,'childtext','error'));
+setwindowtext(MainText,iniread($u43path+$INIFile,$win,'parentlabel','error'));
+setwindowtext(SetEvent1,iniread($u43path+$INIFile,$win,'event','error'));
+setwindowtext(ChildName,iniread($u43path+$INIFile,$win,'child','error'));
+setwindowtext(MainName,iniread($u43path+$INIFile,$win,'parent','error'));
+halt;
+end;
+{----------------------------------------------------------------------------------------------------------------------}
+R := strtoint(getwindowtext(Rwin));
+G := strtoint(getwindowtext(Gwin));
+B := strtoint(getwindowtext(Bwin)); 
+x := strtoint(getwindowtext(Xwin));
+y := strtoint(getwindowtext(Ywin));
+w := strtoint(getwindowtext(Wwin));
+h := strtoint(getwindowtext(Hwin));
+$search := getwindowtext(Twin);
+type := listsearch(Twin,$search);
+if (type = 12) OR (type > 13) then command('/runscript [guitest] error Those type #',inttostr(type),' is not available yet or ar not available in PIL');
+	if $win = '1' then 
+	begin
+		destroywindow(Stick1);
+		Stick1 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick1,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');		
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick1,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick1,getwindowtext(SampleText));
+	end;
+	if $win = '2' then 
+	begin
+		destroywindow(Stick2);
+		Stick2 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick2,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick2,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick2,getwindowtext(SampleText));
+	end;
+	if $win = '3' then 
+	begin
+		destroywindow(Stick3);
+		Stick3 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick3,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick3,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick3,getwindowtext(SampleText));
+	end;
+	if $win = '4' then 
+	begin
+		destroywindow(Stick4);
+		Stick4 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick4,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick4,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick4,getwindowtext(SampleText));
+	end;
+	if $win = '5' then 
+	begin
+		destroywindow(Stick5);
+		Stick5 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick5,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');		
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick5,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick5,getwindowtext(SampleText));
+	end;
+	if $win = '6' then 
+	begin
+		destroywindow(Stick6);
+		Stick6 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick6,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick6,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick6,getwindowtext(SampleText));
+	end;
+	if $win = '7' then 
+	begin
+		destroywindow(Stick7);
+		Stick7 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick7,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick7,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick7,getwindowtext(SampleText));
+	end;
+	if $win = '8' then 
+	begin
+		destroywindow(Stick8);
+		Stick8 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick8,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick8,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick8,getwindowtext(SampleText));
+	end;
+	if $win = '9' then 
+	begin
+		destroywindow(Stick9);
+		Stick9 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick9,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick9,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick9,getwindowtext(SampleText));
+		end;
+	if $win = '10' then 
+	begin
+		destroywindow(Stick10);
+		Stick10 := creategadget(GUITester,type,x,y,w,h);
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 4) OR (type = 5) OR (type = 6) OR (type = 9) then setwindowtext(Stick10,getwindowtext(SampleText)); 
+		if type = 4 then setevent(TestWindow,1,'/runscript [guitest] good Buttone is functional');
+		if (type = 1) OR (type = 2) OR (type = 3) OR (type = 5) OR (type = 6) then setwindowattr(Stick10,1,rgb(R,G,B));
+		if (type = 7) OR (type = 8) OR (type = 10) OR (type = 13) then result := listappend(Stick10,getwindowtext(SampleText));
+	end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'ABOUT' then 
+begin
+	GaboutWin := createwindow('About: Gui Builder v.1b',1,1,300,105);
+	GaboutBox := creategadget(GaboutWin,13,1,1,290,80);
+	result := listappend(GaboutBox,'PIL: GUI Builder v.1');
+	result := listappend(GaboutBox,'Code: eLiXiR/Utopia43');
+	result := listappend(GaboutBox,'Type: Scripting Utility');
+	result := listappend(GaboutBox,'For: Pirch32 .85');
+	result := listappend(GaboutBox,'Date/Time: Sept 15, 1996 [12:48:31]');
+	result := listappend(GaboutBox,'http://shell.idt.net/~elixir19');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'CODEALL' then 
+begin
+if CodeFlag = 0 then command('/runscript [guitest] code');
+writeln($u43path+$INIFile);
+if fileexists($u43path+$INIFile) = 0 then command('/runscript [guitest] error The file ',$u43path,'GUIBuilder.ini was not found in your Pirch main directory');
+CodeNum := strtoint(iniread($u43path+$INIFile,'children','number','0'));
+if CodeNum = 0 then command('/runscript [guitest] error Appearently there are no children listed in the ',$u43path,'GUIBuilder.ini file.');
+$Main := getwindowtext(MainName)+' := createwindow('+$P+getwindowtext(MainText)+$P+','+inttostr(ax)+','+inttostr(ay)+','+inttostr(aw)+','+inttostr(ah)+');';
+result := listappend(CodeBox,$Main);
+	for CodeCtr := 1 to CodeNum do
+	begin
+	$win := inttostr(CodeCtr);
+	$R := iniread($u43path+$INIFile,$win,'R','0');
+	$G := iniread($u43path+$INIFile,$win,'G','0');
+	$B := iniread($u43path+$INIFile,$win,'B','0');
+	$X := iniread($u43path+$INIFile,$win,'X','0');
+	$Y := iniread($u43path+$INIFile,$win,'Y','0');
+	$W := iniread($u43path+$INIFile,$win,'W','0');
+	$H := iniread($u43path+$INIFile,$win,'H','0');
+	$ChildText := iniread($u43path+$INIFile,$win,'childtext','error');
+	$ParentLabel := iniread($u43path+$INIFile,$win,'parentlabel','error');
+	$Event := iniread($u43path+$INIFile,$win,'event','error');
+	$Child := iniread($u43path+$INIFile,$win,'child','error');
+	$Parent := iniread($u43path+$INIFile,$win,'parent','error');
+	$search := iniread($u43path+$INIFile,$win,'type','error');
+	Ltype := listsearch(Twin,$search);
+	{---------------------------------------------------}
+	$Test := $Child+' := creategadget('+$Parent+','+inttostr(Ltype)+','+$X+','+$Y+','+$W+','+$H+');';
+	$TestText := 'setwindowtext('+$Child+','+$P+$ChildText+$P+');';
+	$attr := 'setwindowattr('+$Child+',1,rgb('+$R+','+$G+','+$B+'));';
+	$list := 'result := listappend('+$Child+','+$P+$ChildText+$P+');';
+	$SetEvent1 := 'setevent('+$Child+',1,'+$P+$Event+$P+');';
+	result := listappend(CodeBox,$Main);
+	result := listappend(CodeBox,$Test);
+	if (Ltype = 1) OR (Ltype = 2) OR (Ltype = 3) OR (Ltype = 4) OR (Ltype = 5) OR (Ltype = 6) OR (Ltype = 8) OR (Ltype = 9) OR (Ltype = 10) then result := listappend(CodeBox,$TestText);
+	if (Ltype = 1) OR (Ltype = 2) OR (Ltype = 3) OR (Ltype = 5) OR (Ltype = 6) OR (Ltype = 10) then result := listappend(CodeBox,$attr);
+	if (Ltype = 7) OR (Ltype = 8) OR (Ltype = 13) then result := listappend(CodeBox,$list);
+	if tLype = 4 then result := listappend(CodeBox,$SetEvent1);
+	end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'INI' then 
+begin
+	if FilesWinFlag = 1 then halt;
+	FilesWinFlag := 1;
+	FilesWin := createwindow('Files Wizard',251,106,200,200); setevent(FilesWin,1,'/runscript [guitest] iniclean');	
+	LoadSaveGroup := creategadget(FilesWin,9,1,1,192,174); setwindowtext(LoadSaveGroup,'Load/Save INI');
+	FileListBox := creategadget(FilesWin,7,6,14,80,158); 
+	PathGroup := creategadget(FilesWin,9,90,8,100,34); setwindowtext(PathGroup,'Path');
+	FilesPathBox := creategadget(FilesWin,2,92,20,95,20); setwindowtext(FilesPathBox,$u43path); setwindowattr(FilesPathBox,1,rgb(255,255,255)); 
+	RefreshListBut := creategadget(FilesWin,4,90,44,100,16); setwindowtext(RefreshListBut,'Refresh'); setevent(RefreshListBut,1,'/runscript [guitest] refreshfilelist');
+	LoadiniFileBut := creategadget(FilesWin,4,90,60,100,16); setwindowtext(LoadiniFileBut,'Load Ini File'); setevent(LoadiniFileBut,1,'/runscript [guitest]  loadini');
+	SaveIniFileBut := creategadget(FilesWin,4,90,76,100,16); setwindowtext(SaveIniFileBut,'Save Ini File'); setevent(SaveIniFileBut,1,'/runscript [guitest]  saveini');
+	DeleteIniFileBut := creategadget(FilesWin,4,90,92,100,16); setwindowtext(DeleteIniFileBut,'Delete Ini File'); setevent(DeleteIniFileBut,1,'/runscript [guitest] deleteinifile');
+	FileToSaveGroup := creategadget(FilesWin,9,90,108,100,35); setwindowtext(FileToSaveGroup,'File to Save');
+	SaveFileBox := creategadget(FilesWin,2,93,121,94,20); setwindowtext(SaveFileBox,'BackUp.ini'); setwindowattr(SaveFileBox,1,rgb(255,255,255));
+	FileCancelBut := creategadget(FilesWin,4,88,147,101,25); setwindowtext(FileCancelBut,'Cancel.'); setevent(FileCancelBut,1,'/runscript [guitest] cancelfile');
+	command('/runscript [guitest] refreshfilelist');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'CANCELFILE' then 
+begin 
+	destroywindow(FilesWin);
+	FilesWinFlag := 0;
+	halt;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'REFRESHFILELIST' then
+begin
+	command('/run command.com /c dir /a /b ',$u43path,'*.ini > ',$u43path,'dirlist.txt');
+	DirFlag := 0;
+	DirCtr := 1;
+	if fileexists($u43path+'dirlist.txt') = 0  then command('/runscript [guitest] error Coud Not read the dir file:',$u43path,'dirlist.txt: Cannot fill list');
+	while DirFlag = 0 do 
+	begin 
+		if fileread($u43path+'dirlist.txt',DirCtr,$INIFilename) then 
+		begin
+			result := listappend(FileListBox,$INIFilename);
+			DirCtr := DirCtr + 1;
+		end
+		else halt;
+	end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'SAVEINI' then 
+begin 
+	if strlen(getwindowtext(SaveFileBox)) = 0 then command('/runscript [guitest] error The Save File Box must be filled in to save a file');
+	$OldName := $u43path + $INIFile;
+	$NewName := $u43path + getwindowtext(SaveFileBox);
+	command('/filecopy  ',$OldName,'  ',$NewName);
+	writeln('/filecopy '+$OldName+'  '+$NewName);
+	if fileexists($u43path+getwindowtext(SaveFileBox)) = 1 then command('/runscript [guitest] good The file ',$NewName,' has been written');
+	if fileexists($u43path+getwindowtext(SaveFileBox)) = 0 then command('/runscript [guitest] error The file ',$NewName,' could not be written');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'LOADINI' then 
+begin 
+	result := listselection(FileListBox);
+	$loadFile := listget(FileListBox,result);
+	if fileexists($u43path+$loadFile) = 0 then command('/runscript [guitest] error The file ',$u43path + $loadFile,' does not exists');
+	$INIFile := $loadFile;
+	writeln($u43path+$INIFile);
+	command('/runscript [guitest] good The ',$u43path + $loadFile,' has been loaded');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'DELETEINIFILE' then 
+begin 
+	result := listselection(FileListBox);
+	$DeleteFile := listget(FileListBox,result);
+	if fileexists($u43path+$DeleteFile) = 0 then command('/runscript [guitest] error The file ',$u43path + $DeleteFile,' does not exists');
+	command('/filedel ',$u43path,$DeleteFile);
+	command('/runscript [guitest] refreshfilelist');
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'CODECLEAN' then 
+begin 
+		CodeFlag := 0;
+		halt;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'INICLEAN' then FilesWinFlag := 0;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'CLEAN' then
+begin
+	gui := 0;
+	Interactive := 0;
+	destroywindow(GUITester);
+if $INIFile = 'GUIBuilder.ini' then 
+begin
+	CleanNum := strtoint(iniread($u43path+$INIFile,'children','number','1'));
+	for ClnINI := 1 to CleanNum do 
+	begin 
+		$win := inttostr(ClnINI);
+		iniwrite($u43path+$INIFile,$win,'R','255');
+		iniwrite($u43path+$INIFile,$win,'G','255');
+		iniwrite($u43path+$INIFile,$win,'B','255');
+		iniwrite($u43path+$INIFile,$win,'X','10');
+		iniwrite($u43path+$INIFile,$win,'Y','10');
+		iniwrite($u43path+$INIFile,$win,'W','25');
+		iniwrite($u43path+$INIFile,$win,'H','20');
+		iniwrite($u43path+$INIFile,$win,'type','Edit');
+		iniwrite($u43path+$INIFile,$win,'childtext','Child Text');	
+		iniwrite($u43path+$INIFile,$win,'parentlabel','Parent Text');
+		iniwrite($u43path+$INIFile,$win,'event','SetEvent');
+		iniwrite($u43path+$INIFile,$win,'child','ChildName');
+		iniwrite($u43path+$INIFile,$win,'parent','ParentName');
+	end;
+end;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'ERROR' then 
+begin
+	$errormsg := *2;
+	ErrorWin := createwindow('Error',320 - (strlen($errormsg) * 2),200,strlen($errormsg) * 6,45);
+	ErrorTextWin := creategadget(ErrorWin,10,1,1,strlen($errormsg) * 6,20);
+	setwindowattr(ErrorTextWin,1,255); setwindowattr(ErrorTextWin,2,16777215);
+	setwindowtext(ErrorTextWin,$errormsg);
+	halt;
+end;
+if strupper($cmd) = 'GOOD' then 
+begin
+	$msg := *2;
+	GoodWin := createwindow('Good',320 - (strlen($msg) * 2),200,strlen($msg) * 6,45);
+	Panel2 := creategadget(GoodWin,10,1,1,strlen($msg) * 6,20);
+	setwindowattr(Panel2,1,65280);
+	setwindowattr(Panel2,2,0);
+	setwindowtext(Panel2,$msg);
+	halt;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}

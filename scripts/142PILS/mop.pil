@@ -1,0 +1,13 @@
+{
+Mass op script written by matthewg
+usage: /runscript [mop]
+}
+begin
+	$chan := $audience;
+	for i := 1 to nickcount($chan)do
+	begin
+	     $nick := nicklist($chan, i);
+	     if not isop($chan, $nick) then
+		command('/mode ',$chan,' +o ',$nick);
+	end;
+end;

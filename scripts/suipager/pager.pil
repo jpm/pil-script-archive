@@ -1,0 +1,1212 @@
+{Ok, to make this thing works all u need is to put the 2 wavs
+in pirch's sound directory and type  /runscript [pager] start
+As for the events u need r those 3 lines
+----------------------------------------------------------------
+PAGE:/runscript [pager] paged $nick $time *1 | /msg $nick U r currently paging me, pls wait... | /ignore $nick | /timer unig 1 10 /ignore -d $nick
+ON TEXT:*:?:/runscript [pager] msged $nick $time *1 :-
+ON TEXT:*suic*:#:/runscript [pager] chan $nick $time # *1
+ON INCOMING:/runscript [pager] msged $nick $time *1 :-
+----------------------------------------------------------------
+Put these lines in an event of number 011
+
+That should be all :)
+Any comments to georgesk@hotmail.com
+--== SuicidaL ==--
+}
+
+
+$cmd := $1;
+$addon := *2;
+$msg := *2;
+$namemsg := *8
+$cde := strtoken($msg);
+$x := strtoken($msg);	{requesting nick}
+$whoisnick := strtoken($msg);	{whois nick}
+code := strtoint($cde);	{RPL CODE}
+$mynick := $me;
+begin
+if $cmd = 'start' then
+	begin
+		reasonwin := createwindow('Away Reason',250,200,300,40);
+		reasonspace := creategadget(reasonwin,2,0,0,298,20);
+		setwindowattr(reasonspace,1,0);
+		setwindowattr(reasonspace,1,255255255);
+		invbut := creategadget(reasonwin,4,0,200,0,0);
+		setwindowattr(invbut,9,1);
+		setevent(invbut,1,'/runscript [pager] checkawaymsg');
+	end
+else if $cmd = 'checkawaymsg' then
+	begin
+		$aaway := getwindowtext(reasonspace);
+		if $aaway = '' then
+			begin
+				$aaway := 'Gone';
+				setwindowattr(reasonwin,7,0);
+				destroywindow(reasonwin);
+				command('/runscript [pager] continue');
+			end
+		else
+			begin
+				setwindowattr(reasonwin,7,0);
+				destroywindow(reasonwin);
+				command('/runscript [pager] continue');
+			end
+	end
+else if $cmd = 'continue' then
+	begin
+		$plog := $pirchpath+'pager.ini';
+		$pclog := $pirchpath+'pclog.plf';
+		$pmlog := $pirchpath+'pmlog.plf';
+		$pplog := $pirchpath+'pplog.plf';
+		$ctempfile := $pirchpath+'ctemp.tmp';
+		$pagerrr := $soundpath+'scream.wav';
+		$beeperrr := $soundpath+'cow.wav';
+		optwin := 0;
+		mpagerswin := 2;
+		mmsgwin := 2;
+		mchanwin := 2;
+		mallwin := 2;
+		command('/timer doit 1 2 /runscript [pager] page');
+		minn := 0;
+		hourr := 0;
+		if iniread($plog,'settings','pagerlog','0') = '1' then
+				doit := filewrite($pplog,0,'Started Logging on '+$date+' / '+$time);
+		if iniread($plog,'settings','chanlog','0') = '1' then
+				doit := filewrite($pclog,0,'Started Logging on '+$date+' / '+$time);
+		if iniread($plog,'settings','msglog','0') = '1' then
+				doit := filewrite($pmlog,0,'Started Logging on '+$date+' / '+$time);
+		if iniread($plog,'settings','setaway','0') = '1' then
+				command('/away ',$aaway);
+		command('/runscript [pager] startpagers');
+		command('/runscript [pager] startchan');
+		command('/runscript [pager] startmsg');
+		command('/runscript [pager] startstatus');
+		command('/runscript [pager] startcontrols');
+		command('/enable 011');
+	end
+else if $cmd = 'startpagers' then
+	begin
+		if mpagerswin <> 0 then
+		begin
+		mainpagerswin := createwindow('Pagers',5,25,120,261);
+		setevent(mainpagerswin,1,'/runscript [pager] startpagers');
+		pagerswin := creategadget(mainpagerswin,7,0,0,114,200);
+		querybp := creategadget(mainpagerswin,4,13,200,45,20);
+		setwindowtext(querybp,'Query');
+		setevent(querybp,1,'/runscript [pager] queryp');
+		dccbp := creategadget(mainpagerswin,4,57,200,45,20);
+		setwindowtext(dccbp,'DCC');
+		setevent(dccbp,1,'/runscript [pager] dccp');
+		whoisbp := creategadget(mainpagerswin,4,13,220,45,20);
+		setwindowtext(whoisbp,'Whois');
+		setevent(whoisbp,1,'/runscript [pager] whoisp');
+		clearbp := creategadget(mainpagerswin,4,57,220,45,20);
+		setwindowtext(clearbp,'Clear');
+		setevent(clearbp,1,'/runscript [pager] clearp');		
+		end
+	end
+else if $cmd = 'startchan' then
+	begin
+		if mchanwin <> 0 then
+		begin
+		mainchanwin := createwindow('Channel PickUps',130,25,600,175);
+		setevent(mainchanwin,1,'/runscript [pager] startchan');
+		chanwin := creategadget(mainchanwin,13,0,0,495,135);
+		chantext := creategadget(mainchanwin,2,0,135,435,20);
+		setwindowattr(chantext,2,16711935);
+		setwindowattr(chantext,1,0);
+		chansendb := creategadget(mainchanwin,4,435,135,30,18);
+		setwindowtext(chansendb,'Send');
+		setwindowattr(chansendb,9,1);
+		setevent(chansendb,1,'/runscript [pager] chansend');
+		clearbc := creategadget(mainchanwin,4,465,135,30,18);
+		setwindowtext(clearbc,'Clear');
+		setevent(clearbc,1,'/runscript [pager] clearc');
+		mcgroup := creategadget(mainchanwin,9,495,0,98,135);
+		setwindowtext(mcgroup,'ChanNames');
+		channamewin := creategadget(mainchanwin,7,498,12,92,120);
+		clearbcc := creategadget(mainchanwin,4,497,135,96,18);
+		setwindowtext(clearbcc,'Clear Channels');
+		setevent(clearbcc,1,'/runscript [pager] clearccc');
+		end
+	end
+else if $cmd = 'startmsg' then
+	begin
+		if mmsgwin <> 0 then
+		begin
+		mainmsgwin := createwindow('Private Messages',130,200,600,176);
+		setevent(mainmsgwin,1,'/runscript [pager] startmsg');
+		msgwin := creategadget(mainmsgwin,13,0,0,495,135);
+		msgtext := creategadget(mainmsgwin,2,0,135,435,20);
+		setwindowattr(msgtext,2,16711935);
+		setwindowattr(msgtext,1,0);
+		msgsendb := creategadget(mainmsgwin,4,435,135,30,20);
+		setwindowtext(msgsendb,'Send');
+		setevent(msgsendb,1,'/runscript [pager] msgsend');
+		setwindowattr(msgsendb,9,1);
+		clearbm := creategadget(mainmsgwin,4,465,135,30,20);
+		setwindowtext(clearbm,'Clear');
+		setevent(clearbm,1,'/runscript [pager] clearm');
+		mgroup := creategadget(mainmsgwin,9,495,0,98,115);
+		setwindowtext(mgroup,'NickNames');
+		nickwin := creategadget(mainmsgwin,7,498,12,92,100);
+		querybn := creategadget(mainmsgwin,4,500,115,45,20);
+		setwindowtext(querybn,'Query');
+		setevent(querybn,1,'/runscript [pager] queryn');
+		dccbn := creategadget(mainmsgwin,4,545,115,45,20);
+		setwindowtext(dccbn,'DCC');
+		setevent(dccbn,1,'/runscript [pager] dccn');
+		whoisbn := creategadget(mainmsgwin,4,500,135,45,20);
+		setwindowtext(whoisbn,'Whois');
+		setevent(whoisbn,1,'/runscript [pager] whoisn');
+		clearbn := creategadget(mainmsgwin,4,545,135,45,20);
+		setwindowtext(clearbn,'Clear');
+		setevent(clearbn,1,'/runscript [pager] clearn');
+		end
+	end
+else if $cmd = 'startstatus' then
+	begin
+		if mallwin <> 0 then
+		begin
+		mainallwin := createwindow('Status Window',130,376,600,176);
+		setevent(mainallwin,1,'/runscript [pager] startstatus');
+		allwin := creategadget(mainallwin,13,0,0,595,135);
+		alltext := creategadget(mainallwin,2,0,135,535,20);
+		setwindowattr(alltext,2,16711935);
+		setwindowattr(alltext,1,0);
+		allsendb := creategadget(mainallwin,4,535,135,30,20);
+		setwindowtext(allsendb,'Send');
+		setevent(allsendb,1,'/runscript [pager] allsend');
+		setwindowattr(allsendb,9,1);
+		clearbmi := creategadget(mainallwin,4,565,135,30,20);
+		setwindowtext(clearbmi,'Clear');
+		setevent(clearbmi,1,'/runscript [pager] clearmi');
+		end
+	end
+else if $cmd = 'startcontrols' then
+	begin
+		maincontrols := createwindow('Main Controls',0,300,128,180);
+		setevent(maincontrols,1,'/runscript [pager] kill');
+		mingroup := creategadget(maincontrols,9,0,0,61,115);
+		setwindowtext(mingroup,'Minimize');
+		miniallb := creategadget(maincontrols,4,3,13,55,20);
+		setwindowtext(miniallb,'All');
+		setevent(miniallb,1,'/runscript [pager] miniall');
+		minipb := creategadget(maincontrols,4,3,33,55,20);
+		setwindowtext(minipb,'Pagers');
+		setevent(minipb,1,'/runscript [pager] minipagers');
+		minichb := creategadget(maincontrols,4,3,53,55,20);
+		setwindowtext(minichb,'Channel');
+		setevent(minichb,1,'/runscript [pager] minichan');
+		minimb := creategadget(maincontrols,4,3,73,55,20);
+		setwindowtext(minimb,'Messages');
+		setevent(minimb,1,'/runscript [pager] minimsg');
+		minisb := creategadget(maincontrols,4,3,93,55,20);
+		setwindowtext(minisb,'Status');
+		setevent(minisb,1,'/runscript [pager] ministatus');
+		maxgroup := creategadget(maincontrols,9,61,0,61,115);
+		setwindowtext(maxgroup,'Maximize');
+		maxiallb := creategadget(maincontrols,4,64,13,55,20);
+		setwindowtext(maxiallb,'All');
+		setevent(maxiallb,1,'/runscript [pager] maxiall');
+		maxipb := creategadget(maincontrols,4,64,33,55,20);
+		setwindowtext(maxipb,'Pagers');
+		setevent(maxipb,1,'/runscript [pager] maxipagers');
+		maxichb := creategadget(maincontrols,4,64,53,55,20);
+		setwindowtext(maxichb,'Channel');
+		setevent(maxichb,1,'/runscript [pager] maxichan');
+		maximb := creategadget(maincontrols,4,64,73,55,20);
+		setwindowtext(maximb,'Messages');
+		setevent(maximb,1,'/runscript [pager] maximsg');
+		maxisb := creategadget(maincontrols,4,64,93,55,20);
+		setwindowtext(maxisb,'Status');
+		setevent(maxisb,1,'/runscript [pager] maxistatus');
+		optbutton := creategadget(maincontrols,4,10,117,50,20);
+		setwindowtext(optbutton,'Options');
+		setevent(optbutton,1,'/runscript [pager] options');
+		minicontrolsb := creategadget(maincontrols,4,60,117,50,20);
+		setwindowtext(minicontrolsb,'Min. ALL');
+		setevent(minicontrolsb,1,'/runscript [pager] minall');
+		logreaderb := creategadget(maincontrols,4,10,137,100,20);
+		setwindowtext(logreaderb,'Open Log');
+		setevent(logreaderb,1,'/runscript [pager] openlogmain');
+		helpb1 := creategadget(maincontrols,4,0,137,10,20);
+		setwindowtext(helpb1,'?');
+		setevent(helpb1,1,'/runscript [pager] help');
+		helpb2 := creategadget(maincontrols,4,110,137,10,20);
+		setwindowtext(helpb2,'?');
+		setevent(helpb2,1,'/runscript [pager] help');
+		helpb3 := creategadget(maincontrols,4,0,117,10,20);
+		setwindowtext(helpb3,'?');
+		setevent(helpb3,1,'/runscript [pager] help');
+		helpb4 := creategadget(maincontrols,4,110,117,10,20);
+		setwindowtext(helpb4,'?');
+		setevent(helpb2,1,'/runscript [pager] help');
+	end
+else if $cmd = 'options' then
+	begin
+		if optwin = 0 then
+			begin
+				optwin := createwindow('Settings',300,200,200,220);
+				setevent(optwin,1,'/runscript [pager] killoptwin');
+				pagerstatus := creategadget(optwin,5,2,2,15,15);
+				$ps := iniread($plog,'settings','pager','1');
+				ps := strtoint($ps);
+				setwindowattr(pagerstatus,8,ps);
+				pstext := creategadget(optwin,10,17,0,185,20);
+				setwindowattr(pstext,1,1241434);
+				setwindowattr(pstext,2,0);
+				setwindowtext(pstext,'Pager On!');
+				ministatus := creategadget(optwin,5,2,22,15,15);
+				$ms := iniread($plog,'settings','minimize','1');
+				ms := strtoint($ms);
+				setwindowattr(ministatus,8,ms);
+				mstext := creategadget(optwin,10,17,20,185,20);
+				setwindowattr(mstext,1,1241434);
+				setwindowattr(mstext,2,0);
+				setwindowtext(mstext,'Minimize On Query & DCC');
+				sendchanawaystatus := creategadget(optwin,5,2,42,15,15);
+				$scs := iniread($plog,'settings','channel','0');
+				scs := strtoint($scs);
+				setwindowattr(sendchanawaystatus,8,scs);
+				scatext := creategadget(optwin,10,17,40,185,20);
+				setwindowattr(scatext,1,1241434);
+				setwindowattr(scatext,2,0);
+				setwindowtext(scatext,'Send Away Notice To Channels');
+				sendmsgawaystatus := creategadget(optwin,5,2,62,15,15);
+				$sms := iniread($plog,'settings','message','0');
+				sms := strtoint($sms);
+				setwindowattr(sendmsgawaystatus,8,sms);
+				smatext := creategadget(optwin,10,17,60,185,20);
+				setwindowattr(smatext,1,1241434);
+				setwindowattr(smatext,2,0);
+				setwindowtext(smatext,'Send Away Notice To Messages');
+				logpagerstatus := creategadget(optwin,5,2,82,15,15);
+				$logps := iniread($plog,'settings','pagerlog','0');
+				logps := strtoint($logps);
+				setwindowattr(logpagerstatus,8,logps);
+				lpstext := creategadget(optwin,10,17,80,185,20);
+				setwindowattr(lpstext,1,1241434);
+				setwindowattr(lpstext,2,0);
+				setwindowtext(lpstext,'Log Pagers to ini File');
+				logchanstatus := creategadget(optwin,5,2,102,15,15);
+				$logcs := iniread($plog,'settings','chanlog','0');
+				logcs := strtoint($logcs);
+				setwindowattr(logchanstatus,8,logcs);
+				lcstext := creategadget(optwin,10,17,100,185,20);
+				setwindowattr(lcstext,1,1241434);
+				setwindowattr(lcstext,2,0);
+				setwindowtext(lcstext,'Log Channel to ini File');
+				logmsgstatus := creategadget(optwin,5,2,122,15,15);
+				$logms := iniread($plog,'settings','msglog','0');
+				logms := strtoint($logms);
+				setwindowattr(logmsgstatus,8,logms);
+				lmstext := creategadget(optwin,10,17,120,185,20);
+				setwindowattr(lmstext,1,1241434);
+				setwindowattr(lmstext,2,0);
+				setwindowtext(lmstext,'Log Messages to ini File');	
+				setawaystatus := creategadget(optwin,5,2,142,15,15);
+				$logms := iniread($plog,'settings','setaway','0');
+				logms := strtoint($logms);
+				setwindowattr(setawaystatus,8,logms);
+				setawaytext := creategadget(optwin,10,17,140,185,20);
+				setwindowattr(setawaytext,1,1241434);
+				setwindowattr(setawaytext,2,0);
+				setwindowtext(setawaytext,'Use the command /away');
+				beepstatus := creategadget(optwin,5,2,162,15,15);
+				$logms := iniread($plog,'settings','beeponinc','0');
+				logms := strtoint($logms);
+				setwindowattr(beepstatus,8,logms);
+				beeptext := creategadget(optwin,10,17,160,185,20);
+				setwindowattr(beeptext,1,1241434);
+				setwindowattr(beeptext,2,0);
+				setwindowtext(beeptext,'Beep On Incoming!');
+				savebutton := creategadget(optwin,4,85,181,30,18);
+				setwindowtext(savebutton,'Save');
+				setevent(savebutton,1,'/runscript [pager] savesettings');
+			end;
+	end
+else if $cmd = 'savesettings' then
+	begin
+		ms := getwindowattr(ministatus,8);
+		$ms := inttostr(ms);
+		iniwrite($plog,'settings','minimize',$ms);
+		msas := getwindowattr(beepstatus,8);
+		$msas := inttostr(msas);
+		iniwrite($plog,'settings','beeponinc',$msas);
+		ps := getwindowattr(pagerstatus,8);
+		$ps := inttostr(ps);
+		iniwrite($plog,'settings','pager',$ps);
+		scs := getwindowattr(sendchanawaystatus,8);
+		$scs := inttostr(scs);
+		iniwrite($plog,'settings','channel',$scs);
+		sms := getwindowattr(sendmsgawaystatus,8);
+		$sms := inttostr(sms);
+		iniwrite($plog,'settings','message',$sms);
+		awayy := getwindowattr(setawaystatus,8);
+		$awayy := inttostr(awayy);
+		if iniread($plog,'settings','setaway','0') = '1' then
+			begin
+				if $awayy = '0' then
+					command('/away');
+			end
+		else
+			begin
+				if $awayy = '1' then
+					command('/away ',$aaway);
+			end;
+		iniwrite($plog,'settings','setaway',$awayy);
+		logg := getwindowattr(logpagerstatus,8);
+		$logg := inttostr(logg);
+		if $logg = '1' then
+			begin
+				if iniread($plog,'settings','pagerlog','0') = '0' then
+					doit := filewrite($pplog,0,'Started Logging on '+$date+' / '+$time);
+			end
+		else
+			begin
+				if iniread($plog,'settings','pagerlog','0') = '1' then
+					doit := filewrite($pplog,0,'Ended Logging on '+$date+' / '+$time);
+			end;
+		iniwrite($plog,'settings','pagerlog',$logg);
+		loggg := getwindowattr(logchanstatus,8);
+		$loggg := inttostr(loggg);
+		if $loggg = '1' then
+			begin
+				if iniread($plog,'settings','chanlog','0') = '0' then
+					doit := filewrite($pclog,0,'Started Logging on '+$date+' / '+$time);
+			end
+		else
+			begin
+				if iniread($plog,'settings','chanlog','0') = '1' then
+					doit := filewrite($pclog,0,'Ended Logging on '+$date+' / '+$time);
+			end;
+		iniwrite($plog,'settings','chanlog',$loggg);
+		logggg := getwindowattr(logmsgstatus,8);
+		$logggg := inttostr(logggg);
+		if $logggg = '1' then
+			begin
+				if iniread($plog,'settings','msglog','0') = '0' then
+					doit := filewrite($pmlog,0,'Started Logging on '+$date+' / '+$time)
+			end
+		else
+			begin
+				if iniread($plog,'settings','msglog','0') = '1' then
+					doit := filewrite($pmlog,0,'Ended Logging on '+$date+' / '+$time);
+			end;
+		iniwrite($plog,'settings','msglog',$logggg);
+		setwindowattr(optwin,7,0);
+		destroywindow(optwin);
+		optwin := 0;
+	end
+else if $cmd = 'killoptwin' then
+		optwin := 0
+else if $cmd = 'nopage' then
+	begin
+		command('/aserv /achan /me will bbl. (4 ',$aaway,' ). Pager is 9OFF. Ur msgs will be saved!');
+		command('/timer away -1 1200 /runscript [pager] timer');
+	end
+else if $cmd = 'page' then
+	begin
+		command('/aserv /achan /me  will bbl. (4 ',$aaway,' ). Pager is 9ON. To page me type: 3/ctcp ',$me,' Page. Ur msgs will be saved!');
+		command('/timer away -1 1200 /runscript [pager] timer');
+	end
+else if $cmd = 'timer' then
+	begin
+		minn := minn + 20;
+		if minn = 60 then
+			begin
+				minn:= 0;
+				hourr:= hourr +1;
+			end;
+		ppager := getwindowattr(pagerstatus,8);
+		$ppager := inttostr(ppager);
+		if  $ppager = '0' then
+			begin
+				command('/aserv /achan /me has been away since 4 ',hourr,'  hour(s), 4 ',minn,'  minute(s). (9 ',$aaway,' ). Pager is 3OFF3.  Ur msgs will be saved!');
+			end
+		else
+			begin
+				command('/aserv /achan /me has been away for 4 ',hourr,'  hour(s), 4 ',minn,'  minutes. (9 ',$aaway,' ). Pager is 3ON, to page me type 5/ctcp ',$me,' PAGE.  Msgs will be saved!');
+			end
+	end
+else if $cmd = 'kill' then
+	begin
+		mpagerswin := 0;
+		mmsgwin := 0;
+		mchanwin := 0;
+		mallwin := 0;
+		if minipagerswin <> 0 then
+			begin
+					setwindowattr(minipagerswin,7,0);
+					destroywindow(minipagerswin);
+			end;
+		if minichanwin <> 0 then
+			begin
+					setwindowattr(minichanwin,7,0);
+					destroywindow(minichanwin);
+			end;
+		if minimsgwin <> 0 then
+			begin
+					setwindowattr(minimsgwin,7,0);
+					destroywindow(minimsgwin);
+			end;
+		if miniallwin <> 0 then
+			begin
+					setwindowattr(miniallwin,7,0);
+					destroywindow(miniallwin);
+			end;
+		command('/runscript [pager] killl');
+	end
+else if $cmd = 'killl' then
+	begin
+		setwindowattr(mainpagerswin,7,0);
+		setwindowattr(mainmsgwin,7,0);
+		setwindowattr(mainchanwin,7,0);
+		setwindowattr(mainallwin,7,0);
+		destroywindow(mainpagerswin);
+		destroywindow(mainmsgwin);
+		destroywindow(mainchanwin);
+		destroywindow(mainallwin);
+		command('/away');
+		command('/aserv /achan /me is 4 BaCk!!!!!!!!');
+		command('/timer AWAY DIE');
+		command('/disable 011');
+		if iniread($plog,'settings','pagerlog','0') = '1' then
+				doit := filewrite($pplog,0,'Ended Logging on '+$date+' / '+$time);
+		if iniread($plog,'settings','chanlog','0') = '1' then
+				doit := filewrite($pclog,0,'Ended Logging on '+$date+' / '+$time);
+		if iniread($plog,'settings','msglog','0') = '1' then
+				doit := filewrite($pmlog,0,'Ended Logging on '+$date+' / '+$time)
+	end
+else if $cmd = 'minipagers' then
+	begin
+		if getwindowattr(mainpagerswin,7) = 1 then
+		begin
+		setwindowattr(mainpagerswin,7,0);
+		minipagerswin := createwindow('MPagers',70,0,60,20);
+		incpagers := creategadget(minipagerswin,10,0,0,60,10);
+		setevent(minipagerswin,1,'/runscript [pager] maxipagerss');
+		end
+	end
+else if $cmd = 'maxipagerss' then
+	begin
+		setwindowattr(mainpagerswin,7,1);
+		minipagerswin := 0;
+	end
+else if $cmd = 'maxipagers' then
+	begin
+		if getwindowattr(mainpagerswin,7) = 0 then
+		begin
+		setwindowattr(minipagerswin,7,0);
+		destroywindow(minipagerswin);
+		end
+	end
+else if $cmd = 'minichan' then
+	begin
+		if getwindowattr(mainchanwin,7) = 1 then
+		begin
+		setwindowattr(mainchanwin,7,0);
+		minichanwin := createwindow('MChannel',130,0,60,20);
+		incchan := creategadget(minichanwin,10,0,0,60,10);
+		setevent(minichanwin,1,'/runscript [pager] maxichann');
+		end
+	end
+else if $cmd = 'maxichann' then
+	begin
+		setwindowattr(mainchanwin,7,1);
+		minichanwin := 0;
+	end
+else if $cmd = 'maxichan' then
+	begin
+		if getwindowattr(mainchanwin,7) = 0 then
+		begin
+		setwindowattr(minichanwin,7,0);
+		destroywindow(minichanwin);
+		end
+	end
+else if $cmd = 'ministatus' then
+	begin
+		if getwindowattr(mainallwin,7) = 1 then
+		begin
+		setwindowattr(mainallwin,7,0);
+		miniallwin := createwindow('MStatus',250,0,60,20);
+		setevent(miniallwin,1,'/runscript [pager] maxistatuss');
+		end
+	end
+else if $cmd = 'maxistatuss' then
+	begin
+		setwindowattr(mainallwin,7,1);
+		miniallwin := 0;
+	end
+else if $cmd = 'maxistatus' then
+	begin
+		if getwindowattr(mainallwin,7) = 0 then
+		begin
+		setwindowattr(miniallwin,7,0);
+		destroywindow(miniallwin);
+		end
+	end
+else if $cmd = 'minimsg' then
+	begin
+		if getwindowattr(mainmsgwin,7) = 1 then
+		begin
+		setwindowattr(mainmsgwin,7,0);
+		minimsgwin := createwindow('MMsgs',190,0,60,20);
+		incmsg := creategadget(minimsgwin,10,0,0,60,10);
+		setevent(minimsgwin,1,'/runscript [pager] maximsgg');
+		end
+	end
+else if $cmd = 'maximsgg' then
+	begin
+		setwindowattr(mainmsgwin,7,1);
+		minimsgwin :=0;
+	end
+else if $cmd = 'maximsg' then
+	begin
+		if getwindowattr(mainmsgwin,7) = 0 then
+		begin
+		setwindowattr(minimsgwin,7,0);
+		destroywindow(minimsgwin);
+		end
+	end
+else if $cmd = 'miniall' then
+	begin
+		command('/runscript [pager] minipagers');
+		command('/runscript [pager] minichan');
+		command('/runscript [pager] minimsg');
+		command('/runscript [pager] ministatus');
+	end
+else if $cmd = 'maxiall' then
+	begin
+		command('/runscript [pager] maxipagers');
+		command('/runscript [pager] maxichan');
+		command('/runscript [pager] maximsg');
+		command('/runscript [pager] maxistatus');
+	end
+else if $cmd = 'minall' then
+	begin
+		setwindowattr(maincontrols,7,0);
+		minicontrolswin := createwindow('MControls',10,0,60,20);
+		setevent(minicontrolswin,1,'/runscript [pager] maxicontrols');
+		command('/runscript [pager] minipagers');
+		command('/runscript [pager] minichan');
+		command('/runscript [pager] minimsg');
+		command('/runscript [pager] ministatus');
+	end
+else if $cmd = 'maxicontrols' then
+		setwindowattr(maincontrols,7,1)
+else if $cmd = 'paged' then
+	begin
+		$ppager := iniread($plog,'settings','pager','1');
+		if  $ppager <> '0' then
+			begin
+				command('/playmedia ',$pagerrr);
+			end;
+		$nickpaged := strtoken($addon);
+		$t1 := strtoken($addon);
+		$t2 := strtoken($addon);
+		$timepaged := $t1+' '+$t2;
+		$pagemsg := $nickpaged+' : '+$addon;
+		$putlist := $nickpaged+' '+$timepaged;
+		index := listsearch(pagerswin,$putlist);
+		if index = 0 then index := listappend(pagerswin,$putlist);
+		index := listsearch(nickwin,$nickpaged);
+		if index = 0 then index := listappend(nickwin,$nickpaged);
+		$writeplog := iniread($plog,'settings','pagerlog','0');
+		if $writeplog <> '0' then
+			doit := filewrite($pplog,0,$timepaged+' / '+$pagemsg);
+		if getwindowattr(mainpagerswin,7) = 0 then
+			setwindowattr(incpagers,1,255)
+	end
+else if $cmd = 'msged' then
+	begin
+		$nickmsged := strtoken($addon);
+		$t1 := strtoken($addon);
+		$t2 := strtoken($addon);
+		$timemsged := $t1+' '+$t2;
+		$hismsg := $addon;
+		index := listsearch(nickwin,$nickmsged);
+		if index = 0 then index := listappend(nickwin,$nickmsged);
+		$finalmsg := '( '+$timemsged+' ) '+\2+' '+$nickmsged+' '+\2+': '+$hismsg;
+		index := listappend(msgwin,$finalmsg);
+		$smm := iniread($plog,'settings','message','0');
+		$logmsgs := iniread($plog,'settings','msglog','0');
+		$abcd := ' '+$nickmsged+' : '+$hismsg;
+		if $smm <> '0' then
+			command('/msg ',$nickmsged,' Im away, ur msg has been saved');
+		if $logmsgs <> '0' then
+			doit := filewrite($pmlog,0,$timemsged+' / '+$abcd);
+		if iniread($plog,'settings','beeponinc','0') = '1' then
+			command('/playmedia ',$beeperrr);
+		if getwindowattr(mainmsgwin,7) = 0 then
+			setwindowattr(incmsg,1,255)
+	end
+else if $cmd = 'chan' then
+	begin
+		$channick := strtoken($addon);
+		$t1 := strtoken($addon);
+		$t2 := strtoken($addon);
+		$chantime := $t1+' '+$t2;
+		$channame := strtoken($addon); 
+		$chanmsg := $addon;
+		index := listsearch(nickwin,$channick);
+		if index = 0 then index := listappend(nickwin,$channick);
+		index := listsearch(channamewin,$channame);
+		if index = 0 then index := listappend(channamewin,$channame);
+		$finalcmsg := '( '+$chantime+' ) '+$channame+' '+\2+' '+$channick+' '+\2+': '+$chanmsg;
+		index := listappend(chanwin,$finalcmsg);
+		$scm := iniread($plog,'settings','channel','0');
+		$logchan := iniread($plog,'settings','chanlog','0');
+		if $scm <> '0' then
+			command('/msg ',$channame,' Im away now, Msgs Are being Saved');
+		if $logchan <> '0' then
+			doit := filewrite($pclog,0,$channame+' '+$chantime+' / '+$channick+' : '+$chanmsg);
+		if iniread($plog,'settings','beeponinc','0') = '1' then
+			command('/playmedia ',$beeperrr);
+		if getwindowattr(mainchanwin,7) = 0 then
+			setwindowattr(incchan,1,255)
+	end
+else if $cmd = 'chansend' then
+	begin
+		index := listselection(channamewin);
+		if index > 0 then
+		begin
+		$s := listget(channamewin,index);
+		$channick := strtoken($s);
+		$ctext :=getwindowtext(chantext);
+		command('/msg ',$channick,' ',$ctext);
+		setwindowtext(chantext,' ');
+		$logchan := iniread($plog,'settings','chanlog','0');
+		if $logchan <> '0' then
+			doit := filewrite($pclog,0,$channick+' '+$time+' / '+$mynick+' : '+$ctext)
+		end
+	end
+else if $cmd = 'msgsend' then
+	begin
+		index := listselection(nickwin);
+		if index > 0 then
+		begin
+		$s := listget(nickwin,index);
+		$nickm := strtoken($s);
+		$mtext :=getwindowtext(msgtext);
+		command('/notice ',$nickm,' ',$mtext);
+		setwindowtext(msgtext,' ');
+		$logmsgs := iniread($plog,'settings','msglog','0');
+		if $logmsgs <> '0' then
+			doit := filewrite($pmlog,0,$time+' / '+$mynick+' : '+$mtext)
+		end
+	end
+else if $cmd = 'allsend' then
+	begin
+		$atext :=getwindowtext(alltext);
+		if $atext <> '' then
+		begin
+		command($atext);
+		setwindowtext(alltext,' ');
+		end
+	end
+else if $cmd = 'clearccc' then
+		listclear(channamewin)
+else if $cmd = 'clearp' then
+		listclear(pagerswin)
+else if $cmd = 'clearn' then
+		listclear(nickwin)
+else if $cmd = 'clearm' then
+		listclear(msgwin)
+else if $cmd = 'clearc' then
+		listclear(chanwin)
+else if $cmd = 'clearmi' then
+		listclear(allwin)
+else if $cmd = 'dccp' then
+	begin
+		index := listselection(pagerswin);
+		if index > 0 then
+		begin
+		$s := listget(pagerswin,index);
+		$nickp := strtoken($s);
+		command('/dcc chat ',$nickp);
+		$minnn := iniread($plog,'settings','minimize','1');
+		if $minnn <> '0' then
+			command('/runscript [pager] minall')
+		end
+	end
+else if $cmd = 'dccn' then
+	begin
+		index := listselection(nickwin);
+		if index > 0 then
+		begin
+		$s := listget(nickwin,index);
+		$nickn := strtoken($s);
+		command('/dcc chat ',$nickn);
+		$minnn := iniread($plog,'settings','minimize','1');
+		if $minnn <> '0' then
+			command('/runscript [pager] minall')
+		end
+	end
+else if $cmd = 'queryp' then
+	begin
+		index := listselection(pagerswin);
+		if index > 0 then
+		begin
+		$s := listget(pagerswin,index);
+		$nickp := strtoken($s);
+		command('/query ',$nickp);
+		$minnn := iniread($plog,'settings','minimize','1');
+		if $minnn <> '0' then
+			command('/runscript [pager] minall')
+		end
+	end
+else if $cmd = 'queryn' then
+	begin
+		index := listselection(nickwin);
+		if index > 0 then
+		begin
+		$s := listget(nickwin,index);
+		$nickn := strtoken($s);
+		command('/query ',$nickn);
+		$minnn := iniread($plog,'settings','minimize','1');
+		if $minnn <> '0' then
+			command('/runscript [pager] minall')
+		end
+	end
+else if $cmd = 'whoisp' then
+	begin
+		index := listselection(pagerswin);
+		if index > 0 then
+		begin
+		$s := listget(pagerswin,index);
+		$nickp := strtoken($s);
+		command('/callback 301 [pager]');
+		command('/callback 311 [pager]');
+		command('/callback 319 [pager]');
+		command('/callback 312 [pager]');
+		command('/callback 313 [pager]');
+		command('/callback 317 [pager]');
+		command('/callback 318 [pager]');
+		command('/whois ',$nickp);
+		end
+	end
+else if $cmd = 'whoisn' then
+	begin
+		index := listselection(nickwin);
+		if index > 0 then
+		begin
+		$s := listget(nickwin,index);
+		$nickn := strtoken($s);
+		command('/callback 301 [pager]');
+		command('/callback 311 [pager]');
+		command('/callback 319 [pager]');
+		command('/callback 312 [pager]');
+		command('/callback 313 [pager]');
+		command('/callback 317 [pager]');
+		command('/callback 318 [pager]');
+		command('/whois ',$nickn);
+		end
+	end
+else if $cmd = 'openlogmain' then
+	begin
+		command('/runscript [pager] minall');
+		alllogwin := createwindow('Choose What Log to View',300,50,184,42);
+		logbutton1 := creategadget(alllogwin,4,0,0,60,20);
+		setwindowtext(logbutton1,'Channels');
+		setevent(logbutton1,1,'/runscript [pager] chanlogwindow');
+		logbutton2 := creategadget(alllogwin,4,60,0,60,20);
+		setwindowtext(logbutton2,'Messages');
+		setevent(logbutton2,1,'/runscript [pager] msglogwindow');
+		logbutton3 := creategadget(alllogwin,4,120,0,58,20);
+		setwindowtext(logbutton3,'Pagers');
+		setevent(logbutton3,1,'/runscript [pager] pagerslogwindow');
+	end
+else if $cmd = 'chanlogwindow' then
+	begin
+	if fileexists($pclog) then
+	begin
+		chanlogwin := createwindow('Channel Log File',100,105,600,364);
+		setevent(chanlogwin,1,'/filedel -q '+$ctempfile);
+		gggr1 := creategadget(chanlogwin,9,0,0,100,150);
+		setwindowtext(gggr1,'Date(s)');
+		ddatewin := creategadget(chanlogwin,7,4,13,91,133);
+		gggr2 := creategadget(chanlogwin,9,0,150,100,150);
+		setwindowtext(gggr2,'Channel(s)');
+		cchanwin := creategadget(chanlogwin,7,4,162,91,133);
+		chantargetwindow := creategadget(chanlogwin,13,100,0,494,342);
+		opencb := creategadget(chanlogwin,4,2,302,48,20);
+		setwindowtext(opencb,'Open');
+		setevent(opencb,1,'/runscript [pager] oclog');
+		clearcb := creategadget(chanlogwin,4,50,302,48,20);
+		setwindowtext(clearcb,'Clear');
+		setevent(clearcb,1,'/runscript [pager] cclog');
+		clearclb := creategadget(chanlogwin,4,2,322,96,20);
+		setwindowtext(clearclb,'Erase Log');
+		setevent(clearclb,1,'/runscript [pager] eraseclog');
+		lcn := 1;
+		plswaitwin := createwindow('',400,300,55,15);
+		setwindowattr(plswaitwin,12,0);
+		plswaitmsg := creategadget(plswaitwin,10,0,0,55,40);
+		setwindowattr(plswaitmsg,1,0);
+		setwindowattr(plswaitmsg,2,255255);
+		setwindowtext(plswaitmsg,'Pls Wait...');
+		while fileread($pclog,lcn,$line)=1 do
+		begin
+			$wordone := strtoken($line);
+			if $wordone <> 'Ended' then
+			begin
+				if $wordone = 'Started' then
+				begin
+					$sr1 := strtoken($line);
+					$sr1 := strtoken($line);
+					$cdate := strtoken($line);
+					ccount := 1;
+					index := listsearch(ddatewin,$cdate);
+					if index = 0 then index := listappend(ddatewin,$cdate);
+				end
+			else
+				begin
+					$ccount := inttostr(ccount);
+					$channame := $wordone;
+					index := listsearch(cchanwin,$channame);
+					if index = 0 then index := listappend(cchanwin,$channame);
+					$chann := $channame+$ccount;
+					$rest := $line;
+					iniwrite($ctempfile,$cdate,$chann,$rest);
+					iniwrite($ctempfile,$cdate,'ChanLineCount',$ccount);
+					ccount := ccount + 1;
+				end
+			end;
+			lcn := lcn + 1;
+		end;
+		setwindowattr(plswaitwin,7,0);
+		destroywindow(plswaitwin);
+		end
+		else command('/runscript [pager] lognotfound');
+	end
+else if $cmd = 'cclog' then
+	begin
+		listclear(chantargetwindow);
+	end
+else if $cmd = 'oclog' then
+	begin
+		index := listselection(ddatewin);
+		if index > 0 then
+		begin
+			$s := listget(ddatewin,index);
+			$ddate := strtoken($s);
+			indexx := listselection(cchanwin);
+			if indexx > 0 then
+			begin
+				$s := listget(cchanwin,indexx);
+				$cchan := strtoken($s);
+				$clcount := iniread($ctempfile,$ddate,'ChanLineCount','0');
+				clcount := strtoint($clcount);
+				okdoke := listappend(chantargetwindow,' 4 --== Listing Log of '+$cchan+' ==--');
+				for getitshowit := 1 to clcount do
+					begin
+						$getitshowit := inttostr(getitshowit);
+						$cchann := $cchan+$getitshowit;
+						$postit := iniread($ctempfile,$ddate,$cchann,'#');
+						if $postit <> '#' then
+							okdoke := listappend(chantargetwindow,$postit);
+					end;
+				okdoke := listappend(chantargetwindow,' 4 --== Ending Log of '+$cchan+' ==--');
+			end
+		end
+	end
+else if $cmd = 'eraseclog' then
+	begin
+		command('/filedel -q ',$pclog);
+		setwindowattr(chanlogwin,7,0);
+		destroywindow(chanlogwin);
+	end
+else if $cmd = 'msglogwindow' then
+	begin
+	if fileexists($pmlog) then
+	begin
+		msglogwin := createwindow('Messages Log File',100,105,600,364);
+		setevent(msglogwin,1,'/filedel -q '+$ctempfile);
+		gggrr1 := creategadget(msglogwin,9,0,0,100,300);
+		setwindowtext(gggrr1,'Date(s)');
+		ddatewin := creategadget(msglogwin,7,4,13,91,283);
+		openmb := creategadget(msglogwin,4,2,302,48,20);
+		setwindowtext(openmb,'Open');
+		setevent(openmb,1,'/runscript [pager] omlog');
+		clearmb := creategadget(msglogwin,4,50,302,48,20);
+		setwindowtext(clearmb,'Clear');
+		setevent(clearmb,1,'/runscript [pager] cmlog');
+		clearmlb := creategadget(msglogwin,4,2,322,96,20);
+		msgtargetwindow := creategadget(msglogwin,13,100,0,494,342);
+		setwindowtext(clearmlb,'Erase Log');
+		setevent(clearmlb,1,'/runscript [pager] erasemlog');
+		lcn := 1;
+		plswaitwin := createwindow('',400,300,55,15);
+		setwindowattr(plswaitwin,12,0);
+		plswaitmsg := creategadget(plswaitwin,10,0,0,55,40);
+		setwindowattr(plswaitmsg,1,0);
+		setwindowattr(plswaitmsg,2,255255);
+		setwindowtext(plswaitmsg,'Pls Wait...');
+		while fileread($pmlog,lcn,$line)=1 do
+		begin
+			$wordone := strtoken($line);
+			if $wordone <> 'Ended' then
+			begin
+				if $wordone = 'Started' then
+				begin
+					$sr1 := strtoken($line);
+					$sr1 := strtoken($line);
+					$cdate := strtoken($line);
+					ccount := 1;
+					index := listsearch(ddatewin,$cdate);
+					if index = 0 then index := listappend(ddatewin,$cdate);
+				end
+			else
+				begin
+					$ccount := inttostr(ccount);
+					$t1 := $wordone;
+					$t2 := strtoken($line);
+					$ttime := $t1+' '+$t2;
+					$lline := 'line'+$ccount;
+					$rest := $ttime+$line;
+					iniwrite($ctempfile,$cdate,$lline,$rest);
+					iniwrite($ctempfile,$cdate,'MsgLineCount',$ccount);
+					ccount := ccount + 1;
+				end
+			end;
+			lcn := lcn + 1;
+		end;
+		setwindowattr(plswaitwin,7,0);
+		destroywindow(plswaitwin);
+		end
+		else command('/runscript [pager] lognotfound');
+	end
+else if $cmd = 'lognotfound' then
+	begin
+		errlog := createwindow('Log Not Found',400,300,100,0);
+	end
+else if $cmd = 'cmlog' then
+	begin
+		listclear(msgtargetwindow);
+	end
+else if $cmd = 'omlog' then
+	begin
+		index := listselection(ddatewin);
+		if index > 0 then
+		begin
+			$s := listget(ddatewin,index);
+			$ddate := strtoken($s);
+			$clcount := iniread($ctempfile,$ddate,'MsgLineCount','0');
+			clcount := strtoint($clcount);
+			okdoke := listappend(msgtargetwindow,' 4 --== Starting Msgs Log of '+$ddate+' ==--  ');
+			for getitshowit := 1 to clcount do
+					begin
+						$getitshowit := inttostr(getitshowit);
+						$lline := 'line'+$getitshowit;
+						$postit := iniread($ctempfile,$ddate,$lline,'#');
+						if $postit <> '#' then
+							okdoke := listappend(msgtargetwindow,$postit);
+					end;
+			okdoke := listappend(msgtargetwindow,' 4 --== Ending Msgs Log of '+$ddate+' ==--  ');
+		end
+	end
+else if $cmd = 'erasemlog' then
+	begin
+		command('/filedel -q ',$pmlog);
+		setwindowattr(msglogwin,7,0);
+		destroywindow(msglogwin);
+	end
+else if $cmd = 'pagerslogwindow' then
+	begin
+	if fileexists($pplog) then
+	begin
+		plogwin := createwindow('Messages Log File',100,105,600,364);
+		setevent(plogwin,1,'/filedel -q '+$ctempfile);
+		ggrr1 := creategadget(plogwin,9,0,0,100,300);
+		setwindowtext(ggrr1,'Date(s)');
+		ddatewin := creategadget(plogwin,7,4,13,91,283);
+		openpb := creategadget(plogwin,4,2,302,48,20);
+		setwindowtext(openpb,'Open');
+		setevent(openpb,1,'/runscript [pager] oplog');
+		clearpb := creategadget(plogwin,4,50,302,48,20);
+		setwindowtext(clearpb,'Clear');
+		setevent(clearpb,1,'/runscript [pager] cplog');
+		clearplb := creategadget(plogwin,4,2,322,96,20);
+		pagerstargetwindow := creategadget(plogwin,13,100,0,494,342);
+		setwindowtext(clearplb,'Erase Log');
+		setevent(clearplb,1,'/runscript [pager] eraseplog');
+		lcn := 1;
+		plswaitwin := createwindow('',400,300,55,15);
+		setwindowattr(plswaitwin,12,0);
+		plswaitmsg := creategadget(plswaitwin,10,0,0,55,40);
+		setwindowattr(plswaitmsg,1,0);
+		setwindowattr(plswaitmsg,2,255255);
+		setwindowtext(plswaitmsg,'Pls Wait...');
+		while fileread($pplog,lcn,$line)=1 do
+		begin
+			$wordone := strtoken($line);
+			if $wordone <> 'Ended' then
+			begin
+				if $wordone = 'Started' then
+				begin
+					$sr1 := strtoken($line);
+					$sr1 := strtoken($line);
+					$cdate := strtoken($line);
+					ccount := 1;
+					index := listsearch(ddatewin,$cdate);
+					if index = 0 then index := listappend(ddatewin,$cdate);
+				end
+			else
+				begin
+					$ccount := inttostr(ccount);
+					$t1 := $wordone;
+					$t2 := strtoken($line);
+					$ttime := $t1+' '+$t2;
+					$lline := 'line'+$ccount;
+					$rest := $ttime+$line;
+					iniwrite($ctempfile,$cdate,$lline,$rest);
+					iniwrite($ctempfile,$cdate,'PagerLineCount',$ccount);
+					ccount := ccount + 1;
+				end
+			end;
+			lcn := lcn + 1;
+		end;
+		setwindowattr(plswaitwin,7,0);
+		destroywindow(plswaitwin);
+		end
+		else command('/runscript [pager] lognotfound');
+	end
+else if $cmd = 'cplog' then
+	begin
+		listclear(pagerstargetwindow);
+	end
+else if $cmd = 'oplog' then
+	begin
+		index := listselection(ddatewin);
+		if index > 0 then
+		begin
+			$s := listget(ddatewin,index);
+			$ddate := strtoken($s);
+			$clcount := iniread($ctempfile,$ddate,'PagerLineCount','0');
+			clcount := strtoint($clcount);
+			okdoke := listappend(pagerstargetwindow,' 4 --== Starting Msgs Log of '+$ddate+' ==--  ');
+			for getitshowit := 1 to clcount do
+					begin
+						$getitshowit := inttostr(getitshowit);
+						$lline := 'line'+$getitshowit;
+						$postit := iniread($ctempfile,$ddate,$lline,'#');
+						if $postit <> '#' then
+							okdoke := listappend(pagerstargetwindow,$postit);
+					end;
+			okdoke := listappend(pagerstargetwindow,' 4 --== Ending Msgs Log of '+$ddate+' ==--  ');
+		end
+	end
+else if $cmd = 'eraseplog' then
+	begin
+		command('/filedel -q ',$pplog);
+		setwindowattr(plogwin,7,0);
+		destroywindow(plogwin);
+	end
+else if $cmd = 'help' then
+	begin
+		if $helpon <> 'yes' then
+			begin
+				$helpon := 'yes';
+				mainhelpwin := createwindow('Away Pager Help',150,100,500,400);
+				setevent(mainhelpwin,1,'/runscript [pager] helpoff');
+				setwindowattr(mainhelpwin,12,3);
+				helpwin := creategadget(mainhelpwin,13,0,0,494,355);
+				doit := listappend(helpwin,'Well I was kinda bored and angry when i started working on');
+				doit := listappend(helpwin,'this thingy, i had to keep myself busy, but now as it is finished');
+				doit := listappend(helpwin,'I think I did a Good Job :))');
+				doit := listappend(helpwin,'');
+				doit := listappend(helpwin,'Well ok, there is not much I can say to help ya, It is pretty easy');
+				doit := listappend(helpwin,'to use, check out the options section to see what kinda stuff you');
+				doit := listappend(helpwin,'can do. Your options will be saved in an ini file.');
+				doit := listappend(helpwin,'You can log some stuff, the 3 new files will have a .plf extension');
+				doit := listappend(helpwin,'and I also created a Log reader, it will organize for you the log');
+				doit := listappend(helpwin,'when you wish to view it again, and through it you can delete the');
+				doit := listappend(helpwin,'log files too.');
+				doit := listappend(helpwin,'For everything to work fine, you should add the 2 .wav files that you');
+				doit := listappend(helpwin,'got with this thing to your sounds directory from which pirch reads the');
+				doit := listappend(helpwin,'.wav files usually.');
+				doit := listappend(helpwin,'');
+				doit := listappend(helpwin,'That is about everything i can say.');
+				doit := listappend(helpwin,'Please if you do find any bugs or fixes do send me a not to my email');
+				doit := listappend(helpwin,'at georgesk@hotmail.com   I would be grateful.');
+				doit := listappend(helpwin,'I would also Love to add any features you think are missing!');
+				doit := listappend(helpwin,'');
+				doit := listappend(helpwin,' 									Suicidal. ;)');
+				advertwin := creategadget(mainhelpwin,2,0,355,494,20);
+				setwindowattr(advertwin,1,0);
+				setwindowattr(advertwin,2,255255);
+				$orgtext := '                                                                                                                                                                               Away Pager ver 1.0b Created By SuicidaL';
+				$scrolltext := $orgtext;
+				setwindowtext(advertwin,$orgtext);
+				command('/timer scroll -1 1 /runscript [pager] scroll');
+			end
+	end
+else if $cmd = 'scroll' then
+	begin
+		strdel($scrolltext,1,15);
+		if $scrolltext = '' then
+				$scrolltext := $orgtext;
+		setwindowtext(advertwin,$scrolltext);
+	end
+else if $cmd = 'helpoff' then
+	begin
+		$helpon := 'no';
+		command('/timer scroll die');
+	end;
+if code = 301 then
+	begin
+		strdel($msg,1,1);
+		$hisaway := \16+\2+'Away: '+\2+' '+$msg;
+		doit := listappend(allwin,$hisaway);
+	end;
+if code = 311 then
+	begin
+		$id := strtoken($msg);	{userid}
+		$port :=strtoken($msg);	{port}
+		$break :=strtoken($msg);	{break}
+		$username :=strtoken($msg);	{user name}
+		$hisip := \16+\2+$whoisnick+\2+' '+$id+'@'+$port;
+		doit := listappend(allwin,$hisip);
+		$hisname := \16+\2+'NameMsg: '+\2+' '+$namemsg;
+		doit := listappend(allwin,$hisname);	
+	end;
+if code = 319 then
+	begin
+		strdel($msg,1,1);
+		$hischan := \16+\2+'On Channels: '+\2+' '+$msg;
+		doit := listappend(allwin,$hischan);	
+	end;
+if code = 312 then
+	begin
+		$hisserv := \16+\2+'On Server: '+\2+' '+$msg;
+		doit := listappend(allwin,$hisserv);
+	end;
+if code = 313 then
+	begin
+		strdel($msg,1,1);
+		$iircop := \16+\2+'IRCop: '+\2+' '+$msg;
+		doit := listappend(allwin,$iircop);
+	end;
+if code = 317 then
+	begin
+		$idl := strtoken($msg);
+		$tm := strtoken($msg);
+		$isidle := \16+\2+'Idle for '+\2+' '+$idl+' seconds';
+		doit := listappend(allwin,$isidle);
+	end;
+if code = 318 then
+	begin
+		strdel($msg,1,1);
+		$end := \16+\2+'The End!'+\2;
+		doit := listappend(allwin,$end);
+		command('/callback -d 301');
+		command('/callback -d 311');
+		command('/callback -d 319');
+		command('/callback -d 312');
+		command('/callback -d 313');
+		command('/callback -d 317');
+		command('/callback -d 318');
+	end;
+end

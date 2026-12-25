@@ -1,0 +1,171 @@
+{Rainbow2 pil   Gui Added by Merlin
+***************************************************************************************
+usage 
+Use ADD PIL SCRIPT in aliases to Add Rainbow2.pil
+Use ADD ALIAS in aliases  name it then on the right put      /runscript [rainbow] create       
+It's important the word create be there!!     Then in the edit box of a msg or chatroom window just type the alias 
+EX. if alias is called rainbow then just type  /rainbow
+****************************************************************************************
+This is a neat little pil to create multi color text written by Black Tigre   All i did by adding the Gui is give color control over the
+background .  Hope you enjoy    Merlin ICQ# 379952       Email :  merlin.warlock@bigfoot.com }
+$cmd:=strupper($1);
+if $cmd='CREATE' then
+begin
+Sky:= createwindow('By Merlin', 0, 0, 271, 127);
+Tellit:= creategadget(main, 1, 80, 0, 85, 13);
+SetWindowText(Tellit, 'Background Color');
+setwindowattr(Tellit, 7, 1);
+Spectrum0:= creategadget(Sky, 7, 0, 16, 16, 16);
+Spectrum1:= creategadget(Sky, 10, 16, 16, 16, 16);
+Spectrum2:= creategadget(Sky, 10, 32, 16, 16, 16);
+Spectrum3:= creategadget(Sky, 10, 48, 16, 16, 16);
+Spectrum4:= creategadget(Sky, 10, 64, 16, 16, 16);
+Spectrum5:= creategadget(Sky, 10, 80, 16, 16, 16);
+Spectrum6:= creategadget(Sky, 10, 96, 16, 16, 16);
+Spectrum7:= creategadget(Sky, 10, 112, 16, 16, 16);
+Spectrum8:= creategadget(Sky, 10, 128, 16, 16, 16);
+Spectrum9:= creategadget(Sky, 10, 144, 16, 16, 16);
+Spectrum10:= creategadget(Sky, 10, 160, 16, 16, 16);
+Spectrum11:= creategadget(Sky, 10, 176, 16, 16, 16);
+Spectrum12:= creategadget(Sky, 10, 192, 16, 16, 16);
+Spectrum13:= creategadget(Sky, 10, 208, 16, 16, 16);
+Spectrum14:= creategadget(Sky, 10, 224, 16, 16, 16);
+Spectrum15:= creategadget(Sky, 10, 240, 16, 16, 16);
+setwindowattr(Spectrum1, 1,0);
+setwindowattr(Spectrum2,1,9242388);
+setwindowattr(Spectrum3, 1,3112968);
+setwindowattr(Spectrum4, 1, 255);
+setwindowattr(Spectrum5, 1, 3738192);
+setwindowattr(Spectrum6, 1, 11666562);
+setwindowattr(Spectrum7, 1, 432024);
+setwindowattr(Spectrum8, 1, 3341050);
+setwindowattr(Spectrum9, 1, 5504297);
+setwindowattr(Spectrum10, 1, 9476102);
+setwindowattr(Spectrum11, 1, 16711198);
+setwindowattr(Spectrum12, 1, 16646144);
+setwindowattr(Spectrum13, 1, 14352634);
+setwindowattr(Spectrum14, 1, 8355711);
+setwindowattr(Spectrum15, 1, 12566463);
+Rain:= creategadget(Sky, 2, 0, 48, 264, 24);
+SetWindowText(Rain, ' ');
+setwindowattr(Rain, 7, 1);
+Hit:= creategadget(Sky, 4, 0, 80, 264, 24);
+SetWindowText(Hit, 'Send (click Channel or Msg Window first');
+setwindowattr(Hit, 9, 1);
+Haze1:= creategadget(Sky, 6, 0, 32, 16, 8);
+setwindowattr(Haze1,8,1);
+Haze2:= creategadget(Sky, 6, 16, 32, 24, 8);
+Haze3:= creategadget(Sky, 6, 32, 32, 16, 8);
+Haze4:= creategadget(Sky, 6, 48, 32, 16, 8);
+Haze5:= creategadget(Sky, 6, 64, 32, 16, 8);
+Haze6:= creategadget(Sky, 6, 80, 32, 24, 8);
+Haze7:= creategadget(Sky, 6, 96, 32, 16, 8);
+Haze8:= creategadget(Sky, 6, 112, 32, 16, 8);
+Haze9:= creategadget(Sky, 6, 128, 32, 40, 8);
+Haze10:= creategadget(Sky, 6, 144, 32, 24, 8);
+Haze11:= creategadget(Sky, 6, 160, 32, 32, 8);
+Haze12:= creategadget(Sky, 6, 176, 32, 16, 8);
+Haze13:= creategadget(Sky, 6, 192, 32, 16, 8);
+Haze14:= creategadget(Sky, 6, 208, 32, 32, 8);
+Haze15:= creategadget(Sky, 6, 224, 32, 24, 8);
+Haze16:= creategadget(Sky, 6, 240, 32, 24, 8);
+setevent(Hit,1,'/runscript [Rainbow2] PotOGold');
+end;
+{*****************************************************************************************************************************************}
+if $cmd='POTOGOLD' then
+begin
+bgrnd1:=GETWINDOWATTR(Haze1,8);
+bgrnd2:=GETWINDOWATTR(Haze2,8);
+bgrnd3:=GETWINDOWATTR(Haze3,8);
+bgrnd4:=GETWINDOWATTR(Haze4,8);
+bgrnd5:=GETWINDOWATTR(Haze5,8);
+bgrnd6:=GETWINDOWATTR(Haze6,8);
+bgrnd7:=GETWINDOWATTR(Haze7,8);
+bgrnd8:=GETWINDOWATTR(Haze8,8);
+bgrnd9:=GETWINDOWATTR(Haze9,8);
+bgrnd10:=GETWINDOWATTR(Haze10,8);
+bgrnd11:=GETWINDOWATTR(Haze11,8);
+bgrnd12:=GETWINDOWATTR(Haze12,8);
+bgrnd13:=GETWINDOWATTR(Haze13,8);
+bgrnd14:=GETWINDOWATTR(Haze14,8);
+bgrnd15:=GETWINDOWATTR(Haze15,8);
+bgrnd16:=GETWINDOWATTR(Haze16,8);
+if bgrnd1=1 then
+begin;
+$bgcolor:='0';
+end;
+if bgrnd2=1 then
+begin;
+$bgcolor:='1';
+end;
+if bgrnd3=1 then
+begin;
+$bgcolor:='2';
+end;
+if bgrnd4=1 then
+begin;
+$bgcolor:='3';
+end;
+if bgrnd5=1 then
+begin;
+$bgcolor:='4';
+end;
+if bgrnd6=1 then
+begin;
+$bgcolor:='5';
+end;
+if bgrnd7=1 then
+begin;
+$bgcolor:='6';
+end;
+if bgrnd8=1 then
+begin;
+$bgcolor:='7';
+end;
+if bgrnd9=1 then
+begin;
+$bgcolor:='8';
+end;
+if bgrnd10=1 then
+begin;
+$bgcolor:='9';
+end;
+if bgrnd11=1 then
+begin;
+$bgcolor:='10';
+end;
+if bgrnd12=1 then
+begin;
+$bgcolor:='11';
+end;
+if bgrnd13=1 then
+begin;
+$bgcolor:='12';
+end;
+if bgrnd14=1 then
+begin;
+$bgcolor:='13';
+end;
+if bgrnd15=1 then
+begin;
+$bgcolor:='14';
+end;
+if bgrnd16=1 then
+begin;
+$bgcolor:='15';
+end;
+{******************************************************************************************************************************************************}
+$target := '';
+bc:= strtoint($bgcolor) ;
+$source := getwindowtext(Rain); ;
+for i := 1 to strlen($source) do
+begin
+	rnd:= random(15);
+		while rnd=1or rnd=2 or rnd=3 or rnd=5 or rnd=6 or rnd=7 or rnd=10 or rnd=bc or (bc=1and rnd=14) or (bc=2 and rnd=12) or (bc=3 and rnd=9) or (bc=5 and rnd=4) or (bc=6 and rnd=13) or (bc=7 and rnd=8) or (bc=12 and rnd=11) or (bc=14 and rnd=15) do
+		rnd:= random(15);
+	$color := inttostr(rnd);
+	$bg:=inttostr(bc);
+	$target := $target+''+$color+','+$bg+strcopy($source,i,1);
+end;
+	command('/query ',$activewin,' ',$target);
+end;

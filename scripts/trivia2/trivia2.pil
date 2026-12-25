@@ -1,0 +1,358 @@
+{TRIVIA game v2.0 written by Macro (bharvey@crafti.com.au) 31 May 1997. 
+============================================================
+This PIL will randomly ask questions from a question list (triviaq.txt file).
+The text file MUST in the format as follows:-
+(question number) question*answer 
+For an example of this look at the file triviaq.txt, you can add more questions if you like.
+You will need the following command in your EVENTS:-
+ON NOTICE:+trivia+*:#:/runscript [trivia2] $2 $nick *3
+To host a game use the command /runscript [trivia2] host
+To join a game hosted by someone else, use the following command;
+/notice <hostnick> +trivia+ join
+Replace <hostnick> with the nick of the person running the game that you wish to join
+===================================================================}
+QCOUNT := 500;
+$path := $pirchpath;
+$params := *1;
+$cmd := strtoken($params);
+if $cmd = 'host' then
+begin
+	$trivhost := $me;
+	command('/runscript [trivia2] start ',$trivhost);
+end
+else if $cmd = 'start' then
+begin
+	$trivhost := strtoken($params);
+	Design:=CreateWindow('Macro´s Trivia v2.0 - (This game is being run by '+$trivhost+')',0,61,500,150);
+	SetWindowAttr(Design,12,1);
+	Setevent(Design,1,'/runscript [trivia2] quit');
+	Panel1:=CreateGadget(Design,10,0,0,494,125);
+	SetWindowAttr(Panel1,1,12632256);
+	Label1:=CreateGadget(Panel1,1,4,61,120,13);
+	Edit1:=CreateGadget(Panel1,2,3,76,180,21);
+	Button1:=CreateGadget(Panel1,4,3,101,180,18);
+	SetWindowText(Button1,'Submit Answer');
+	SetWindowAttr(Button1,9,1);
+	Setevent(Button1,1,'/runscript [trivia2] guess ');
+	TextScroller1:=CreateGadget(Panel1,13,200,39,120,78);
+	SetWindowText(TextScroller1,'TextScroller1');
+	Label2:=CreateGadget(Panel1,1,200,24,73,13);
+	SetWindowText(Label2,'Players/Scores');
+	Label3:=CreateGadget(Panel1,1,4,25,100,13);
+	SetWindowText(Label3,'Hint');
+	Label4:=CreateGadget(Panel1,1,335,47,95,13);
+	SetWindowText(Label4,'Last answer:');
+	Label5:=CreateGadget(Panel1,1,335,83,96,13);
+	SetWindowText(Label5,'Answered by:');
+	Button4:=CreateGadget(Panel1,4,335,29,150,18);
+	SetWindowText(Button4,'Hide Window');
+	setevent(Button4,1,'/runscript [trivia2] hide');
+	Label6:=CreateGadget(Panel1,10,335,62,150,20);
+	SetWindowAttr(Label6,1,0);
+	SetWindowAttr(Label6,2,65280);
+	Label7:=CreateGadget(Panel1,10,335,97,150,20);
+	SetWindowAttr(Label7,1,0);
+	SetWindowAttr(Label7,2,65280);
+	Label8:=CreateGadget(Panel1,10,3,3,484,20);
+	SetWindowAttr(Label8,1,0);
+	SetWindowAttr(Label8,2,65535);
+	SetWindowText(Label8,'Waiting for next question...');
+	Label9:=CreateGadget(Panel1,10,3,40,180,20);
+	SetWindowAttr(Label9,1,0);
+	SetWindowAttr(Label9,2,16776960);
+	if $trivhost = $me then 
+	begin
+		SetWindowAttr(Button1,6,0);
+		SetWindowText(Label1,'Answer is:');
+		command('/runscript [trivia2] create');
+	end
+else
+	begin
+		$tline := $params;
+		cstart := strpos('*',$tline);
+		$tquest := strcopy($tline,1,(cstart - 1));
+		linend := strlen($tline);
+		$tclue := strcopy($tline,(cstart +1),linend);
+		SetWindowText(Label3,'Hint');
+		SetWindowText(Label1,'Enter your answer below');
+		SetWindowText(Label8,$tquest);
+		SetWindowText(Label9,$tclue);
+	end;
+end
+else if $cmd = 'create' then
+begin
+	if fileread($path + 'triviaq.txt',L0,$n) = 0 then
+	begin
+		command($n);
+		command('/runscript [trivia2] create ',$n);
+	end
+	else
+	$trivquest := '';
+	gameover := false;
+	$trivans := '';
+	$trivclue := '';
+	h := 0;
+	line := 0;
+	$ts := '';
+	pos := 0;
+	ansstart := 0;
+	lineend := 0;
+	$trivline := $n;
+	$trivline := strupper($trivline);
+	$qnumb := strtoken($trivline);
+	if strpos($qnumb, $qdone) <> 0 then 
+	begin
+		command('/runscript [trivia2] create');
+	end
+else
+	begin
+		asked := asked + 1;
+		if asked = QCOUNT then
+		begin
+			SetWindowText(Label8,'=== TRIVIA GAME STOPPED - ALL QUESTIONS USED ===');
+			command('/runscript [trivia2] quit');
+		end
+		else
+		$qdone := $qdone + $qnumb;
+		ansstart := strpos('*',$trivline);
+		$trivquest := strcopy($trivline,1,(ansstart - 1));
+		lineend := strlen($trivline);
+		$trivans := strcopy($trivline,(ansstart +1),lineend);
+		for a := ansstart +1  to strlen($trivline) do
+		begin
+			if strcopy($trivline,a,1) <> ' ' then
+			$trivclue := $trivclue + '?'
+		else
+			$trivclue := $trivclue + ' ';
+		end;
+		if gameover = false then
+		begin
+			SetWindowText(Label8,$trivquest);
+			SetWindowText(Label9,$trivclue);
+			SetWindowText(Edit1,$trivans);
+		end;
+		if $players > '' then
+		begin
+		command('/timer hint 4 45 /runscript [trivia2] hint');
+		command('/verbose notice ',$players,' :+trivia+ nextq ',$trivquest,'*',$trivclue);
+		end;
+	end;
+end
+else if $cmd = 'nextq' then
+begin 
+	$trivhost := strtoken($params);
+	$trivline := $params;
+	ansstart := strpos('*',$trivline);
+	$trivquest := strcopy($trivline,1,(ansstart - 1));
+	lineend := strlen($trivline);
+	$trivclue := strcopy($trivline,(ansstart +1),lineend);
+	SetWindowText(Label8,$trivquest);
+	SetWindowText(Label9,$trivclue);
+end
+else if $cmd = 'quit' then
+begin 
+	if $trivhost = $me then command('/runscript [trivia2] stop')
+	else
+	command('/verbose notice ',$trivhost,' :+trivia+ left');
+end
+else if $cmd = 'stop' then
+begin
+	if $trivhost = $me then
+	begin 
+		command('/timer hint die'); 
+		command('/timer next die');
+		command('/verbose notice ',$players,' :+trivia+ stop');
+		$qdone := '';
+		gameover := true;
+		$players := '';
+		$scores :='';
+		asked := 0;
+		playercount := 0;
+		Halt;
+	end
+	else begin
+		SetWindowAttr(Button1,6,0);
+		SetWindowText(Label8,'=== TRIVIA GAME HAS BEEN  STOPPED ===');
+		SetWindowText(Label9,'');
+		$trivhost := '';
+		Halt;
+	end;
+end
+else if $cmd = 'hint' then
+	begin
+		h := h +1;
+		if h = 1 then
+		begin
+			$hint1 := strcopy($trivans,1,1);
+			strdel($trivclue,1,1);
+			strins($hint1,$trivclue,1);
+			SetWindowText(Label9,$trivclue);			
+			command('/verbose notice ',$players,' :+trivia+ h1 ',$trivclue);
+		end
+		else if h = 2 then
+		begin
+			$hint2 := strcopy($trivans,2,1);
+			strdel($trivclue,2,1);
+			strins($hint2,$trivclue,2);
+			SetWindowText(Label9,$trivclue);
+			command('/verbose notice ',$players,' :+trivia+ h2 ',$trivclue);
+		end
+		else if h = 3 then
+		begin
+			$hint3 := strcopy($trivans,3,1);
+			strdel($trivclue,3,1);
+			strins($hint3,$trivclue,3);
+			SetWindowText(Label9,$trivclue);
+			command('/verbose notice ',$players,' :+trivia+ h3 ',$trivclue);
+		end
+		else if h = 4 then
+		begin
+		command('/timer next 1 10 /runscript [trivia2] create');
+		command('/timer hint die');
+		gameover := true;
+		SetWindowText(Edit1,'');
+		SetWindowText(Label6,$trivans);
+		SetWindowText(Label7,'Not Answered');	
+		SetWindowText(Label8,'Waiting for next question...');
+		SetWindowText(Label9,'');
+		command('/verbose notice ',$players,' :+trivia+ h4 ',$trivans);
+		end;
+	end
+else if $cmd = 'h1' then
+begin
+	$trivhost := strtoken($params);
+	SetWindowText(Label9,$params);
+end
+else if $cmd = 'h2' then
+begin
+	$trivhost := strtoken($params);
+	SetWindowText(Label9,$params);
+end
+else if $cmd = 'h3' then
+begin
+	$trivhost := strtoken($params);
+	SetWindowText(Label9,$params);
+end
+else if $cmd = 'h4' then
+begin
+	$trivhost := strtoken($params);
+	SetWindowText(Label6,$params);
+	SetWindowText(Label7,'Not Answered');	
+	SetWindowText(Label8,'Waiting for next question...');
+	SetWindowText(Label9,'');
+end	
+else if $cmd = 'guess' then
+begin
+	$g := getwindowtext(Edit1);
+	if $g > '' then
+	begin
+		command('/verbose notice ',$trivhost,' :+trivia+ play ',$g);
+		setwindowtext(Edit1,'');
+	end;
+end
+else if $cmd = 'play' then
+begin
+	$player := strtoken($params);
+	$guess := strupper($params);
+	if gameover = false then
+	if $guess = $trivans then
+		begin
+			gameover := true;
+			command('/runscript [trivia2] addscore');
+			command('/timer next 1 10 /runscript [trivia2] create');
+			command('/timer hint die'); 
+			command('/runscript [trivia2] showscore');
+		end;
+end
+else if $cmd = 'join' then
+begin
+	$player := strtoken($params);
+	if strpos($player,$players) = 0 then
+	begin 
+		$ps := '0';
+		$newplayer := $player + ' = ' + $ps;
+		if $scores = '' then 
+		$scores := $newplayer else 
+		if $scores > '' then $scores := $scores + ' ' + $newplayer;
+		$players := $players + $player + ',';
+		playercount := playercount + 1;
+		command('/verbose notice ',$player,' :+trivia+ start ',$trivquest,'*',$trivclue);
+		command('/timer hint 4 45 /runscript [trivia2] hint');
+	end;
+end
+else if $cmd = 'left' then begin
+	$remplayer := strtoken($params);
+	$remscore := $scores;
+	rempos := strpos($remplayer,$remscore);
+	strdel($remscore,1,rempos - 1);
+	$remplayscore := strtoken($remscore) + ' ' + strtoken($remscore) + ' ' + strtoken($remscore);
+	strdel($scores,rempos,(strlen($remplayscore) + 1));
+	strdel($players,(strpos($remplayer,$players)),(strlen($remplayer) + 1));
+end
+else if $cmd = 'addscore' then
+begin
+	$scoreline := $scores;
+	playerpos := strpos($player,$scoreline);
+	strdel($scoreline,1,playerpos -1);
+	$getplayer1 := strtoken($scoreline);
+	$getplayer2 := strtoken($scoreline);
+	$getplayer3 := strtoken($scoreline);
+	$getplayer := $getplayer1 + ' ' + $getplayer2 + ' ' + $getplayer3;
+	scorestart := strpos($getplayer3,$getplayer);
+	newscore := strtoint($getplayer3) + 1;
+	$newscore := inttostr(newscore);
+	$updated := $getplayer1 + ' ' + $getplayer2 + ' ' + $newscore;
+	playerlen := strlen($getplayer);
+	strdel($scores,playerpos,playerlen);
+	strins($updated,$scores,playerpos);
+end
+else if $cmd = 'showscore' then
+begin
+	SetWindowText(Label6,$trivans);
+	SetWindowText(Label7,$player);
+	SetWindowText(Label8,'«««««« Congratulations ' + $player + '!!! »»»»»»');
+	SetWindowText(Label9,'');
+	SetWindowtext(Edit1,'');
+	Listclear(Textscroller1);
+	$localscores := $scores;
+	while $localscores > '' do
+	begin
+		$scoreline := strtoken($localscores) + ' ' + strtoken($localscores) + ' ' + strtoken($localscores);
+		show := Listappend(Textscroller1,$scoreline);
+	end;
+	command('/verbose notice ',$players,' :+trivia+ update ',$player,' ',$trivans,'*',$scores);
+end
+else if $cmd = 'hide' then
+begin
+	setwindowattr(Design,7,0);
+	Hidewin := createwindow('Trivia'+$srvr1,300,0,60,37);
+	Setevent(Hidewin,1,'/runscript [trivia2] stop');
+	RestoreButton := creategadget(Hidewin,4,0,0,55,16);
+	setwindowtext(RestoreButton,'Restore');
+	setevent(RestoreButton,1,'/runscript [trivia2] restore');
+end
+else if $cmd = 'restore' then
+begin
+	setwindowattr(Hidewin,7,0);
+	setwindowattr(Design,7,1);
+end
+else if $cmd = 'update' then
+begin
+	$trivhost := strtoken($params);
+	$player := strtoken($params);
+	$trivline := $params;
+	scorestart := strpos('*',$trivline);
+	$trivans := strcopy($trivline,1,(scorestart - 1));
+	lineend := strlen($trivline);
+	$remotescores := strcopy($trivline,(scorestart +1),lineend);
+	SetWindowText(Label6,$trivans);
+	SetWindowText(Label7,$player);
+	SetWindowText(Label8,'«««««« Congratulations ' + $player + '!!! »»»»»»');
+	SetWindowText(Label9,'');
+	Listclear(Textscroller1);
+	while $remotescores > '' do
+	begin
+		$scoreline := strtoken($remotescores) + ' ' + strtoken($remotescores) + ' ' + strtoken($remotescores);
+		show := Listappend(Textscroller1,$scoreline);
+	end;
+end

@@ -1,0 +1,19 @@
+{
+Init window and gadgetlist for textflood script
+Make window and gadget, both visible
+textlist contains gadget ident no.
+Returns $textlist = visible list-gadget with textstrings.
+$nicklist = visible list-gadget with nicknames and count
+}
+winid:=createwindow('Textline Window',0,0,500,400);
+setwindowattr(winid,7,0);
+gadid:=creategadget(winid,7,2,2,496,396);
+setwindowattr(gadid,7,0);
+command('/define textlist=',gadid);
+command('/define textwin=',winid);
+winid:=createwindow('Nickname Counter Window',0,0,100,400);
+setwindowattr(winid,7,0);
+gadid:=creategadget(winid,7,2,2,96,396);
+setwindowattr(gadid,7,0);
+command('/define nicklist=',gadid);
+command('/define nickwin=',winid);

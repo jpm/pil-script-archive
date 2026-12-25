@@ -1,0 +1,80 @@
+{
+Questions, comments, whatever        psychopuppy@mail.com 
+PsychoPuppy 11/6/99 Not much here i know, but hey, i was aiming for much       
+	 to use, throw this in an aliase       /runscript [PSYCHOTEXT2] $?="Message"      and use /AliaseName after youve saved it                                    
+}
+$newtext := ' ';
+$origtext := *1;
+for i := 1 to strlen($origtext) do
+begin
+	$chartemp:=strcopy($origtext,i,1);
+	if $chartemp='a' then $chartemp:='a';
+	if $chartemp='A' then $chartemp:='A';
+	if $chartemp='b' then $chartemp:='b';
+	if $chartemp='B' then $chartemp:='B';
+	if $chartemp='c' then $chartemp:='c';
+	if $chartemp='C' then $chartemp:='C';
+	if $chartemp='d' then $chartemp:='d';
+	if $chartemp='D' then $chartemp:=' D';
+	if $chartemp='e' then $chartemp:='e';
+	if $chartemp='E' then $chartemp:='E';
+	if $chartemp='f' then $chartemp:='f';
+	if $chartemp='F' then $chartemp:='F';
+	if $chartemp='g' then $chartemp:='g';
+	if $chartemp='G' then $chartemp:='G';
+	if $chartemp='h' then $chartemp:='h';
+	if $chartemp='H' then $chartemp:='H';
+	if $chartemp='i' then $chartemp:='i';
+	if $chartemp='I' then $chartemp:='I';
+	if $chartemp='j' then $chartemp:='j';
+	if $chartemp='J' then $chartemp:='J';
+	if $chartemp='k' then $chartemp:='k';
+	if $chartemp='K' then $chartemp:='K';
+	if $chartemp='l' then $chartemp:='l';
+	if $chartemp='L' then $chartemp:='L';
+	if $chartemp='m' then $chartemp:='m';
+	if $chartemp='M' then $chartemp:='M';
+	if $chartemp='n' then $chartemp:='n';
+	if $chartemp='N' then $chartemp:='N';
+	if $chartemp='o' then $chartemp:='o';
+	if $chartemp='O' then $chartemp:='O';
+	if $chartemp='p' then $chartemp:='p';
+	if $chartemp='P' then $chartemp:='P';
+	if $chartemp='q' then $chartemp:='q';
+	if $chartemp='Q' then $chartemp:='Q';
+	if $chartemp='r' then $chartemp:='r';
+	if $chartemp='R' then $chartemp:='R';
+	if $chartemp='s' then $chartemp:='s';
+	if $chartemp='S' then $chartemp:='S';
+	if $chartemp='t' then $chartemp:='t';
+	if $chartemp='T' then $chartemp:='T';
+	if $chartemp='u' then $chartemp:='u';
+	if $chartemp='U' then $chartemp:='U';
+	if $chartemp='v' then $chartemp:='v';
+	if $chartemp='V' then $chartemp:='V';
+	if $chartemp='w' then $chartemp:='w';
+	if $chartemp='W' then $chartemp:='W';
+	if $chartemp='x' then $chartemp:='x';
+	if $chartemp='X' then $chartemp:='X';
+	if $chartemp='y' then $chartemp:='y';
+	if $chartemp='Y' then $chartemp:='Y';
+	if $chartemp='z' then $chartemp:='z';
+	if $chartemp='Z' then $chartemp:='Z';
+	if $chartemp='*' then $chartemp:='*';
+	if $chartemp='(' then $chartemp:='(';
+	if $chartemp=')' then $chartemp:=')';
+	if $chartemp='+' then $chartemp:='+';
+	if $chartemp='.' then $chartemp:='.';
+	randcolor:=random(14)+1;
+	if randcolor=8 then randcolor:=6;
+	if randcolor=11 then randcolor:=4;
+	if randcolor=9 then randcolor:=13;
+	if randcolor=7 then randcolor:=12;
+	if randcolor=15 then randcolor:=2;
+	if randcolor=5 then randcolor:=3;
+	if randcolor=1 then randcolor:=12;
+	if randcolor=14 then randcolor:=6;
+	$randcolor:=inttostr(randcolor);
+	$newtext:=$newtext+''+''+$randcolor+$chartemp;
+end;
+command('/msg ',$audience,' ',$newtext);

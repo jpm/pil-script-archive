@@ -1,0 +1,12 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+x:=random(8)+1;
+if x=1 then Command('/runscript [whizzpirchpromos] candobetter x');
+if x=2 then Command('/runscript [whizzpirchpromos] 4letterword x');
+if x=3 then Command('/runscript [whizzpirchpromos] ocean x');
+if x=4 then Command('/runscript [whizzpirchpromos] bait x');
+if x=5 then Command('/runscript [whizzpirchpromos] fence x');
+if x=6 then Command('/runscript [whizzpirchpromos] pirch x');
+if x=7 then Command('/runscript [whizzpirchpromos] rocks x');
+if x=8 then Command('/runscript [whizzpirchpromos] lovepirch x');

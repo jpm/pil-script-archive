@@ -1,0 +1,29 @@
+{ Color KICK PIL
+Version: 1.0
+Date    : 2/3/97
+Author : RB_on_Ice & TOOLS
+:
+Requires the following EVENT in level 000
+	ON TEXT:*:*: /runscript [color_kick] $nick # *1
+:
+Set KICKLIMIT below to how many color changes allowd
+}
+KICKLIMIT := 20;
+$snick := $1;
+$chan := $2;
+if isop($chan,$snick) then
+halt;
+$line := *3;
+llen := strlen($line);
+colorcnt := 0;
+for x := 1 to llen do
+begin
+	ascii := ord(strcopy($line,x,1));
+	if ascii = 3 then
+		colorcnt := colorcnt + 1;
+end;
+if colorcnt > KICKLIMIT then
+begin
+allowed := colorcnt - KICKLIMIT;
+command('/kick ',$chan,' ',$snick,' You used  ',inttostr(colorcnt),'  colors which happens to be  ',inttostr(allowed),'   more then allowed'); 
+end;

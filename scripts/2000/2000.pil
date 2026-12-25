@@ -1,0 +1,33 @@
+{ How long until 2000, Thrown together by Judge from #pirch on irc.msn.com }
+{Tnx to lorimar was it possible to make this pil good working.
+This pil is based on the idea from lorimar's pil the 1998 countdown.
+u can find lorimar on irc.dal.net in #pirch or #pirchpil}
+{Usage: /runscript [2000] create
+u might want to make an alias called to 2000 or something}
+if StrUpper($1)='CREATE' then
+begin
+	Countdown:=CreateWindow('countdown',0,0,215,45);				
+	Setevent(Countdown, 1,'/timer kama die');
+	Counter:=CreateGadget(Countdown,2,0,0,210,30);
+	SetWindowAttr(Counter,1,0);
+	SetWindowAttr(Counter,2,15400736);
+	command('/timer kama -1 1 /runscript [2000] kama');
+	
+end;
+if StrUpper($1)='KAMA' then
+begin 
+newyear:=strtounixtime('01/01/2000 12:00 AM');
+total:=newyear-unixtime;
+if total>0 then
+begin
+	
+	$days:=inttostr(total / 86400);
+	total:=total mod 86400;
+	$hour:=inttostr(total / 3600);
+	total:=total mod 3600;
+	$mins:=inttostr(total / 60);
+	$secs:=inttostr(total mod 60);
+	$timeleft:=$days + ' days ' + $hour + ' hours ' + $mins + ' minutes ' + $secs + ' seconds';
+	SetwindowText(Counter,$timeleft);
+end;
+end;

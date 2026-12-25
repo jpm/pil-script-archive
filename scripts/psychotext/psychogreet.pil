@@ -1,0 +1,19 @@
+{ 
+PsychoPuppy 10/26/99 
+Toss this in a seperate aliase and use that aliases name to use the greet:   /runscript [PSYCHOGREET] *1
+}
+$aspud := ' 2,2.3,3.4,4.5,5.6,6.7,7.8,8.9,9.10,10.11,11.12,12.13,13.14,14.15,15.0,0 ';
+$espud := ' 15,15.14,14.13,13.12,12.11,11.10,10.9,9.8,8.7,7.6,6.5,5.4,4.3,3.2,2. ';
+$finlist :='';
+b:=2;
+for a := 0 to  strtoint($members) do
+begin
+	$persn :=  nicklist($audience,a); 
+	if ($persn <> $me) and ($persn <> 'X') and ($persn <> 'W') then
+	begin
+	$finlist := $finlist + ' '+inttostr(b)+',0'+$persn;		
+	b:=b+1;
+	if b=13 then b:=2;	
+	end;
+end;	
+command('/msg ',$audience,' '+$aspud + '12,0 Hiyas'+$finlist +$espud);

@@ -1,0 +1,95 @@
+{Join Flood Script by Jerry -- 25/8/97 -- 
+Needed Event: (Copy and Paste the event below to Event Level 000-unknowns  [*!*@*] )
+===================================
+ON JOIN:#:/runscript [JFLOOD] join # $nick 
+===================================
+For Online PIL help, try your luck in WebNet's or ChatNet's #pirchpil @ 12:00am-3:00am (GMT) 
+Bug Report can be send to me through ICQ--UIN: 538563 or e-mail: slphang@pc.jaring.my
+}
+$allparms := *1;
+$cmd := strtoken($allparms);
+$chan := strtoken($allparms);
+$snick := strtoken($allparms);
+$ini := $pirchpath + 'Jflood.ini';
+$interval := '15'; { Set time(seconds) interval allowed for each join of a channel so that its not counted as a jump of a channel}
+$limit := '2'; {Give warning to offender after the preset limit number of channel jumps }
+$banmask := '2' ; {Set ban mask types (0=User, 1=IdentPortServer, 2=IdentServer, 3=PortServer, 4=NickOnly, 5=serverOnly)}
+bantime := 200; {Set Ban Time in Seconds}
+{ }
+If $cmd='join' then begin
+	$chkdate := iniread($ini,'CHK','DATE','0');
+	If $chkdate<>$date then command('/filedel -q ',$ini,'');
+		command('/writeini ',$ini,' CHK DATE ',$date,' ');
+		$check := iniread($ini,$chan,$snick,'notfound');
+		If $check='notfound' then attempt := 1 else attempt := strtoint($check)+1;			
+		$attempt := inttostr(attempt);
+		limit := strtoint($limit);
+		limited := limit-1;
+		$limited := inttostr(limited);
+		$lastchan := $chan;
+		$lastnick := $snick;
+		Iniwrite($ini,$chan,$snick,$attempt);
+		$check2 := iniread($ini,$chan,$snick,'notfound');
+		check2 := strtoint($check2);
+		check3 := check2 -1 ;
+		$check3 := inttostr(check3);
+		$checked := $check;
+		$limited1 := $limited;
+		If $check = $limited then begin
+			command('/notice ',$snick,' Another jumping of ',$chan,' will cause you to be Ban ! ');
+			command('/timer ',$snick,' die ');
+		end; 
+		If $check3<>$limit then begin
+			command('/timer ',$snick,' 1 ',$interval,' /runscript [JFLOOD] erase ');
+		end else begin
+			$checkban := iniread($ini,$chan,$snick+'_offend','notfound');
+			If $checkban='notfound' then countban := 1 else countban := strtoint($checkban)+1;
+			$countban := inttostr(countban);			
+			If $countban<>'3' then iniwrite($ini,$chan,$snick+'_offend',$countban)
+			else If $countban='3' then command('/remini ',$ini,' ',$chan,' ',$snick,'_offend ');
+			command('/ban ',$chan,' ',$snick,' ',$banmask,' ');
+			$bantime1 := inttostr(bantime);
+			$bantime2 := inttostr(bantime * 2);
+			$bantime3 := inttostr(bantime * 6);
+			$minute1 := inttostr(bantime/60);
+			$minute2 := inttostr(bantime * 2/60);
+			$minute3 := inttostr(bantime * 6/60);
+			$second1 := inttostr(bantime mod 60);
+			$second2 := inttostr(bantime * 2 mod 60);
+			$second3 := inttostr(bantime * 6 mod 60);
+			If $countban = '1' then begin
+				command('/timer unban',$snick,' 1 ',$bantime1,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' 1st temp ban penalty for jumping of ',$chan,' ');
+				If $second1<>'0' then command('/notice ',$snick,' You are ban for ',$minute1,' minutes ',$second1,' seconds ! ')
+				else command('/notice ',$snick,' You are ban for ',$minute1,' minutes ! ');
+				command('/kick ',$chan,' ',$snick,' No Jumping Beans Allowed !!! ');		
+			end else If $countban = '2' then begin
+				command('/timer unban',$snick,' 1 ',$bantime2,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' 2nd temp ban penalty for jumping of ',$chan,' ');
+				If $second2<>'0' then command('/notice ',$snick,' You are ban for ',$minute2,' minutes ',$second2,' seconds ! ')
+				else command('/notice ',$snick,' You are ban for ',$minute2,' minutes ! ');
+				command('/kick ',$chan,' ',$snick,' Try again and you will be ban from ',$chan,' for good !!! ');		
+			end else If $countban = '3' then begin
+				command('/timer unban',$snick,' 1 ',$bantime3,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' 3rd temp ban penalty for jumping of ',$chan,' ');
+				If $second3<>'0' then begin
+					command('/notice ',$snick,' You are ban for ',$minute3,' minutes ',$second3,' seconds ! ');
+					command('/kick ',$chan,' ',$snick,' Enjoy your ',$minute3,' mins ',$second3,' secs ban from ',$chan,' !!! ');		
+				end else begin
+					command('/notice ',$snick,' You are ban for ',$minute3,' minutes ! ');
+					command('/kick ',$chan,' ',$snick,' Enjoy your ',$minute3,' minutes ban from ',$chan,' !!! ');		
+				end;
+			end;
+		command('/timer ',$snick,' 1 ',$interval,' /runscript [JFLOOD] erase ');
+	end;
+	
+end;
+{ }
+If $cmd='erase' then begin
+	If $checked=$limited1 then begin
+		command('/timer remove',$lastnick,' 1 120 /remini ',$ini,' ',$lastchan,' ',$lastnick,' ');
+		halt;
+	end;
+	command('/remini ',$ini,' ',$lastchan,' ',$lastnick,' ');
+attempt := 1;
+end;

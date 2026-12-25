@@ -1,0 +1,750 @@
+{
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+	[[[ OpCenter v3  by MaNiaK ]]]
+Bugs, Suggestions or Praise send email to : maniak@thepentagon.com or join #pIRCh / #pIRChPil
+on Dalnet / EFNet.
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+Need to thanks these guys:
+- Button "Use Current Channel / Nickname" totally stoled from ^Dogg^'s DevilOp PIL, 
+so thanks ^Dogg^
+- Kick / Counter that usually don't worked now is fixed with help of ]-[elix. Thanks buddy ;-)
+- Thanks to Lorimar for some insight on /verbose command ;-)
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+NOTE : Yeah, i know i gotta optimize the code to make the pil a little smaller. I Will work on that ;-)
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+Features :
+- Kick Counter
+- Kick/Ban Counter
+- Op, Deop, Voice, Devoice
+- Ban Users
+- Open Channel Banlist Option
+- Change Channel Mode Area
+- Ability to Add/Remove Kick Msgs
+- Ability to Show the OpCenter Statistics in the Channel or Privately
+- Random Kick Msgs
+- Auto Refresh Selected Users From Channel ( Option )
+- Much More...
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+Usage:
+Make an alias called "OpCenter"
+put this line there : /runscript [opcenter] create
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+}
+Procedure SaveReasons(Combo1 : value);
+Begin
+	$inizim:=$pirchpath+'opcenter.ini';
+	numba:=ListCount(Combo1);
+	If numba <> 0 then
+	begin
+		$num:=IntToStr(numba);
+		iniwrite($inizim,'Reasons','count',$num);
+		for i:=1 to numba do
+		begin
+			$razao:=ListGet(Combo1,i);
+			$i:=IntToStr(i);
+			iniwrite($inizim,'Reasons',$i,$razao);
+		end;
+	end;
+End;
+{}
+Procedure Checkini();
+Begin
+	$inizim:=$pirchpath+'opcenter.ini';
+	If FileExists($inizim) = 0 then
+	begin
+		iniwrite($inizim,'OpCenter','KickCounter','0');
+		iniwrite($inizim,'OpCenter','KbanCounter','0');
+		iniwrite($inizim,'OpCenter','RandomMsg','0');
+		iniwrite($inizim,'OpCenter','AutoRefresh','0');
+		iniwrite($inizim,'Counter','Kick','0');
+		iniwrite($inizim,'Counter','KickBan','0');
+		iniwrite($inizim,'Counter','Started',$date+' - '+$time);
+		iniwrite($inizim,'Reasons','count','5');
+		iniwrite($inizim,'Reasons','1','No more madness!');
+		iniwrite($inizim,'Reasons','2','I can'+char(39)+'t stand the madness!');
+		iniwrite($inizim,'Reasons','3','Madness isn'+char(39)+'t allowed in this channel');
+		iniwrite($inizim,'Reasons','4','No more madness! no more! no more!');
+		iniwrite($inizim,'Reasons','5','go to #madness for full and unconditional madness');
+	end;
+End;
+{}
+Procedure InitialLoad(TurnKick, TurnKban, Rando, Auto, KickCountEd, KbanCountEd, Started, Reasons, ReasonEd : value);
+Begin
+	$inizim:=$pirchpath+'opcenter.ini';
+	$kickcounter:=iniread($inizim,'OpCenter','KickCounter','');
+	$kbancounter:=iniread($inizim,'OpCenter','KbanCounter','');
+	$random:=iniread($inizim,'OpCenter','RandomMsg','');
+	$refresh:=iniread($inizim,'OpCenter','AutoRefresh','');
+	$kick:=iniread($inizim,'Counter','Kick','');
+	$kban:=iniread($inizim,'Counter','KickBan','');
+	$since:=iniread($inizim,'Counter','Started','');
+	If $kickcounter='1' then SetWindowAttr(TurnKick,8,1)
+				else SetWindowAttr(TurnKick,8,0);
+	If $kbancounter='1' then SetWindowAttr(TurnKban,8,1)
+				else SetWindowAttr(TurnKban,8,0);
+	If $random='1' then SetWindowAttr(Rando,8,1)
+				else SetWindowAttr(Rando,8,0);
+	If $refresh='1' then SetWindowAttr(Auto,8,1)
+				else SetWindowAttr(Auto,8,0);
+	SetWindowText(KickCountEd,$kick);
+	SetWindowText(KbanCountEd,$kban);
+	SetWindowText(Started,'Counters Started On '+$since);
+	$reason:=iniread($inizim,'Reasons','count','');
+	If $reason <> '0' then
+	begin
+		$firstreason:=iniread($inizim,'Reasons','1','');
+		SetWindowText(Reasons,$firstreason);
+		addrightnow:=ListAppend(Reasons,$firstreason);
+		SetWindowText(ReasonEd,$firstreason);
+		addrightnow:=ListAppend(ReasonEd,$firstreason);
+		If $reason <> '1' then
+		begin
+			for i:=2 to $reason do
+			begin
+				$numba:=IntToStr(i);
+				$kmsg:=iniread($inizim,'Reasons',$numba,'');
+				addnow:=ListAppend(Reasons,$kmsg);
+				addnow:=ListAppend(ReasonEd,$kmsg);
+			end;
+		end;
+	end;
+End;
+{}
+Procedure SaveSettings(TurnKick, TurnKban, Rando, Auto : value);
+Begin
+	$inizim:=$pirchpath+'opcenter.ini';
+	$kickon:=GetWindowAttr(TurnKick,8);
+	$kbanon:=GetWindowAttr(TurnKban,8);
+	$radon:=GetWindowAttr(Rando,8);
+	$auton:=GetWindowAttr(Auto,8);
+	iniwrite($inizim,'OpCenter','KickCounter',$kickon);
+	iniwrite($inizim,'OpCenter','KbanCounter',$kbanon);
+	iniwrite($inizim,'OpCenter','RandomMsg',$radon);
+	iniwrite($inizim,'OpCenter','AutoRefresh',$auton);
+	If $auton = '1' then
+		command('/timer refresh -1 1 /runscript [opcenter] refresh')
+	else
+		command('/timer refresh die');
+End;
+{}
+Begin
+$cmd:='';
+$cmd:=$1;
+Checkini();
+$cana:='';
+$cana:=$activewin;
+$padrone:='#*';
+If strmatch($padrone,$cana) then
+	$canau:=$cana
+else
+	$canau:='#Channel';
+begin
+	for i := 1 to snickcount($cana) do
+		$temp:=snicklist($cana,i);
+	If $temp='' then
+		$neeckey:='Nickname'
+	else
+		$neeckey:=$temp;
+end;
+If StrUpper($cmd)='CREATE' then
+begin
+		if OpCen <> 0 then 
+		begin
+			command('/beep');
+			writeln(char(15),'OpCenter v3 Already Open');
+			writeln('-');
+			halt;
+		end;
+	{}
+	{ == Window == }
+	{}
+	OpCen:=CreateWindow('OpCenter v3                                                                                                                                            by MaNiaK',22,18,557,97);
+	SetEvent(OpCen,1,'/runscript [opcenter] close');
+	{}
+	{ == Window Created == }
+	{}
+	{ == Little OpCenter Panel == }
+	{}
+	OpCenP:=CreateGadget(OpCen,10,0,57,85,18);
+	SetWindowText(OpCenP,'opcenter');
+	SetWindowAttr(OpCenP,1,16777215);
+	SetWindowAttr(OpCenP,2,255);
+	SetEvent(OpCenP,1,'/runscript [opcenter] opcenp');
+	{}
+	{ == Little Options Panel == }
+	{}
+	OptP:=CreateGadget(OpCen,10,0,38,85,18);
+	SetWindowText(OptP,'customize');
+	SetWindowAttr(OptP,1,8421504);
+	SetWindowAttr(OptP,2,0);
+	SetEvent(OptP,1,'/runscript [opcenter] optp');
+	{}
+	{ == Little Stats Panel == }
+	{}
+	StatP:=CreateGadget(OpCen,10,0,19,85,18);
+	SetWindowText(StatP,'stats');
+	SetWindowAttr(StatP,1,8421504);
+	SetWindowAttr(StatP,2,0);
+	SetEvent(StatP,1,'/runscript [opcenter] statp');
+	{}
+	{ == Little Minimize Panel == }
+	{}
+	MinP:=CreateGadget(OpCen,10,0,0,85,18);
+	SetWindowText(MinP,'minimize');
+	SetWindowAttr(MinP,1,8421504);
+	SetEvent(MinP,1,'/runscript [opcenter] min');
+	{}
+	{ == Big OpCenter Panel == }
+	{}
+	OpCenP2:=CreateGadget(OpCen,10,86,0,465,75);
+	SetWindowAttr(OpCenP2,1,12615680);
+	OpEdit1:=CreateGadget(OpCenP2,2,3,2,100,21);
+	SetWindowText(OpEdit1,$canau);
+	OpEdit2:=CreateGadget(OpCenP2,2,105,2,100,21);
+	SetWindowText(OpEdit2,$neeckey);
+	OpCombo1:=CreateGadget(OpCenP2,8,207,2,250,21);
+	OpCenB1:=CreateGadget(OpCenP2,4,3,25,60,17);
+	SetWindowText(OpCenB1,'Kick');
+	SetEvent(OpCenB1,1,'/runscript [opcenter] kick');
+	OpCenB2:=CreateGadget(OpCenP2,4,63,25,60,17);
+	SetWindowText(OpCenB2,'Kick / Ban');
+	SetEvent(OpCenB2,1,'/runscript [opcenter] kban');
+	OpCenB3:=CreateGadget(OpCenP2,4,123,25,51,17);
+	SetWindowText(OpCenB3,'Ban');
+	SetEvent(OpCenB3,1,'/runscript [opcenter] ban');
+	OpCenB4:=CreateGadget(OpCenP2,4,174,25,51,17);
+	SetWindowText(OpCenB4,'Op');
+	SetEvent(OpCenB4,1,'/runscript [opcenter] op');
+	OpCenB5:=CreateGadget(OpCenP2,4,225,25,52,17);
+	SetWindowText(OpCenB5,'DeOp');
+	SetEvent(OpCenB5,1,'/runscript [opcenter] deop');
+	OpCenB6:=CreateGadget(OpCenP2,4,277,25,51,17);
+	SetWindowText(OpCenB6,'Voice');
+	SetEvent(OpCenB6,1,'/runscript [opcenter] voice');
+	OpCenB7:=CreateGadget(OpCenP2,4,328,25,54,17);
+	SetWindowText(OpCenB7,'DeVoice');
+	SetEvent(OpCenB7,1,'/runscript [opcenter] devoice');
+	OpCenB8:=CreateGadget(OpCenP2,4,384,25,75,19);
+	SetWindowText(OpCenB8,'Mode');
+	SetEvent(OpCenB8,1,'/runscript [opcenter] mode');
+	OpCombo2:=CreateGadget(OpCenP2,8,383,46,75,21);
+	SetWindowText(OpCombo2,'+nt');
+	Dummy:=ListAppend(OpCombo2,'+nt');
+	Dummy:=ListAppend(OpCombo2,'-nt');
+	Dummy:=ListAppend(OpCombo2,'+n');
+	Dummy:=ListAppend(OpCombo2,'+t');
+	Dummy:=ListAppend(OpCombo2,'+m');
+	Dummy:=ListAppend(OpCombo2,'+s');
+	Dummy:=ListAppend(OpCombo2,'+k <key>');
+	Dummy:=ListAppend(OpCombo2,'+p');
+	Dummy:=ListAppend(OpCombo2,'+l <limit>');
+	Dummy:=ListAppend(OpCombo2,'-n');
+	Dummy:=ListAppend(OpCombo2,'-t');
+	Dummy:=ListAppend(OpCombo2,'-m');
+	Dummy:=ListAppend(OpCombo2,'-s');
+	Dummy:=ListAppend(OpCombo2,'-k <key>');
+	Dummy:=ListAppend(OpCombo2,'-p');
+	Dummy:=ListAppend(OpCombo2,'-l');
+	OpCenB9:=CreateGadget(OpCenP2,4,3,42,274,17);
+	SetWindowText(OpCenB9,'Use Current Channel / Nickname');
+	SetEvent(OpCenB9,1,'/runscript [opcenter] refresh');
+	OpCenB10:=CreateGadget(OpCenP2,4,277,42,105,17);
+	SetWindowText(OpCenB10,'Open Banlist');
+	SetEvent(OpCenB10,1,'/runscript [opcenter] banlist');
+	aboutb:=CreateGadget(OpCenP2,4,3,59,379,9);
+	SetEvent(aboutb,1,'/runscript [opcenter] about');
+	{}
+	{ == Big Options Panel == }
+	{}
+	OptP2:=CreateGadget(OpCen,10,86,0,465,75);
+	SetWindowAttr(OptP2,1,12615680);
+	SetWindowAttr(OptP2,2,16777215);
+	SetWindowAttr(OptP2,7,0);
+	OptCB1:=CreateGadget(OptP2,5,3,1,119,17);
+	SetWindowText(OptCB1,'Enable Kick Counter');
+	SetWindowAttr(OptCB1,1,12615680);
+	SetWindowAttr(OptCB1,8,0);
+	OptCB2:=CreateGadget(OptP2,5,3,18,149,17);
+	SetWindowText(OptCB2,'Enable Kick / Ban Counter');
+	SetWindowAttr(OptCB2,1,12615680);
+	SetWindowAttr(OptCB2,8,0);
+	OptCB3:=CreateGadget(OptP2,5,3,35,148,17);
+	SetWindowText(OptCB3,'Use Random Kick Reason');
+	SetWindowAttr(OptCB3,1,12615680);
+	SetWindowAttr(OptCB3,8,0);
+	OptCB4:=CreateGadget(OptP2,5,3,52,185,17);
+	SetWindowText(OptCB4,'Auto Refresh Channel / Nickname');
+	SetWindowAttr(OptCB4,1,12615680);
+	SetWindowAttr(OptCB4,8,0);
+	Panel9:=CreateGadget(OptP2,10,194,3,265,25);
+	SetWindowAttr(Panel9,1,12615680);
+	SetWindowAttr(Panel9,2,0);
+	SetWindowAttr(Panel9,5,0);
+	OpCombo3:=CreateGadget(Panel9,8,3,2,261,21);
+	OptB1:=CreateGadget(OptP2,4,197,29,131,17);
+	SetWindowText(OptB1,'Add Kick Reason');
+	SetEvent(OptB1,1,'/runscript [opcenter] addreason');
+	OptB2:=CreateGadget(OptP2,4,328,29,131,17);
+	SetWindowText(OptB2,'Remove Kick Reason');
+	SetEvent(OptB2,1,'/runscript [opcenter] remreason');
+	OptB3:=CreateGadget(OptP2,4,197,47,262,17);
+	SetWindowText(OptB3,'Save Options');
+	SetEvent(OptB3,1,'/runscript [opcenter] save');
+	{}
+	{ == Big Stats Panel == }
+	{}
+	StatP2:=CreateGadget(OpCen,10,86,0,465,75);
+	SetWindowAttr(StatP2,1,12615680);
+	SetWindowAttr(StatP2,2,16777215);
+	SetWindowAttr(StatP2,7,0);
+	Label1:=CreateGadget(StatP2,1,5,5,111,13);
+	SetWindowText(Label1,'Kick Counter Settings :');
+	SetWindowAttr(Label1,1,12615680);
+	SetWindowAttr(Label1,2,16777215);
+	OpEdit3:=CreateGadget(StatP2,2,152,2,31,21);
+	SetWindowAttr(OpEdit3,2,0);
+	SetWindowAttr(OpEdit3,6,0);
+	Label2:=CreateGadget(StatP2,1,4,28,142,13);
+	SetWindowText(Label2,'Kick / Ban Counter Settings :');
+	SetWindowAttr(Label2,1,12615680);
+	SetWindowAttr(Label2,2,16777215);
+	OpEdit4:=CreateGadget(StatP2,2,152,25,31,21);
+	SetWindowAttr(OpEdit4,2,0);
+	SetWindowAttr(OpEdit4,6,0);
+	StatB1:=CreateGadget(StatP2,4,189,2,135,17);
+	SetWindowText(StatB1,'Reset Kick Counter');
+	SetEvent(StatB1,1,'/runscript [opcenter] reset kick');
+	Panel7:=CreateGadget(StatP2,10,2,49,300,18);
+	SetWindowAttr(Panel7,1,12615680);
+	SetWindowAttr(Panel7,2,16777215);
+	StatB2:=CreateGadget(StatP2,4,324,2,135,17);
+	SetWindowText(StatB2,'Reset Kick / Ban Counter');
+	SetEvent(StatB2,1,'/runscript [opcenter] reset kban');
+	StatB3:=CreateGadget(StatP2,4,189,19,270,17);
+	SetWindowText(StatB3,'Reset All Counters');
+	SetEvent(StatB3,1,'/runscript [opcenter] reset all');
+	StatB4:=CreateGadget(StatP2,4,307,36,152,17);
+	SetWindowText(StatB4,'Show Stats ( Private )');
+	SetEvent(StatB4,1,'/runscript [opcenter] show private');
+	StatB5:=CreateGadget(StatP2,4,307,53,152,17);
+	SetWindowText(StatB5,'Show Stats ( Channel )');
+	SetEvent(StatB5,1,'/runscript [opcenter] show channel');
+	{}
+	{ == About Panel == }
+	{}
+	AboutP:=CreateGadget(OpCen,10,86,0,465,75);
+	SetWindowAttr(AboutP,1,8388608);
+	SetWindowAttr(AboutP,2,65535);
+	SetWindowAttr(AboutP,7,0);
+	Label3:=CreateGadget(AboutP,1,149,10,142,13);
+	SetWindowText(Label3,'[[[ OpCenter v3 by MaNiaK ]]]');
+	SetWindowAttr(Label3,1,8388608);
+	Label4:=CreateGadget(AboutP,1,53,31,337,13);
+	SetWindowText(Label4,'Bugs, Suggestions or Praise send email to : maniak@thepentagon.com');
+	SetWindowAttr(Label4,1,8388608);
+	SetWindowAttr(Label4,2,16777215);
+	Label5:=CreateGadget(AboutP,1,62,49,341,13);
+	SetWindowText(Label5,'You can also look for me on #pIRCh / #pIRChPil at Dalnet / EfNet');
+	SetWindowAttr(Label5,1,8388608);
+	SetWindowAttr(Label5,2,16777215);
+	{}
+	InitialLoad(OptCB1, OptCB2, OptCB3, OptCB4, OpEdit3, OpEdit4, Panel7, OpCombo1, OpCombo3);
+	{}
+	If iniread($pirchpath+'opcenter.ini','OpCenter','AutoRefresh','') = '1' then 
+	begin
+		command('/timer refresh -1 1 /runscript [opcenter] refresh');
+		refreshed:=1;
+	end;
+end;
+If $cmd='about' then
+begin
+	SetWindowAttr(OptP2,7,0);
+	SetWindowAttr(StatP2,7,0);
+	SetWindowAttr(OpCenP2,7,0);
+	SetWindowAttr(AboutP,7,1);
+	SetWindowAttr(OpCenP,1,8421504);
+	SetWindowAttr(OpCenP,2,0);
+end;
+If $cmd='min' then
+begin
+	SetWindowAttr(OpCen,7,0);
+	OpMin:=CreateWindow('OpCenter v3',22,18,91,40);
+	SetEvent(OpMin,1,'/runscript [opcenter] closemin');
+	MaxP:=CreateGadget(OpMin,10,0,0,85,18);
+	SetWindowText(MaxP,'maximize');
+	SetWindowAttr(MaxP,1,16777215);
+	SetWindowAttr(MaxP,2,255);
+	SetEvent(MaxP,1,'/runscript [opcenter] max');
+end;
+If $cmd='closemin' then
+begin
+	DestroyWindow(OpCen);
+end;
+If $cmd='max' then
+begin
+	SetWindowAttr(OpMin,7,0);
+	SetWindowAttr(OpCen,7,1);
+end;
+If $cmd='show' then
+begin
+	If $2='private' then
+	begin
+		command('/display > ',$activewin,' ',\16,'6[5OpCenter v3 Statistics6]');
+		command('/display > ',$activewin,' ',\16,'6[5Kick Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','Kick',''),'6]');
+		command('/display > ',$activewin,' ',\16,'6[5Kick/Ban Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','KickBan',''),'6]');
+		command('/display > ',$activewin,' ',\16,'6[5Counters Started on ',iniread($pirchpath+'opcenter.ini','Counter','Started',''),'6]');
+	end;
+	If $2='channel' then
+	begin
+		command('/verbose privmsg '+$activewin+' :6[5OpCenter v3 Statistics6]');
+		command('/verbose privmsg '+$activewin+' :6[5Kick Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','Kick',''),'6]');
+		command('/verbose privmsg '+$activewin+' :6[5Kick/Ban Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','KickBan',''),'6]');
+		command('/verbose privmsg '+$activewin+' :6[5Counters Started on ',iniread($pirchpath+'opcenter.ini','Counter','Started',''),'6]');
+		command('/display > ',$activewin,' <',$me,'> 6[5OpCenter v3 Statistics6]');
+		command('/display > ',$activewin,' <',$me,'> 6[5Kick Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','Kick',''),'6]');
+		command('/display > ',$activewin,' <',$me,'> 6[5Kick/Ban Counter : 13',iniread($pirchpath+'opcenter.ini','Counter','KickBan',''),'6]');
+		command('/display > ',$activewin,' <',$me,'> 6[5Counters Started on ',iniread($pirchpath+'opcenter.ini','Counter','Started',''),'6]');
+	end;
+end;
+If $cmd='banlist' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit1) = '#Channel' then halt
+	else
+		command('/mode ',GetWindowText(OpEdit1),' +b');
+end;
+If $cmd='refresh' then
+begin
+	$cana:='';
+	$cana:=$activewin;
+	$padrone:='#*';
+	If strmatch($padrone,$cana) then
+		$canau:=$cana
+	else
+		$canau:='#Channel';
+	begin
+		for i := 1 to snickcount($cana) do
+			$temp:=snicklist($cana,i);
+		If $temp='' then
+			$neeckey:='Nickname'
+		else
+			$neeckey:=$temp;
+	end;
+	If $canau='#Channel' then
+	begin
+		SetWindowText(OpEdit2,'Nickname');
+		SetWindowText(OpEdit1,$canau);
+	end
+	else
+	begin
+		SetWindowText(OpEdit2,$neeckey);
+		SetWindowText(OpEdit1,$canau);
+	end;
+end;
+If $cmd='op' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit2) = '' or GetWindowText(OpEdit1) = '#Channel' or GetWindowText(OpEdit2) = 'Nickname' then halt
+	else
+	begin
+		command('/mode ',GetWindowText(OpEdit1),' +o ',GetWindowText(OpEdit2));
+	end;
+end;
+If $cmd='deop' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit2) = '' or GetWindowText(OpEdit1) = '#Channel' or GetWindowText(OpEdit2) = 'Nickname' then halt
+	else
+	begin
+		command('/mode ',GetWindowText(OpEdit1),' -o ',GetWindowText(OpEdit2));
+	end;
+end;
+If $cmd='voice' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit2) = '' or GetWindowText(OpEdit1) = '#Channel' or GetWindowText(OpEdit2) = 'Nickname' then halt
+	else
+	begin
+		command('/mode ',GetWindowText(OpEdit1),' +v ',GetWindowText(OpEdit2));
+	end;
+end;
+If $cmd='devoice' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit2) = '' or GetWindowText(OpEdit1) = '#Channel' or GetWindowText(OpEdit2) = 'Nickname' then halt
+	else
+	begin
+		command('/mode ',GetWindowText(OpEdit1),' -v ',GetWindowText(OpEdit2));
+	end;
+end;
+If $cmd='ban' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit2) = '' or GetWindowText(OpEdit1) = '#Channel' or GetWindowText(OpEdit2) = 'Nickname' then halt
+	else
+		begin
+		command('/ban ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2));
+		end;
+end;
+If $cmd='mode' then
+begin
+	If GetWindowText(OpEdit1) = '' or GetWindowText(OpEdit1) = '#Channel' then halt
+	else
+	begin
+		command('/mode ',GetWindowText(OpEdit1),' ',GetWindowText(OpCombo2));
+	end;
+end;
+If $cmd='kban' then
+begin
+	If iniread($pirchpath+'opcenter.ini','OpCenter','KbanCounter','') <> '0' then
+	begin
+		$conta:=$pirchpath+'opcenter.ini';
+		$contz := iniread($conta,'Counter','KickBan','');
+		quant := strtoint($contz);
+		if $contz = '' Then quant := 0;
+		quant := quant + 1;
+		$4contavitima := IntToStr(quant);
+		command('/define contavitima=',quant);
+		iniwrite($conta,'Counter','KickBan',$4contavitima);
+		SetWindowText(OpEdit4,$4contavitima);
+		{}
+		If iniread($pirchpath+'opcenter.ini','OpCenter','RandomMsg','') = '1' then
+		begin
+			numba:=iniread($pirchpath+'opcenter.ini','Reasons','count','');
+			If numba <> 0 then
+			begin
+				numero:=random(numba)+1;
+				$nume:=IntToStr(numero);
+				$randrazao:=iniread($pirchpath+'opcenter.ini','Reasons',$nume,'');
+				command('/ban ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2));
+				command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',$randrazao,' 3[13Victim #',$4contavitima,'3] 6]');
+			end;
+		end
+		else
+		begin
+			command('/ban ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2));
+			command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',GetWindowText(OpCombo1),' 3[13Victim #',$4contavitima,'3] 6]');
+		end;
+	end
+	else
+	begin
+		If iniread($pirchpath+'opcenter.ini','OpCenter','RandomMsg','') = '1' then
+		begin
+			numba:=iniread($pirchpath+'opcenter.ini','Reasons','count','');
+			If numba <> 0 then
+			begin
+				numero:=random(numba)+1;
+				$nume:=IntToStr(numero);
+				$randrazao:=iniread($pirchpath+'opcenter.ini','Reasons',$nume,'');
+				command('/ban ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2));
+				command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',$randrazao,'6]')
+			end;
+		end
+		else
+		begin
+			command('/ban ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2));
+			command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',GetWindowText(OpCombo1),'6]');
+		end;
+	end;
+end;
+If $cmd='kick' then
+begin
+	If iniread($pirchpath+'opcenter.ini','OpCenter','KickCounter','') <> '0' then
+	begin
+		$conta:=$pirchpath+'opcenter.ini';
+		$contz := iniread($conta,'Counter','Kick','');
+		quant := strtoint($contz);
+		if $contz = '' Then quant := 0;
+		quant := quant + 1;
+		$4contavitima := IntToStr(quant);
+		command('/define contavitima=',quant);
+		iniwrite($conta,'Counter','Kick',$4contavitima);
+		SetWindowText(OpEdit3,$4contavitima);
+		{}
+		If iniread($pirchpath+'opcenter.ini','OpCenter','RandomMsg','') = '1' then
+		begin
+			numba:=iniread($pirchpath+'opcenter.ini','Reasons','count','');
+			If numba <> 0 then
+			begin
+				numero:=random(numba)+1;
+				$nume:=IntToStr(numero);
+				$randrazao:=iniread($pirchpath+'opcenter.ini','Reasons',$nume,'');
+				command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',$randrazao,' 3[13Victim #',$4contavitima,'3] 6]');
+			end;
+		end
+		else
+			command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',GetWindowText(OpCombo1),' 3[13Victim #',$4contavitima,'3] 6]');
+	end
+	else
+	begin
+		If iniread($pirchpath+'opcenter.ini','OpCenter','RandomMsg','') = '1' then
+		begin
+			numba:=iniread($pirchpath+'opcenter.ini','Reasons','count','');
+			If numba <> 0 then
+			begin
+				numero:=random(numba)+1;
+				$nume:=IntToStr(numero);
+				$randrazao:=iniread($pirchpath+'opcenter.ini','Reasons',$nume,'');
+				command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',$randrazao,'6]')
+			end;
+		end
+		else
+			command('/kick ',GetWindowText(OpEdit1),' ',GetWindowText(OpEdit2),' 6[5',GetWindowText(OpCombo1),'6]');
+	end;
+end;
+If $cmd='reset' then
+begin
+	$inizim:=$pirchpath+'opcenter.ini';
+	If $2='kick' then
+	begin
+		iniwrite($inizim,'Counter','Kick','0');
+		SetWindowText(OpEdit3,'0');
+	end;
+	If $2='kban' then
+	begin
+		iniwrite($inizim,'Counter','KickBan','0');
+		SetWindowText(OpEdit4,'0');
+	end;
+	If $2='all' then
+	begin
+		iniwrite($inizim,'Counter','Kick','0');
+		iniwrite($inizim,'Counter','KickBan','0');
+		SetWindowText(Panel7,'Counters Started On '+$date+' - '+$time);
+		iniwrite($inizim,'Counter','Started',$date+' - '+$time);
+		SetWindowText(OpEdit3,'0');
+		SetWindowText(OpEdit4,'0');
+	end;
+end;
+If $cmd='addreason' then
+begin
+	If ListSearch(OpCombo3,GetWindowText(OpCombo3))=0 then
+	begin
+		addnowdamnit:=ListAppend(OpCombo3,GetWindowText(OpCombo3));
+		addzim:=ListAppend(OpCombo1,GetWindowText(OpCombo3));
+		SetWindowText(OpCombo3,'');
+	end;
+end;
+If $cmd='remreason' then
+begin
+	$deleted:=GetWindowText(OpCombo3);
+	If ListSearch(OpCombo3,$deleted) > 0 then
+	begin
+		remnowdamnit:=ListDelete(OpCombo3,ListSearch(OpCombo3,$deleted));
+		remzim:=ListDelete(OpCombo1,ListSearch(OpCombo1,$deleted));
+		SetWindowText(OpCombo1,'');
+	end;
+end;
+If $cmd='save' then
+begin
+	SaveSettings(OptCB1, OptCB2, OptCB3, OptCB4);
+end;
+If $cmd='close' then
+begin
+	SaveReasons(OpCombo1);
+	If OpCen <> 0 then OpCen:=0;
+	If refreshed <> 0 then
+	begin
+		refreshed:=0;
+		command('/timer refresh die');
+	end;
+	If OpMin <> 0 then
+		begin
+			OpMin:=0;
+			DestroyWindow(OpMin);
+		end;
+	DestroyWindow(OpCen);
+end;
+If $cmd='opcenp' then
+begin
+	option:=GetWindowAttr(OptP2,7);
+	operator:=GetWindowAttr(OpCenP2,7);
+	stats:=GetWindowAttr(StatP2,7);
+	about:=GetWindowAttr(AboutP,7);
+	If operator=1 then halt;
+	If option=1 then
+	begin
+		SetWindowAttr(OptP2,7,0);
+		SetWindowAttr(OpCenP2,7,1);
+		SetWindowAttr(OpCenP,1,16777215);
+		SetWindowAttr(OpCenP,2,255);
+		SetWindowAttr(OptP,1,8421504);
+		SetWindowAttr(OptP,2,0);
+	end;
+	If stats=1 then
+	begin
+		SetWindowAttr(StatP2,7,0);
+		SetWindowAttr(OpCenP2,7,1);
+		SetWindowAttr(OpCenP,1,16777215);
+		SetWindowAttr(OpCenP,2,255);
+		SetWindowAttr(StatP,1,8421504);
+		SetWindowAttr(StatP,2,0);
+	end;
+	If about=1 then
+	begin
+		SetWindowAttr(AboutP,7,0);
+		SetWindowAttr(OpCenP2,7,1);
+		SetWindowAttr(OpCenP,1,16777215);
+		SetWindowAttr(OpCenP,2,255);
+	end;
+end;
+If $cmd='optp' then
+begin
+	option:=GetWindowAttr(OptP2,7);
+	operator:=GetWindowAttr(OpCenP2,7);
+	stats:=GetWindowAttr(StatP2,7);
+	about:=GetWindowAttr(AboutP,7);
+	If option=1 then halt;
+	If operator=1 then
+	begin
+		SetWindowAttr(OpCenP2,7,0);
+		SetWindowAttr(OptP2,7,1);
+		SetWindowAttr(OptP,1,16777215);
+		SetWindowAttr(OptP,2,255);
+		SetWindowAttr(OpCenP,1,8421504);
+		SetWindowAttr(OpCenP,2,0);
+	end;
+	If stats=1 then
+	begin
+		SetWindowAttr(StatP2,7,0);
+		SetWindowAttr(OptP2,7,1);
+		SetWindowAttr(OptP,1,16777215);
+		SetWindowAttr(OptP,2,255);
+		SetWindowAttr(StatP,1,8421504);
+		SetWindowAttr(StatP,2,0);
+	end;
+	If about=1 then
+	begin
+		SetWindowAttr(AboutP,7,0);
+		SetWindowAttr(OptP2,7,1);
+		SetWindowAttr(OptP,1,16777215);
+		SetWindowAttr(OptP,2,255);
+	end;
+end;
+If $cmd='statp' then
+begin
+	option:=GetWindowAttr(OptP2,7);
+	operator:=GetWindowAttr(OpCenP2,7);
+	stats:=GetWindowAttr(StatP2,7);
+	about:=GetWindowAttr(AboutP,7);
+	If stats=1 then halt;
+	If option=1 then
+	begin
+		SetWindowAttr(OptP2,7,0);
+		SetWindowAttr(StatP2,7,1);
+		SetWindowAttr(StatP,1,16777215);
+		SetWindowAttr(StatP,2,255);
+		SetWindowAttr(OptP,1,8421504);
+		SetWindowAttr(OptP,2,0);
+	end;
+	If operator=1 then
+	begin
+		SetWindowAttr(OpCenP2,7,0);
+		SetWindowAttr(StatP2,7,1);
+		SetWindowAttr(StatP,1,16777215);
+		SetWindowAttr(StatP,2,255);
+		SetWindowAttr(OpCenP,1,8421504);
+		SetWindowAttr(OpCenP,2,0);
+	end;
+	If about=1 then
+	begin
+		SetWindowAttr(AboutP,7,0);
+		SetWindowAttr(StatP2,7,1);
+		SetWindowAttr(StatP,1,16777215);
+		SetWindowAttr(StatP,2,255);
+	end;
+end;
+End

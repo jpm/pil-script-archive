@@ -1,0 +1,242 @@
+
+    This is the first text file on GUI scripting. In this file I will
+show you how to create a window with an edit box and buttons.
+
+NOTE***  PIL GUI designers are very useful. I use Chook's PGD. However
+I *strongly* recommend NOT using one until you fully understand the
+creation of windows and gadgets.
+
+Another NOTE*** There are a few factors that can affect the way your 
+GUI PIL's look. Screen size and Windows' font sizes. If you have
+your screen size set at 800x600, you will create pils that look small,
+but with screen size set at 640x480, the same pil looks a lot larger.
+Also sometimes if you use a different Windows font than the default,
+you might end up with the bottom cut off of your windows (or a bit more
+extra space) if you switch to a different size font. This is true 
+especially if you use desktop themes and change them often; you will 
+notice the difference.
+
+    Ok first of all let's go over CreateWindow. Here's how it is used:
+
+	WindowName:= createwindow('My Window',150,150,150,150);
+
+    WindowName will be the id of the window. When you start adding 
+buttons and other gadgets, you will use the id name. 'My Window' can be 
+replaced by whatever you want in the title bar of the window. The 
+numbers mark the location of where the window is supposed to be placed.
+The first 150 is the distance from the left side of the screen. The 
+second 150 is the distance from the top of the screen, the third 150 
+will be the width of the window, and the last 150 is the height.
+
+    The above line will create a square window near the middle of your 
+screen (with screen size set at 640x480). In the title bar of the 
+window you will see "My Window".
+
+    There are different attributes for windows that you can set to 
+define the type of window you want. If you don't set any attribute, 
+the deault results in a "tool window". Here are the different 
+attributes you can use:
+
+
+	0	None - No Border or anything. This is good for a splash
+		screen or something like that.
+
+	1	Single - This is what I use most of the time for a main
+		window. It puts the Pirch icon in the titlebar.
+
+	2	Sizeable - Like 1, but sizeable.
+
+	3	Dialog - Just a plain window, non-sizeable, no icon.
+
+	4	Tool Window - Basically the same as 3
+
+	5	Sizeable Tool Window - Like 4, but sizeable.
+
+
+    You set the attribute using "SetWindowAttr" with"AttrWindowBorder". 
+You can also use the value mneumonic, which is "12". You can find all 
+the different mneumonics in the pirch helpfile under "SetWindowAttr". 
+Here's how you would set the attribute in your script.
+
+
+	mywin:=createwindow('My Window',150,150,150,150);
+	setwindowattr(mywin,12,1);
+
+
+    SetWindowAttr(windowname,attribute,bordertype); 
+
+If you want a sizeable window use
+
+	setwindowattr(mywin,12,2);
+
+    For now let's use a single border window. Let's create a text label 
+within our new window. For this we use "CreateGadget". Every gadget 
+also has attributes which you can set. Consult the helpfile for which 
+attributes apply to which gadget types. Here are the gadget types 
+and their values.
+	
+
+	Type	      Value          Description
+
+	Label		1	Single line label control
+	Edit		2	Single line edit control
+	Memo		3	Multi-line edit control
+	Button		4	Standard pushbutton
+	CheckBox	5	Standard checkbox
+	RadioButton	6	Standard Radiobutton
+	ListBox		7	Multi-line list
+	Combo		8	Dropdown combo box
+	Group		9	Standard Group box
+	Panel		10	Bevelled panel
+	Card		11	Playing card 
+	Grid		12	Grid (multi-column/row)(notimplemented)
+	TextScroller	13	PIRCH Text Scroll Control
+	Image		14	displays bitmaps,icons
+
+
+    For a text label we use "1". Use creategadget like this:
+
+	gadgetname:=creategadget(windowname,type,left,top,width,height)
+
+    For our example do this:
+
+	mywin:=createwindow('My Window',150,150,150,150);
+	setwindowattr(mywin,12,1);
+	label:=creategadget(mywin,1,0,0,100,13);
+
+    This creates a text label on our window. But there's no text there.
+For that we use "SetWindowText". SetWindowtext applies to almost every
+type of gadget.
+
+	mywin:=createwindow('My Window',150,150,150,150);
+	setwindowattr(mywin,12,1);
+	label:=creategadget(mywin,1,0,0,100,13);
+	setwindowtext(label,'This is a text label');
+
+    Now let's add an edit box (2).
+
+	edit:=creategadget(mywin,2,0,15,144,19);
+
+    This creates an edit box just below the text label. If you want to
+put some text in the edit box,
+
+	setwindowtext(edit,'This is text in my edit box');
+
+    Now let's add a button (4).
+
+	button:=creategadget(mywin,4,34,60,75,25);
+	setwindowtext(button,'My Button');
+
+    Ok now we've got this awful looking thing with an edit box, a label,
+and a button that does nothing. Let's make it do something. Let's
+type a message in the edit box, press the button and have the text
+displayed in the server window.
+
+
+    First we have to make some changes. Add these lines to the pil so 
+that it looks like this:
+
+
+	if $1='create' then
+	begin
+		mywin:=createwindow('My Window',150,150,150,150);
+		setwindowattr(mywin,12,1);
+		label:=creategadget(mywin,1,0,0,100,13);
+		setwindowtext(label,'This is a label');
+		edit:=creategadget(mywin,2,0,15,144,19);
+		setwindowtext(edit,'This is text in my edit box');
+		button:=creategadget(mywin,4,34,60,75,25);
+		setwindowtext(button,'My Button');
+	end;	
+
+    Now we have to type /runscript [pilname] create to run it. To make
+the button do something, use "SetEvent". The mneumonic for the button
+being pressed is "1". Add this right after the button.
+
+	setevent(button,1,'/runscript [pilname] msg');
+
+
+    When the button is pressed, it gives the command 
+"/runscript [pilname] msg".  Now we have to tell the script to do
+something different if $1 is "msg" instead of "create". So we add this
+line:
+
+	if $1='msg then
+	begin
+
+    And we start another whole section.
+
+    We used SetWindowText to place text in the edit box. To get the 
+text FROM the edit box, we use "GetWindowText". Simple huh? Capture it
+into a variable like this...
+
+	$msg:=getwindowtext(edit);
+
+    You should already know how to display text in the server window
+using either "command('/display" or "writeln". Let's use /display.
+
+	command('/display ',\16,' ',$msg);
+
+    This will send the message you typed in the edit box to the window.
+Your pil should look like this now:
+
+
+	if $1='create' then
+	begin
+		mywin:=createwindow('My Window',150,150,150,150);	
+		setwindowattr(mywin,12,1);
+		label:=creategadget(mywin,1,0,0,100,13);
+		setwindowtext(label,'This is a label');
+		edit:=creategadget(mywin,2,0,15,144,19);
+		setwindowtext(edit,'This is text in my edit box');
+		button:=creategadget(mywin,4,34,60,75,25);
+		setwindowtext(button,'My Button');
+		setevent(button,1,'/runscript [1] msg');
+	end;
+	if $1='msg' then
+	begin
+		$msg:=getwindowtext(edit);
+		command('/display ',\16,' ',$msg);
+	end;
+
+
+    Type /runscript [pilname] create to open it, type in your text, and
+click the button. The message is displayed in the window.
+
+    You could change the 'msg' part of this script to just one line if
+you wanted.
+
+	if $1='msg' then
+	command('/display ',\16,' ',getwindowtext(edit));
+
+
+    Of course you could change this pil to do whatever. For instance add
+
+	$person:=$2;
+
+    at the beginning and replace the label text with 
+
+	setwindowtext(label,$person);
+
+    then type /runscript [pilname] create Jellowe. Jellowe would be
+displayed in the label. You could change the 'msg' part to
+
+
+	if $1='msg' then 
+	begin
+		$nick:=getwindowtext(label);
+		$msg:=getwindowtext(edit);
+		command('/notice ',$nick,' ',$msg);
+	end;
+
+    or something like that. This would send a notice to Jellowe with
+whatever you typed in the edit box. Use your imagination. 
+
+    You'll have to experiment using trial and error, but you'll get the
+hang of it. I'll cover other gadgets in future files. Also I'll cover
+DestroyWindow and other things you can do with different gadgets.
+
+
+
+jellowe@usa.net
+4/5/98

@@ -1,0 +1,443 @@
+{	PIL : ChookLag
+	Date : 8/April/97
+	Author : Chook (AKA Michael Anthon)
+	e-mail : anthonm@ats.com.au
+Credits !!! 
+The basis for this PIL was supplied with Pirch, but I have added the following
+	- a combo-box to select the server to ping
+	- an averaging function to give a smoother response
+	- a GUI control interface
+	- a GUI display
+	- Display of lag status in the application title bar
+	- the PIL now defines $pingedserver, $lastpingresp, $maxpingtime and $currentlag variables for use in other aliases/PILs
+Please post any bugs/problems/praise/etc.. to anthonm@ats.com.au
+	
+	******** REQUIRED ********
+At the time of writing, this PIL required Version 0.92 of Pirch.  
+It will not work with Version 0.87 because the timers are broken.
+If anyone knows a workaround for this, please let me know
+You will also need the following
+	CLPONG.PIL
+	CLCNTRL.PIL
+The PIL will create a file such as UNDERNETCHOOKLAG.INI in which it stores setup details as well as
+another file such as "UNDERNETLagTimes.ini" for storing all the ping times and stuff.
+This file name is based on the $netid variable.
+	******** WARNING *********
+This thing is not yet really complete.  
+The server list is read from the servers.ini file in you pirch directory.
+If you do not see any server names in the combo box, then this file is most likely missing.
+	
+If you happen to select a server that is not currently connected, the PIL will stop working because it relies on 
+getting a response from the server.  If you do this, just close the lagmeter window and re-compile it.  
+Each time you start, it will default to your current server.
+USAGE: 
+add the following alias: called lagmeter    
+	
+	/runscript [chooklag] create
+	
+then just type /lagmeter to open it.
+(I put this in the autoexec commands so that the lagmeter start automatically on connection)
+	
+I also use several function key aliases as follows
+	
+	F4:/runscript [CLCntrl] create		(opens the control panel			)
+	F5:/runscript [clcntrl] toggletitle	(enables/disables display in the title bar	)
+	F6:/runscript [clcntrl] toggletrend	(shows/hides the trend graph			)
+	F7:/runscript [clcntrl] togglegui	(shows/hides the GUI lagmeter			)
+	
+The next alias will allow you to report to the current window...
+alias : REPORTLAG
+	
+	/me says that his lag to $pingedserver is currently $currentlag seconds
+	
+You can also add an event as follows to report the lag whenever someone mentions the word
+	
+	ON TEXT:*lag*:*:/reportlag
+	
+}
+	
+if LagRunning=0 then
+begin
+	ControlOpen:=0;
+	GUIOpen:=0;
+	TrendOpen:=0;
+	ShowInTitle:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0'));
+	PingTimer:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','PingDelay','2'));
+	LagActive:=1;
+	LagRunning:=1;
+	$pingserver := $server ;
+	$newpingserver := $server;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','Server',$server);
+	maxpingtime:=0;
+	AvgSeconds:=0;
+	AvgCount:=0;
+	AvgMaxCount:=10;
+	AvgSum:=0;
+	IniPtr:=0;
+	IniCount:=0;
+	pingtime:=0;
+	LagStatus:=0;
+	$LagFile:=$PirchPath+'\'+$netid+'LagTimes.ini';
+	command('/filedel -q ',$LagFile);
+	command('/callback PONG [CLPONG]');
+	command('/callback 402 [CLPONG]');
+	command('/timer lagometer -1 1 /runscript [chooklag] update');
+	if StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','0'))=1 then 
+		command('/timer opengui 1 1 /runscript [chooklag] SHOWGUI');
+	if StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','0'))=1 then 
+		command('/timer opentrend 1 1 /runscript [chooklag] SHOWTREND');
+end;
+if StrUpper($1)='APPLY' then
+begin
+	ShowInTitle:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0'));
+	PingTimer:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','PingDelay','2'));
+	$newpingserver:=iniread($PirchPath+$netid+'Chooklag.INI','Setup','Server',$server);
+end;
+if StrUpper($1)='START' then
+begin
+	$pingserver := $server ;
+	LagStatus:=0;
+	maxpingtime:=0;
+	AvgSeconds:=0;
+	pingtime:=0;
+	command('/callback PONG [CLPONG]');
+	command('/callback 402 [CLPONG]');
+	command('/timer lagometer -1 1 /runscript [chooklag] update');
+end;
+if StrUpper($1)='STOP' then
+begin
+	command('/set title ');
+	command('/timer lagometer die');
+	command('/callback -d PONG ');
+	command('/callback -d 402 ');
+	halt;
+end;
+if StrUpper($1)='TERMINATE' then
+begin
+	if GUIOpen then DestroyWindow(LagMeterGUI);
+	if ControlOpen then DestroyWindow(LagMeterControl);
+	halt;
+end;
+if StrUpper($1)='SHOWGUI' then
+begin
+	GUIOpen:=1;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','1');
+	LagMeterGUI:=CreateWindow('Chook'+char(39)+'s Lag Meter V1.1',586,6,186,62);
+	SetEvent(LagMeterGUI,1,'/runscript [chooklag] CLOSEGUI');
+	Label1:=CreateGadget(LagMeterGUI,1,120,0,53,13);
+	SetWindowText(Label1,'Maximum');
+	Label2:=CreateGadget(LagMeterGUI,1,8,0,58,13);
+	SetWindowText(Label2,'Average');
+	Label3:=CreateGadget(LagMeterGUI,1,68,0,46,13);
+	SetWindowText(Label3,'Current');
+	BarAvg:=CreateGadget(LagMeterGUI,14,0,16,60,19);
+	BarCur:=CreateGadget(LagMeterGUI,14,60,16,120,19);
+	BtnSetup:=CreateGadget(LagMeterGUI,4,170,0,10,10);
+	SetEvent(BtnSetup,1,'/runscript [CLCntrl] CREATE');
+	SetPen(BarAvg,0,  0, 4);
+	SetBrush(BarAvg , 0,   16777215 );
+	Rectangle(BarAvg, 0,0,60,19);
+	SetPen(BarCur,0,  0, 4);
+	SetBrush(BarCur , 0,   16777215 );
+	Rectangle(BarCur, 0,0,120,19);
+end;
+if StrUpper($1)='KILLGUI' and GUIOpen=1 then
+begin
+	DestroyWindow(LagMeterGUI);
+	halt;
+end;
+if StrUpper($1)='CLOSEGUI' and GUIOpen=1 then
+begin
+	GUIOpen:=0;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','0');
+	halt;
+end;
+if StrUpper($1)='SHOWTREND' and TrendOpen=0 then
+begin
+	TrendOpen:=1;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','1');
+	UpdateTrend:=1;
+	Left:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','Left','500')); 
+	Top:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','Top','450')); 
+	XMax:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','Width','300')); 
+	YMax:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','Height','100')); 
+	XScale:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','XScale','10')); 
+	YScale:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','YScale','6')); 
+	VertDivs:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','VertDivs','3')); 
+	HorzDivs:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','HorzDivs','5')); 
+	BorderWidth:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','BorderWidth','3')); 
+	TitleWidth:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','TitleWidth','21')); 
+	BGColour:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','BGColour','12632256')); 
+	GridColour:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','GridColour','0')); 
+	PingColour:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','PingColour','255')); 
+	AvgColour:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','AvgColour','65535')); 
+	ShowAvg:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','ShowAvg','1')); 
+	ShowPing:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','ShowPing','1')); 
+	TrendGUI:=CreateWindow('Chook'+char(39)+'s Lag Meter Trend Plot V1.1',Left,Top,XMax+1+2*BorderWidth,YMax+1+2*BorderWidth+TitleWidth);
+	SetEvent(TrendGUI,1,'/runscript [chooklag] CLOSETREND');
+	Trend:=CreateGadget(TrendGUI,14,0,0,XMax+1,YMax+1);
+	SetWindowAttr(Trend,3,1);
+	SetPen(Trend,0,GridColour,4);
+	SetBrush(Trend,0,BGColour);
+	Rectangle(Trend,0,0,XMax+1,YMax+1);
+	$Xmarkers:='';
+	$Ymarkers:='';
+	for i:=1 to HorzDivs-1 do
+		begin
+			MoveTo(Trend,XMax*i/HorzDivs,0);
+			LineTo(Trend,XMax*i/HorzDivs,YMax);
+			$mins := inttostr( XScale / 60 * i / HorzDivs );
+			$secs := inttostr(( XScale * i / HorzDivs ) - 60 * strtoint( $mins ) );
+			if StrLen($secs)=1 then $secs:='0'+$secs;
+			$Xmarkers:=$mins+':'+$secs+' '+$Xmarkers;
+		end;
+	for i:=1 to VertDivs-1 do
+		begin
+			MoveTo(Trend,0,YMax*i/VertDivs);
+			LineTo(Trend,XMax,YMax*i/VertDivs);
+			$secs := inttostr( YScale * i / VertDivs );
+			$dsecs := inttostr(( YScale * i * 10 / VertDivs ) - 10 * strtoint( $secs ) );
+			$Ymarkers:=$secs+'.'+$dsecs+' '+$Ymarkers;
+		end;
+end;
+if StrUpper($1)='KILLTREND' and TrendOpen=1 then
+begin
+	DestroyWindow(TrendGUI);
+	halt;
+end;
+if StrUpper($1)='CLOSETREND' and TrendOpen=1 then
+begin
+	TrendOpen:=0;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','0');
+	halt;
+end;
+if StrUpper($1)='APPLY' then
+begin
+	$newpingserver := iniread($PirchPath+$netid+'Chooklag.INI','Setup','Server',$server);
+	PingTimer:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','PingDelay','2'));
+	ShowInTitle:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0'));
+	if ShowInTitle=0 then command('/set title');
+	halt;
+end;
+if (StrUpper($1) = 'UPDATE') then
+begin
+	GUIUpdate:=0;
+	if LagStatus<>0 then pingtime := unixtime - pingsent ; 
+	command( '/define LASTPINGRESP=' , inttostr ( pingtime ) );
+	GUIUpdate:=2;
+	if pingtime > maxpingtime then 
+	begin
+		maxpingtime := pingtime ;
+		command ( '/define MAXPINGTIME=' , inttostr(  maxpingtime  ) );	
+		GUIUpdate:=GUIUpdate bitor 4;
+	end;
+end
+if StrUpper($1)='PONG' then
+begin
+	GUIUpdate:=1;
+	pingtime := unixtime - pingsent ; 
+	if pingtime > maxpingtime then
+	begin
+		maxpingtime := pingtime ;
+		command ( '/define MAXPINGTIME=' , inttostr( maxpingtime ) );	
+		GUIUpdate:=GUIUpdate bitor 4;
+	end;
+	AvgSum:=AvgSum+PingTime;
+	IniPtr:=IniPtr+1;
+	if IniPtr>100 then IniPtr:=1;
+	if IniCount<100 then IniCount:=IniCount+1;
+	if AvgCount<AvgMaxCount then
+		begin
+			AvgCount:=AvgCount+1;
+		end
+	else
+		begin
+			Ptr:=IniPtr-AvgMaxCount;
+			if Ptr<1 then Ptr:=Ptr+100;
+			AvgSum:=AvgSum - StrToInt(iniread($LagFile,'Times',IntToStr(Ptr),'0'));
+		end;
+	AvgmSecs := AvgSum * 1000 / AvgCount;
+	$secs := inttostr( AvgmSecs / 1000 );
+{
+	$msecs := inttostr(  AvgmSecs - 1000 * strtoint( $secs ) );
+	for i := 1 to ( 3 - strlen( $msecs ) ) do $msecs := '0' + $msecs ;
+}
+	$msecs := inttostr(  (AvgmSecs - 1000 * strtoint( $secs )) / 100 );
+	command( '/define CURRENTLAG=' , $secs , '.' , $msecs );
+	iniwrite($LagFile,'Counter','Total',IntToStr(IniCount));
+	iniwrite($LagFile,'Counter','Current',IntToStr(IniPtr));
+	iniwrite($LagFile,'Times',IntToStr(IniPtr),IntToStr(pingtime));
+	iniwrite($LagFile,'UnixTime',IntToStr(IniPtr),IntToStr(UnixTime));
+	iniwrite($LagFile,'Averages',IntToStr(IniPtr),IntToStr(AvgSum * 1000 / AvgCount));
+	UpdateTrend:=1;
+	GUIUpdate:=7;
+	LagStatus:=0;
+	NextPing:=unixtime+PingTimer;
+end;
+if LagStatus=0 then
+begin
+	if unixtime>NextPing then
+	begin
+		if $pingserver <> $newpingserver then
+			begin
+				command('/display ',char(8),' Now checking lag on ', $newpingserver );
+				$pingserver := $newpingserver ;
+				maxpingtime := 0;
+			end;
+		if $pingserver = $server 
+			then 
+				begin
+					command('/verbose PING ', inttostr( unixtime ));
+{
+command('/timer falselag 1 ',random(4)+1,' /runscript [chooklag] PONG');
+}
+					lagstatus:=1;
+				end
+			else 
+				begin
+					command('/verbose PING ', $server ,' ', $pingserver );
+{
+command('/timer falselag 1 ',random(4)+1,' /runscript [chooklag] PONG');
+}
+					lagstatus:=2;
+				end;
+		pingsent := unixtime;
+		command( '/define PINGEDSERVER=' , $pingserver );
+	end;
+end;
+if (StrUpper($1)='PONG') or (StrUpper($1)='UPDATE') then
+begin
+	{***************************************	}
+	{	Update Title Bar if required		}
+	{***************************************	}
+	if ShowInTitle=1 then
+		command('/set title Lag Report for ',$pingserver,' : Current ',pingtime,' : Maximum ',maxpingtime,': Average ', $secs , '.' , $msecs );
+	{***************************************	}
+	{	Update GUI if required			}
+	{***************************************	}
+	if GUIOpen=1 then
+	begin
+		if (GUIUpdate bitand 1)<>0 then {update average ping time}
+		begin
+			SetPen(BarAvg,0,  16777215, 4);
+			SetBrush(BarAvg , 0,   16777215 );
+			Rectangle(BarAvg, 1,1,59,18);
+			statbar:=((AvgmSecs * 59 ) / 10000)+1 ;
+			if statbar>59 then statbar:=59;
+			if statbar<30 then 
+				begin
+					SetPen(BarAvg,0,  65280, 4);
+					SetBrush(BarAvg , 0,  65280 );
+				end
+			else if statbar<50 then 
+				begin
+					SetPen(BarAvg,0,  65535, 4);
+					SetBrush(BarAvg , 0,  65535 );
+				end
+			else 
+				begin
+					SetPen(BarAvg,0,  255, 4);
+					SetBrush(BarAvg , 0,  255 );
+				end;
+			Rectangle(BarAvg, 1,1,statbar,18);
+			SetBrush(BarAvg , 2,   16777215 );
+			SetPen(BarAvg,5,  0, 4);
+			TextOut(BarAvg, 30, 3, 6,  $secs + '.' + $msecs);
+		end;
+		if (GUIUpdate bitand 6)<>0 then {update max and current ping time}
+		begin
+			SetPen(BarCur,0,  16777215, 4);
+			SetBrush(BarCur , 0,   16777215 );
+			Rectangle(BarCur, 1,1,119,18);
+			statbar:=((maxpingtime * 119 ) / 60)+1 ;
+			if statbar>119 then statbar:=119;
+			if statbar<60 then 
+				begin
+					SetPen(BarCur,0,  65280, 4);
+					SetBrush(BarCur , 0,  65280 );
+				end
+			else if statbar<100 then 
+				begin
+					SetPen(BarCur,0,  65535, 4);
+					SetBrush(BarCur , 0,  65535 );
+				end
+			else 
+				begin
+					SetPen(BarCur,0,  255, 4);
+					SetBrush(BarCur , 0,  255 );
+				end;
+			Rectangle(BarCur, 1,1,statbar,18);
+			SetPen(BarCur,0,  0 , 4);
+			SetBrush(BarCur , 0,  0  );
+			statbar:=((pingtime * 119) / 60)+1 ;
+			if statbar>119 then statbar:=119;
+			Rectangle(BarCur,statbar,1,statbar+1,18);
+			SetPen(BarCur,5,  0, 4);
+			SetBrush(BarCur , 2,   16777215 );
+			TextOut(BarCur, 90, 3, 6,  IntToStr(maxpingtime));
+			TextOut(BarCur, 30, 3, 6,  inttostr ( pingtime  ));
+		end;
+	end;
+	{***************************************	}
+	{	End Update GUI 				}
+	{***************************************	}
+end;
+if UpdateTrend=1 and TrendOpen=1 then
+begin
+	SetPen(Trend,0,GridColour,4);
+	SetBrush(Trend,0,BGColour);
+	Rectangle(Trend,0,0,XMax+1,YMax+1);
+	$tmpstr:=$Xmarkers;
+	for i:=1 to HorzDivs-1 do
+		begin
+			SetPen(Trend,0,GridColour,4);
+			MoveTo(Trend,XMax*i/HorzDivs,0);
+			LineTo(Trend,XMax*i/HorzDivs,YMax);
+			SetPen(Trend,5,  GridColour, 4);
+			TextOut(Trend, XMax*i/HorzDivs, YMax, 14, StrToken($TmpStr) );
+		end;
+	$tmpstr:=$Ymarkers;
+	for i:=1 to VertDivs-1 do
+		begin
+			SetPen(Trend,0,GridColour,4);
+			MoveTo(Trend,0,YMax*i/VertDivs);
+			LineTo(Trend,XMax,YMax*i/VertDivs);
+			SetPen(Trend,5,  GridColour, 4);
+			TextOut(Trend, 2, YMax*i/VertDivs+6, 8, StrToken($TmpStr) );
+		end;
+	$LagFile:=$PirchPath+'\'+$netid+'LagTimes.ini';
+	Ptr:=StrToInt(iniread($LagFile,'Counter','Current','0'));
+	Tot:=StrToInt(iniread($LagFile,'Counter','Total','0'));
+	TempTime:=UnixTime;
+	if ShowPing=1 then
+		begin
+			y:=YMax - StrToInt(iniread($LagFile,'Times',IntToStr(Ptr),'0')) * YMax / YScale ;
+			x:=XMax - ((TempTime - StrToInt(iniread($LagFile,'UnixTime',IntToStr(Ptr),'0'))) * XMax / XScale );
+			SetPen(Trend,0,PingColour,4);
+			MoveTo(Trend,x,y);
+			TempPtr:=Ptr;
+			for i:= 1 to Tot do
+				begin
+					y:=YMax - StrToInt(iniread($LagFile,'Times',IntToStr(TempPtr),'0')) * YMax / YScale;
+					x:=XMax - ((TempTime - StrToInt(iniread($LagFile,'UnixTime',IntToStr(TempPtr),'0'))) * XMax / XScale );
+					LineTo(Trend,x,y);
+					TempPtr:=TempPtr-1; if TempPtr<1 then TempPtr:=100;
+				end;
+		end;
+	if ShowAvg=1 then
+		begin
+			y:=YMax - StrToInt(iniread($LagFile,'Averages',IntToStr(Ptr),'0')) * YMax / (YScale * 1000) ;
+			x:=XMax - ((TempTime - StrToInt(iniread($LagFile,'UnixTime',IntToStr(Ptr),'0'))) * XMax / XScale );
+			SetPen(Trend,0,AvgColour,4);
+			MoveTo(Trend,x,y);
+			TempPtr:=Ptr;
+			for i:= 1 to Tot do
+				begin
+					y:=YMax - StrToInt(iniread($LagFile,'Averages',IntToStr(TempPtr),'0')) * YMax / (YScale * 1000) ;			x:=XMax*(i-1)/100;
+					x:=XMax - ((TempTime - StrToInt(iniread($LagFile,'UnixTime',IntToStr(TempPtr),'0'))) * XMax / XScale );
+					LineTo(Trend,x,y);
+					TempPtr:=TempPtr-1; if TempPtr<1 then TempPtr:=100;
+				end;
+		end;
+	UpdateTrend:=0; 
+end;

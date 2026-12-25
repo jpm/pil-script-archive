@@ -1,0 +1,5 @@
+SePGuiWiNO7:=createwindow('List application',31, 262, 337, 256);
+labelO72:=creategadget(SePGuiWiNO7,1,0,0,330,16);
+setwindowtext(labelO72,'Purpose: useful thing which adds and removes people');
+setwindowattr(labelO72,2,65280);
+setwindowattr(labelO72,1,0);

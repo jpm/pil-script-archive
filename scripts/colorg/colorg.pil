@@ -1,0 +1,18 @@
+{Made by BuzzLightBeer}
+$newtext:='';
+$msg := *1;
+$chan := $activewin;
+begin
+	$a := *1;
+	for i := 1 to strlen($a) do
+	begin	
+		$chartemp:=strcopy($a,i,1);
+		randcolor:=random(14)+1;
+		backrand:=random(14)+1;
+		if randcolor = backrand then backrand:=0;		
+		$randcolor:=inttostr(randcolor);
+		$backrand:=inttostr(backrand);
+		$newtext:=$newtext+''+$randcolor+','+$backrand+$chartemp;
+end;
+	command('/msg ',$chan,' ',$newtext);
+end;

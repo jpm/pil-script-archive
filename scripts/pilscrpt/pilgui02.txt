@@ -1,0 +1,46 @@
+
+    Ever opened notepad or some other windows app and clicked
+help/about? Well this is my [about] pil. I use an icon, which is gadget
+number 14, and a group box to make a line, which is gadget number 9.
+I created this using Chook's Pil GUI Designer.
+
+-----------------------------------------------------------------------
+
+$cmd:=$1;
+if $cmd='' then
+begin
+{-Create the main window-}
+	About:=CreateWindow('About [TheUnknown] v3.3',284,228,347,191);
+	SetWindowAttr(About,12,3);
+{-Create an image control-}
+	AboutImage1:=CreateGadget(About,14,14,11,40,40); 
+{-Center the image in the control-}
+	SetWindowAttr(AboutImage1,13,1);
+{-Resize the image to fit the window-you only need one of these-}
+	SetWindowAttr(AboutImage1,14,1); 
+{-Use LoadFromFile to load the image-}
+	if LoadFromFile(AboutImage1,$pirchpath+'Bmp\about.ico') then;
+{-Create the labels-}
+	AboutLabel1:=CreateGadget(About,1,78,21,95,13);
+	SetWindowText(AboutLabel1,'[TheUnknown] v3.3');
+	AboutLabel2:=CreateGadget(About,1,78,38,185,13);
+	SetWindowText(AboutLabel2,$version);
+	AboutLabel3:=CreateGadget(About,1,78,59,155,13);
+	SetWindowText(AboutLabel3,'Copyright © 1997-1998 Jellowe');
+	AboutLabel4:=creategadget(about,1,78,76,155,13);
+	setwindowtext(aboutlabel4,'http://users.leading.net/~kirkland/');
+{-Use a group box with height of 7 to make a line-}
+	AboutGroup1:=CreateGadget(About,9,78,100,245,7);
+{-Close button-}
+	AboutButton1:=CreateGadget(About,4,236,127,86,25);
+	SetWindowText(AboutButton1,'OK');
+	SetEvent(AboutButton1,1,'/runscript [about] close');
+end;
+if $cmd='close' then
+destroywindow(about);
+
+
+-----------------------------------------------------------------------
+This is a pretty simple pil. It doesn't do anything, but it looks good.
+I think this is a nice addition to a script. In other pils I've made,
+I include an "About" button, which runs the [about] pil.

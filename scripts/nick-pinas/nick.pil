@@ -1,0 +1,39 @@
+{highlights the Nick you are calling at}
+{just tipe a few letters fom the nick and : }
+{for instance - you want to call PiNaS attention just tipe pin: <text>}
+{and you will see [PiNaS] text }
+{if the nick you want to highlight starts with an [ ignore the [ and type the other letters}
+{for instance - you want to call [PiNaS] attention just tipe pin: <text>}
+{and you will see [[PiNaS]] text }
+{you can send comments to rmfonseca@hotmail.com}
+
+{Required event:}
+{ON INPUT:*:#:/runscript [NICK] *1 :- }
+
+$texto := *1
+$torig := $texto;
+If strpos('/',$texto) = 1 Then
+Begin
+	$msg := strtoken($texto);
+	command($msg,' ',$texto);
+	halt;
+End;
+
+If strmatch('*:*',$texto) Then
+Begin
+	$nome := strlower(strtoken($texto));
+	$nome := '*'+strcopy($nome,1,strlen($nome)-1)+'*';
+	k := strtoint($members);
+	For i := 1 To k Do
+	Begin
+		$thisnick :=  strlower(nicklist($audience,i)); 
+		If strmatch($nome,$thisnick) Then
+		Begin
+			$nome := '['+nicklist($audience,i);
+			$nome := $nome + '] : ' ;
+			command('/msg ',$audience,' ',$nome,' ',$texto);
+			halt;
+		End;
+	End;
+End;
+command('/msg ',$audience,' ',$torig);

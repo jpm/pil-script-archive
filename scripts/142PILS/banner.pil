@@ -1,0 +1,14 @@
+{usage: /runscript [Banner] <message>}
+$target := '';
+$ts := *1
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '11,2' + strcopy($source,i,1);
+		$target := $target + '2,11' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);

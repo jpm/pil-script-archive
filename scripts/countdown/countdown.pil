@@ -1,0 +1,88 @@
+{--------------------------------------------------------------------------------------------------------
+«« Designer: VenoM Manson »»
+«« Name: Åþð¢CountDown »»
+«« Type: Fun Tool »»
+«« Description: Counts down to a given time »»
+«« Date: 10/06/99 »»
+«« Usage: /runscript [countdown] create »»
+---------------------------------------------------------------------------------------------------------}
+if StrUpper($1)='CREATE' then
+begin
+	if Design <> 0 then 
+	begin
+		writeln(char(15),'Count Down Window Already Open');
+		writeln('-');
+		halt;
+	end;
+	Design:=CreateWindow('Apocalypse Time Countdown',446,12,210,130);
+	CountTime:=CreateGadget(Design,2,1,2,200,25);
+	StartBut:=CreateGadget(Design,4,0,25,200,25);
+	InfoBut:=CreateGadget(Design,4,0,75,200,25);
+	SetWindowText(CountTime,'01/01/2000 12:00 AM');
+	SetWindowText(StartBut,'Close');
+	SetWindowText(InfoBut,'More Info');
+	SetWindowAttr(Design,12,2);
+	SetEvent(StartBut,1,'/runscript [countdown] close');
+	SetEvent(Design,1,'/timer countdown die');
+	SetEvent(InfoBut,1,'/runscript [countdown] info');
+	Command('/timer countdown -1 1 /runscript [countdown] start');
+end;
+
+$timegiven:=GetWindowText(CountTime);
+
+if StrUpper($1)='START' then
+begin
+	CountDown:=CreateGadget(Design,2,1,48,200,25);
+	begin
+		time:=strtounixtime($timegiven);
+		total:=time-unixtime;
+			if total>0 then
+		begin
+			$days:=inttostr(total / 86400);
+			total:=total mod 86400;
+			$hour:=inttostr(total / 3600);
+			total:=total mod 3600;
+			$mins:=inttostr(total / 60);
+			$secs:=inttostr(total mod 60);
+			$timeleft:=$days + ' days ' + $hour + ' hours ' + $mins + ' minutes ' + $secs + ' seconds';
+			SetWindowText(CountDown,$timeleft);
+		end;
+	end;
+end;
+
+if StrUpper($1)='CLOSE' then
+begin
+	DestroyWindow(Design);
+	DestroyWindow(MoreInfo);
+	Design:=0;
+	MoreInfo:=0;
+end;
+
+if StrUpper($1)='MORECLOSE' then
+begin
+	MoreInfo:=0;
+end;
+
+if StrUpper($1)='INFO' then
+begin
+	if MoreInfo <> 0 then 
+	begin
+		writeln(char(15),'More Info Window Already Open');
+		writeln('-');
+		halt;
+	end;
+	MoreInfo:=CreateWindow('More Info',197,12,250,130);
+	Label1:=CreateGadget(MoreInfo,1,1,1,125,125);
+	Label2:=CreateGadget(MoreInfo,1,1,15,125,125);
+	Label3:=CreateGadget(MoreInfo,1,1,30,125,125);
+	Label4:=CreateGadget(MoreInfo,1,1,45,125,125);
+	Label6:=CreateGadget(MoreInfo,1,1,75,125,125);
+	SetWindowText(Label1,'Set Timestamps in the following way');
+	SetWindowText(Label2,'MM/DD/YYYY AM/PM');
+	SetWindowText(Label3,'12 March 1999 19:52 = 03/12/1999 07:52 PM');
+	SetWindowText(Label4,'Dont Resize the Window .... Somehow it Backfires');
+	SetWindowText(Label6,'For a Bit More Info .... View the Pil');
+	SetEvent(MoreInfo,1,'/runscript [countdown] moreclose');
+end;
+
+

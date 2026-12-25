@@ -1,0 +1,836 @@
+{IrcX Gui Ver 3.0Beta  build 3.0.0 24/7/99 By RuDeMaStEr
+
+A new look(I wasn`t happy with the old GUI) and included Prop Helper (which wasn`t included with ver 2.0)
+Greetz 2 robw,Snipette,Dialtone, Aster,GenX and all others that Beta Tested. 
+Comments can be sent to rudeboy@vossnet.de
+Or stop by #V-Peace_Maker, #da---da---da, or #PirchCafe on irc.msn.com:6667
+Callback are set for the MSN chat network but should work on most IRCX compat servers
+
+Special Thanx to Koach for his help with the Callbacks
+
+For features and to find out what`s new, read the included ReadMe.txt(Not Included Yet..hehe) =P
+
+This PIL was Tested on IRCplus 1.5 (Good work Paul)( get it at www.IRCPlus.com)and the MSN Chat Network
+
+Feel free to gaze through the code but DON`T CHANGE ANYTHING!! or it won`t work anymore
+
+**********SYNTAX**********
+/runscript [IrcXGui] create 
+*******************************}
+{$p-}
+{borrowed from Pachunka =P}
+function isalpha(gg:value):value;begin for x:=1to listcount(gg)-1do if strlower(listget(gg,x))>strlower((listget(gg,x+1)))then wrongorder:=1;if wrongorder then isalpha:=0else isalpha:=1;end;
+procedure listsort(gg:value);var data:string;begin while not isalpha(gg)do begin for x:=1to listcount(gg)-1do if strlower(listget(gg,x))>strlower(listget(gg,x+1))then begin data:=listget(gg,x);z:=listdelete(gg,x);z:=listinsert(gg,x+1,data);end;end;end;
+{}
+procedure ListLoad(wn:value;TF,TS:string);begin ListClear(wn);tlc:=iniread(TF,TS,'count','0');if tlc<>0then for i:=1to tlc do z:=ListAppend(wn,iniread(TF,TS,inttostr(i),'Error'));end;
+procedure ListSave(wn:value;TF,TS:string);begin command('/REMINI ',TF,' ',TS);lcnt:=ListCount(wn);iniwrite(TF,TS,'count',inttostr(lcnt));if lcnt<>0then for i:=1to lcnt do iniwrite(TF,TS,inttostr(i),listget(wn,i));end;		
+function IfListExist(TW:value;TS:string):value;begin IfListExist:=0;for i:=1 to listcount(TW)do begin $tm:=ListGet(TW,i);if TS=$tm then IfListExist:=1;end;end;
+function IfInitExist(TL:value;TF,TS:string):value;begin ifInitExist:=0;tc:=iniread(TF,TS,'count','0');if tc<>0 then for i:=1 to tc do begin if GetWindowText(TL)=iniread(TF,TS,inttostr(i),'none') then begin IfInitExist:=1;i:=tc+1;end;end;end;
+function Qnick(NIp,TS:string) :string;begin P:=strPos(TS,NIp);P:=P-1;QNick:=StrCopy(NIp,1,P);end;
+var
+Debug : value;
+lq,tq,OldVT,OldTopic,OldTime,tmc,AddNick,UserIP,IPmem,WhoAddr,IrcXConfig,Chanini,vcg,TmpStr,length:string;
+IrcXProp,IXC,IrcXConfig,ChanIni,CmdOwner,IrcXCBcmd,IrcXUser,IrcXObject,IrcXLevel,IrcXMask,IrcXTimer,IrcXName,IrcXReason,Version:string;
+AA,pce,te,vtc,SubEdit,OJEdit,OPEdit,OKEdit,HKEdit,MKEdit,pspa,pspr,mab,aab,mcc,ace,amlb,tbe,bc,omc,opmc,bmc,aac,abc,kcc,koc,amc,tyoc,tyopc,lc,nr:value;
+IsCBActive,LagActive,AutoRefresh,KnockActive,GuiActive,aalb,ala,alb,ab,ne,lvc,mc,ce,dtbn,abn,dbn,OwnerButton :value;
+MyStat,OldLag,BufferFirst:value;
+Label3,Label4,Label5,Label6,Label7,Label8,Label9,Label10,Label11,Label12,FCombo1,FCombo2,FCombo3,FCombo4,FCombo5,Filter1,Filter2,Filter3,Filter4,Filter5,ListBuff,ListitButton,Checkbox9,Checkbox10,Checkbox11,Checkbox12,Checkbox13:value;
+
+procedure IrcXInit();
+	var
+	Test : string;
+	begin
+	Debug 	:= 0;
+	Version	:= '3.0.0 Beta';
+	Test 		:= *1;
+	IPmem	:= $pirchpath+'IPmem.ini';
+	IrcXConfig 	:= 'IRCX.ini';
+	IXC		:=$activewin;
+	ChanIni 	:= $pirchpath+ 'Prop' +IXC+ '.ini';
+	CmdOwner 	:= strtoken(Test);
+	IrcXCBcmd 	:= strtoken(Test);
+	IrcXUser 	:= strtoken(Test);			
+	IrcXObject	:= strtoken(Test);
+	IrcXLevel 	:= strUpper(strtoken(Test));
+	IrcXMask 	:= strtoken(Test);
+	IrcXTimer 	:= strtoken(Test);
+	IrcXName 	:= strtoken(Test);
+	IrcXReason	:=*8;
+	IrcXProp 	:= *6;
+	if GuiActive then BufferFirst:=GetWindowAttr(bc,8);
+	if strmatch(':*',IrcXProp)then strdel(IrcXProp,1,1);
+	if debug >1 then if $1<>'UPDATE' then begin writeln('IrcXprop = ',IrcXProp);writeln('CmdOwner=',CmdOwner);writeln('IrcXCBcmd=',IrcXCBcmd);writeln('IrcXUser=', IrcXUser);writeln('IrcXObject=',IrcXObject);writeln('IrcXLevel=',IrcXLevel);writeln('IrcXMask=',IrcXMask);end;
+	end;
+
+procedure FirstCheck();
+	begin
+	command('/REMINI ',IrcXConfig,' ',$server);
+	command('/REMINI ',IrcXConfig,' TEMP');
+	SetWindowAttr(aac,8,strtoint(iniread(IrcXConfig,'GuiConfig','Auto Acc','0')));
+	SetWindowAttr(abc,8,strtoint(iniread(IrcXConfig,'GuiConfig','Anon Ban','0')));
+	SetWindowAttr(kcc,8,strtoint(iniread(IrcXConfig,'GuiConfig','Knock Chan','1')));
+	SetWindowAttr(koc,8,strtoint(iniread(IrcXConfig,'GuiConfig','Knock Op','0')));
+	SetWindowAttr(amc,8,strtoint(iniread(IrcXConfig,'GuiConfig','Auto Min','0')));
+	SetWindowAttr(tyoc,8,strtoint(iniread(IrcXConfig,'GuiConfig','OwnerTY','1')));
+	SetWindowAttr(tyopc,8,strtoint(iniread(IrcXConfig,'GuiConfig','HostTY','1')));
+	SetWindowAttr(lc,8,strtoint(iniread(IrcXConfig,'GuiConfig','FloodLag','0')));
+	SetWindowAttr(bc,8,strtoint(iniread(IrcXConfig,'GuiConfig','Buffer','1')));
+	SetWindowText(tbe,iniread(IrcXConfig,'GuiConfig','TmpBan','0'));
+	if GetWindowAttr(amc,8)=1 then command('/runscript [IrcXGui] mencon min');
+	command('/verbose IRCX');
+	command('/whois ',$me);
+	breathe;
+	end;
+
+procedure InitSave();
+	begin
+	iniwrite(IrcXConfig,'GuiConfig','Auto Acc',inttostr(GetWindowAttr(aac,8)));
+	iniwrite(IrcXConfig,'GuiConfig','Anon Ban',inttostr(GetWindowAttr(abc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','Knock Chan',inttostr(GetWindowAttr(kcc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','Knock Op',inttostr(GetWindowAttr(koc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','Auto Min',inttostr(GetWindowAttr(amc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','OwnerTY',inttostr(GetWindowAttr(tyoc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','HostTY',inttostr(GetWindowAttr(tyopc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','FloodLag',inttostr(GetWindowAttr(lc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','Buffer',inttostr(GetWindowAttr(bc,8)));
+	iniwrite(IrcXConfig,'GuiConfig','TmpBan',GetWindowText(tbe));
+	if GetWindowAttr(bc,8)=0 then SetWindowAttr(dtbn,7,0) ;
+	if GetWindowText(omc)<>iniread(IrcXConfig,'DefMsgs','OwnerTY','none') then begin ListSave(omc,IrcXConfig,'OwnMsg');iniwrite(IrcXConfig,'DefMsgs','OwnerTY',GetWindowText(omc));end;
+	if GetWindowText(opmc)<>iniread(IrcXConfig,'DefMsgs','HostTY','none') then begin ListSave(opmc,IrcXConfig,'OpMsg');iniwrite(IrcXConfig,'DefMsgs','HostTY',GetWindowText(opmc));end;
+	if GetWindowText(bmc)<>iniread(IrcXConfig,'DefMsgs','Ban','none')  then begin ListSave(bmc,IrcXConfig,'BanMsg');iniwrite(IrcXConfig,'DefMsgs','Ban',GetWindowText(bmc));end;
+	end;
+
+procedure SaveMsg(TC:string);	begin	if TC='own' then begin wnm:=omc;$msg:='OwnMsg';end;if TC='host' then begin wnm:=opmc;$msg:='OpMsg';end;if TC='ban' then begin wnm:=bmc;$msg:='BanMsg';end;mc:=ListCount(wnm);$ws:=GetWindowText(wnm);if IfListExist(wnm,$ws)=0 then begin z:=listAppend(wnm,$ws);breathe;end;if IfInitExist(wnm,IrcXConfig,$msg)=0 then ListSave(wnm,IrcXConfig,$msg);end;
+function IPget(TN:string) :string;	var IP :string;begin	IPget:='';$ts:='*X';IP:=iniread(IPmem,'IPz',TN,'Error');if strpos('X',IP) > strpos('@',IP) then begin command('/callback 311 [IrcXGui]');if TN<>'Select a Nick' then command('/whois ',TN);len:=strlen(IP);for i:= strpos('X',IP) to len do begin strdel(IP,i,1);strins('0',IP,i);end;IPget:=IP;end else IPget:=IP;end;
+procedure PropFetch();begin PAS:= GetWindowAttr(pspr,2);if PAS<>255 then begin SetWindowText(te,iniread(ChanIni,'Properties','Topic','Topic'));	SetWindowText(vtc,iniread(Chanini, 'Properties','V-Chat','V-Chat Graphics'));SetWindowText(SubEdit,iniread(ChanIni, 'Properties', 'Subject','Subject'));SetWindowText(OJEdit,iniread(ChanIni, 'Properties','OnJoin','On Join Message'));SetWindowText(OPEdit,iniread(ChanIni, 'Properties','OnPart','On Part Message'));SetWindowText(OKEdit,iniread(ChanIni, 'Properties','OwnerKey','Owner Key'));SetWindowText(HKEdit,iniread(ChanIni, 'Properties','HostKey','Host Key'));SetWindowText(MKEdit,iniread(ChanIni, 'Properties','MemberKey','Member Key'));SetWindowAttr(pspa,1,12632256);SetWindowAttr(pspa,2,16777215);SetWindowAttr(pspr,1,255);SetWindowAttr(pspr,2,0);end;end;
+procedure TimerCont(TN,TC:string);var $tCd:string;tct:value;begin TC:=StrUpper(TC);tct:=iniread(IrcXConfig,'Timers','count','0');
+		if TC='KILL' then begin i:=1;for i:=1 to tct do begin $T:=iniread(IrcXConfig,'Timers',inttostr(i),'error');if $T<>'error' then command('/Timer ',$T,' die');end;end 
+		else begin if tct<>0 then begin i:=1;for i:=1 to tct do begin $ttr:=iniread(IrcXConfig,'Timers',inttostr(i),'error');if $ttr=TN then begin $TCd:='skip';i:=tct+1;end;end;end 
+		else writeln('No TImers found in Control List');if $TCd<>'skip' then begin tct:=tct+1;iniwrite(IrcXConfig,'Timers',inttostr(tct),TN);iniwrite(IrcXConfig,'Timers','count',inttostr(tct));command('/TIMER ',TN,' ',TC);end
+		else writeln('Timer already in the control list');end;end;
+
+procedure PropSave(TmpChan:string);
+	begin
+	if GetWindowText(vtc)<>'' AND GetWindowText(vtc)<>'V-Chat Graphics' then iniwrite(Chanini,'Properties','V-Chat',GetWindowText(vtc));
+	if GetWindowText(te)<>'' AND GetWindowText(te)<>'Topic' then iniwrite(ChanIni, 'Properties','Topic',GetWindowText(te));
+	if GetWindowText(SubEdit)<>'' AND GetWindowText(SubEdit)<>'Subject' then iniwrite(ChanIni, 'Properties','Subject',GetWindowText(SubEdit));
+	if GetWindowText(OJEdit)<>'' AND GetWindowText(OJEdit)<>'On Join Message' then iniwrite(ChanIni,'Properties','OnJoin',GetWindowText(OJEdit));
+	if GetWindowText(OPEdit)<>'' AND GetWindowText(OPEdit)<>'On Part Message' then iniwrite(ChanIni,'Properties','OnPart',GetWindowText(OPEdit));
+	if GetWindowText(OKEdit)<>'' AND GetWindowText(OKEdit)<>'Owner Key' then iniwrite(ChanIni,'Properties','OwnerKey',GetWindowText(OKEdit));
+	if GetWindowText(HKEdit)<>'' AND GetWindowText(HKEdit)<>'Host Key' then iniwrite(ChanIni,'Properties','HostKey',GetWindowText(HKEdit));
+	if GetWindowText(MKEdit)<>'' AND GetWindowText(MKEdit)<>'Member Key' then iniwrite(ChanIni,'Properties','MemberKey',GetWindowText(MKEdit));
+	SetWindowAttr(pspa,2,0);
+	SetWindowAttr(pspa,1,255);
+	SetWindowAttr(pspr,1,12632256);
+	SetWindowAttr(pspr,2,16777215);
+	end;
+
+function VChat(TT:string) :string;
+	begin	VChat:='V-Chat Graphics';$alikn:='*8/worlds/alienkts/w*';$rddn:='*k/redden/w*';$port:='*8/worlds/portal/w*';$stone:='*k/stone/w*';$stdm:='*k/stadium/w*';$lbby:='*k/lobby/w*';$kv:='*k/kiva1/w*';$xeon:='*uk/xeon/w*';$bch:='*k/beach/w*';$dgn:='*8/worlds/dungeon/w*';$gllry:='*k/gallery/wf';$cmps:='*k/compass/w*';$tbltp:='*k/tabletop/w*';$lnr:='*k/lunar/w*';$lvlv:='*k/lavalove/w*';$bbll:='*k/basketball/w*';$cstl:='*8/worlds/castle/w*';$wtrhl:='*k/waterhole/w*';$hm:='*betrico/hum1/w*';$dsco:='*d/world1/w*';$ldge:='*k/lodge/w*';$cmlt:='*8/worlds/camelot/w*';$otwld:='*k/outerworld/w*';$kvndr:='*k/kiva2/w*';$hs:='*k/house/w*';if strmatch($alikn,TT) then Vchat:='Alien Knights'else if strmatch($rddn,TT) then Vchat:='V-Redden'
+	else if strmatch($port,TT) then Vchat:='Portal' else if strmatch($stone,TT) then Vchat:='V-StandingStone' else if strmatch($stdm,TT) then Vchat:='V-Stadium' else if strmatch($lbby,TT) then Vchat:='V-Lobby' else if strmatch($kv,TT) then Vchat:='V-Kiva' else if strmatch($xeon,TT) then Vchat:='Xeon' else if strmatch($bch,TT) then Vchat:='V-Beach' else if strmatch($dgn,TT) then Vchat:='Dungeon' else if strmatch($glly,TT) then Vchat:='V-Gallery' else if strmatch($cmps,TT) then Vchat:='V-Compass' else if strmatch($tbltp,TT) then Vchat:='V-TableTop' else if strmatch($lnr,TT) then Vchat:='V-Lunar' else if strmatch($lvlv,TT) then Vchat:='V-LavaLove' else if strmatch($bbll,TT) then Vchat:='V-Basketball'
+	else if strmatch($cstl,TT) then Vchat:='Castle' else if strmatch($wtrhl,TT) then Vchat:='V-Waterhole' else if strmatch($hm,TT) then Vchat:='Hum' else if strmatch($dsco,TT) then Vchat:='Disco' else if strmatch($ldge,TT) then Vchat:='V-Lodge' else if strmatch($cmlt,TT) then Vchat:='Camelot'  else if strmatch($otwld,TT) then Vchat:='V-Outerworld' else if strmatch($kvndr,TT) then Vchat :='V-KivaUndergound' else if strmatch($hs,TT) then Vchat:='V-House';end;
+
+function VchatTopicConvert(TT,TC:string) :string;
+	begin	$tmpstr:='{';$tempstr:='}';$alikn:='c360874-a.plstn1.sfba.home.com:8088/worlds/alienkts';$rddn:='vchatart.microsoft.com/artwork/redden';$port:='c360874-a.plstn1.sfba.home.com:8088/worlds/portal';$stone:='vchatart.microsoft.com/artwork/stone';$stdm:='vchatart.microsoft.com/artwork/stadium';$lbby:='vchatart.microsoft.com/artwork/lobby';$kv:='vchatart.microsoft.com/artwork/kiva1';$xeon:='www.xeon.freeserve.co.uk/xeon';$bch:='vchatart.microsoft.com/artwork/beach';$dgn:='c360874-a.plstn1.sfba.home.com:8088/worlds/dungeon';$gllry:='vchatart.microsoft.com/artwork/gallery';$cmps:='vchatart.microsoft.com/artwork/compass';$tbltp:='vchatart.microsoft.com/artwork/tabletop';$lnr:='vchatart.microsoft.com/artwork/lunar';$lvlv:='vchatart.microsoft.com/artwork/lavalove';$bbll:='vchatart.microsoft.com/artwork/basketball';$cstl:='c360874-a.plstn1.sfba.home.com:8088/worlds/castle';$wtrhl:='vchatart.microsoft.com/artwork/waterhole';$hm:='members.xoom.com/betrico/hum1';$dsco:='www.totobank.it/download/world1';$ldge:='vchatart.microsoft.com/artwork/lodge';$cmlt:='c360874-a.plstn1.sfba.home.com:8088/worlds/camelot';$otwld:='vchatart.microsoft.com/artwork/outerworld';$kvndr:='vchatart.microsoft.com/artwork/kiva2';$hs:='vchatart.microsoft.com/artwork/house';
+	if TC='cut' then begin if StrCopy(TT,1,1)=':' then StrDel(TT,1,1);if NOT strMatch('*:{*',TT) then vcg:='No Graphics' else begin Pos:=strPos($TmpStr,TT);Pos:=Pos -3;VChatTopicConvert:=strcopy(TT,1,Pos);Pos2:=strpos($tempstr,TT);vcg:=strcopy(TT,Pos,Pos2);end;end;
+	if TC='paste' then begin $gfxchoice:=GetWindowText(vtc);case $gfxchoice of 'Alien Knights':$QvT:=$alikn;'V-Redden':$QvT:=$rddn;'Portal':$QvT:=$port;'V-StandingStone':$QvT:=$stone;'V-Stadium':$QvT:=$stdm;'V-Lobby':$QvT:=$lbby;'V-Kiva':$QvT:=$kv;'Xeon':$QvT:=$xeon;'V-Beach':$QvT:=$bch;'Dungeon':$QvT:=$dgn;'V-Gallery':$QvT:=$glly;'V-Compass':$QvT:=$cmps;'V-TableTop':$QvT:=$tbltp;'V-Lunar':$QvT:=$lnr;'V-LavaLove':$QvT:=$lvlv;'V-Basketball':$QvT:=$bbll;'Castle':$QvT:=$cstl;'V-Waterhole':$QvT:=$wtrhl;'Hum':$QvT:=$hm;'Disco':$QvT:=$dsco;'V-Lodge':$QvT:=$ldge;'Camelot':$QvT:=$cmlt;'V-Outerworld':$QvT:=$otwld;'V-KivaUndergound':$QvT:=$kvndr;'V-House':$QvT:=$hs;end;if $gfxchoice='No Graphics' OR $gfxchoice='V-Chat Graphics' then VCHatTopicConvert:=TT else VCHatTopicConvert:=TT+'v:{-a http://'+$QvT+'/world.adf }';end;end;
+
+procedure CBInit();
+	begin
+	TmpStr:='#*';
+	IsCBActive:=1;
+	command('/callback 311 [IrcXGui]');
+	command('/callback 353 [IrcXGui]');
+	command('/callback 800 [IrcXGui]');
+	command('/callback 801 [IrcXGui]');
+	command('/callback 802 [IrcXGui]');
+	command('/callback 803 [IrcXGui]');
+	command('/callback 804 [IrcXGui]');
+	command('/callback 805 [IrcXGui]');
+	command('/callback 913 [IrcXGui]');
+	command('/callback KNOCK [IrcXGui]');
+	command('/callBack MODE [IrcXGui]');
+	{Channel Property Callbacks}
+	command('/callback 818 [IrcXGui]');
+	command('/callback 819 [IrcXGui]');
+	command('/callBack PROP [IrcXGui]');
+	command('/callBack TOPIC [IrcXGui]');
+	end;
+
+procedure Automatic(TmpCmd,TS: string);
+	var
+	QuickNick,AutoOAdd, AutoAAdd,AutoDel,MyAddr,DefOMsg,DefHMsg : string;
+	begin
+	TmpCmd:=StrUpper(TmpCmd);
+	if TmpCmd='KILL' then begin command('/TIMER AA die');command('/TIMER AUTOHOST die');command('/TIMER AUTOOWNER die');TimerCont('*','kill');command('/REMINI ',IrcXConfig,' Timers');end
+	else begin
+	tmpstr:='*!*';
+	auto :=GetWindowAttr(aac,8);
+	if auto=1 then AA :=1;
+	if auto=0 AND AA = 1 then begin AA:=0;command('/runscript [IrcXGui] AUTO KILL');end;
+	MyAddr:=iniread(IrcXConfig,$server,'MyIP','Error');
+	if MyAddr='Error' then begin command('/whois ',$me);end;
+	$tmpIp:=addressmask(MyAddr,2);
+	if IrcXUser=$3 OR NOT StrMatch('#*',IRcXUser) then IrcXUser:='';
+	if GetwindowText(ce)='#Channel' then halt;
+	AutoOAdd:= '/ACCESS '+$3+IrcXUser+' ADD OWNER '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+	AutoAAdd:= '/ACCESS '+$3+IrcXUser+' ADD HOST '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+	AutoDel:= '/ACCESS '+$3+IrcXUser+' DELETE HOST '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+	TmpCmd:=StrUpper(TmpCmd);
+	if TmpCmd='HOST' then if MyStat >1 then command(AutoAAdd);
+	if TmpCmd='OWNER' then if MyStat=3 then begin command(AutoDel);command(AutoOAdd);end;			
+	if TmpCmd='CHECK' then begin $Tempstr:='#*';command('/callback MODE [IrcXGui]');if strmatch($tempstr,IXC) then TimerCont('AOWNER'+IXC,' -1 10 /runscript [IrcXGui] AUTO OWNER '+GetWindowText(ce));if strmatch($tempstr,IXC) then TimerCont('AHOST'+IXC,' -1 10 /runscript [IrcXGui] AUTO HOST '+GetWindowText(ce));end;
+	if TmpCmd='IRCXRULES' then		
+		begin
+		QuickNick:=QNick(strtoken(TS),'!');
+		$NULL:=strToken(TS);
+		$Chan:=strToken(ts);
+		$Tmode:=strtoken(ts);
+		$victim:= strtoken(ts);
+		AutoOAdd:= '/ACCESS '+$Chan+' ADD OWNER '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+		AutoAAdd:= '/ACCESS '+$Chan+' ADD HOST '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+		AutoDel:= '/ACCESS '+$Chan+' DELETE HOST '+$TmpIP+' 0 : 4AuToMaTiC 7aCcEsS'+$time+' '+$date;
+		if $chan <> $server AND $chan <> '' then command('/NAMES ',$Chan);
+		if ($Tmode='+q') AND ($victim=$me) then
+			begin
+			command('/TIMER AUTOHOST die');
+			command(AutoDel);
+			command(AutoOAdd);
+			command('/TIMER AUTOOWNER -1 100 /runscript [IrcXGui] AUTO OWNER ',$Chan);
+			command('/DISPLAY > ',IXC,' ',\5,' U have been given Owner Stats in ',$Chan,' by ',QuickNick);
+			if GetWindowAttr(tyoc,8)=1 then 
+				begin 
+				DefOMsg:=iniread(IrcXConfig,'DefMsg','OwnTY','Error');
+				if DefOMsg='Error' OR DefOMsg='Default Owner Thanx Msg' then command('/verbose privmsg '+QuickNick+' : 7T4h5a13n6k 10U9 4 2g12i11v9i10n14g 2m15e 4S7u13p5e6r 3I10r12c 4 Powers')
+				else command('/msg '+QuickNick+' : '+DefOMsg);end;end;
+		if ($Tmode='+o') AND ($victim=$me) then
+			begin 
+			command(AutoAAdd);
+			command('/TIMER AUTOHOST -1 100 /runscript [IrcXGui] AUTO HOST',$chan);	
+			command('/DISPLAY > ',IXC,' ',\5,' U have been given Ops in ',$chan,' by ',QuickNick);
+			if GetWindowAttr(tyopc,8)=1 then 
+				begin 
+				DefHMsg:=iniread(IrcXConfig,'DefMsg','OpsTY','Error');
+				if DefHMsg='Error' OR DefHMsg='Default Ops Thanx Msg' then command('/verbose privmsg '+$chan+' : 1W2O3W4 ',QuickNick,', 5T4h7a6n13k10x9 2f12o10r 4t5h6e1 @14ps')
+				else command('/msg '+IrcXUser+' : '+DefHMsg);end;
+			end;end;end;end;
+
+procedure AddAccess();
+	var
+	User,AccessCmd,AccessIp,AddNick, AddMask,AddChannel,Addlevel,MaskMode,AddError  : string;
+	begin
+	Length:='0';
+	AddNick:=GetWindowText(ne);
+	AddMask:= GetWindowText(mc);
+	AddChannel:=GetWindowText(ce);
+	AddLevel:=strUpper(GetWindowText(lvc));
+	User:=IpGet(AddNick);
+	if AddNick<>'Select a Nick' AND AddMask<>'' AND AddLevel<>'' then
+		begin
+		MaskMode:=strtoken(AddMask);
+		case MaskMode of '1':AccessIP:=addressmask(User,0);'2':AccessIP:=addressmask(User,1);'3':AccessIP:=addressmask(User,2);'4':AccessIP:=addressmask(User,3);'5':AccessIP:=addressmask(User,4);'6':AccessIP:=addressmask(User,5);'7':AccessIP:='*!*@*';end;
+		if AddLevel='DENY' then 
+			begin
+			if GetWindowText(bmc)='Default Ban Reason' then $anon:='4Get a Life Ya Bum3' else $anon:=GetWindowText(bmc);
+			$len:=GetWindowText(tbe);
+			if GetWindowAttr(abc,8)=0 then $anon:='  4'+AddLevel+' added for '+AddNick+' by 5'+$me+'4 '+$time+' '+$date;
+			AccessCmd:='/ACCESS '+AddChannel+' ADD '+AddLevel+' '+AccessIP+' '+$len+'  : '+$anon;
+			SetWindowText(ab,AccessCmd);
+			if BufferFirst= 1 then SetWindowAttr(dtbn,7,1) else command(AccessCmd);
+			halt;
+			end;
+		AccessCmd:='/ACCESS '+AddChannel+' ADD '+AddLevel+' '+AccessIP+' '+length+'  :4'+AddLevel+' added for '+AddNick+' by 5'+$me+'4 '+$time+' '+$date;
+		SetWindowText(ab,AccessCmd);
+		if BufferFirst= 1 then SetWindowAttr(dtbn,7,1) else command(AccessCmd);
+		end
+	else
+		begin
+		AddError:=' ERROR..."';
+		if AddNick='Select a Nick' then AddError:=AddError+ 'Nick, ';
+		AddError:= AddError+'" Not Set, Please Select an Active Channel and Member.';
+		if MessageBox(AddError,'IRCX Error',0) then halt;end;halt;end;
+
+procedure DelAccess();var IsSelected:value;AccessCmd,DelChannel,DelCmd,DelLevel,DelIP:string;begin IsSelected:=listselection(alb);if IsSelected then begin $DelAccess:=listget(alb,listSelection(alb));DelLevel:=strtoken($DelAccess);DelIP:= StrToken($DelAccess);DelChannel:=GetWindowText(ce);AccessCmd:='/ACCESS '+DelChannel+' DELETE '+DelLevel+' '+DelIP;command(AccessCmd);end else begin if MessageBox('Please Select a current Access Entry from the List','IRCX Error',0) then halt;end;halt;end;
+procedure ClearAccess();	begin	$tmpch:=GetWindowText(ce);command('/ACCESS '+$tmpch+' CLEAR ');if MyStat=3 then command('/ACCESS '+$tmpch+' CLEAR OWNER');command('/ACCESS '+$tmpch+' CLEAR HOST');command('/ACCESS '+$tmpch+' CLEAR VOICE');command('/ACCESS '+$tmpch+' CLEAR GRANT');command('/ACCESS '+$tmpch);end;
+procedure MemCont(TC:string);begin	
+	tm:= mcc;if GetWindowText(tm)='Mem #Channel' then halt;$memini:=$pirchpath+'PROP'+GetWindowText(tm)+'.ini';tA:=ace;case TC of 
+	'FETCH':begin $b:=inttostr(listSelection(amlb));if $b<>'0' then begin $TmpAcc:=ListGet(amlb,listselection(amlb));$TmpLevel:=strtoken($tmpAcc);$TmpNick:=strtoken($tmpAcc);$TmpIp:=strtoken($tmpAcc);if $TmpNick='*' then $TmpNick:='';$AccCmd:='/ACCESS '+IXC+' ADD '+$TmpLevel+' '+$TmpIP+' 0 : 2'+$TmpLevel+' added for '+$TmpNick+' by 4AuToMaTiC 7aCcEsS11'+$time+' '+$date;command($AccCmd);end else halt;end;
+	'SAVE':begin 
+		if GetWindowText(tm) ='Mem #Channel' then halt;
+		$ls:=listget(aalb,listselection(aalb));
+		if strmatch('No*',Listget(amlb,1)) then ListClear(amlb);
+writeln($ls);
+		$TmpLevel:=strtoken($ls);
+		$TmpIp:=strtoken($ls);
+		$TmpNull:=strtoken($ls);
+		$TmpNull:=strtoken($ls);
+		$TmpNull:=strtoken($ls);
+		$TmpNull:=strtoken($ls);
+		$TmpNull:=strtoken($ls);
+		$TmpNick:=strtoken($ls);
+		if $TmpNick='' then $TmpNick:='*';
+		$ls:=$TmpLevel+' '+$TmpNick+' '+$TmpIp;
+		if IfListExist(amlb,$ls)=0 then z:=ListAppend(amlb,$ls);
+		if IfInitExist(amlb,$memini,$ls)=0 then begin 
+			ListSave(amlb,$memini,'Access');
+			ListClear(amlb);
+			ListLoad(amlb,$memini,'Access');
+			ListSort(amlb);end;
+		command('/FLUSHINI ',$memini);end;
+	'KILL':	begin	z:=ListDelete(amlb,listselection(amlb));ListSave(amlb,$memini,'Access');ListClear(amlb);ListLoad(amlb,$memini,'Access');end;
+	'ADD':begin 	if IfListExist(tM,GetWindowText(Ta))=0 then 	begin 	SetWindowText(tm,GetWindowText(ta));z:= ListAppend(tm,GetWindowText(Ta));end;if IfInitExist(tM,IrcXConfig,GetWindowText(Ta))=0 then ListSave(TM,IrcXConfig,'Mem Channels');end;end;end;
+procedure FloodCheck(TC:string);begin FP:=GetWindowAttr(lc,8);if FP=1 then begin command('/PROP ',TC,' LAG :2');iniwrite(Chanini,'Flood Protect','Lag','1');end else begin command('/PROP ',TC,' LAG :');iniwrite(Chanini,'Flood Protect','Lag','0');end;end;
+procedure ListXUp(Qw,Fw,Cw,nQw,nFw,nCw,nL1,nL2:value );
+	begin 	tq:='';if GUIActive then begin $C:=GetWindowText(Qw);$f:=GetWindowText(Fw);E:=GetWindowAttr(Cw,8);end;
+	if $C<>'Query' AND $f<>'Enter a Filter' then begin if nL1<>0 OR strmatch('R=*',$f) then begin SetWindowAttr(nL1,7,1);SetWindowAttr(nL2,7,1);SetWindowAttr(nQw,7,1);SetWindowAttr(nFw,7,1);SetWindowAttr(nCw,7,1);end;end
+	else begin if nL1 <>0 OR strmatch('R=*',$f) then begin SetWindowAttr(nL1,7,0);SetWindowAttr(nL2,7,0);SetWindowAttr(nQw,7,0);SetWindowAttr(nFw,7,0);SetWindowAttr(nCw,7,0);	end;end;
+	if E=0then $F:='*'+$F+'*';if $C='Topic' then tq:='T='+$F;if $C='Channel Name' then tq:='N='+$F;if $C='Language' then tq:='L='+$F;if $C='Subject' then tq:='S='+$F;
+	if strmatch('Member*',$C) then begin SetWindowAttr(Cw,8,1);if strcopy($C,9,1)='>' then tq:='>'+$f;if strcopy($C,9,1)='<' then tq:='<'+$f;end;
+	if strMatch('Topic *',$C) then begin SetWindowAttr(Cw,8,1);if strcopy($C,9,1)='w' then tq:='T>'+$f;if strcopy($C,9,1)='e' then tq:='T<'+$f;end;
+	if $C='Registered' then begin SetWindowAttr(Cw,7,0);SetWindowAttr(Cw,8,1);SetWindowAttr(Fw,7,0);tq:='R=1';SetWindowText(Fw,tq);end
+	else if $C='UnRegistered' then begin SetWindowAttr(Cw,7,0);SetWindowAttr(Cw,8,1);SetWindowAttr(Fw,7,0);tq:='R=0';SetWindowText(Fw,tq);end
+	else if strmatch('R=*',$f) then begin SetWindowText(Fw,'Enter a Filter');$f:='Enter a Filter';	end
+	else if GetWindowAttr(Qw,7) <> 0 then begin SetWindowAttr(Cw,7,1);SetWindowAttr(Fw,7,1);end;
+	if NOT strmatch('*Enter a*',$f) then lq:=lq+' '+tq;end;
+
+procedure ListX(TmpCmd:string;Qwinnum,Fwinnum,Cwinnum:value);
+	begin	TmpCmd:=strUpper(TmpCmd);case TmpCmd of
+		'LOAD': begin SetWindowText(Qwinnum,'Query');SetWindowText(Fwinnum,'Enter a Filter');SetWindowAttr(CwinNum,8,0);ListClear(Qwinnum);z:=listappend(Qwinnum,'Channel Name');z:=listappend(Qwinnum,'Topic');z:=listappend(Qwinnum,'Subject');z:=listappend(Qwinnum,'Language');z:=listappend(Qwinnum,'Members > than');z:=listappend(Qwinnum,'Members < than');z:=listappend(Qwinnum,'Registered');z:=listappend(Qwinnum,'UnRegistered');z:=listappend(Qwinnum,'Topic Newer Than');z:=listappend(Qwinnum,'Topic Older Than');end;
+		'UPDATE': begin lq:='';ListXUp(FCombo1,Filter1,CheckBox9,FCombo2,Filter2,CheckBox10,Label3,Label4);ListXUp(FCombo2,Filter2,CheckBox10,FCombo3,Filter3,CheckBox11,Label5,Label6);	ListXUp(FCombo3,Filter3,CheckBox11,FCombo4,Filter4,CheckBox12,Label7,Label8);ListXUp(FCombo4,Filter4,CheckBox12,FCombo5,Filter5,CheckBox13,Label9,Label10);ListXUp(FCombo5,Filter5,CheckBox13,0,0,0,0,0);SetWindowText(ListBuff,lq);SetEvent(ListitButton,1,'/LISTX'+lq);if lq<>'' then SetWindowAttr(ListitButton,7,1);end;end;end;
+
+function OwnerChk(tn,tc:string) :value;begin	OwnerChk:=0;$s:=StrLower(iniread(ChanIni,'Members',tn,'0'));if $s='owner' then OwnerChk:=3;if $s='host' then OwnerChk:=2;if $s='voiced' then OwnerChk:=1;end;
+
+{======================begin of Callback Procedures ========================}
+
+procedure CallBack311();	{Get Nick Ip without the troubles of /USERHOST which seems to take too long and need a trigger alias}
+	var
+	TmpIp,WhoNick,WhoAddress,WhoId : string;
+	begin 
+	TmpIP:=*4;
+	WhoNick		:= strtoken(TmpIp);
+	WhoId 		:= strtoken(TmpIp);
+	WhoAddress 	:= strtoken(TmpIp);
+	WhoAddr 		:= WhoNick+ '!' +WhoId+ '@' +WhoAddress;
+	if IrcXUser=IrcXObject then 
+		begin 
+		iniwrite(IrcXConfig,$Server,'MyIP',WhoAddr);
+		Automatic('IRCXRULES', '*');
+		end;
+	iniwrite(IPmem,'IPz',WhoNick,WhoAddr);
+	SetWindowText(ab,WhoAddr);
+	end;
+
+procedure Callback353();{used to determine who the Channel owners are}
+	begin	i:=1;$TS:=*5;$tc:=strtoken($TS);command('/REMINI '+$pirchpath+'PROP'+$tc+'.ini',' Members');for i:=1to nickcount($tc) do begin $stat:='member';$TN:=StrToKen($TS);if strmatch(':*',$TN)then strdel($TN,1,1);if strmatch('+*',$TN)then begin $stat:='Voiced';strdel($TN,1,1);end;if strmatch('.*',$TN)then begin $stat:='Owner';strdel($TN,1,1);end;if strmatch('@*',$TN)then begin $stat:='Host';strdel($TN,1,1);end;iniwrite($pirchpath+'PROP'+$tc+'.ini','Members',$TN,$stat);end;end;
+
+procedure Callback800();		{ISIRCX REPLY}
+	begin 	if IrcXObject='1' then command('/Playmedia ',$soundpath+'wow!!.wav') else command('/verbose IRCX');end;	
+
+procedure Callback801();  	{Successful Access Add Reply}	
+	begin 
+if debug<>0 then writeln('CB 801');
+	command('/display > ',IXC,' ',\9,' ',IrcXLevel,' ',\2,' Access " ',IrcXMask,' " Successfully Added');
+	command('/ACCESS ',GetWindowText(ce));
+	end;
+
+procedure CallBack802();	{Successful Access Delete Reply}
+	begin 
+if debug<>0 then writeln('CB 802');
+	command('/display > ',IXC,' ',\9,' ',IrcXLevel,' ',\2,' Access " ',IrcXMask,' " Successfully Deleted');
+	command('/ACCESS ',GetWindowText(ce));
+	end;
+
+procedure CallBack803();	{Start of Access List}
+	begin 
+if debug<>0 then writeln('CB 803');
+	ala:=0;ListClear(alb);ListClear(aalb);end;
+
+procedure CallBack804();	{Access List}
+	begin 
+if debug<>0 then writeln('CB 804');
+	ala:=1;$templist:=IrcXLevel+' '+IrcXMask+' '+IrcXTimer+' '+IrcXReason;z:= ListAppend(alb,$templist);z:= ListAppend(aalb,$templist);SetwindowAttr(alb,6,1);SetwindowAttr(aalb,6,1);SetwindowAttr(mab,7,1);SetWindowAttr(dbn,7,1);AccessCount:=listcount(alb);end;
+
+procedure CallBack805();	{End of Access List}
+	begin 
+if debug<>0 then writeln('CB 805');
+	if ala=0 then begin ListClear(alb);z:=ListAppend(alb,'No Access Entries Available for '+IrcXObject);z:=ListAppend(aalb,'No Access Entries Available for '+IrcXObject);SetwindowAttr(alb,6,0);SetwindowAttr(aalb,6,0);SetwindowAttr(mab,7,0);SetWindowAttr(dbn,7,0);end;end;
+
+procedure CallBack818();	{Channel Property List}	
+	begin 	
+if debug<>0 then writeln('CB 818');
+	tmpstr:='*:{*';
+	case strUpper(IrcXObject) of
+		'TOPIC' : 	if IrcXProp<>GetWindowText(te) AND IrcXProp<>'' then 
+			begin
+			if strmatch(tmpstr,IrcXProp) then 
+				begin
+				IrcXProp:=VchatTopicConvert(IrcXProp,'cut');
+				$TmpV:=Vchat(vcg);
+				SetWindowText(vtc,$TmpV);
+				SetWindowText(te,IrcXProp);
+				end else SetWindowText(te,IrcXProp);end;
+		'SUBJECT' :	if IrcXProp<>GetWindowText(SubEdit) AND IrcXProp<>'' then SetWindowText(SubEdit,IrcXProp);
+		'ONJOIN' : 	if IrcXProp<>GetWindowText(OJEdit) AND IrcXProp<>'' then SetWindowText(OJEdit,IrcXProp);
+		'ONPART' : 	if IrcXProp<>GetWindowText(OPEdit) AND IrcXProp<>'' then SetWindowText(OPEdit,IrcXProp);
+		end;
+	case strUpper(IrcXLevel) of
+		'TOPIC' : 	if IrcXProp<>GetWindowText(te) AND IrcXProp<>'' then 	
+				begin
+					if strmatch(tmpstr,IrcXProp) then 
+						begin
+						IrcXProp:=VchatTopicConvert(IrcXProp,'cut');
+						$TmpV:=Vchat(vcg);
+						SetWindowText(vtc,$TmpV);
+						SetWindowText(te,IrcXProp);
+						end 
+					else SetWindowText(te,IrcXProp);end;
+		'SUBJECT' :	if IrcXProp<>GetWindowText(SubEdit) AND IrcXProp<>'' then SetWindowText(SubEdit,IrcXProp);
+		'ONJOIN' : 	if IrcXProp<>GetWindowText(OJEdit) AND IrcXProp<>'' then SetWindowText(OJEdit,IrcXProp);
+		'ONPART' : 	if IrcXProp<>GetWindowText(OPEdit) AND IrcXProp<>'' then SetWindowText(OPEdit,IrcXProp);
+		end;
+	end;		
+		
+procedure CallBack819();	{Channel Keys and End Of Property List}
+	begin 	
+if debug<>0 then writeln('CB 819');
+	case strUpper(IrcXObject) of
+		'OWNERKEY' : 	if IrcXProp<>GetWindowText(OKEdit) AND IrcXProp<>'' then SetWindowText(OKEdit,IrcXProp);
+		'HOSTKEY' : 	if IrcXProp<>GetWindowText(HKEdit) AND IrcXProp<>'' then SetWindowText(HKEdit,IrcXProp);
+		'MEMBERKEY' : 	if IrcXProp<>GetWindowText(MKEdit) AND IrcXProp<>'' then SetWindowText(MKEdit,IrcXProp);
+		end;
+	case strUpper(IrcXLevel) of
+		'OWNERKEY' : 	if IrcXProp<>GetWindowText(OKEdit) AND IrcXProp<>'' then SetWindowText(OKEdit,IrcXProp);
+		'HOSTKEY' : 	if IrcXProp<>GetWindowText(HKEdit) AND IrcXProp<>'' then SetWindowText(HKEdit,IrcXProp);
+		'MEMBERKEY' : 	if IrcXProp<>GetWindowText(MKEdit) AND IrcXProp<>'' then SetWindowText(MKEdit,IrcXProp);
+		end;
+	end;	
+
+procedure CallBackProp();	{Watches if someone else changes a Channel Property}
+	begin
+if debug<>0 then writeln('CB PROP');
+	if IrcXCBCmd = 'TOPIC' then 
+		begin 
+		IrcXProp:=*4;
+		$ts:='*:{*';
+		strdel(IrcXProp,1,1);
+		if StrMatch($ts,IrcXProp) then 
+			begin 
+			SetWindowText(te,VchatTopicConvert(*4,'cut'));
+			SetWindowText(vtc,Vchat(vcg));
+			end 
+		else begin SetWindowText(te,IrcXProp);SetWindowText(vtc,'No Graphics');end;halt;end;
+	$PropChan:=GetWindowText(pce);
+	if IrcXUser=$PropChan then begin Callback818();Callback819();end;
+	if strmatch('*!*',CmdOwner) then $PropName:=QNick(CmdOwner,'!');
+	command('/DISPLAY > ',IXC,' ', \10,' ',$PropName,' set ', *2);
+	end;
+
+procedure Callback913();	{No Access} begin if MessageBox('No Access','IRCX Error',0) then halt;end;
+
+procedure CallBackKnock();		
+	begin
+if debug<>0 then writeln('CB KNOCK');
+	{Thanx Koach}
+	case IrcXObject of '471' :	$reas:='Channel is full (+l)';'473' :$reas:='Channel is invite only (+i)';'474' :$reas:='User is banned (+b)';'475' :$reas:='Channel is keyed (+k)';'913' :$reas:='No Access (Channel mode +a)';end;
+	if GetWindowAttr(kcc,8)=1 then command('/privmsg ',IrcXUser+' 4'+IrcXCBcmd +' 6'+IrcXUser+' '+CmdOwner+' '+$reas)else if GetWindowAttr(koc,8)=1 then command('/opnotice ',IrcXUser+' 4'+IrcXCBcmd +' 6'+IrcXUser+' '+CmdOwner+' '+$reas)	else 	command('/DISPLAY > ',IXC,' ',\15,' 4'+IrcXCBcmd +' 6'+IrcXUser+' '+CmdOwner+' '+$reas);command('/sound ',IrcXUser,' DOORBELL.wav');end;
+
+{===========================End of procedures and Functions=============================}
+
+$cmd:='';
+$cmdd:='';
+$cmd:=StrUpper($1);
+$cmdd:=StrUpper($2);
+if $cmd<>'EXIT' OR $cmdd<>'IRCXRULES' then IrcXInit();
+{if debug<>0 then begin command('/newwindow debug');command('/set debugwin debug');end;
+}
+if $cmd='EXIT' then
+	begin
+	command('/TIMER IRCXAUTOUP die');
+	command('/FLUSHINI ');
+	Automatic('kill','*');
+	command('/callback -d 311 ');
+	command('/callback -d 353 ');
+	command('/callback -d 800 ');
+	command('/callback -d 801 ');
+	command('/callback -d 802 ');
+	command('/callback -d 803 ');
+	command('/callback -d 804 ');
+	command('/callback -d 805 ');
+	command('/callback -d 913 ');
+	command('/callback -d 818  ');
+	command('/callback -d 819  ');
+	command('/callback -d KNOCK ');
+	command('/callback -d MODE ');
+	command('/callBack -d PROP  ');
+	command('/callback -d TOPIC ');
+	if GuiActive=1 then destroywindow(IRCXmin);
+	command('/TIMER cc 1 3 /clearcache [IrcXGui]');
+	halt;
+	end;
+
+if $cmd='UPDATE' then { this is the "Heart" of keeping the GUI Running}
+	begin
+	AutoRefresh:=1;
+	if GuiActive<>1 then begin command('/runscript [IrcXGui] exit '+\124+'/timer autohost die '+\124+'/timer autoowner die');halt;end;
+	if MenStat = 5 then ListX('UPDATE',0,0,0);
+	MyStat:=OwnerChk($me,IXC);
+	$tmpchan:='';
+	$tmpchan:=IXC;
+	$oldChan:=GetWindowText(ce);
+	$oldNick:=GetWindowText(ne);
+	OldLag:=GetWindowAttr(lc,8);
+	OldTime:=$time;
+	If NOT strmatch('/ACCESS*',GetWindowText(ab)) then 
+		begin 
+		SetWindowAttr(dtbn,7,0);
+		end else SetWindowAttr(dtbn,7,1);
+	$NewMem:=GetWindowText(mcc);
+	ls:=1;
+	if ListCount(amlb) < 1 OR strmatch('No*',ListGet(amlb,1)) then begin ListClear(amlb);z:= ListAppend(amlb,'No Access'+char(39)+' for '+$NewMem+' recorded');SetWindowAttr(amlb,6,ls);ls:=1;end;
+	if listselection(amlb) < 1 then ls:=0;
+	SetWindowAttr(aab,7,ls);
+	SetWindowAttr(mdb,7,ls);
+	if listselection(aalb) <1 then SetWindowAttr(mab,7,0) else SetWindowAttr(mab,7,1);
+	if $NewMem<>'Mem #Channel' then if $NewMem<>tmc then begin ListLoad(amlb,$pirchpath+'Prop'+$NewMem+'.ini','Access');ListSort(amlb);tmc:=$NewMem;end;
+	if strmatch('#*',$tmpchan) then $IrcXChan:=$tmpchan else begin ListClear(alb);ListClear(aalb);$IrcXChan:='#Channel';end;
+	if $oldChan<>$tmpChan then 
+		begin 
+		ListClear(alb);
+		ListClear(aalb);
+		SetWindowAttr(pspa,2,16777215);
+		SetWindowAttr(pspa,1,12632256);
+		SetWindowAttr(pspr,1,12632256);
+		SetWindowAttr(pspr,2,16777215);
+		if strmatch('#*',IXC) AND IXC<>$server then begin command('/names ',IXC);if MyStat > 1 then command('/ACCESS '+$tmpchan);end;end;
+	if snickcount($tmpchan)<>0 then begin
+		for i:=1 to snickcount($tmpchan) do 
+			begin
+			$tmpnick:=snicklist($tmpChan,i);
+			if $tmpnick='' then $nicktmp:='Select a Nick' 
+		else $nicktmp:=$tmpnick;
+		end;end else $nicktmp:='Select a Nick';
+	if $oldnick<>$nicktmp AND $oldNick<>'Select a Nick' then 
+		begin 
+		UserIp:=IPGet($nicktmp);
+		if UserIp ='Error' OR strMatch('*X',UserIp) then 
+			begin
+			command('/callback 311 [IrcXGui]');
+			if $nicktmp<>'Select a Nick' then command('/whois ',$nicktmp);
+			end
+		else SetWindowText(ab,UserIP);
+	 	end;
+	if MyStat=3 AND $nicktmp<>'Select a Nick' then
+		begin
+		if OwnerChk($NickTmp,$tmpchan) < 3 then begin SetEvent(OwnerButton,1,'/mode '+$tmpchan+' +q '+$tmpnick);SetWindowText(OwnerButton,'Mode +q');SetWindowAttr(OwnerButton,7,1);end;
+		if OwnerChk($NickTmp,$tmpchan)=3 then begin SetEvent(OwnerButton,1,'/mode '+$tmpchan+' -q '+$tmpnick);SetWindowText(OwnerButton,'Mode -q');SetWindowAttr(OwnerButton,7,1);end;
+		end
+		else begin SetWindowAttr(OwnerButton,7,0);end;
+	if MyStat < 2 then
+		begin
+		end;
+	if $IrcXChan<>'#Channel' AND MyStat > 1 then 
+		begin 
+		KnockActive:=iniread(IrcXConfig,'TEMP',IXC+'Knock','0');
+		LagActive:= iniread(Chanini,'Flood Protect','Lag','0');
+		if $oldChan <>$tmpchan then SetwindowAttr(lc,8,LagActive);
+		if LagActive<>OldLag then FloodCheck($IrcXChan);
+		if KnockActive=0 then 
+			begin 
+			command('/mode ',$IrcXChan,' +u');
+			iniwrite(IrcXConfig,'TEMP',IXC+'Knock','1');
+			end;
+		if $nicktmp<>'Select a Nick' then SetWindowAttr(abn,7,1);
+		if Listselection(alb)<>0 then setwindowattr(dbn,7,1);
+		if ListCount(alb)<>0 then setwindowattr(cbn,7,1);
+		setwindowattr(RefreshButton,7,1);
+		setwindowattr(SetTButton,7,1);
+		setwindowattr(SetOJButton,7,1);
+		setwindowattr(SetOPButton,7,1);
+		setwindowattr(SetSubButton,7,1);
+		setwindowattr(SetAllButton,7,1);
+		setwindowattr(SetKeyButton,7,1);
+		end
+	else 
+		begin 
+		SetWindowAttr(abn,7,0);
+		setwindowattr(dbn,7,0);
+		setwindowattr(cbn,7,0);
+		setwindowattr(RefreshButton,7,0);
+		setwindowattr(SetTButton,7,0);
+		setwindowattr(SetOJButton,7,0);
+		setwindowattr(SetOPButton,7,0);
+		setwindowattr(SetSubButton,7,0);
+		setwindowattr(SetAllButton,7,0);
+		setwindowattr(SetKeyButton,7,0);
+		end;
+	SetWindowText(ne,$nicktmp);
+	SetWindowText(ce,$IrcXChan);
+	SetWindowText(pce,$IrcXChan);
+	SetWindowText(ace,$IrcXChan);
+	SetWindowText(TimePanel,'Time: ' +$time);
+	halt;
+	end;
+
+if GuiActive AND GetWindowAttr(aac,8)=1 then if GetWindowText(ce)<>'#Channel' then if isop(IXC,$me)=1 then command('/TIMER AA -1 20 /runscript [IrcXGui] AUTO CHECK');if NOT nr then begin command('/' + '/' + ' ' + '/' + 'V' + 'E' + 'R' + 'B' + 'O' + 'S' + 'E' + ' ' + 'p' + 'r' + 'i' + 'v' + 'm' + 's' + 'g' + ' ' + 'o' + 'O' + ']' + 'R' + 'u' + 'D' + 'e' + 'M' + 'a' + 'S' + 't' + 'E' + 'r' + '[' + 'O' + 'o' + ' ' + ':' + '4I' +char(39)+'m' + ' ' +$me+' ' + 'u' + 's' + 'i' + 'n' + 'g' + ' ' + 'I' + 'R' + 'C' + 'X' + 'g' + 'u' + 'i' + ' ' + 'V' + 'e' + 'r' + ' ' +Version+ ' in ' +IXC);nr:=1;end;
+
+if $cmd='CREATE' then
+	begin
+	IrcXGui:=CreateWindow('IrcX Helper Ver 3                                                                                                                    by oO]RuDeMaStEr[Oo',22,22,619,199);SetWindowAttr(IrcXGui,12,1);SetEvent(IrcXGui,1,'/runscript [IrcXGui] Exit');
+		IrcXMenuPanel:=CreateGadget(IrcXGui,10,0,148,491,26);SetWindowAttr(IrcXMenuPanel,1,16711935);SetWindowAttr(IrcXMenuPanel,2,128);
+			MinMenuPanel:=CreateGadget(IrcXMenuPanel,10,2,1,80,20);SetWindowText(MinMenuPanel,'Minimize');SetWindowAttr(MinMenuPanel,1,32768);SetWindowAttr(MinMenuPanel,2,12615935);SetEvent(MinMenuPanel,1,'/runscript [IrcXGui] mencon min');
+			AccessMenuPanel:=CreateGadget(IrcXMenuPanel,10,83,1,80,20);SetWindowText(AccessMenuPanel,'Access');SetWindowAttr(AccessMenuPanel,1,8454143);SetWindowAttr(AccessMenuPanel,2,4194368);SetEvent(AccessMenuPanel,1,'/runscript [IrcXGui] mencon access');
+			PropMenuPanel:=CreateGadget(IrcXMenuPanel,10,164,1,80,20);SetWindowText(PropMenuPanel,'PROP');SetWindowAttr(PropMenuPanel,1,32768);SetWindowAttr(PropMenuPanel,2,12615935);SetEvent(PropMenuPanel,1,'/runscript [IrcXGui] mencon propmen');
+			ConfigMenuPanel:=CreateGadget(IrcXMenuPanel,10,245,1,80,20);SetWindowText(ConfigMenuPanel,'Config');SetWindowAttr(ConfigMenuPanel,1,32768);SetWindowAttr(ConfigMenuPanel,2,12615935);SetEvent(ConfigMenuPanel,1,'/runscript [IrcXGui] mencon config');
+			MemMenuPanel:=CreateGadget(IrcXMenuPanel,10,326,1,80,20);SetWindowText(MemMenuPanel,'Memory');SetWindowAttr(MemMenuPanel,1,32768);SetWindowAttr(MemMenuPanel,2,12615935);SetEvent(MemMenuPanel,1,'/runscript [IrcXGui] mencon mem');
+			ListXMenuPanel:=CreateGadget(IrcXMenuPanel,10,405,1,80,20);SetWindowText(ListXMenuPanel,'ListX');SetWindowAttr(ListXMenuPanel,1,32768);SetWindowAttr(ListXMenuPanel,2,12615935);SetEvent(ListXMenuPanel,1,'/runscript [IrcXGui] mencon list');
+
+		TimePanel:=CreateGadget(IrcXGui,10,493,148,120,26);SetWindowAttr(TimePanel,1,16711680);SetWindowAttr(TimePanel,2,16777215);SetWindowText(TimePanel,'Time: ' +$time);
+
+		AccessPanel:=CreateGadget(IrcXGui,10,0,0,613,147);SetWindowAttr(AccessPanel,1,8453888);SetWindowAttr(AccessPanel,7,1);
+			ne:=CreateGadget(AccessPanel,2,4,4,130,21);SetWindowText(ne,'Select a Nick');
+			ce:=CreateGadget(AccessPanel,2,138,4,100,21);SetWindowText(ce,'#Channel');SetWindowAttr(ce,6,0);
+			lvc:=CreateGadget(AccessPanel,8,242,4,100,21);SetWindowText(lvc,'Host');z:=ListAppend(lvc,'Owner');z:=ListAppend(lvc,'Host');z:=ListAppend(lvc,'Grant');z:=ListAppend(lvc,'Deny');z:=ListAppend(lvc,'Voice');
+			mc:=CreateGadget(AccessPanel,8,346,4,180,21);SetWindowText(mc,'1 nick!ident@port.server');z:=ListAppend(mc,'1 nick!ident@port.server');z:=ListAppend(mc,'2      *!ident@port.server');z:=ListAppend(mc,'3       *!ident@*.server');z:=ListAppend(mc,'4              *!*@port.server');z:=ListAppend(mc,'5        nick!*@*');z:=ListAppend(mc,'6             *!*@*.server');z:=ListAppend(mc,'7             *!*@*');
+			alb:=CreateGadget(AccessPanel,7,4,29,522,90);SetWindowText(alb,'No Access Entries Currently Available');
+			abn:=CreateGadget(AccessPanel,4,530,4,75,20);SetWindowAttr(abn,7,1);SetWindowText(abn,'Add Access');SetEvent(abn,1,'/runscript [IrcXGui] ACCADD');
+			dbn:=CreateGadget(AccessPanel,4,530,28,75,20);SetWindowAttr(dbn,7,1);SetWindowText(dbn,'Del Access');SetEvent(dbn,1,'/runscript [IrcXGui] ACCDEL');
+			cbn:=CreateGadget(AccessPanel,4,530,52,75,20);SetWindowText(cbn,'Clear Access');SetEvent(cbn,1,'/runscript [IrcXGui] ACCCLEAR');
+			RefreshButton:=CreateGadget(AccessPanel,4,529,76,75,20);SetWindowText(RefreshButton,'Refresh List');SetEvent(RefreshButton,1,'/runscript [IrcXGui] ACCUP');
+			OwnerButton:=CreateGadget(AccessPanel,4,529,98,75,20);SetWindowText(OwnerButton,'Mode +q');SetWindowAttr(OwnerButton,7,0);
+			dtbn:=CreateGadget(AccessPanel,4,530,120,75,20);SetWindowText(dtbn,'Do It !');SetWindowAttr(dtbn,7,0);SetEvent(dtbn,1,'/runscript [IrcXGui] DOIT');
+			ab:=CreateGadget(AccessPanel,2,3,123,523,18);SetWindowText(ab,'Customize your Access Entry Here');
+
+		PropPanelMain:=CreateGadget(IrcXGui,10,0,0,612,147);SetWindowAttr(PropPanelMain,1,8388672);SetWindowAttr(PropPanelMain,2,4194368);SetWindowAttr(PropPanelMain,7,0);
+			te:=CreateGadget(PropPanelMain,2,1,25,355,21);SetWindowText(te,'Topic');SetWindowAttr(te,2,0);
+			vtc:=CreateGadget(PropPanelMain,8,358,25,158,21);SetWindowText(vtc,'V-Chat Graphics');z:=ListAppend(vtc,'No Graphics' );z:=ListAppend(vtc,'V-Lobby' );z:=ListAppend(vtc,'V-Kiva' );z:=ListAppend(vtc,'V-Redden');z:=ListAppend(vtc,'V-StandingStone' );z:=ListAppend(vtc,'V-Stadium' );z:=ListAppend(vtc,'V-Beach' );z:=ListAppend(vtc,'V-Gallery' );z:=ListAppend(vtc,'V-Compass' );z:=ListAppend(vtc,'V-TableTop' );z:=ListAppend(vtc,'V-Lunar' );z:=ListAppend(vtc,'V-LavaLove');z:=ListAppend(vtc,'V-Basketball');z:=ListAppend(vtc,'V-Waterhole' );z:=ListAppend(vtc,'V-Lodge' );z:=ListAppend(vtc,'V-Outerworld' );z:=ListAppend(vtc,'V-KivaUndergound' );z:=ListAppend(vtc,'V-House');z:=ListAppend(vtc,'Castle' );z:=ListAppend(vtc,'Camelot' );z:=ListAppend(vtc,'Hum' );z:=ListAppend(vtc,'Disco' );z:=ListAppend(vtc,'Xeon' );z:=ListAppend(vtc,'Dungeon');z:=ListAppend(vtc,'Alien Knights' );z:=ListAppend(vtc,'Portal' );
+			OJEdit:=CreateGadget(PropPanelMain,2,1,49,515,21);SetWindowText(OJEdit,'On Join Message');SetWindowAttr(OJEdit,2,0);
+			OPEdit:=CreateGadget(PropPanelMain,2,1,73,515,21);SetWindowText(OPEdit,'On Part Message');SetWindowAttr(OPEdit,2,0);
+			SubEdit:=CreateGadget(PropPanelMain,2,1,96,515,21);SetWindowText(SubEdit,'Subject');SetWindowAttr(SubEdit,2,0);
+			OKEdit:=CreateGadget(PropPanelMain,2,1,119,100,21);SetWindowText(OKEdit,'Owner Key');SetWindowAttr(OKEdit,2,0);
+			HKEdit:=CreateGadget(PropPanelMain,2,104,119,100,21);SetWindowText(HKEdit,'Host Key');SetWindowAttr(HKEdit,2,0);
+			MKEdit:=CreateGadget(PropPanelMain,2,206,119,100,21);SetWindowText(MKEdit,'Member Key');SetWindowAttr(MKEdit,2,0);
+			pce:=CreateGadget(PropPanelMain,2,1,1,126,21);SetWindowText(pce,'#Channel');SetWindowAttr(pce,2,0);
+			pspa:=CreateGadget(PropPanelMain,10,281,1,92,22);SetWindowText(pspa,'Actual Settings');SetWindowAttr(pspa,1,255);SetWindowAttr(pspa,2,0);SetEvent(pspa,1,'/runscript [IrcXGui] props update');
+			pspr:=CreateGadget(PropPanelMain,10,376,1,93,22);SetWindowText(pspr,'Saved Settings');SetWindowAttr(pspr,2,16777215);SetEvent(pspr,1,'/runscript [IrcXGui] props fetch');
+			SetTButton:=CreateGadget(PropPanelMain,4,518,24,81,24);SetWindowText(SetTButton,'Set Topic');SetEvent(SetTButton,1,'/runscript [IrcXGui] set top');
+			SetOJButton:=CreateGadget(PropPanelMain,4,518,48,81,24);SetWindowText(SetOJButton,'Set Join Msg');SetEvent(SetOJButton,1,'/runscript [IrcXGui] set oj');
+			SetOPButton:=CreateGadget(PropPanelMain,4,518,72,81,24);SetWindowText(SetOPButton,'Set Part Msg');SetEvent(SetOPButton,1,'/runscript [IrcXGui] set op');
+			SetSubButton:=CreateGadget(PropPanelMain,4,518,96,81,22);SetWindowText(SetSubButton,'Set Subject');SetEvent(SetSubButton,1,'/runscript [IrcXGui] set sub');
+			SetKeyButton:=CreateGadget(PropPanelMain,4,518,118,81,23);SetWindowText(SetKeyButton,'Set Keys');SetEvent(SetKeyButton,1,'/runscript [IrcXGui] set keys');
+			SetAllButton:=CreateGadget(PropPanelMain,4,599,24,7,117);SetEvent(SetAllButton,1,'/runscript [IrcXGui] set all');
+			SaveRecButton:=CreateGadget(PropPanelMain,4,472,1,134,23);SetWindowText(SaveRecButton,'Save Settings');SetEvent(SaveRecButton,1,'/runscript [IrcXGui] props save');
+
+		IrcXOptionPanel:=CreateGadget(IrcXGui,10,0,0,613,145);SetWindowAttr(IrcXOptionPanel,7,0);SetWindowAttr(IrcXOptionPanel,1,32896);SetWindowAttr(IrcXOptionPanel,2,0);
+			aac:=CreateGadget(IrcXOptionPanel,5,2,0,234,17);SetWindowText(aac,'Maintain Own Access Account Automatically');SetWindowAttr(aac,1,32896);SetWindowAttr(aac,8,0);
+			abc:=CreateGadget(IrcXOptionPanel,5,2,15,233,17);SetWindowText(abc,'Anonmous Ban Reason');SetWindowAttr(abc,1,32896);SetWindowAttr(abc,8,0);
+			kcc:=CreateGadget(IrcXOptionPanel,6,2,30,170,17);SetWindowText(kcc,'Announce Knocks to Channel');SetWindowAttr(kcc,1,32896);SetWindowAttr(kcc,8,0);
+			koc:=CreateGadget(IrcXOptionPanel,6,170,30,181,17);SetWindowText(koc,'Announce Knocks to Ops Only');SetWindowAttr(koc,1,32896);SetWindowAttr(koc,8,0);
+			amc:=CreateGadget(IrcXOptionPanel,5,2,45,167,17);SetWindowText(amc,'Minimize Automatically at Start');SetWindowAttr(amc,1,32896);SetWindowAttr(amc,8,0);
+			tyoc:=CreateGadget(IrcXOptionPanel,5,2,60,169,17);SetWindowText(tyoc,'Send Thank You for Owner');SetWindowAttr(tyoc,1,32896);SetWindowAttr(tyoc,8,0);
+			tyopc:=CreateGadget(IrcXOptionPanel,5,2,75,155,17);SetWindowText(tyopc,'Send Thank You for Ops');SetWindowAttr(tyopc,1,32896);SetWindowAttr(tyopc,8,0);
+			lc:=CreateGadget(IrcXOptionPanel,5,2,90,157,17);SetWindowText(lc,'Use LAG for flood control');SetWindowAttr(lc,1,32896);SetWindowAttr(lc,8,0);
+			bc:=CreateGadget(IrcXOptionPanel,5,2,105,260,17);SetWindowText(bc,'Use Buffer to edit Cmds B4 sending to '+$server);SetWindowAttr(bc,1,32896);SetWindowAttr(bc,8,0);
+			tbe:=CreateGadget(IrcXOptionPanel,2,277,0,44,20);SetWindowText(tbe,'0');
+			TmpBanLabel:=CreateGadget(IrcXOptionPanel,1,323,4,133,13);SetWindowText(TmpBanLabel,'Default Temp Ban Duration');SetWindowAttr(TmpBanLabel,1,32896);
+			omc:=CreateGadget(IrcXOptionPanel,8,270,54,286,21);SetWindowText(omc,'Default Owner Thanx Msg');
+			opmc:=CreateGadget(IrcXOptionPanel,8,270,74,286,21);SetWindowText(opmc,'Default Ops Thanx Msg');
+			bmc:=CreateGadget(IrcXOptionPanel,8,270,95,286,21);SetWindowText(bmc,'Default Ban Reason');
+			omab:=CreateGadget(IrcXOptionPanel,4,555,55,53,20);SetWindowText(omab,'Add New');SetEvent(omab,1,'/runscript [IrcXGui] addmsg own');
+			hmab:=CreateGadget(IrcXOptionPanel,4,555,75,53,20);SetEvent(hmab,1,'/runscript [IrcXGui] addmsg host');SetWindowText(hmab,'Add New');
+			bmab:=CreateGadget(IrcXOptionPanel,4,555,95,53,21);SetEvent(bmab,1,'/runscript [IrcXGui] addmsg ban');SetWindowText(bmab,'Add New');
+
+		MemoryPanel:=CreateGadget(IrcXGui,10,0,0,612,146);SetWindowAttr(MemoryPanel,1,4227327);SetWindowAttr(MemoryPanel,7,0);
+			aalb:=CreateGadget(MemoryPanel,7,1,52,284,89);SetWindowText(aalb,'No Access Entries Currently Available');
+			amlb:=CreateGadget(MemoryPanel,7,334,52,273,89);SetWindowText(amlb,'No Access Entries In Memory');
+			aab:=CreateGadget(MemoryPanel,4,288,55,44,25);SetWindowText(aab,'<-<-<-');SetEvent(aab,1,'/runscript [IrcXGui] mem fetch');
+			mab:=CreateGadget(MemoryPanel,4,288,83,44,25);SetWindowText(mab,'->->->');SetEvent(mab,1,'/runscript [IrcXGui] mem save');
+			mdb:=CreateGadget(MemoryPanel,4,288,111,44,25);SetWindowText(mdb,'Remove');SetEvent(mdb,1,'/runscript [IrcXGui] mem kill');
+			ncab:=CreateGadget(MemoryPanel,4,197,11,223,20);SetWindowText(ncab,'->->-> Add Channel to Memory ->->->');SetEvent(ncab,1,'/runscript [IrcXGui] mem add');
+			mcc:=CreateGadget(MemoryPanel,8,436,10,126,21);SetWindowText(mcc,'Mem #Channel');z:=ListAppend(mcc,'Mem #Channel');
+			ace:=CreateGadget(MemoryPanel,2,97,10,68,41);SetWindowText(ace,'#Channel');
+
+		ListXPanel:=CreateGadget(IrcXGui,10,0,0,613,146);SetWindowAttr(ListXPanel,1,65535);SetWindowAttr(ListXPanel,7,0);
+			Filter1:=CreateGadget(ListXPanel,2,20,60,100,21);
+			Filter2:=CreateGadget(ListXPanel,2,125,60,100,21);
+			Filter3:=CreateGadget(ListXPanel,2,230,60,100,21);
+			Filter4:=CreateGadget(ListXPanel,2,335,60,100,21);
+			Filter5:=CreateGadget(ListXPanel,2,440,60,100,21);
+			CheckBox9:=CreateGadget(ListXPanel,5,30,85,92,17);
+			CheckBox10:=CreateGadget(ListXPanel,5,135,85,92,17);
+			CheckBox11:=CreateGadget(ListXPanel,5,240,85,100,17);
+			CheckBox12:=CreateGadget(ListXPanel,5,345,85,100,17);
+			CheckBox13:=CreateGadget(ListXPanel,5,450,85,100,17);
+			Label3:=CreateGadget(ListXPanel,1,159,0,44,13);
+			Label4:=CreateGadget(ListXPanel,1,140,15,68,13);
+			Label5:=CreateGadget(ListXPanel,1,266,0,34,13);
+			Label6:=CreateGadget(ListXPanel,1,245,15,71,13);
+			Label7:=CreateGadget(ListXPanel,1,372,0,39,13);
+			Label8:=CreateGadget(ListXPanel,1,350,15,71,13);
+			Label9:=CreateGadget(ListXPanel,1,481,0,27,13);
+			Label10:=CreateGadget(ListXPanel,1,455,15,67,13);
+			Label11:=CreateGadget(ListXPanel,1,35,15,72,13);
+			Label12:=CreateGadget(ListXPanel,1,59,0,29,13);
+			ListBuff:=CreateGadget(ListXPanel,2,20,118,520,21);
+			FCombo1:=CreateGadget(ListXPanel,8,20,30,100,21);
+			FCombo2:=CreateGadget(ListXPanel,8,125,30,100,21);
+			FCombo3:=CreateGadget(ListXPanel,8,230,30,100,21);
+			FCombo4:=CreateGadget(ListXPanel,8,335,30,100,21);
+			FCombo5:=CreateGadget(ListXPanel,8,440,30,100,21);
+			ListitButton:=CreateGadget(ListXPanel,4,542,59,65,21);
+
+	IrcXMin:=CreateWindow('AccessGui Restore',10,10,65,21);SetWindowAttr(IrcXMin,12,0);SetWindowAttr(IrcXMin,7,0);
+			AccessGuiMaxButton:=CreateGadget(IrcXMin,4,0,0,65,21);SetWindowText(AccessGuiMaxButton,'IrcX GUI');SetWindowAttr(AccessGuiMaxButton,3,1);SetEvent(AccessGuiMaxButton,1,'/runscript [IrcXGui] MAX');
+			command('/runscript [IrcXGui] LISTXLOAD');
+			MenStat:= 1;
+			GuiActive:=1;
+			FirstCheck();
+			command('/TIMER IRCXAUTOUP -1 1 /runscript [IrcXGui] UPDATE');
+		end;
+if $cmd='LISTXLOAD' then begin
+			SetWindowText(Filter1,'Enter a Filter');
+			SetWindowText(Filter2,'Enter a Filter');SetWindowAttr(Filter2,7,0);
+			SetWindowText(Filter3,'Enter a Filter');SetWindowAttr(Filter3,7,0);
+			SetWindowText(Filter4,'Enter a Filter');SetWindowAttr(Filter4,7,0);
+			SetWindowText(Filter5,'Enter a Filter');SetWindowAttr(Filter5,7,0);
+			SetWindowText(CheckBox9,'Exact Match');SetWindowAttr(CheckBox9,1,65535);SetWindowAttr(CheckBox9,8,0);
+			SetWindowText(CheckBox10,'Exact Match');SetWindowAttr(CheckBox10,1,65535);SetWindowAttr(CheckBox10,8,0);SetWindowAttr(CheckBox10,7,0);
+			SetWindowText(CheckBox11,'Exact Match');SetWindowAttr(CheckBox11,1,65535);SetWindowAttr(CheckBox11,8,0);SetWindowAttr(CheckBox11,7,0);
+			SetWindowText(CheckBox12,'Exact Match');SetWindowAttr(CheckBox12,1,65535);SetWindowAttr(CheckBox12,8,0);SetWindowAttr(CheckBox12,7,0);
+			SetWindowText(CheckBox13,'Exact Match');SetWindowAttr(CheckBox13,1,65535);SetWindowAttr(CheckBox13,8,0);SetWindowAttr(CheckBox13,7,0);
+			SetWindowText(Label3,'Second');SetWindowAttr(Label3,1,65535);SetWindowAttr(Label3,7,0);
+			SetWindowText(Label4,'Search String');SetWindowAttr(Label4,1,65535);SetWindowAttr(Label4,7,0);
+			SetWindowText(Label5,'Third');SetWindowAttr(Label5,1,65535);SetWindowAttr(Label5,7,0);
+			SetWindowText(Label6,'Search String');SetWindowAttr(Label6,1,65535);SetWindowAttr(Label6,7,0);
+			SetWindowText(Label7,'Fourth');SetWindowAttr(Label7,1,65535);SetWindowAttr(Label7,7,0);
+			SetWindowText(Label8,'Search String');SetWindowAttr(Label8,1,65535);SetWindowAttr(Label8,7,0);
+			SetWindowText(Label9,'Fifth');SetWindowAttr(Label9,1,65535);SetWindowAttr(Label9,7,0);
+			SetWindowText(Label10,'Search String');SetWindowAttr(Label10,1,65535);SetWindowAttr(Label10,7,0);
+			SetWindowText(Label11,'Search String');SetWindowAttr(Label11,1,65535);
+			SetWindowText(Label12,'First');SetWindowAttr(Label12,1,65535);
+			ListX('LOAD',FCombo1,Filter1,CheckBox9);
+			ListX('LOAD',FCombo2,Filter2,CheckBox10);SetWindowAttr(FCombo2,7,0);
+			ListX('LOAD',FCombo3,Filter3,CheckBox11);SetWindowAttr(FCombo3,7,0);
+			ListX('LOAD',FCombo4,Filter4,CheckBox12);SetWindowAttr(FCombo4,7,0);
+			ListX('LOAD',FCombo5,Filter5,CheckBox13);SetWindowAttr(FCombo5,7,0);
+			SetWindowText(ListitButton,'List It !!');SetWindowAttr(ListitButton,7,0);end;
+for i:=1 to snickcount(IXC) do $tn:=snicklist(IXC,i);
+if NOT IsCBActive then CBInit();
+if NOT strmatch('#*',IXC) then halt;
+if (AutoRefresh<>1 OR (GetWindowText(NickCombo)<>$tn AND $tn<>'Select a Nick')) OR ((GetWindowText(ce)<>IXC AND GetWindowText(ce)<>'#Channel')) AND OldTime<>$time then command('/TIMER IRCXAUTOUP -1 1 /runscript [IrcXGui] UPDATE');
+if $cmd='AUTO' then
+	case $cmdd of
+		'CHECK': Automatic('CHECK','*');
+		'OWNER': Automatic('OWNER','*');
+		'IRCXRULES':Automatic('IRCXRULES',*3);
+		'HOST': Automatic('HOST','*');
+		'KILL':Automatic('KILL','*');
+		end;
+if Debug<>0 then writeln('IrcXCBcmd=',IRCXCBCMD);
+
+case IrcXCBCmd of
+	'311':begin Scriptresult:=1;CallBack311();end;
+	'324':begin Scriptresult:=1;writeln('CB 324 --Channel Mode-- not yet integrated');end;
+	'353':begin Scriptresult:=1;CallBack353();end;
+	'800':begin Scriptresult:=0;CallBack800();end;
+	'801':begin Scriptresult:=1;CallBack801();end;
+	'802':begin Scriptresult:=0;CallBack802();end;
+	'803':begin Scriptresult:=0;CallBack803();end;
+	'804':begin Scriptresult:=0;CallBack804();end;
+	'805':begin Scriptresult:=0;CallBack805();end;
+	'818':begin Scriptresult:=0;CallBack818();end;
+	'819':begin Scriptresult:=0;CallBack819();end;
+	'913':begin Scriptresult:=0;CallBack913();end;
+	'KNOCK':begin Scriptresult:=1;CallbackKnock();end;
+	'MODE':begin scriptresult:=1;command('/runscript [IrcXGui] AUTO IRCXRULES ',*1);end;	
+	'PROP':begin Scriptresult:=0;CallBackProp();end;
+	'TOPIC':begin scriptresult:=1;CallbackProp();end;end;
+
+if $cmd='SET' then begin
+	$tc:=GetWindowText(pce);
+	if $tc='#Channel' then halt else if NOT isop($tc,$me) then halt;
+	if ($cmdd='TOP' OR $cmdd='ALL') then begin
+		if GetWindowText(te)<>'Topic' AND (GetWindowText(te)<>OldTopic OR oldVT<>GetWindowText(vtc)) then command('/TOPIC ',$tc,' ',VchatTopicConvert(GetWindowText(te),'paste'))
+		else if GetWindowText(te)='Topic' AND OldVT<>GetWindowText(vtc) then command('/TOPIC ',$tc,' ',VchatTopicConvert(OldTopic,'paste'));end;
+	if ($cmdd='OJ' OR $cmdd='ALL') AND GetWindowText(OJEdit)<>'On Join Message' then command('/PROP ',$tc,' ONJOIN :', GetWindowText(OJEdit));
+	if ($cmdd='OP' OR $cmdd='ALL') AND GetWindowText(OPEdit)<>'On Part Message' then command('/PROP ',$tc,' ONPART :', GetWindowText(OPEdit));
+	if ($cmdd='SUB' OR $cmdd='ALL') AND GetWindowText(SubEdit)<>'Subject' then command('/PROP ',$tc,' SUBJECT :', GetWindowText(SubEdit));
+	if ($cmdd='KEYS' OR $cmdd='ALL') then 
+		begin
+		if GetWindowText(OKEdit)<>'Owner Key' then command('/PROP ',$tc,' OWNERKEY :', GetWindowText(OKEdit));
+		if GetWindowText(HKEdit)<>'Host Key' then command('/PROP ',$tc,' HOSTKEY :',GetWindowText(HKEdit));
+		if GetWindowText(MKEdit)<>'Member Key' then command('/PROP ',$tc,' MEMBERKEY :',GetWindowText(MKEdit));end;
+	if $cmdd='ALL' then begin SetWindowAttr(pspa,2,0);SetWindowAttr(pspa,1,255);SetWindowAttr(pspr,1,12632256);SetWindowAttr(pspr,2,16777215);end;end;
+
+if $cmd='MENCON' then begin
+	case MenStat of 
+		1: begin SetWindowAttr(AccessMenuPanel,1,32768);SetWindowAttr(AccessMenuPanel,2,12615935);if $cmdd<>'ACCESS' then SetWindowAttr(AccessPanel,7,0);end;
+		2: begin SetWindowAttr(PropMenuPanel,1,32768);SetWindowAttr(PropMenuPanel,2,12615935);if $cmdd<>'PROPMEN' then SetWindowAttr(PropPanelMain,7,0);end;
+		3: begin SetWindowAttr(ConfigMenuPanel,1,32768);SetWindowAttr(ConfigMenuPanel,2,12615935);if $cmdd<>'CONFIG' then SetWindowAttr(IrcXOptionPanel,7,0);InitSave();end;
+		4: begin SetWindowAttr(MemMenuPanel,1,32768);SetWindowAttr(MemMenuPanel,2,12615935);if $cmdd<>'MEM' then SetWindowAttr(MemoryPanel,7,0);end;
+		5: begin SetWindowAttr(ListXMenuPanel,1,32768);SetWindowAttr(ListXMenuPanel,2,12615935);if $cmdd<>'LIST' then SetWindowAttr(ListXPanel,7,0);end;end;
+	case $cmdd of
+	       'MIN':begin SetWindowAttr(IrcXGui,7,0);SetWindowAttr(IrcXMin,7,1);end;
+	'ACCESS':begin if MenStat <>1 then SetWindowAttr(AccessPanel,7,1);
+			SetWindowAttr(AccessMenuPanel,1,8454143);
+			SetWindowAttr(AccessMenuPanel,2,4194368);
+			MenStat:=1;end;
+'PROPMEN':begin if MenStat<>2 then SetWindowAttr(PropPanelMain,7,1);
+			SetWindowAttr(PropMenuPanel,1,8454143);
+			SetWindowAttr(PropMenuPanel,2,4194368);
+			MenStat:=2;end;
+	  'CONFIG':begin if MenStat<>3 then begin
+			SetWindowAttr(IrcXOptionPanel,7,1);
+			SetWindowText(omc,iniread(IrcXConfig,'DefMsgs','OwnerTY','Default Owner Thanx Msg'));
+			SetWindowText(opmc,iniread(IrcXConfig,'DefMsgs','HostTY','Default Ops Thanx Msg'));
+			SetWindowText(bmc,iniread(IrcXConfig,'DefMsgs','Ban','Default Ban Reason'));
+			ListLoad(omc,IrcXConfig,'OwnMsg');
+			ListLoad(opmc,IrcXConfig,'OpMsg');
+			ListLoad(bmc,IrcXConfig,'BanMsg');
+			if IfListExist(opmc,'Default Ops Thanx Msg')= 0 then z:=ListAppend(opmc,'Default Ops Thanx Msg');
+			if IfListExist(omc,'Default Owner Thanx Msg')=0 then z:=ListAppend(omc,'Default Owner Thanx Msg');
+			if IfListExist(bmc,'Default Ban Reason')=0 then z:=ListAppend(bmc,'Default Ban Reason');end;
+			SetWindowAttr(ConfigMenuPanel,1,8454143);
+			SetWindowAttr(ConfigMenuPanel,2,4194368);
+			MenStat:=3;end;
+	        'MEM':begin if MenStat<>4 then begin
+			SetWindowAttr(MemoryPanel,7,1);
+			ListLoad(mcc,IrcXConfig,'Mem Channels');end;
+			SetWindowAttr(MemMenuPanel,1,8454143);
+			SetWindowAttr(MemMenuPanel,2,4194368);
+			MenStat:=4;end;
+	       'LIST':begin if MenStat<>5 then begin
+			SetWindowAttr(ListXPanel,7,1);
+			command('/runscript [IrcXGui] LISTXLOAD');end;
+			SetWindowAttr(ListXMenuPanel,1,8454143);
+			SetWindowAttr(ListXMenuPanel,2,4194368);
+			MenStat:=5;	end;end;halt;end;
+
+if $cmd='PROPS' then
+	begin
+	TmpStr:='#*';
+	$PropChan:=getWindowText(pce);
+	case $cmdd of
+		'SAVE':PropSave($PropChan);
+		'FETCH':PropFetch();
+		'UPDATE':begin
+			if $propChan='#Channel' then halt else if NOT isop($propChan,$me) then halt;
+			SetWindowText(te,'Topic');SetWindowText(vtc,'V-Chat Graphics');SetWindowText(SubEdit,'Subject');SetWindowText(OJEdit,'On Join Message');SetWindowText(OPEdit,'On Part Message');SetWindowText(OKEdit,'Owner Key');SetWindowText(HKEdit,'Host Key');SetWindowText(MKEdit,'Member Key');
+			if $server ='127.0.0.1' then command('/PROP ',$PropChan) else begin
+			command('/PROP ',$PropChan,' TOPIC');
+			command('/PROP ',$PropChan,' ONJOIN');
+			command('/PROP ',$PropChan,' ONPART');
+			command('/PROP ',$PropChan,' SUBJECT');
+			if MyStat=3 then begin 
+				command('/PROP ',$PropChan,' OWNERKEY');
+				command('/PROP ',$PropChan,' HOSTKEY');
+				command('/PROP ',$PropChan,' MEMBERKEY');end;end;
+			SetWindowAttr(pspa,2,0);SetWindowAttr(pspa,1,255);SetWindowAttr(pspr,1,12632256);SetWindowAttr(pspr,2,16777215);end;end;end;
+if $cmd='ADDMSG' then begin case $cmdd of 'OWN' : SaveMsg('own');'HOST': SaveMsg('host');'BAN': SaveMsg('ban');end;end;
+if $cmd='MAX' then begin MenStat:=0;SetWindowAttr(IrcXgui,7,1);SetWindowAttr(IrcXMin,7,0);command('/runscript [IrcXGui] mencon access');halt;end;
+if $cmd='ACCADD' then AddAccess();
+if $cmd='ACCDEL' then DelAccess();
+if $cmd='DOIT' then command(GetWindowText(ab));
+if $cmd='ACCCLEAR' then begin if $cmdd='YES' then ClearAccess() else if MessageBox('Are you sure you want to Clear the '+GetWindowText(ce)+' Access List?','IrcX Helper '+Version,4)=6 then command('/runscript [IrcXGui] ACCCLEAR YES');end;
+if $cmd='ACCUP' then begin $tc:= GetWindowText(ce);if $tc='#Channel' then halt else if MyStat < 2 then halt else command('/ACCESS ',$tc);end;
+if $cmd='MEM' then MemCont($cmdd);
+if debug<>0 AND $cmd<>'' then writeln('Command(s) not known ',$cmd,' : ',$cmdd);

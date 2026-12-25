@@ -1,0 +1,264 @@
+{This is an addon to Ultra ASCII Designer
+--
+Another Chooks GUI Design PIL (Just the main screen).  Am I the only person who gives credit to him?
+MANY MANY MANY THANKS to SePuLCRuM for making this EXE he is programming God :)
+}
+if StrUpper($1)='CREATE' then
+begin
+	command('/runscript [DATABASE] OPEN');
+	AddWindow:=CreateWindow('Add selection',110,110,260,95);
+	SetWindowAttr(AddWindow,12,3);
+	AddEdit1:=CreateGadget(AddWindow,2,30,10,200,20);
+	AddButton1:=CreateGadget(AddWindow,4,80,40,70,20);
+	SetWindowText(AddButton1,'Add');
+	SetEvent(AddButton1,1,'/runscript [DATABASE] ADD ADD');
+	AddButton2:=CreateGadget(AddWindow,4,160,40,70,20);
+	SetWindowText(AddButton2,'Cancel');
+	SetEvent(AddButton2,1,'/runscript [DATABASE] ADD BYE');
+end;
+if StrUpper($1)='OPEN' then
+begin
+	$CurrentFile:=$pirchpath+'database.ini';
+	$DataKey:=$CurrentFile;
+	while StrPos('\',$DataKey)<>0 do
+	begin
+		a:=StrPos('\',$DataKey);
+		strdel($DataKey,1,a);
+	end;
+	$DataKey:='['+StrCopy($DataKey,1,(StrPos('.',$DataKey)-1))+']                                                                     ';
+	Cat:=CreateWindow('ASCII Cataloguer',95,124,247,239);
+	SetWindowAttr(Cat,12,1);
+	CatListBox1:=CreateGadget(Cat,7,0,19,160,190);
+	DataKey1:=CreateGadget(Cat,1,10,3,150,15);
+	SetWindowText(DataKey1,$DataKey);
+	if loadfromfile(CatListBox1,$CurrentFile) then;
+	CatButton1:=CreateGadget(Cat,4,164,3,75,25);
+	SetWindowText(CatButton1,'&Add');
+	SetEvent(CatButton1,1,'/runscript [DATABASE] ADD');
+	CatButton2:=CreateGadget(Cat,4,164,29,75,25);
+	SetWindowText(CatButton2,'&Edit');
+	SetEvent(CatButton2,1,'/runscript [DATABASE] EDIT');
+	CatButton3:=CreateGadget(Cat,4,164,55,75,25);
+	SetWindowText(CatButton3,'&Remove');
+	SetEvent(CatButton3,1,'/runscript [DATABASE] REMOVE');
+	CatGroup2:=CreateGadget(Cat,9,164,81,76,9);
+	CatButton4:=CreateGadget(Cat,4,164,96,75,25);
+	SetWindowText(CatButton4,'&Open');
+	SetEvent(CatButton4,1,'/runscript [DATABASE] LOAD');
+	CatButton5:=CreateGadget(Cat,4,164,122,75,25);
+	SetWindowText(CatButton5,'&Save');
+	SetEvent(CatButton5,1,'/runscript [DATABASE] SAVE');
+	CatGroup1:=CreateGadget(Cat,9,164,147,76,9);
+	CatButton5:=CreateGadget(Cat,4,164,162,75,25);
+	SetWindowText(CatButton5,'Fi&nd && Add');
+	SetEvent(CatButton5,1,'/runscript [DATABASE] FIND');
+	CatButton6:=CreateGadget(Cat,4,164,188,75,25);
+	SetWindowText(CatButton6,'Find &Updater');
+	SetEvent(CatButton6,1,'/runscript [DATABASE] UPDATE');
+end;
+if StrUpper($1)='ADD' then
+begin
+	if $2='' then
+	begin
+		AddWindow:=CreateWindow('Add selection',110,110,260,95);
+		SetWindowAttr(AddWindow,12,3);
+		AddEdit1:=CreateGadget(AddWindow,2,30,10,200,20);
+		AddButton1:=CreateGadget(AddWindow,4,80,40,70,20);
+		SetWindowText(AddButton1,'Add');
+		SetWindowAttr(AddButton1,9,1);
+		SetEvent(AddButton1,1,'/runscript [DATABASE] ADD ADD');
+		AddButton2:=CreateGadget(AddWindow,4,160,40,70,20);
+		SetWindowText(AddButton2,'Cancel');
+		SetWindowAttr(AddButton2,10,1);
+		SetEvent(AddButton2,1,'/runscript [DATABASE] ADD BYE');
+	end;
+	if StrUpper($2)='ADD' then
+	begin
+		SetWindowText(cat,'ASCII Cataloguer *');
+		if listinsert(CatListBox1,ListSelection(CatListBox1)+1,GetWindowText(AddEdit1)) then DestroyWindow(AddWindow);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(AddWindow);
+	end;
+end;
+if StrUpper($1)='EDIT' then
+begin
+	if $2='' then
+	begin
+		EditWindow:=CreateWindow('Edit selection',110,110,260,95);
+		SetWindowAttr(EditWindow,12,3);
+		EditEdit1:=CreateGadget(EditWindow,2,30,10,200,20);
+		SetWindowText(EditEdit1,ListGet(CatListBox1,ListSelection(CatListBox1)));
+		EditButton1:=CreateGadget(EditWindow,4,80,40,70,20);
+		SetWindowText(EditButton1,'Update');
+		SetWindowAttr(EditButton1,9,1);
+		SetEvent(EditButton1,1,'/runscript [DATABASE] EDIT EDIT');
+		EditButton2:=CreateGadget(EditWindow,4,160,40,70,20);
+		SetWindowText(EditButton2,'Cancel');
+		SetWindowAttr(EditButton2,10,1);
+		SetEvent(EditButton2,1,'/runscript [DATABASE] EDIT BYE');
+	end;
+	if StrUpper($2)='EDIT' then
+	begin
+		SetWindowText(cat,'ASCII Cataloguer *');
+		if listinsert(CatListBox1,ListSelection(CatListBox1)+1,GetWindowText(EditEdit1)) then;
+		if ListDelete(CatListBox1,ListSelection(CatListBox1)) then DestroyWindow(EditWindow);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(EditWindow);
+	end;
+end;
+if StrUpper($1)='REMOVE' then
+begin
+	if $2='' then
+	begin
+		RemoveWindow:=CreateWindow('Are you sure you want to delete',110,110,260,95);
+		SetWindowAttr(RemoveWindow,12,3);
+		RemoveLabel1:=CreateGadget(RemoveWindow,1,30,10,200,20);
+		SetWindowText(RemoveLabel1,ListGet(CatListBox1,ListSelection(CatListBox1)));
+		RemoveButton1:=CreateGadget(RemoveWindow,4,80,40,70,20);
+		SetWindowText(RemoveButton1,'OK');
+		SetWindowAttr(RemoveButton1,9,1);
+		SetEvent(RemoveButton1,1,'/runscript [DATABASE] REMOVE REM');
+		RemoveButton2:=CreateGadget(RemoveWindow,4,160,40,70,20);
+		SetWindowText(RemoveButton2,'Cancel');
+		SetWindowAttr(RemoveButton2,10,1);
+		SetEvent(RemoveButton2,1,'/runscript [DATABASE] REMOVE BYE');
+	end;
+	if StrUpper($2)='REM' then
+	begin
+		SetWindowText(cat,'ASCII Cataloguer *');
+		if ListDelete(CatListBox1,ListSelection(CatListBox1)) then DestroyWindow(RemoveWindow);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(RemoveWindow);
+	end;
+end;
+if StrUpper($1)='LOAD' then
+begin
+	$load:=ListGet(CatListBox1,ListSelection(CatListBox1));
+	if StrPos('[',$load)<>0 AND StrPos(']',$load)<>0 then
+	begin
+		if FileExists($pirchpath+StrCopy($load,2,(StrPos(']',$load)-2))+'.ini')=1 then
+		begin
+			SetWindowText(Cat,'ASCII Cataloguer');
+			if savetofile(CatListBox1,$CurrentFile) then;
+			$CurrentFile:=$pirchpath+StrCopy($load,2,(StrPos(']',$load)-2))+'.ini';
+			if loadfromfile(CatListBox1,$CurrentFile) then;
+			$DataKey:=$CurrentFile;
+			while StrPos('\',$DataKey)<>0 do
+			begin
+				a:=StrPos('\',$DataKey);
+				strdel($DataKey,1,a);
+			end;
+			$DataKey:='['+StrCopy($DataKey,1,(StrPos('.',$DataKey)-1))+']                                                                     ';
+			DataKey1:=CreateGadget(Cat,1,10,3,150,15);
+			SetWindowText(DataKey1,$DataKey);
+		end;
+		if FileExists($pirchpath+StrCopy($load,2,(StrPos(']',$load)-2))+'.ini')=0 then
+		begin
+			command('/runscript [DATABASE] NEW');
+		end;
+	end;
+	if StrPos('[',$load)=0 AND StrPos(']',$load)=0 then
+	begin
+		strdel($load,1,StrPos('=',ListGet(CatListBox1,ListSelection(CatListBox1))));
+		if FileExists($pirchpath+'ascii.ini')<>0 then command('/runscript [ASCII] LOAD FILE ',$load);
+		if FileExists($pirchpath+'ascii.ini')=0 then command('/execute -o ',$load);
+	end;
+end;
+if StrUpper($1)='SAVE' then
+begin
+	SetWindowText(cat,'ASCII Cataloguer');
+	if savetofile(CatListBox1,$CurrentFile) then;
+end;
+if StrUpper($1)='FIND' then
+begin
+	if $2='' then
+	begin
+		FindWindow:=CreateWindow('Finder',208,104,323,144);
+		SetWindowAttr(FindWindow,12,3);
+		FindLabel1:=CreateGadget(FindWindow,1,1,4,100,21);
+		SetWindowText(FindLabel1,'Search string');
+		FindEdit1:=CreateGadget(FindWindow,2,85,0,231,21);
+		SetWindowText(FindEdit1,'*.txt');
+		FindCheckBox1:=CreateGadget(FindWindow,5,2,72,186,17);
+		SetWindowText(FindCheckBox1,'Search subdirectories');
+		SetWindowAttr(FindCheckBox1,8,1);
+		FindLabel2:=CreateGadget(FindWindow,1,1,26,100,21);
+		SetWindowText(FindLabel2,'Start directory');
+		FindEdit2:=CreateGadget(FindWindow,2,85,24,231,21);
+		SetWindowText(FindEdit2,$pirchpath);
+		FindLabel3:=CreateGadget(FindWindow,1,1,52,100,21);
+		SetWindowText(FindLabel3,'Output Database');
+		FindEdit3:=CreateGadget(FindWindow,2,85,48,231,21);
+		SetWindowText(FindEdit3,$CurrentFile);
+		FindButton1:=CreateGadget(FindWindow,4,139,89,75,25);
+		SetWindowText(FindButton1,'OK');
+		SetWindowAttr(FindButton1,9,1);
+		SetEvent(FindButton1,1,'/runscript [DATABASE] FIND RUN');
+		FindButton2:=CreateGadget(FindWindow,4,220,89,75,25);
+		SetWindowText(FindButton2,'Cancel');
+		SetWindowAttr(FindButton2,10,1);
+		SetEvent(FindButton2,1,'/runscript [DATABASE] FIND BYE');
+	end;
+	if StrUpper($2)='RUN' then
+	begin
+		if GetWindowAttr(FindCheckBox1,8)=1 then $subdir:='-s ';
+		command('/run ',$pirchpath,'find ',$subdir,GetWindowText(FindEdit2),' ',GetWindowText(FindEdit1),' ',GetWindowText(FindEdit3));
+		DestroyWindow(FindWindow);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(FindWindow);
+	end;
+end;
+if StrUpper($1)='UPDATE' then
+begin
+	SetWindowText(cat,'ASCII Cataloguer');
+	if loadfromfile(CatListBox1,$CurrentFile) then;
+end;
+if StrUpper($1)='NEW' then
+begin
+	if $2='' then
+	begin
+		NewWindow:=CreateWindow('Not found...  Create new?',110,110,260,95);
+		SetWindowAttr(NewWindow,12,3);
+		NewLabel1:=CreateGadget(NewWindow,1,30,10,200,20);
+		SetWindowText(NewLabel1,ListGet(CatListBox1,ListSelection(CatListBox1)));
+		NewButton1:=CreateGadget(NewWindow,4,80,40,70,20);
+		SetWindowText(NewButton1,'Create');
+		SetWindowAttr(NewButton1,9,1);
+		SetEvent(NewButton1,1,'/runscript [DATABASE] NEW ADD');
+		NewButton2:=CreateGadget(NewWindow,4,160,40,70,20);
+		SetWindowText(NewButton2,'Cancel');
+		SetWindowAttr(NewButton2,10,1);
+		SetEvent(NewButton2,1,'/runscript [DATABASE] NEW BYE');
+		NullWindow:=CreateGadget(NewWindow,7,10,0,0,0);
+	end;
+	if StrUpper($2)='ADD' then
+	begin
+		SetWindowText(Cat,'ASCII Cataloguer');
+		if savetofile(CatListBox1,$CurrentFile) then;
+		$CurrentFile:=$pirchpath+StrCopy($load,2,(StrPos(']',$load)-2))+'.ini';
+		if savetofile(NullWindow,$CurrentFile) then;
+		if loadfromfile(CatListBox1,$CurrentFile) then;
+		DestroyWindow(NewWindow);
+		$DataKey:=$CurrentFile;
+		while StrPos('\',$DataKey)<>0 do
+		begin
+			a:=StrPos('\',$DataKey);
+			strdel($DataKey,1,a);
+		end;
+		$DataKey:='['+StrCopy($DataKey,1,(StrPos('.',$DataKey)-1))+']                                                                     ';
+		DataKey1:=CreateGadget(Cat,1,10,3,150,15);
+		SetWindowText(DataKey1,$DataKey);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(NewWindow);
+	end;
+end;

@@ -1,0 +1,22 @@
+{To run this script u need to type /runscript [titlemaker] create then put 
+a title in the line editor and push the button make title. that's all.
+{U might want to make an alias or popup. make an alias called titlemaker or whatever
+u want it. then put in the alias /runscript [titlemaker] create
+That all u need to do}
+{Script writtin bye Judge Macleod from irc.msn.com at 8:01 am 6-1-'98
+Find me in #pirch at irc.msn.com}
+if StrUpper($1)='CREATE' then
+begin
+	MainWin:=CreateWindow('Title Maker (by Judge)',100,100,200,90);				
+	TitleLine:=CreateGadget(MainWin,2,1,1,195,30);
+	SetWindowAttr(TitleLine,1,0);
+	SetWindowAttr(titleLine,2,2681085);
+	Button1:=creategadget(Mainwin,4,3,25,190,40);
+	SetEvent(Button1,1,'/runscript [titlemaker] make');
+	SetWindowText(Button1,'Make Title');
+end
+if StrUpper($1)='MAKE' then 
+begin
+	$title := getwindowtext(TitleLine);
+	command('/set title ',$title);
+end

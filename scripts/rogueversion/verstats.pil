@@ -1,0 +1,129 @@
+{--Rogue2{Channel Version Statistics v1.0 by Rogue2
+--------------------------------------------------------------------
+This PIL performs a CTCP version request on
+all the chatters in a channel you specify
+and organizes the responses into categories,
+telling you how many people are using each
+of the four major IRC clients.
+
+You MUST add the following event for this to work:
+ON CTCPREPLY:version*:/runscript [verstats] response *2
+
+To start the PIL, type: /runscript [verstats] start #channel
+}
+
+
+$cmd := $1;
+$ver := 'v1.0';
+if $cmd = 'start' then begin
+$chan := $2;
+	main:=createwindow('Channel Version Statistics ' + $ver + ' by Rogue2 --- ' + $chan,116, 108, 378, 205);
+	label1:=creategadget(main,1,6,6,70,17);
+		setwindowtext(label1,'Pirch Users:');
+	label2:=creategadget(main,1,6,30,73,17);
+		setwindowtext(label2,'mIRC Users:');
+	label3:=creategadget(main,1,14,53,66,17);
+		setwindowtext(label3,'ircII Users:');
+	label4:=creategadget(main,1,11,77,66,17);
+		setwindowtext(label4,'Ircle Users:');
+	label5:=creategadget(main,1,8,98,73,17);
+		setwindowtext(label5,'ViRC Users:');
+	label6:=creategadget(main,1,107,123,85,17);
+		setwindowtext(label6,'Total Chatters:');
+	text1:=creategadget(main,2,81,5,208,19);
+		setwindowattr(text1,1,0);
+		setwindowattr(text1,2,49408);
+	text2:=creategadget(main,2,81,27,207,19);
+		setwindowattr(text2,1,0);
+		setwindowattr(text2,2,49408);
+	text3:=creategadget(main,2,81,50,207,19);
+		setwindowattr(text3,1,0);
+		setwindowattr(text3,2,49408);
+	text4:=creategadget(main,2,81,73,208,19);
+		setwindowattr(text4,1,0);
+		setwindowattr(text4,2,49408);
+	text5:=creategadget(main,2,81,96,208,19);
+		setwindowattr(text5,1,0);
+		setwindowattr(text5,2,49408);
+	text6:=creategadget(main,2,293,5,41,19);
+		setwindowattr(text6,1,0);
+		setwindowattr(text6,2,49408);
+		setwindowtext(text6,'0');
+	text7:=creategadget(main,2,293,27,41,19);
+		setwindowattr(text7,1,0);
+		setwindowattr(text7,2,49408);
+		setwindowtext(text7,'0');
+	text8:=creategadget(main,2,293,50,41,19);
+		setwindowattr(text8,1,0);
+		setwindowattr(text8,2,49408);
+		setwindowtext(text8,'0');
+	text9:=creategadget(main,2,293,73,41,19);
+		setwindowattr(text9,1,0);
+		setwindowattr(text9,2,49408);
+		setwindowtext(text9,'0');
+	text10:=creategadget(main,2,293,96,41,19);
+		setwindowattr(text10,1,0);
+		setwindowattr(text10,2,49408);
+		setwindowtext(text10,'0');
+	text11:=creategadget(main,2,195,120,46,19);
+		setwindowattr(text11,1,0);
+		setwindowattr(text11,2,49408);
+		setwindowtext(text11,$members);
+	button1:=creategadget(main,4,6,146,100,23);
+		setwindowtext(button1,'Start Checking');
+		setevent(button1,1,'/ctcp ' + $chan + ' VERSION');
+	button2:=creategadget(main,4,108,146,66,23);
+		setwindowtext(button2,'Quit');
+		setevent(button2,1,'/runscript [verstats] quit');
+end;
+if $cmd = 'quit' then begin
+destroywindow(main);
+end;
+if $cmd = 'response' then begin
+	$comeback := *2;
+	$matcha := '*PIRCH*';
+	$matchb := '*mIRC*';
+	$matchc := '*ircII*';
+	$matchd := '*ircle*';
+	$matche := '*virc*';
+	if strmatch($matcha,$comeback) then begin
+		$get := getwindowtext(text6);
+		get := strtoint($get);
+		tot := (get + 1);
+		setwindowtext(text6,inttostr(tot));
+		setwindowtext(text1,getwindowtext(text1) + '
+');
+	end;
+	if strmatch($matchb,$comeback) then begin
+		$get := getwindowtext(text7);
+		get := strtoint($get);
+		tot := (get + 1);
+		setwindowtext(text7,inttostr(tot));
+		setwindowtext(text2,getwindowtext(text2) + '
+');
+	end;
+	if strmatch($matchc,$comeback) then begin
+		$get := getwindowtext(text8);
+		get := strtoint($get);
+		tot := (get + 1);
+		setwindowtext(text8,inttostr(tot));
+		setwindowtext(text3,getwindowtext(text3) + '
+');
+	end;
+	if strmatch($matchd,$comeback) then begin
+		$get := getwindowtext(text9);
+		get := strtoint($get);
+		tot := (get + 1);
+		setwindowtext(text9,inttostr(tot));
+		setwindowtext(text4,getwindowtext(text4) + '
+');
+	end;
+	if strmatch($matche,$comeback) then begin
+		$get := getwindowtext(text10);
+		get := strtoint($get);
+		tot := (get + 1);
+		setwindowtext(text10,inttostr(tot));
+		setwindowtext(text5,getwindowtext(text5) + '
+');
+	end;
+end;

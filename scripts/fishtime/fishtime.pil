@@ -1,0 +1,10 @@
+{
+Your time on the net by the minute... Yeah by _D_E_A_D_F_I_S_H_
+You can add this to your popup's for an on and off switch
+><))))*>On FishTime<*((((><: /timer fishtime -1 60 /runscript [FishTime] 
+><))))*>Off FishTime<*((((><: /timer fishtime off
+Or you can add this line to autoexec commands /timer fishtime -1 60 /runscript [FishTime] to autoexec commands
+You can find your autoexec commands in your Options and it has a help file in it so it should be cake to set up...
+}
+FishTime := FishTime + 1;
+writeln('You have been a Fish «*ô*» for ', FishTime, ' minutes.');

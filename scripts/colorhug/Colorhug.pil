@@ -1,0 +1,24 @@
+{Colorhug pil} 
+{Written by Suny with LOTS and LOTS of help by Steve Hassenplug} 
+{Usage: /runscript [Colorhug] *1 }
+{This pil performs random number of hugs with random colors}
+
+for h:=1 to random(4)+1 do
+begin
+$in:= *1 ;
+Hugs:=random(10)+8;
+$out:='';
+for i:=1 to hugs do
+begin
+RanColor:=Random(13)+1;
+$out:=$out+''+ inttostr(RanColor)+'{';
+end; 
+$out:=$out+$in;
+for i:=1 to hugs do 
+begin
+RanColor:=Random(13)+1;
+$out:=$out+''+ inttostr(RanColor)+'}';
+end;
+command($out);
+end;
+

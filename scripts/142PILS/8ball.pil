@@ -1,0 +1,41 @@
+$cmd := $1;
+$who := $2;
+{ -=- Change this path to the path of files on your computer -=- }
+$where := 'c:\pirch\where.txt';
+$when := 'c:\pirch\when.txt';
+$will := 'c:\pirch\will.txt';
+$who := 'c:\pirch\who.txt';
+$how := 'c:\pirch\how.txt';
+if $cmd = 'on' then
+begin
+	command('/enable 005');
+end
+else if $cmd = 'off' then
+begin
+	command('/disable 005');
+end
+else if $cmd = 'when' then
+begin
+nothing:=fileread($when,0,$answer);
+	command('/notice ',$who,' ',$answer);
+end
+else if $cmd = 'where' then
+begin
+nothing:=fileread($where,0,$answer);
+	command('/notice ',$who,' ',$answer);
+end
+else if $cmd = 'will' then
+begin
+nothing:=fileread($will,0,$answer);
+	command('/notice ',$who,' ',$answer);
+end
+else if $cmd = 'how' then
+begin
+nothing:=fileread($how,0,$answer);
+	command('/notice ',$who,' ',$answer);
+end
+else if $cmd = 'who' then
+begin
+nothing:=fileread($who,0,$answer);
+	command('/notice ',$who,' ',$answer);
+end;

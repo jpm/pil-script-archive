@@ -1,0 +1,22 @@
+{       Ping Gauge v 1.0 by Wreese
+Necessary event:     ON CTCPREPLY:ping*:/runscript [PINGGAUGE] $2 $nick
+Note:    gauge.txt that came zipped with this pil must be placed in your Pirch directory.
+Another event thats not necessary, but comes in handy in combination with this pil is:
+ON TEXT:*ping me*:*: /ping $nick
+See the readme file that came zipped with this pil for more details.
+Email me for any reason: dab727@geocities.com
+}
+Secs := unixtime - strtoint($1);
+$person := $2;
+$filename := $pirchpath+'gauge.txt';
+if Secs>30 then begin
+	command('/notice ',$person,' Ping Response: ',Secs,' Secs');
+	command('/display > ',$activewin,' ',$person,' Ping Response: ',Secs,' Secs');
+end;
+if Secs<=30 then begin
+num := Secs + 1;
+if fileread($filename,num,$bar) then begin;
+command('/notice ',$person,' ',$bar,);
+command('/display > ',$activewin,' ',$person,' ',$bar);
+end;
+end;

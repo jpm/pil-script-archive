@@ -1,0 +1,14 @@
+{MassXDCC - This script will CTCP XDCC LIST all +v'd users in the channel.
+Needed Popups:  .MassXDCC:/runscript [massxdcc] #
+Pil by GTi   from Script: MyFault 1.0
+Enjoy}
+$chan := $1
+$s := ''
+count := nickcount($chan)
+i := 1
+for i := 1 to count do
+begin
+$s := nicklist($chan,i);
+if hasvoice($chan,$s) and ($s <> $me) then
+command('/ctcp ',$s,' xdcc list')
+end

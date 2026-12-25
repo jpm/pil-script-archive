@@ -1,0 +1,78 @@
+{wave1 pil by cpw ... black & multicolor added by BarkBark}
+{Based on Neon.pil - now you can catch the wave :) }
+{usage: /runscript [wave1] <message>}
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'1,1'+strcopy($source,i,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+1,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+2,1);
+	$target := $target+'1,1'+strcopy($source,i+3,1);
+	$target := $target+'1,1'+strcopy($source,i+4,1);
+	$target := $target+'4,1'+strcopy($source,i+5,1)+' ';
+	$target := $target+'8,1'+strcopy($source,i+6,1)+' ';
+	$target := $target+'9,1'+strcopy($source,i+7,1);
+	$target := $target+'1,1'+strcopy($source,i+8,1);
+	$target := $target+'1,1'+strcopy($source,i+9,1)+'';
+	i:=i+10;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'1,1'+strcopy($source,i,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+1,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+2,1);
+	$target := $target+'1,1'+strcopy($source,i+3,1);
+	$target := $target+'13,1'+strcopy($source,i+4,1);
+	$target := $target+'1,1'+strcopy($source,i+5,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+6,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+7,1);
+	$target := $target+'11,1'+strcopy($source,i+8,1);
+	$target := $target+'1,1'+strcopy($source,i+9,1)+'';
+	i:=i+10;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'1,1'+strcopy($source,i,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+1,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+2,1);
+	$target := $target+'12,1'+strcopy($source,i+3,1);
+	$target := $target+'1,1'+strcopy($source,i+4,1);
+	$target := $target+'1,1'+strcopy($source,i+5,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+6,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+7,1);
+	$target := $target+'1,1'+strcopy($source,i+8,1);
+	$target := $target+'12,1'+strcopy($source,i+9,1)+'';
+	i:=i+10;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'8,1'+strcopy($source,i,1)+' ';
+	$target := $target+'9,1'+strcopy($source,i+1,1)+' ';
+	$target := $target+'11,1'+strcopy($source,i+2,1);
+	$target := $target+'1,1'+strcopy($source,i+3,1);
+	$target := $target+'1,1'+strcopy($source,i+4,1);
+	$target := $target+'1,1'+strcopy($source,i+5,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+6,1)+' ';
+	$target := $target+'1,1'+strcopy($source,i+7,1);
+	$target := $target+'1,1'+strcopy($source,i+8,1);	$target := $target+'1,1'+strcopy($source,i+9,1)+'';
+	i:=i+10;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);

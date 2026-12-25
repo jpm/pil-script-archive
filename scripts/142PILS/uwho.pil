@@ -1,0 +1,229 @@
+{Usage: Add the following alias called UWHO
+-----------------------------------------
+/runscript [uwho] create $1
+-----------------------------------------
+then type /uwho [optionalnick]
+required event: ON CTCPREPLY:*:/runscript [uwho] $nick *1:-
+This version doesnt keep a database of persons, but would be easy enough to add.
+Something for those that like to play around to finish up.
+}
+$cmd := $1;
+if $cmd = 'create' then
+begin
+	$uwhoname := $2;
+	winid := createwindow('PIRCH User Information Window',25,90,498,224);
+	control := creategadget(winid,1,5,8,50,18);
+	setevent(winid,1,'/runscript [uwho] close');
+	setwindowtext(control,'User: ');
+	nickcombobox := creategadget(winid,8,40,5,200,185);
+	setwindowtext(nickcombobox,$uwhoname);
+	channellistbox := creategadget(winid,7,390,30,100,148);
+	whoispane := creategadget(winid,13,1,30,387,148);
+	{ close } 
+	control := creategadget(winid,4,400,5,70,20);
+	setevent(control,1,'/runscript [uwho] clear');
+	setwindowtext(control,'Clear list');
+	{ Set up the buttons }
+	$labels := '&Whois &Ping &Version &Userinfo &ClientInfo &Finger &Time';
+	$commands := 'whois ping version userinfo clientinfo finger time clear';
+	for i := 0 to 6 do
+	begin
+		control := creategadget(winid,4,(70*i),180,70,20);
+		setevent(control,1,'/runscript [uwho] '+strtoken($commands));
+		setwindowtext(control,strtoken($Labels));
+	end;
+	$s := '';
+	count := strtoint(iniread('uwho.ini','nicknames','nickcount','0'));
+	for i := 1 to count do
+	begin
+		$name := iniread('uwho.ini','nicknames','nick'+inttostr(i),'');
+		if $name <> '' then
+		begin
+			index := listsearch(nickcombobox,$name);
+			if index = 0 then
+				index := listappend(nickcombobox,$name);
+		end;
+	end;
+	if $uwhoname <> '' then
+		command('/runscript [uwho] whois');
+end
+else if $cmd = 'clear' then
+begin
+	listclear(nickcombobox);
+end
+else if $cmd = 'whois' then
+begin
+	$name := getwindowtext(nickcombobox);
+	if $name <> '' then
+	begin
+		index := listsearch(nickcombobox,$name);
+		if index = 0 then
+			index := listappend(nickcombobox,$name);
+		if $uwhoname <> $name then
+			listclear(channelpane);
+		listclear(whoispane);
+		index := listappend(whoispane,' '+\5+'Please wait... '+\5);
+		command('/callback 301 [uwho]');
+		command('/callback 311 [uwho]');
+		command('/callback 319 [uwho]');
+		command('/callback 312 [uwho]');
+		command('/callback 313 [uwho]');
+		command('/callback 317 [uwho]');
+		command('/callback 318 [uwho]');
+		command('/callback 401 [uwho]');
+		command('/whois ',$name);
+	end;
+end
+else if $cmd = 'close' then
+begin
+	$s := '';
+	count := listcount(nickcombobox);
+	for i := 1 to count do
+	begin
+		$s := listget(nickcombobox,i);
+		command('/writeini uwho.ini nicknames nick'+inttostr(i)+' '+$s);
+	end;
+	command('/writeini uwho.ini nicknames nickcount '+inttostr(count));
+end
+else if ($cmd = 'ping') or ($cmd = 'version') or ($cmd = 'userinfo') or ($cmd = 'clientinfo') or ($cmd = 'time') or ($cmd = 'finger')  then
+begin
+	$name := getwindowtext(nickcombobox);
+	if $name <> '' then
+	begin
+		index := listsearch(nickcombobox,$name);
+		if index = 0 then
+			index := listappend(nickcombobox,$name);
+		if $uwhoname <> $name then
+		begin
+			listclear(whoispane);
+			listclear(channelpane);
+		end;
+			
+		$uwhoname := $name;
+		command('/ctcp ',$name,' ',$cmd);
+	end;
+	if $uwhoname <> $name then
+	begin
+		listclear(whoispane);
+		listclear(channelpane);		
+	end;	
+end
+else
+begin
+	$s := *1;
+	$s1 := strtoken($s); {strip off server name or ctcp nick name}
+	if strupper($s1) = strupper($uwhoname) then
+	begin
+		$s1 := strtoken($s);
+		if $s1 = 'PING' then
+		begin
+			$cmd := $s1;
+			$s1 := strtoken($s);
+			i := strtoint($s1);
+			if i <> 0 then
+				$s := inttostr(unixtime-i)+' seconds'
+			else
+				$s := $s1+' '+$s;
+		end
+		else
+		begin
+			$cmd := $s1;
+		end;
+		index := listappend(whoispane,' '+\5+$cmd+' Reply: '+\5+$s);
+	end
+	else
+	begin
+		$cmd := strtoken($s);
+		$s1 := strtoken($s);
+		
+		if $cmd = '311' then
+		begin
+			listclear(whoispane);
+			listclear(channellistbox);
+			index := listappend(whoispane,' '+\5+'Nick name: '+\5+strtoken($s));
+			index := listappend(whoispane,' '+\5+'Address: '+\5+strtoken($s)+'@'+Strtoken($s));
+			strdel($s,1,strpos(':',$s));
+			index := listappend(whoispane,' '+\5+'Real name: '+\5+$s);
+		end
+		else if $cmd = '312' then
+		begin
+			$s1 := strtoken($s);
+			i := strpos(':',$s);
+			if i <> 0 then
+			begin
+				$s1 := $s;
+				$s := strcopy($s1,1,i-1);
+				strdel($s1,1,i);
+			end
+			else
+				$s1 := '';
+			index := listappend(whoispane,' '+\5+'Server: '+\5+$s);
+			if $s1 <> '' then
+				index := listappend(whoispane,' '+\5+'Server info: '+\5+$s1);
+		end
+		else if $cmd = '313' then
+			index := listappend(whoispane,' '+\5+'IRC Operator: '+\5+'yes')
+		else if $cmd = '317' then
+		begin
+			$s1 := strtoken($s);
+			$s1 := strtoken($s);
+			index := listappend(whoispane,' '+\5+'Idle: '+\5+$s1+' seconds');
+		end
+		else if $cmd = '319' then
+		begin
+			strdel($s,1,strpos(':',$s));
+			while strlen($s) > 0 do
+			begin
+				$s1 := strtoken($s);
+				index := listappend(channellistbox,$s1);
+			end;
+		end
+		else if $cmd = '318' then
+		begin
+			command('/callback -d 301');
+			command('/callback -d 311');
+			command('/callback -d 319');
+			command('/callback -d 312');
+			command('/callback -d 313');
+			command('/callback -d 317');
+			command('/callback -d 318');
+			command('/callback -d 401');
+		end
+		else if $cmd = '311' then
+		begin
+			listclear(whoispane);
+			strdel($s,1,strpos(':',$s));
+			index := listappend(whoispane,char(15)+\5+strtoken($s)+': '+\5+strtoken($s));
+		end
+		else if $cmd = '317' then
+		begin
+			$s1 := strtoken($s);
+			$s1 := strtoken($s);
+			index := listappend(whoispane,' '+\5+'Away: '+\5+$s1+' seconds');
+		end
+		else if $cmd = '301' then
+		begin
+			$s1 := strtoken($s);
+			strdel($s,1,strpos(':',$s));
+			index := listappend(whoispane,' '+\5+'Away: '+\5+$s);
+		end
+	
+		else if $cmd = '401' then
+		begin
+			$s1 := strtoken($s);
+			strdel($s,1,strpos(':',$s));
+			listclear(whoispane);
+			index := listappend(whoispane,char(15)+\5+$s1+': '+\5+$s);
+		end
+		else
+		begin
+			if $2 = 'PING' then
+				command('/display ',char(13),'[',$1,' ',$2,' Response]: ',unixtime-strtoint($3),' seconds')
+			else
+			begin
+				command('/display ',char(13),'[',$1,' ',$2,' Response]: ',*3);
+			end;
+			command('/display -');
+		end;
+	end;
+end;

@@ -1,0 +1,362 @@
+{-------------------------------Word Pro--------------------------------------------------->
+
+Name:         Word.pil
+Author:        ^Jonesy
+Mail:            jonesy@thewatercooler.com
+Uin:             22771484
+About:         Useful for writing .txt/.html and .ini files
+Usage:        /runscript [word] create
+
+<-------------------------------Word Pro---------------------------------------------------}
+
+$cmd := strlower($1);
+
+if $cmd = 'create' then begin
+	word:=createwindow('Word Pro. [Untitled]',187,105,393,212);
+		setwindowattr(word,12,2);
+
+	mainbg:=creategadget(word,10,0,0,385,185);
+		setwindowattr(mainbg,1,8421504);
+
+	main:=creategadget(mainbg,3,3,22,375,138);
+
+	namep:=creategadget(mainbg,10,3,161,98,19);
+		setwindowtext(namep,'Untitled');
+		setwindowattr(namep,1,8421504);
+
+	nap:=creategadget(mainbg,10,102,161,85,19);
+		setwindowtext(nap,'0 KB');
+		setwindowattr(nap,1,8421504);
+
+	morep:=creategadget(mainbg,10,223,161,155,19);
+		setwindowtext(morep,'Time: '+unixtimetostr('t',unixtime)+'  Date: '+$date);
+		setwindowattr(morep,1,8421504);
+
+	extrap:=creategadget(mainbg,10,187,161,36,19);
+		setwindowattr(extrap,1,8421504);
+
+	fileb:=creategadget(mainbg,4,3,0,70,22);
+		setwindowtext(fileb,'&File');
+		setevent(fileb,1,'/runscript [word] file');
+
+	viewb:=creategadget(mainbg,4,73,0,70,22);
+		setwindowtext(viewb,'&View');
+		setevent(viewb,1,'/runscript [word] view');
+
+	optionsb:=creategadget(mainbg,4,143,0,69,22);
+		setwindowtext(optionsb,'Options');
+		setevent(optionsb,1,'/runscript [word] options');
+
+	filesp:=creategadget(mainbg,10,3,21,71,61);
+		setwindowattr(filesp,7,0);
+
+	newb:=creategadget(filesp,4,0,0,67,19);
+		setwindowtext(newb,'New');
+		setevent(newb,1,'/runscript [word] new');
+
+	openb:=creategadget(filesp,4,0,19,67,19);
+		setwindowtext(openb,'Open');
+		setevent(openb,1,'/runscript [word] open');
+
+	saveb:=creategadget(filesp,4,0,38,67,19);
+		setwindowtext(saveb,'Save..');
+		setevent(saveb,1,'/runscript [word] save');
+
+	viewsp:=creategadget(mainbg,10,73,21,71,42);
+		setwindowattr(viewsp,7,0);
+
+	fullpage:=creategadget(viewsp,4,0,0,67,19);
+		setwindowtext(fullpage,'Minimise');
+		setevent(fullpage,1,'/runscript [word] min');
+
+	statsb:=creategadget(viewsp,4,0,19,67,19);
+		setwindowtext(statsb,'Statistics');
+		setevent(statsb,1,'/runscript [word] stats');
+
+	optionssp:=creategadget(mainbg,10,143,21,70,61);
+		setwindowattr(optionssp,7,0);
+
+	findb:=creategadget(optionssp,4,0,0,66,19);
+		setwindowtext(findb,'Find Next..');
+		setevent(findb,1,'/runscript [word] find');
+
+	sendb:=creategadget(optionssp,4,0,19,66,19);
+		setwindowtext(sendb,'Insert Date..');
+		setevent(sendb,1,'/runscript [word] date');
+
+	dateb:=creategadget(optionssp,4,0,38,66,19);
+		setwindowtext(dateb,'Send File..');
+		setevent(dateb,1,'/runscript [word] send');
+		setevent(word,1,'/timer word die');
+		command('/timer word -1 1 /runscript [word] update');
+end;
+if $cmd = 'send' then begin
+	send:=createwindow('Send File..',273,155,258,98);
+		setwindowattr(send,12,2);
+
+	sendblah:=creategadget(send,10,0,0,250,71);
+		setwindowattr(sendblah,1,8421504);
+
+	sendbl:=creategadget(sendblah,1,2,3,220,13);
+		$file := getwindowtext(word);
+		$blah := strcopy($file, 12, strlen($file));
+		strdel($blah,strlen($blah),strlen($blah));
+		setwindowtext(sendbl,'Send '+$blah);
+		setwindowattr(sendbl,1,8421504);
+
+	sendtol:=creategadget(sendblah,1,2,23,49,13);
+		setwindowtext(sendtol,'Send To:');
+		setwindowattr(sendtol,1,8421504);
+
+	toeb:=creategadget(sendblah,2,55,18,187,21);
+		setwindowattr(toeb,1,8421504);
+
+	dccsrb:=creategadget(sendblah,6,5,46,100,17);
+		setwindowtext(dccsrb,'Use Dcc Send');
+		setwindowattr(dccsrb,1,8421504);
+		setwindowattr(dccsrb,8,1);
+
+	tddccrb:=creategadget(sendblah,6,102,46,76,17);
+		setwindowtext(tddccrb,'Tdcc Send');
+		setwindowattr(tddccrb,1,8421504);
+		setwindowattr(tddccrb,8,0);
+
+	sendb:=creategadget(sendblah,4,180,42,62,22);
+		setwindowtext(sendb,'Send..');
+		setevent(sendb,1,'/runscript [word] sendb');
+end;
+if $cmd = 'sendb' then 
+	if getwindowtext(namep) = 'Untitled' then msgbox := messagebox('You need to be sending a file which you have opened and is "Saved". Please save the file, and try again.','Word Pro Error',16) else
+	if getwindowtext(toeb) = '' then msgbox := messagebox('You have not specified a nickname.','Word Pro Error',16) else
+	begin
+	destroywindow(send);
+	command('/runscript [word] hideoptions');
+	$wot := getwindowtext(sendbl);
+	$wot := strcopy($wot,5,strlen($wot));
+	if getwindowattr(dccsrb,8) = 1 then command('/dcc send '+getwindowtext(toeb)+' '+$wot)
+	else command('/dcc tsend '+getwindowtext(toeb)+' '+$wot)
+end;
+if $cmd = 'date' then begin
+	date:=createwindow('Time/Date Select..',186,131,236,88);
+		setwindowattr(date,12,2);
+
+	timep:=creategadget(date,10,0,0,228,61);
+		setwindowattr(timep,1,8421504);
+
+	datetimeb:=creategadget(timep,4,135,7,88,23);
+		setwindowtext(datetimeb,'Insert ');
+		setevent(datetimeb,1,'/runscript [word] inserttime');
+
+	canceldate:=creategadget(timep,4,135,32,88,22);
+		setwindowtext(canceldate,'Cancel');
+		setevent(canceldate,1,'/runscript [word] canceldate');
+
+	datea:=creategadget(timep,6,2,4,126,17);
+		setwindowtext(datea,''+unixtimetostr('t',unixtime)+' '+unixtimetostr('dd:mm:yy',unixtime));
+		setwindowattr(datea,1,8421504);
+		setwindowattr(datea,8,1);
+
+	dateb:=creategadget(timep,6,2,21,124,17);
+		setwindowtext(dateb,''+unixtimetostr('ddd-mmm-yyy',unixtime)+'');
+		setwindowattr(dateb,1,8421504);
+		setwindowattr(dateb,8,0);
+
+	datec:=creategadget(timep,6,2,37,125,17);
+		setwindowtext(datec,''+unixtimetostr('dddd-mmmm-yyyy',unixtime)+'');
+		setwindowattr(datec,1,8421504);
+		setwindowattr(datec,8,0);
+end;
+if $cmd = 'inserttime' then begin
+	if getwindowattr(datea,8) = 1 then $ut := unixtimetostr('t',unixtime)+' '+unixtimetostr('dd:mm:yy',unixtime);
+	if getwindowattr(dateb,8) = 1 then $ut := unixtimetostr('ddd-mmm-yyy',unixtime);
+	if getwindowattr(datec,8) = 1 then $ut := unixtimetostr('dddd-mmmm-yyyy',unixtime);
+	setwindowtext(main,getwindowtext(main)+' '+$ut);
+	destroywindow(date);
+	command('/runscript [word] hideoptions');
+end;
+if $cmd = 'stats' then begin
+	setwindowattr(word,7,0);
+	stats:=createwindow('Statistics..',259,191,191,135);
+		setevent(stats,1,'/runscript [word] statc');
+		setwindowattr(stats,12,2);
+
+	statswin:=creategadget(stats,10,0,0,183,108);
+		setwindowattr(statswin,1,8421504);
+
+	fstatsl:=creategadget(statswin,1,46,4,77,13);
+		setwindowtext(fstatsl,'File Statistics..');
+		setwindowattr(fstatsl,1,8421504);
+
+	fnamel:=creategadget(statswin,1,3,35,160,13);
+		setwindowtext(fnamel,'File Name: '+getwindowtext(namep));
+		setwindowattr(fnamel,1,8421504);
+
+	sizel:=creategadget(statswin,1,3,53,164,13);
+		setwindowtext(sizel,'File Size: '+getwindowtext(nap));
+		setwindowattr(sizel,1,8421504);
+
+	charsl:=creategadget(statswin,1,3,70,160,13);
+		setwindowtext(charsl,'Charectors: '+inttostr(strlen(getwindowtext(main))));
+		setwindowattr(charsl,1,8421504);
+
+	wordsl:=creategadget(statswin,1,4,86,164,13);
+		setwindowtext(wordsl,'Avg. Words: '+inttostr(strlen(getwindowtext(main)) / 5));
+		setwindowattr(wordsl,1,8421504);
+end;
+if $cmd = 'statc' then setwindowattr(word,7,1);
+if $cmd = 'canceldate' then
+	destroywindow(date);
+if $cmd = 'update' then 
+	setwindowtext(morep,'Time: '+unixtimetostr('t',unixtime)+'  Date: '+$date);
+if $cmd = 'file' then begin
+	setwindowattr(filesp,7,1);
+	setwindowtext(fileb,'Hide..');
+	setevent(fileb,1,'/runscript [word] hidefile');
+end;
+if $cmd = 'hidefile' then begin
+	setwindowattr(filesp,7,0);
+	setwindowtext(fileb,'&File');
+	setevent(fileb,1,'/runscript [word] file');
+end;
+if $cmd = 'view' then begin
+	setwindowattr(viewsp,7,1);
+	setwindowtext(viewb,'Hide..');
+	setevent(viewb,1,'/runscript [word] hideview');
+end;
+if $cmd = 'hideview' then begin
+	setwindowattr(viewsp,7,0);
+	setwindowtext(viewb,'&View');
+	setevent(viewb,1,'/runscript [word] view');
+end;
+if $cmd = 'options' then begin
+	setwindowattr(optionssp,7,1);
+	setwindowtext(optionsb,'Hide..');
+	setevent(optionsb,1,'/runscript [word] hideoptions');
+end;
+if $cmd = 'hideoptions' then begin
+	setwindowattr(optionssp,7,0);
+	setwindowtext(optionsb,'&Options');
+	setevent(optionsb,1,'/runscript [word] options');
+end;
+if $cmd = 'new' then begin
+	command('/runscript [word] hidefile');
+	setwindowtext(namep,'Untitled');
+	setwindowtext(nap,'0 Kilo Bytes');
+	setwindowtext(word,'Word Pro. [Untitled]');
+	setwindowtext(main,'');
+end;
+if $cmd = 'find' then begin
+
+	findwin:=createwindow('Find Text',252,139,153,94);
+		setwindowattr(findwin,12,2);
+
+	findbg:=creategadget(findwin,10,0,0,145,67);
+		setwindowattr(findbg,1,8421504);
+
+	findwhatl:=creategadget(findbg,1,3,3,63,13);
+		setwindowtext(findwhatl,'Find What?');
+		setwindowattr(findwhatl,1,8421504);
+
+	findeb:=creategadget(findbg,2,4,18,131,21);
+		setwindowattr(findeb,1,8421504);
+
+	findwb:=creategadget(findbg,4,68,41,67,20);
+		setwindowattr(findwb,9,1);
+		setwindowtext(findwb,'&Find');
+		setevent(findwb,1,'/runscript [word] findfind');
+end;
+if $cmd = 'findfind' then begin
+	command('/runscript [word] hideoptions');
+	$what := '*'+getwindowtext(findeb)+'*';
+	if strmatch($what,getwindowtext(main)) = 0 then msgbox := messagebox('No Match for *'+getwindowtext(findeb)+'* located.','Word Pad Info',64) else
+	msgbox := messagebox($what+' was located, at charector '+inttostr(strpos(getwindowtext(findeb),getwindowtext(main)))+'.','Word Pad Info',64);
+	destroywindow(findwin);
+end;
+if $cmd = 'open' then begin
+command('/runscript [word] hidefile');
+	begin
+	$file := '';
+		if filequery('Choose your file...','c:\My Documents\','Text Files (*.txt)'+char(124)+'*.txt',$file) then
+		if $file = '' then msgbox := messagebox('You have not selected a .txt file to open.','Word Pro Error',16) else
+		begin
+		$newfile := $file;
+			strdel($newfile,1,3);
+			repeat
+			if strpos('\',$newfile) <> 0 then
+			strdel($newfile,1, strpos('\',$newfile));
+			until strpos('\',$newfile) = 0;
+				setwindowtext(word,'Word Pro. ['+$file+']');
+				setwindowtext(namep,$newfile);
+				setwindowtext(nap,inttostr(filesize($file))+' Kilo bytes');
+				index := loadfromfile(main,$file);
+				end;
+				end;
+				end;
+				if $cmd = 'save' then 
+				if getwindowtext(namep) <> 'Untitled' then begin 
+					$file := getwindowtext(word);
+					$save := strcopy($file, 12, strlen($file));
+					strdel($save,strlen($save),strlen($save));
+					command('/write -c '+$save);
+					command('/runscript [word] hidefile');
+					index := savetofile(main,$save);
+					setwindowtext(nap,inttostr(filesize($save))+' Kilo bytes');
+					msgbox := messagebox('File Successfully Saved.','Word Pro Info',64);
+					end else
+					begin
+					savewindow:=createwindow('Save File..',181,114,218,119);
+						setwindowattr(savewindow,12,2);
+					savewin:=creategadget(savewindow,10,0,0,210,92);
+						setwindowattr(savewin,1,8421504);
+					savetol:=creategadget(savewin,1,3,3,100,13);
+						setwindowtext(savetol,'Save File To:');
+						setwindowattr(savetol,1,8421504);
+					savepath:=creategadget(savewin,2,3,16,199,21);
+						setwindowtext(savepath,'C:\My Documents\');
+						setwindowattr(savepath,1,8421504);
+					fnamel:=creategadget(savewin,1,3,42,53,13);
+						setwindowtext(fnamel,'File Name:');
+						setwindowattr(fnamel,1,8421504);
+					nameeb:=creategadget(savewin,2,59,40,142,21);
+						setwindowtext(nameeb,'WordPro');
+						setwindowattr(nameeb,1,8421504);
+					typel:=creategadget(savewin,1,3,67,48,13);
+						setwindowtext(typel,'File Type:');
+						setwindowattr(typel,1,8421504);
+					wordftype:=creategadget(savewin,8,59,64,66,21);
+						setwindowtext(wordftype,'.txt');
+						index:=listappend(wordftype,'.txt');
+						index:=listappend(wordftype,'.ini');
+						index:=listappend(wordftype,'.html');
+						index:=listappend(wordftype,'.htm');
+					savefileb:=creategadget(savewin,4,127,64,74,21);
+						setwindowtext(savefileb,'Save File');
+						setevent(savefileb,1,'/runscript [word] ssaves');
+					end;
+					if $cmd = 'ssaves' then 
+						if getwindowtext(wordftype) = '' or getwindowtext(savepath) = '' or getwindowtext(nameeb) = '' then
+						msgbox := messagebox('You have not filled in all necessary requirements, please fill in all boxes, and try again.','Word Pro Error',16) else
+						begin
+						setwindowtext(word,'Word Pro. ['+getwindowtext(savepath)+getwindowtext(nameeb)+getwindowtext(wordftype)+']');
+						setwindowtext(namep,getwindowtext(nameeb)+getwindowtext(wordftype));
+						$dfile := getwindowtext(savepath)+getwindowtext(nameeb)+getwindowtext(wordftype);
+						setwindowtext(nap,inttostr(filesize($dfile))+' KB');
+							index := savetofile(main,getwindowtext(savepath)+getwindowtext(nameeb)+getwindowtext(wordftype));
+							destroywindow(savewindow);
+							command('/runscript [word] hidefile');
+							msgbox := messagebox('File Successfully Saved.','Word Pro Info',64);
+							end;
+							if $cmd = 'min' then begin
+								minimize := createwindow('Word Pro',4,96,112,55);
+									setwindowattr(word,7,0);
+									setevent(minimize,1,'/runscript [word] hidemin');
+								minicol := creategadget(minimize,10,0,0,106,33);
+									setwindowtext(minicol,'maximize');
+									setevent(minicol,1,'/runscript [word] max');
+									setwindowattr(minicol,1,8421504);
+								end;
+								if $cmd = 'max' then begin
+									setwindowattr(word,7,1);
+									destroywindow(minimize);
+									end;
+									if $cmd = 'hidemin' then setwindowattr(word,7,1);

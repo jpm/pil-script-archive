@@ -1,0 +1,38 @@
+$cmd := $1;
+
+if $cmd = 'close' then
+   begin
+	command('/timer nickflix die');
+	command('/tw');
+	halt;
+
+else if $cmd = 'start' then
+   begin
+	$nickfile := 'c:\nettools\pirch\dtaerror\Nick.txt';
+   end
+
+if fileread($nickfile,0,$nn) then
+   begin
+	writeln($nn);
+   end
+else
+   begin
+	writeln('Unable to read a line from file');
+   end
+
+if strmatch($me, $nn) then
+   begin
+	writeln('Goofball chose same nick');
+	command('/nc');
+   end
+else
+   begin
+	writeln('Chose a different nick');
+	command('/nick',' ',$nn);
+   end
+
+breathe;
+command('/msg nickserv identify frenchfry');
+command('/me (NickFlix Protection Event !!!)');
+command('/timer nickflix -1 10  /nc');
+end

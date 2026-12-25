@@ -1,0 +1,74 @@
+WhoKill UPDATE...written by }Diablo{ for Paladine on newnet.
+
+The following event is needed:
+
+ON SNOTICE:*Too many global*:/notice $me *** Clones detected from $9 $10 $11 | /notice $me *** Hit F5 to view them / F6 to kill them / F7 to G-Line | /define clonemask= $9 :-
+
+The following aliases are needed:
+
+F5	/runscript [F5]
+
+F6	/runscript [F6]
+
+F7	/runscript [F7]
+
+WK	/define count=0
+	/define mask= $+ $1
+	/define comment= "clones!"
+	/runscript [whokill]
+
+[F5]	begin
+	addypos := strpos('@', $clonemask ) +1 ;
+	$whostring := strcopy( $clonemask , addypos , 50);
+	command('/who ',$whostring );
+	end; 
+
+[F6]	begin
+	addypos := strpos('@', $clonemask ) +1 ;
+	$whostring := strcopy( $clonemask , addypos , 50);
+	command('/wk ',$whostring );
+	end; 
+
+[F7]	begin
+	addypos := strpos('@', $clonemask ) +1 ;
+	$whostring := strcopy( $clonemask , addypos , 50);
+	command('/msg operserv kline *@',$whostring,' 4 clones are 	not permitted on newnet');
+	end;
+
+[WHOKILL]	if ( $mask = '') or ( $comment = '') then
+		begin
+		command('/display  ### Usage for /WK is as 		follows:');
+		command('/display  ### /wk address comment');
+		command('/display  ###  ');
+		command('/display  ### address == The address of the 		users that you want to kill');
+		command('/display  ### comment == The kill comment 		you wish to use');
+		end
+		else
+		begin
+		count := 0;
+		command('/display  ### killing  ', $mask );
+		command('/callback 352 [wkreply]');
+		command('/callback 315 [wkdone]');
+		command('/who *', $mask ,'*');
+		end
+
+[WkDONE]	command('/callback -d 352');
+		command('/callback -d 315');
+		command('/display ### Found and killed -', $count ,'- 		users at  *', $mask ,'*'); 
+
+[WKREPLY]	$temp := *8 ;
+		$parm8 := strtoken( $temp )
+		IF ( $parm6 <> $Me ) then
+		begin
+		if ( $count = '0') then count := 0;
+		count := count + 1;
+		command('/define count=',count);
+		command('/KILL ', $parm8 ,' ', $comment ,' ) (Clients 		Matching *', $mask ,'* -  ',count,' ');
+		end;
+
+Paladine@mailsun.harlech.ac.uk Newnet's ONLY UK server
+
+
+
+else
+begin

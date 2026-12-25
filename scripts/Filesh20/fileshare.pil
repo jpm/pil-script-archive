@@ -1,0 +1,1766 @@
+{File sender for PIRCH98 (c)1999 Marc II
+events (copy this into the events section):
+ON TEXT:@*:#:/runscript [FILESHARE] AT $nick # *1
+ON TEXT:!*:#:/runscript [FILESHARE] FILEREQUEST $nick # *1
+ON TEXT:!*:*:/runscript [FILESHARE] FILEREQUEST $nick MSGWINDOW *1
+ON DCCSENDFAIL:*.*:/runscript [FILESHARE] DCCSENDFAIL $nick $rate $percent $sent $filename
+ON DCCSENT:*.*:/runscript [FILESHARE] DCCSENDCOMPLETE $nick $rate $filesize $filename
+}
+
+var 
+	version : string;
+	sendenable,findenable,randomplayer,playeroption,adenable,allenable : value; 
+	basefiledir,workdir,recentfinds : string; 
+	listfile,plainlistfile,listpaths,logfile,statsfile,sendsfile,quefile,commfile,settingsfile,customfile : string;
+	action : string;
+	maxsends,currsends,sendspernick,maxque,currque,quepernick : value;
+	commque,commlow,commhigh,comminterval,commlastactive : value;
+	maxfind : value;
+	workingchans : string;
+	filecount : value;
+	totsize : value;
+	siginterval : value;
+	lowcps : value;
+	msgwindownotice, msgwindowproceed : value;
+	playendtime : value;
+
+	sentperc,cps,fn,tonick,timessent,fsize,pltime,fkbps,fkhz,fmode,ver,quemin,quepos,quef,ffound,findmask : string;
+
+	win0,win1 : value;
+	chansgroup : value;
+	filelistgroup, filelistfield : value;
+	advertisecheckbox, findcheckbox, onoffcheckbox, playercheckbox, sendcheckbox : value;
+	loggroup, logfield : value;
+	playgroup, kbpsfield, filefield, filesizefield, minsecfield, nickfield, tdcccheckbox : value;
+	sendsquefield : value;
+	settingssavebutton, settingscancelbutton : value;
+	settingsgroup1, allenablecheckbox, basefiledirfield, commintervalfield, comquecheckbox : value;
+	debugmodecheckbox,dontplay2channelsradio, play2channelsradio, play2channelsonlyradio : value;
+	listfilefield, lowcpsfield, maxfindfield, maxquefield, maxsendsfield : value;
+	msgwindowproceedcheckbox, msgwindownoticecheckbox, myalternatenicksfield : value;
+	quepernickfield, sendspernickfield, sigintervalfield : value;
+	customgroup,customfield : value;
+	statusgroup, statusfield : value;
+
+	chanslabel1,chanslabel2,chanslabel3,chanslabel4 : value;
+	chansname : array[0..60] of value;
+	chanssig : array[0..60] of value;
+	chanssend : array[0..60] of value;
+	chansfind : array[0..60] of value;
+	chansplay : array[0..60] of value;
+
+	debugmode : value;
+
+procedure Constants;
+var
+	s1,s2,s3,s4 : string;
+begin
+	s2:='basefiledir,,listfile,'+$me+'.txt,allenable,1,sendenable,0,randomplayer,0,playeroption,2,findenable,1,maxfind,10,adenable,1,maxsends,5,sendspernick,2,maxque,15,quepernick,2,lowcps,600,msgwindownotice,1,msgwindowproceed,0,siginterval,120,commque,1,';
+	s2:=s2+'comminterval,3,myalternativenicks,,workingchans,,';
+	while strlen(s2)>1 do
+	begin
+		s4:=strcopy(s2,1,strpos(',',s2)-1); s2:=strcopy(s2,strpos(',',s2)+1,1000);
+		s3:=strcopy(s2,1,strpos(',',s2)-1); s2:=strcopy(s2,strpos(',',s2)+1,1000);
+		s1:=iniread(settingsfile,'SETTINGS',s4,'-1'); 
+		if s1='-1' then iniwrite(settingsfile,'SETTINGS',s4,s3);
+	end;
+
+	workdir:=$pirchpath+'fileshare\'; 
+	settingsfile:=workdir+'fileshare.ini';
+	basefiledir:=iniread(settingsfile,'SETTINGS','basefiledir','');
+	listfile:=iniread(settingsfile,'SETTINGS','listfile','');
+	listfile:=workdir+listfile;
+	allenable:=strtoint(iniread(settingsfile,'SETTINGS','allenable',''));
+	sendenable:=strtoint(iniread(settingsfile,'SETTINGS','sendenable',''));
+	randomplayer:=strtoint(iniread(settingsfile,'SETTINGS','randomplayer',''));
+	playeroption:=strtoint(iniread(settingsfile,'SETTINGS','playeroption',''));
+	findenable:=strtoint(iniread(settingsfile,'SETTINGS','findenable',''));
+	maxfind:=strtoint(iniread(settingsfile,'SETTINGS','maxfind',''));
+	adenable:=strtoint(iniread(settingsfile,'SETTINGS','adenable',''));
+	maxsends:=strtoint(iniread(settingsfile,'SETTINGS','maxsends',''));
+	sendspernick:=strtoint(iniread(settingsfile,'SETTINGS','sendspernick',''));
+	maxque:=strtoint(iniread(settingsfile,'SETTINGS','maxque',''));
+	quepernick:=strtoint(iniread(settingsfile,'SETTINGS','quepernick',''));
+	lowcps:=strtoint(iniread(settingsfile,'SETTINGS','lowcps',''));
+	msgwindownotice:=strtoint(iniread(settingsfile,'SETTINGS','msgwindownotice',''));
+	msgwindowproceed:=strtoint(iniread(settingsfile,'SETTINGS','msgwindowproceed',''));
+	workingchans:=iniread(settingsfile,'SETTINGS','workingchans','');
+	siginterval:=strtoint(iniread(settingsfile,'SETTINGS','siginterval',''));
+	commque:=strtoint(iniread(settingsfile,'SETTINGS','commque',''));
+	comminterval:=strtoint(iniread(settingsfile,'SETTINGS','comminterval',''));
+	debugmode:=strtoint(iniread(settingsfile,'SETTINGS','debugmode','-1')); if debugmode=-1 then begin debugmode:=0; iniwrite(settingsfile,'SETTINGS','debugmode','0'); end;
+	
+	command('/runscript [fileshare1] init '+workdir+' '+settingsfile+' '+statsfile+' '+plainlistfile+' '+listpaths+' '+sendsfile+' '+quefile+' '+commfile+' '+listfile+' '+customfile+' '+ver+' '+version);
+end;{constants}
+
+
+procedure ComQue(ss : string);
+var 
+	i1 : value;
+	s11,s21 : string;
+begin
+	s21:='';
+	if commque=0 then command(ss)
+	else
+	begin 
+		s21:=inttostr(commlow)+' '+inttostr(commhigh)+'  ';
+		if ss='NEXT_COMMAND' then
+		begin
+			if commlow<>commhigh then
+			begin
+				commlow:=commlow+1;
+				if commlow>300 then commlow:=1;
+				i1:=fileread(commfile,commlow,s11);
+				command(s11);
+				s21:=s21+s11;
+				commlastactive:=unixtime;
+			end
+			else command('/timer FSCOMM off');
+		end
+		else
+		begin
+			if commhigh=commlow then begin command('/timer FSCOMM on'); commlastactive:=unixtime; end;
+			commhigh:=commhigh+1;
+			if commhigh>300 then commhigh:=1;
+			i1:=filewrite(commfile,-commhigh,ss);
+		end;
+	end;
+	
+	if (debugmode=1) and (s21<>'') then writeln(s21);
+end;{comque}
+
+
+function IsInChan(nick1,chan1 : string) : value;
+var
+	i1,i2 : value;
+	s1 : string;
+begin
+	s1:='';
+	isinchan:=0;
+	i2:=nickcount(chan1);
+	for i1:=1 to i2 do if nick1=strupper(nicklist(chan1,i1)) then isinchan:=1;
+end;{isinchan}
+
+function ComposeMsg(section,nr : value) : string;
+var
+	tags,s1g,s2g,s3g,s4g : string;
+	i1g,i2g : value;
+begin
+	tags:='<TOTMB><TOTFILES><SENTFULL><SENTBROKEN><SENTPERCENT><SENTCPS><FILENAME>';
+	tags:=tags+'<FILESIZEMB><PLAYTIME><FILEKBPS><FILEKHZ><FILEMODE><TONICK><TIMESSENT>';
+	tags:=tags+'<CURRSENDS><AVAILSENDS><MAXSENDS><CURRQUEUE><AVAILQUEUE><MAXQUEUE><QUEUEPOS>';
+	tags:=tags+'<QUEUEFILES><QUEUEPERUSER><SENDENABLE><FINDENABLE><VERSION><MYNICK><LOWCPS>';
+	tags:=tags+'<QUEUEMIN><FILESFOUND><FINDMASK><STARTDATE><MYALTNICKS><CURRDATE><CURRTIME>';
+	tags:=tags+'<AUTHOR><AUTHORSMAIL><TOTSENTMB><B><U><I>';
+	case section of
+		1 : s1g:='CHANNEL MESSAGES';
+		2 : s1g:='USER MESSAGES';
+	end;
+	s3g:='';
+	s2g:=iniread(customfile,s1g,inttostr(nr),'');
+	while strpos('<',s2g)>0 do
+	begin
+		i1g:=strpos('<',s2g);
+		s3g:=s3g+strcopy(s2g,1,i1g-1);
+		i2g:=strpos('>',s2g);
+		s1g:=strupper(strcopy(s2g,i1g,i2g-i1g+1));
+		if (s1g<>'<>') and (strpos(s1g,tags)>0) then
+		begin
+			case s1g of
+				'<TOTMB>' : s3g:=s3g+inttostr(totsize/16);
+				'<TOTFILES>' : s3g:=s3g+inttostr(filecount);
+				'<SENTFULL>' : s3g:=s3g+iniread(statsfile,'GENERAL','FULL SENDS','0');
+				'<SENTBROKEN>' : s3g:=s3g+iniread(statsfile,'GENERAL','BROKEN SENDS','0');
+				'<TOTSENTMB>' : s3g:=s3g+inttostr(strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'))/16);
+				'<SENTPERCENT>' : s3g:=s3g+sentperc;
+				'<SENTCPS>' : s3g:=s3g+cps;
+				'<FILENAME>' : s3g:=s3g+fn;
+				'<FILESIZEMB>' : s3g:=s3g+fsize;
+				'<PLAYTIME>' : s3g:=s3g+pltime;
+				'<FILEKBPS>' : s3g:=s3g+fkbps;
+				'<FILEKHZ>' : s3g:=s3g+fkhz;
+				'<FILEMODE>' : s3g:=s3g+fmode;
+				'<TONICK>' : s3g:=s3g+tonick;
+				'<TIMESSENT>' :s3g:=s3g+timessent;
+				'<CURRSENDS>' : s3g:=s3g+inttostr(currsends);
+				'<AVAILSENDS>' : s3g:=s3g+inttostr(maxsends-currsends);
+				'<MAXSENDS>' : s3g:=s3g+inttostr(maxsends);
+				'<CURRQUEUE>' : s3g:=s3g+inttostr(currque);
+				'<AVAILQUEUE>' : s3g:=s3g+inttostr(maxque-currque);
+				'<MAXQUEUE>' : s3g:=s3g+inttostr(maxque);
+				'<QUEUEPOS>' : s3g:=s3g+quepos;
+				'<QUEUEFILES>' : s3g:=s3g+quef;
+				'<QUEUEPERUSER>' : s3g:=s3g+inttostr(quepernick);
+				'<SENDENABLE>' : if sendenable then s3g:=s3g+'ON' else s3g:=s3g+'OFF';
+				'<FINDENABLE>' : if findenable then s3g:=s3g+'ON' else s3g:=s3g+'OFF';
+				'<VERSION>' :  s3g:=s3g+ver;
+				'<STARTDATE>' : s3g:=s3g+iniread(statsfile,'GENERAL','STARTDATE','');
+				'<MYNICK>' : s3g:=s3g+$me;
+				'<MYALTNICKS>' : s3g:=s3g+iniread(settingsfile,'SETTINGS','myalternativenicks','');
+				'<LOWCPS>' : s3g:=s3g+inttostr(lowcps);
+				'<QUEUEMIN>' : s3g:=s3g+quemin;
+				'<FILESFOUND>' : s3g:=s3g+ffound;
+				'<FINDMASK>' : s3g:=s3g+findmask;
+				'<CURRDATE>' : s3g:=s3g+unixtimetostr('yyyy/mm/dd',unixtime);
+				'<CURRTIME>' : s3g:=s3g+unixtimetostr('hh:nn:ss',unixtime);
+				'<AUTHOR>' : s3g:=s3g+'Marc II';
+				'<AUTHORSMAIL>' : s3g:=s3g+'markus.petz@kfunigraz.ac.at';
+				'<B>' : s3g:=s3g+'';
+				'<U>' : s3g:=s3g+'';
+				'<I>' : s3g:=s3g+'';
+			end;
+		end
+		else 
+		begin
+			s4g:=iniread(customfile,'PREDEFS',s1g,'NULL');
+			if s4g<>'NULL' then 
+			begin
+				if strpos('=',s1g)=3 then s3g:=s3g+''+strcopy(s1g,4,strlen(s1g)-4)
+				else 
+				begin
+					if strpos('C',s1g)=2 then s3g:=s3g+''+s4g
+					else s3g:=s3g+s4g;		
+				end;
+			end
+			else 
+			begin
+				if strpos('=',s1g)=3 then s3g:=s3g+''+strcopy(s1g,4,strlen(s1g)-4)
+				else s3g:=s3g+strcopy(s2g,i1g,i2g-i1g+1);
+			end;
+		end;
+		s2g:=strcopy(s2g,i2g+1,1000);
+	end;
+	s3g:=s3g+s2g;
+	ComposeMsg:=s3g;
+end; {composemsg}
+
+
+procedure CMsg(number : value);
+var
+	sa,sb,sc,sd : string;
+begin
+	if sendenable then
+	begin
+		sa:=workingchans;
+		while sa<>'' do
+		begin
+			sc:='';
+			sd:=strtoken(sa);
+			sb:=strcopy(sd,5,25);
+			if IsInChan(strupper($me),sb)=1 then 
+			begin
+				case number of
+					3,4,6,7,8,9,10,11,12,13,14,15 : if strcopy(sd,1,1)='1' then sc:=ComposeMsg(1,number);
+					16 : if strcopy(sd,4,1)='1' then sc:=ComposeMsg(1,number);
+				end;
+				if sc<>'' then
+				begin
+					comque('/msg '+sb+' '+sc);
+					command('/display > '+sb+' :'+sc);
+				end;
+			end;
+		end;
+	end;
+end;{cmsg}
+
+
+procedure UMsg(num : value);
+begin
+	comque(ComposeMsg(2,num));
+	if num=18 then comque(ComposeMsg(2,19));
+end;{umsg}
+
+
+procedure DefineControlWin;
+var
+	s1,s2 : string;
+	i1,i2 : value;
+begin
+
+	win0:=CreateWindow('Fileshare Monitor',57,12,525,305);
+	setevent(win0,1,'/runscript [fileshare] end');
+	SetWindowAttr(win0,12,1);
+	i1:=CreateGadget(win0,4,482,0,37,20);
+	SetWindowText(i1,'hide');
+	SetEvent(i1,1,'/runscript [fileshare] minimize');
+	i1:=CreateGadget(win0,4,403,0,79,20);
+	SetWindowText(i1,'www (Help)');
+	SetEvent(i1,1,'/runscript [fileshare] WWW');
+	i1:=CreateGadget(win0,4,233,0,100,20);
+	SetWindowText(i1,'Create list files');
+	SetEvent(i1,1,'/runscript [fileshare] switchview 4');
+	i1:=CreateGadget(win0,4,333,0,62,20);
+	SetWindowText(i1,'Settings');
+	SetEvent(i1,1,'/runscript [fileshare] settings EDIT');
+	statusgroup:=CreateGadget(win0,9,0,46,519,206);
+	SetWindowText(statusgroup,'Sends/Queue');
+	SetWindowAttr(statusgroup,7,0);
+	statusfield:=CreateGadget(statusgroup,7,3,33,512,169);
+	i1:=CreateGadget(statusgroup,4,168,12,62,20);
+	SetWindowText(i1,'Refresh');
+	SetEvent(i1,1,'/runscript [fileshare] writestatus');
+	i1:=CreateGadget(statusgroup,4,230,12,69,20);
+	SetWindowText(i1,'Remove!');
+	SetEvent(i1,1,'/runscript [fileshare] deletefromlist');
+	i1:=CreateGadget(statusgroup,4,299,12,76,20);
+	SetWindowText(i1,'Send now!');
+	SetEvent(i1,1,'/runscript [fileshare] sendnow');
+	i1:=CreateGadget(statusgroup,4,375,12,76,20);
+	SetWindowText(i1,'/msg User');
+	SetEvent(i1,1,'/runscript [fileshare] msguser');
+	i1:=CreateGadget(win0,4,0,0,35,20);
+	SetWindowText(i1,'Log');
+	SetEvent(i1,1,'/runscript [fileshare] switchview 2');
+	i1:=CreateGadget(win0,4,127,0,106,20);
+	SetWindowText(i1,'View/Play/Send');
+	SetEvent(i1,1,'/runscript [fileshare] switchview 3');
+	i1:=CreateGadget(statusgroup,4,451,12,63,20);
+	SetWindowText(i1,'/msg All');
+	SetEvent(i1,1,'/runscript [fileshare] msgall');
+	sendsquefield:=CreateGadget(win0,2,0,253,519,21);
+	i2:=CreateGadget(win0,10,0,21,519,24);
+	i1:=CreateGadget(i2,4,463,0,52,20);
+	SetWindowText(i1,'Apply');
+	SetEvent(i1,1,'/runscript [fileshare] applysettings');
+	onoffcheckbox:=CreateGadget(i2,5,2,0,82,20);
+	SetWindowText(onoffcheckbox,'Script ON');
+	sendcheckbox:=CreateGadget(i2,5,91,0,58,20);
+	SetWindowText(sendcheckbox,'Send');
+	findcheckbox:=CreateGadget(i2,5,155,0,64,20);
+	SetWindowText(findcheckbox,'@Find');
+	playercheckbox:=CreateGadget(i2,5,226,0,119,20);
+	SetWindowText(playercheckbox,'Random Player');
+	advertisecheckbox:=CreateGadget(i2,5,354,0,81,20);
+	SetWindowText(advertisecheckbox,'Advertise');
+	loggroup:=CreateGadget(win0,9,0,47,519,206);
+	SetWindowText(loggroup,'Log');
+	logfield:=CreateGadget(loggroup,13,3,33,512,169);
+	i1:=CreateGadget(loggroup,4,440,11,75,20);
+	SetWindowText(i1,'Clear');
+	SetEvent(i1,1,'/runscript [fileshare] clearlogfield');
+	Playgroup:=CreateGadget(win0,9,0,46,519,206);
+	SetWindowText(Playgroup,'View / Play / Send');
+	SetWindowAttr(Playgroup,7,0);
+	filesizefield:=CreateGadget(Playgroup,2,347,11,168,21);
+	filefield:=CreateGadget(Playgroup,8,3,34,512,21);
+	kbpsfield:=CreateGadget(Playgroup,2,362,59,35,21);
+	i1:=CreateGadget(Playgroup,4,449,59,66,20);
+	SetWindowText(i1,'Change');
+	SetWindowAttr(i1,6,0);
+	minsecfield:=CreateGadget(Playgroup,1,318,59,39,20);
+	SetWindowText(minsecfield,'00:00');
+	i1:=CreateGadget(Playgroup,1,401,59,40,20);
+	SetWindowText(i1,'kbps');
+	i1:=CreateGadget(Playgroup,4,4,59,54,20);
+	SetWindowText(i1,'Open');
+	SetEvent(i1,1,'/runscript [fileshare] playfile');
+	i2:=CreateGadget(Playgroup,4,4,83,75,20);
+	SetWindowText(i2,'Send to...');
+	SetEvent(i2,1,'/runscript [fileshare] sendto');
+	nickfield:=CreateGadget(Playgroup,8,84,83,123,21);
+	tdcccheckbox:=CreateGadget(Playgroup,5,216,83,100,20);
+	SetWindowText(tdcccheckbox,'use TDCC');
+	i1:=CreateGadget(win0,4,35,0,92,20);
+	SetWindowText(i1,'Sends/Queue');
+	SetEvent(i1,1,'/runscript [fileshare] switchview 1');
+	settingscancelbutton:=CreateGadget(win0,4,200,0,200,20);
+	SetWindowText(settingscancelbutton,'Cancel');
+	SetWindowAttr(settingscancelbutton,7,0);
+	SetEvent(settingscancelbutton,1,'/runscript [fileshare] settings CANCEL');
+	settingsgroup1:=CreateGadget(win0,9,0,46,519,206);
+	SetWindowText(settingsgroup1,'Settings');
+	SetWindowAttr(settingsgroup1,7,0);
+	i1:=CreateGadget(settingsgroup1,4,62,12,75,20);
+	SetWindowText(i1,'Channels');
+	SetEvent(i1,1,'/runscript [fileshare] settings EDITCHANNELS');
+	i1:=CreateGadget(settingsgroup1,4,137,12,75,20);
+	SetWindowText(i1,'Custom');
+	Setevent(i1,1,'/runscript [fileshare] settings EDITCUSTOM');
+	allenablecheckbox:=CreateGadget(settingsgroup1,5,5,38,150,20);
+	SetWindowText(allenablecheckbox,'auto start on event');
+	maxsendsfield:=CreateGadget(settingsgroup1,2,5,58,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,58,83,20);
+	SetWindowText(i1,'max. sends');
+	sendspernickfield:=CreateGadget(settingsgroup1,2,5,78,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,78,100,20);
+	SetWindowText(i1,'sends per user');
+	maxquefield:=CreateGadget(settingsgroup1,2,5,98,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,98,92,20);
+	SetWindowText(i1,'queue length');
+	quepernickfield:=CreateGadget(settingsgroup1,2,5,118,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,118,100,20);
+	SetWindowText(i1,'queue per user');
+	lowcpsfield:=CreateGadget(settingsgroup1,2,5,138,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,138,86,20);
+	SetWindowText(i1,'low cps limit');
+	maxfindfield:=CreateGadget(settingsgroup1,2,5,158,35,20);
+	i1:=CreateGadget(settingsgroup1,1,50,158,122,20);
+	SetWindowText(i1,'max. @find replies');
+	comquecheckbox:=CreateGadget(settingsgroup1,5,180,38,127,20);
+	SetWindowText(comquecheckbox,'queue comands');
+	commintervalfield:=CreateGadget(settingsgroup1,2,180,58,35,20);
+	i1:=CreateGadget(settingsgroup1,1,225,58,127,20);
+	SetWindowText(i1,'commands interval');
+	filelistgroup:=CreateGadget(win0,9,0,46,519,206);
+	SetWindowText(filelistgroup,'List file maker');
+	SetWindowAttr(filelistgroup,7,0);
+	i1:=CreateGadget(filelistgroup,4,439,182,75,20);
+	SetWindowText(i1,'Go!');
+	SetEvent(i1,1,'/runscript [fileshare] generatelist GO');
+	filelistfield:=CreateGadget(filelistgroup,3,3,51,512,127);
+	i1:=CreateGadget(filelistgroup,1,8,18,501,13);
+	SetWindowText(i1,'Enter paths and filenames to list. /s to include files in subdirs.');
+	i1:=CreateGadget(filelistgroup,1,8,32,185,13);
+	SetWindowText(i1,'Example: c:\mp3\*.mp3 /s');
+	i1:=CreateGadget(filelistgroup,4,364,182,75,20);
+	SetWindowText(i1,'Other list...');
+	SetEvent(i1,1,'/runscript [fileshare] generatelist OTHER');
+	sigintervalfield:=CreateGadget(settingsgroup1,2,180,78,35,20);
+	i1:=CreateGadget(settingsgroup1,1,225,78,130,20);
+	SetWindowText(i1,'advertising interval');
+	msgwindowproceedcheckbox:=CreateGadget(settingsgroup1,5,180,98,216,20);
+	SetWindowText(msgwindowproceedcheckbox,'accept priv.message requests');
+	msgwindownoticecheckbox:=CreateGadget(settingsgroup1,5,180,118,293,20);
+	SetWindowText(msgwindownoticecheckbox,'send mIRC notice on priv.message request');
+	basefiledirfield:=CreateGadget(settingsgroup1,2,5,178,100,21);
+	i1:=CreateGadget(settingsgroup1,1,115,178,57,20);
+	SetWindowText(i1,'file root');
+	myalternatenicksfield:=CreateGadget(settingsgroup1,2,180,178,100,20);
+	i1:=CreateGadget(settingsgroup1,1,290,178,125,20);
+	SetWindowText(i1,'my alternative nicks');
+	listfilefield:=CreateGadget(settingsgroup1,2,180,158,100,20);
+	i1:=CreateGadget(settingsgroup1,1,290,158,89,20);
+	SetWindowText(i1,'list file name');
+	i1:=CreateGadget(settingsgroup1,4,460,182,54,20);
+	SetWindowText(i1,'More...');
+	SetWindowAttr(i1,6,0);
+	dontplay2channelsradio:=CreateGadget(settingsgroup1,6,312,13,160,17);
+	SetWindowText(dontplay2channelsradio,'don´t play to channels');
+	play2channelsradio:=CreateGadget(settingsgroup1,6,312,28,154,17);
+	SetWindowText(play2channelsradio,'play to channels');
+	play2channelsonlyradio:=CreateGadget(settingsgroup1,6,312,43,201,17);
+	SetWindowText(play2channelsonlyradio,'only play to channels (silently)');
+	debugmodecheckbox:=CreateGadget(settingsgroup1,5,414,158,100,20);
+	SetWindowText(debugmodecheckbox,'debug mode');
+	chansgroup:=CreateGadget(win0,9,0,47,519,205);
+	SetWindowText(chansgroup,'Channel Options');
+	SetWindowAttr(chansgroup,7,0);
+	settingssavebutton:=CreateGadget(win0,4,0,0,200,20);
+	SetWindowText(settingssavebutton,'Save');
+	SetWindowAttr(settingssavebutton,7,0);
+	SetEvent(settingssavebutton,1,'/runscript [fileshare] settings SAVE');
+	i1:=CreateGadget(chansgroup,1,5,185,506,15);
+	SetWindowText(i1,'A=advertise  S=send  F=find  P=play');
+	customgroup:=CreateGadget(win0,9,0,47,519,206);
+	SetWindowText(customgroup,'customize messages');
+	SetWindowAttr(customgroup,7,0);
+	customfield:=CreateGadget(customgroup,3,3,18,512,161);
+	i1:=CreateGadget(customgroup,4,409,182,105,20);
+	SetWindowText(i1,'Color sample...');
+	SetEvent(i1,1,'/notice '+$me+' 1,0 00 0,1 01 0,2 02 0,3 03 0,4 04 0,5 05 0,6 06 0,7 07 1,8 08 1,9 09 0,10 10 1,11 11 0,12 12 0,13 13 0,14 14 1,15 15 ');
+	i1:=CreateGadget(customgroup,4,315,182,94,20);
+	SetWindowText(i1,'Text Editor...');
+	SetEvent(i1,1,'/runscript [fileshare] textedit');
+
+	win1:=createwindow('Fileshare',5,5,90,40);
+	setevent(win1,1,'/runscript [fileshare] end');
+	i1:=creategadget(win1,4,0,0,83,15); setwindowtext(i1,'show'); setevent(i1,1,'/runscript [fileshare] maximize');
+	setwindowattr(win1,7,0);
+
+	for i2:=0 to 1 do
+	begin
+		i1:=creategadget(chansgroup,1,5 + i2 * 250,18,50,15); setwindowtext(i1,'Channel');
+		i1:=creategadget(chansgroup,1,140 + i2 * 250,18,160,15); setwindowtext(i1,'A');
+		i1:=creategadget(chansgroup,1,160 + i2 * 250,18,180,15); setwindowtext(i1,'S');
+		i1:=creategadget(chansgroup,1,180 + i2 * 250,18,200,15); setwindowtext(i1,'F');
+		i1:=creategadget(chansgroup,1,200 + i2 * 250,18,220,15); setwindowtext(i1,'P');
+		for i1:=0 to 6 do
+		begin
+			chansname[i1 + i2 * 7]:=creategadget(chansgroup,2,5 + i2 * 250,i1 * 20 + 33,120,20);
+			chanssig[i1 + i2 * 7]:=creategadget(chansgroup,5,140 + i2 * 250,i1 * 20 + 33,20,20);
+			chanssend[i1 + i2 * 7]:=creategadget(chansgroup,5,160 + i2 * 250,i1 * 20 + 33,20,20);
+			chansfind[i1 + i2 * 7]:=creategadget(chansgroup,5,180 + i2 * 250,i1 * 20 + 33,20,20);
+			chansplay[i1 + i2 * 7]:=creategadget(chansgroup,5,200 + i2 * 250,i1 * 20 + 33,20,20);
+		end;
+	end;
+
+end;{definecontrolwin}
+
+
+procedure Minimize;
+var i1 : value;
+begin
+	setwindowattr(win1,7,1);
+	setwindowattr(win0,7,0);
+end; {minimize}
+
+procedure Maximize;
+begin
+	setwindowattr(win1,7,0);
+	setwindowattr(win0,7,1);
+end; {maximize}
+
+
+procedure LOG(text : string);
+begin
+	i1:=listappend(logfield,text);
+	i1:=filewrite(logfile,0,text);
+end;{log}
+
+function GetPath(s : string) : string;
+var s1f : string;
+begin
+	s1f:=iniread(listpaths,'PATHS',s,'paths1');
+	if s1f='paths1' then
+	begin
+		i1:=1;
+		while (strpos('paths',s1f)=1) and fileexists(workdir+s1f+'.txt') do
+		begin
+			s1f:=iniread(workdir+s1f+'.txt','PATHS',s,'paths'+inttostr(i1)+'.txt');
+			i1:=i1+1;
+		end;
+		if strpos('paths',s1f)=0 then s1f:='-';
+	end;
+	if strpos('paths',s1f)=1 then s1f:='-';
+	GetPath:=s1f;
+end; {getpath}
+
+procedure AddNick(s : string);
+var i1 : value;
+begin
+	i1:=listsearch(nickfield,s);
+	if i1=0 then i1:=listappend(nickfield,s); 
+	if listcount(nickfield)>20 then i1:=listdelete(nickfield,1);
+end;
+
+
+procedure PlayFile;
+var 
+	s1g,s2g,s3g,s4g,size,kbps : string;
+	i1g,i2g : value;
+begin
+	s2g:=getwindowtext(filefield);
+	s1g:=GetPath(s2g);
+	i1g:=strpos(' \\',s1g); if i1g=0 then i1g:=strlen(s1g)+1;
+
+	s4g:=strcopy(s1g,i1g+3,50);
+	size:=strtoken(s4g); kbps:=strtoken(s4g);
+	i2g:=(strtoint(size) * 8) / (strtoint(kbps) * 1000 + 1);
+	s3g:='';
+	if i2g<600 then s3g:='0'; s3g:=s3g+inttostr(i2g / 60)+':';
+	if (i2g mod 60)<10 then s3g:=s3g+'0'; s3g:=s3g+inttostr(i2g mod 60);
+	setwindowtext(minsecfield,s3g);
+	setwindowtext(kbpsfield,kbps);
+
+	s1g:=strcopy(s1g,1,i1g-1);
+	playendtime:=unixtime+i2g;
+	if playeroption<=2 then command('/execute '+basefiledir+s1g+s2g);
+
+	if randomplayer then 
+	begin
+		command('/timer FSPLAY die'); breathe; breathe;
+		command('/timer FSPLAY 1 '+inttostr(i2g+2)+' /runscript [fileshare] player');
+	end;
+
+	i1g:=strtoint(size); size:=inttostr(i1g / 1048576)+'.'+inttostr((i1g mod 1048576) / 10485);
+	i1g:=strtoint(strtoken(s4g)); s1g:=inttostr(i1g / 1000);
+	if playeroption>1 then begin fn:=s2g; pltime:=s3g; fkhz:=s1g; fkbps:=kbps; fmode:=s4g; fsize:=size; CMsg(16); end;
+end;{playfile}
+
+procedure RandomPlay;
+var 
+	i1g,i2g : value;
+	s1g,s2g : string;
+begin
+	i2g:=0;
+	repeat
+		i1g:=random(filecount)+2;
+		i1g:=fileread(plainlistfile,i1g,s2g);
+		s1g:=GetPath(s2g);
+		i2g:=i2g+1;
+	until (strpos(' \\',s1g)>0) or (i2g>10);
+	if i2g<=10 then
+	begin
+		setwindowtext(filefield,s2g);
+		PlayFile;
+	end;
+end; {randomplay}
+
+
+function GetEntry(list : value; nick,file : string; var retstr : string) : value;
+var
+	s1,filename : string;
+	i1,i2,i3 : value;
+begin
+	file:=strupper(file);
+	if list=0 then i3:=currsends else i3:=currque;
+	if list=0 then filename:=sendsfile else filename:=quefile;
+	i1:=0;
+	s1:='';
+	while ((strpos(nick,s1)=0) or (strpos(file,s1)=0)) and i1<i3 do
+	begin
+		i1:=i1+1;
+		i2:=fileread(filename,i1,s1);
+		s1:=strupper(s1);
+	end;
+
+	if (strpos(nick,s1)>0) and (strpos(file,s1)>0) then
+	begin
+		retstr:=s1;
+		GetEntry:=i1;
+	end
+	else
+	begin
+		retstr:='';
+		GetEntry:=0;
+	end;
+end;{getentry}
+
+
+procedure DeleteEntry(list,item : value);
+var
+	s1,filename : string;
+	i1,i2,i3 : value;
+begin
+	if list=0 then i3:=currsends else i3:=currque;
+	if list=0 then filename:=sendsfile else filename:=quefile;
+	for i1:=item to i3-1 do
+	begin
+		i2:=fileread(filename,i1+1,s1);
+		i2:=filewrite(filename,-i1,s1);
+	end;
+end;{deleteentry}
+
+
+function CountNicks(list : value; nick : string) : value;
+var
+	s1,filename : string;
+	i1,i2,i3,i4 : value;
+begin
+	if list=0 then i3:=currsends else i3:=currque;
+	if list=0 then filename:=sendsfile else filename:=quefile;
+	i1:=0;
+	for i2:=1 to i3 do
+	begin
+		i4:=fileread(filename,i2,s1);
+		if strpos(nick,s1)>0 then i1:=i1+1;
+	end;
+	CountNicks:=i1;
+end;{countnicks}
+
+
+procedure ProcessQue;
+var
+	s1,s2,s3,nick,file,chan,time,tsend : string;
+	i1,i2 : value;
+begin
+	i2:=1;
+	i1:=fileread(quefile,1,s1);
+	nick:=strtoken(s1);
+	chan:=strtoken(s1);
+	time:=strtoken(s1);
+	tsend:=strtoken(s1);
+	file:=s1;
+	while (CountNicks(0,nick)>=sendspernick) and (i2<currque) do
+	begin
+		i2:=i2+1;
+		i1:=fileread(quefile,i2,s1);
+		nick:=strtoken(s1);
+		chan:=strtoken(s1);
+		time:=strtoken(s1);
+		tsend:=strtoken(s1);
+		file:=s1;
+	end;
+
+	if CountNicks(0,nick)<sendspernick then
+	begin
+		DeleteEntry(1,i2);
+		currque:=currque-1;
+
+		if (IsInChan(nick,chan)=1) or (chan='MSGWINDOW') then
+		begin
+			tonick:=nick; quemin:=inttostr((unixtime-strtoint(time))/60); fn:=file; UMsg(2);
+			s1:=GetPath(file);
+			i1:=strpos(' \\',s1); if i1=0 then i1:=strlen(s1)+1;
+			s1:=strcopy(s1,1,i1-1);
+			if tsend='0' then 
+			begin
+				comque('/DCC SEND '+nick+' '+basefiledir+s1+file);
+				Log(unixtimetostr('hh:mm:ss',unixtime)+'  sent off que: '+nick+' '+chan+' '+file);
+			end
+			else
+			begin
+				comque('/DCC TSEND '+nick+' '+basefiledir+s1+file);
+				Log(unixtimetostr('hh:mm:ss',unixtime)+'  TDCC sent off que: '+nick+' '+chan+' '+file);
+			end;
+			currsends:=currsends+1;
+			i1:=filewrite(sendsfile,-currsends,nick+' '+chan+' '+inttostr(unixtime)+' '+inttostr(filesize(basefiledir+s1+file))+' '+file);
+		end
+		else
+		begin
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  send cancelled (target left channel): '+nick+' '+chan);
+			if currque>0 then ProcessQue;
+		end;
+	end;
+end; {processque}
+
+
+procedure WriteStatus;
+var
+	s1,s2,nick,chan,file,time,size,tsend : string;
+	i1,i2 : value;
+begin
+	listclear(statusfield);
+	i1:=listappend(statusfield,'Current Sends (max. '+inttostr(maxsends)+', '+inttostr(sendspernick)+'/user)');
+	if currsends=0 then i1:=listappend(statusfield,'  none')
+	else
+	begin
+		for i2:=1 to currsends do
+		begin
+			i1:=fileread(sendsfile,i2,s1);
+			nick:=strtoken(s1);
+			chan:=strtoken(s1);
+			time:=strtoken(s1);
+			size:=strtoken(s1);
+			file:=s1;
+			s1:=GetPath(file);
+			i1:=strpos(' \\',s1); if i1=0 then i1:=strlen(s1)+1;
+			s1:=strcopy(s1,1,i1-1);
+			i1:=strtoint(size);{filesize(basefiledir+s1+file);}
+			if (i1<>-1) and (i1/(unixtime-strtoint(time)+1)<lowcps) then
+			begin
+				DeleteEntry(0,i2);
+				currsends:=currsends-1;
+				Log(unixtimetostr('hh:mm:ss',unixtime)+'  sends entry removed (low cps): '+nick+' '+chan+' '+file);
+				if (currque>0) and (currsends<maxsends) then ProcessQue;
+				i2:=i2-1;
+			end
+			else i1:=listappend(statusfield,inttostr(i2)+'  '+unixtimetostr('hh:mm:ss',unixtime-strtoint(time))+'  '+nick+'  '+chan+'  '+file);
+		end;
+	end;
+	i1:=listappend(statusfield,'');
+	i1:=listappend(statusfield,'Current Queue (max. '+inttostr(maxque)+', '+inttostr(quepernick)+'/user)');
+	if currque=0 then i1:=listappend(statusfield,'  none')
+	else
+	begin
+		for i2:=1 to currque do
+		begin
+			i1:=fileread(quefile,i2,s1);
+			nick:=strtoken(s1);
+			chan:=strtoken(s1);
+			time:=strtoken(s1);
+			tsend:=strtoken(s1);
+			file:=s1;
+			if tsend='1' then tsend:='  TDCC' else tsend:='';
+			i1:=listappend(statusfield,inttostr(i2)+'  '+unixtimetostr('hh:mm:ss',unixtime-strtoint(time))+'  '+nick+'  '+chan+tsend+'  '+file);
+		end;
+	end;
+
+	s1:=iniread(statsfile,'GENERAL','FULL SENDS','0');
+	s2:=iniread(statsfile,'GENERAL','BROKEN SENDS','0');
+	i1:=strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'));
+	i2:=((i1 mod 16) * 65536) / 104858;
+	i1:=i1/16;
+	setwindowtext(sendsquefield,'full:  '+s1+'  broken: '+s2+'  total: '+inttostr(i1)+'.'+inttostr(i2)+'MB  curr. sends: '+inttostr(currsends)+'  que: '+inttostr(currque));
+end;{writestatus}
+
+
+procedure SendTo;
+var 
+	s1,s2,s3,s4 : string;
+	i1 : value;
+begin
+	s2:=getwindowtext(filefield);
+	s1:=GetPath(s2);
+	i1:=strpos(' \\',s1); if i1=0 then i1:=strlen(s1)+1;
+	s1:=strcopy(s1,1,i1-1);
+	s3:=getwindowtext(nickfield);
+	if s3<>'' then 
+	begin
+		i1:=filesize(basefiledir+s1+s2); tonick:=s3; fn:=s2; fsize:=inttostr(i1/1048576)+'.'+inttostr((i1 mod 1048576)/10485); UMsg(3);
+		if getwindowattr(tdcccheckbox,8)=1 then comque('/DCC TSEND '+s3+' '+basefiledir+s1+s2)
+		else comque('/DCC SEND '+s3+' '+basefiledir+s1+s2);
+		setwindowattr(tdcccheckbox,8,0);
+		currsends:=currsends+1;
+		i1:=filewrite(sendsfile,-currsends,s3+' -manual_send- '+inttostr(unixtime)+' '+inttostr(filesize(basefiledir+s1+s2))+' '+s2);
+		Log(unixtimetostr('hh:mm:ss',unixtime)+'  sent manually: '+s3+' -manual_send- '+s2);
+	end;
+	WriteStatus;
+end;{sendto}
+
+
+procedure INIT;
+var
+	i1,i2,i3,i4 : value;
+	s1,s2 : string;
+begin
+	busy:=false;
+
+	workdir:=$pirchpath+'fileshare\'; 
+	settingsfile:=workdir+'fileshare.ini';
+	statsfile:=workdir+'stats.txt';
+	plainlistfile:=workdir+'filelist.txt';
+	listpaths:=workdir+'paths.txt';
+	logfile:=workdir+'fileshare.log';
+	sendsfile:=workdir+'sends.txt';
+	quefile:=workdir+'que.txt';
+	commfile:=workdir+'commands.txt';
+	customfile:=workdir+'custom.txt';
+
+	allenable:=strtoint(iniread(settingsfile,'SETTINGS','allenable','1'));
+	if allenable or (action='RESET' or action='') then
+	begin
+		ver:='2.0';
+		version:=ver+' 990711 PIRCH98-1.0.1.1190';
+		if win0=0 then DefineControlWin;
+	end
+	else halt;
+
+	Constants;
+
+	commlow:=0;
+	commhigh:=0;
+	currsends:=0;
+	currque:=0;
+
+	if filesize(logfile)>100000 then command('/write -C '+logfile);
+
+	s1:=iniread(statsfile,'GENERAL','STARTDATE','-');
+	if s1='-' then iniwrite(statsfile,'GENERAL','STARTDATE',unixtimetostr('dd/mm/yyyy',unixtime));
+	filecount:=strtoint(iniread(statsfile,'GENERAL','FILECOUNT','0'));
+	totsize:=strtoint(iniread(statsfile,'GENERAL','TOTALBYTES','0'));
+
+	filesversion:=strtoint(iniread(statsfile,'GENERAL','VERSION','0'));
+	if filesversion=0 then
+	begin
+		iniwrite(statsfile,'GENERAL','VERSION','3');
+		totsize:=totsize/65536;
+		iniwrite(statsfile,'GENERAL','TOTALBYTES',inttostr(totsize));
+		iniwrite(statsfile,'GENERAL','TOTAL BYTES SENT',inttostr(strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'))/65536));
+		iniwrite(statsfile,'GENERAL','FULL SENDS TOTAL BYTES SENT',inttostr(strtoint(iniread(statsfile,'GENERAL','FULL SENDS TOTAL BYTES SENT','0'))/65536));
+		s1:=workingchans; 
+		workingchans:='';
+		for i1:=0 to 14 do workingchans:=workingchans+'1111'+strtoken(s1)+' ';
+		iniwrite(settingsfile,'SETTINGS','workingchans',workingchans);
+		Constants;
+	end;
+	if filesversion=1 then
+	begin
+		iniwrite(statsfile,'GENERAL','VERSION','3');
+		s1:=workingchans; 
+		workingchans:='';
+		for i1:=0 to 14 do 
+		begin
+			s2:=strtoken(s1);
+			workingchans:=workingchans+strcopy(s2,1,3)+'1'+strcopy(s2,4,40)+' ';
+		end;
+		iniwrite(settingsfile,'SETTINGS','workingchans',workingchans);
+		command('/remini '+settingsfile+'OTHEROPTIONS');
+		Constants;
+	end;
+	if filesversion=2 then
+	begin
+		iniwrite(statsfile,'GENERAL','VERSION','3');
+		iniwrite(settingsfile,'SETTINGS','workingchans',iniread(settingsfile,'OTHEROPTIONS','workingchans',''));
+		command('/remini '+settingsfile+'OTHEROPTIONS');
+		Constants;
+	end;
+
+	i1:=allenable; allenable:=0;
+	for i2:=1 to filecount do
+	begin
+		i3:=fileread(plainlistfile,i2,s1);
+		i3:=listappend(filefield,s1);
+		setwindowtext(sendsquefield,'Loading list... '+inttostr(i2)+'/'+inttostr(filecount));
+{	breathe;}
+	end;
+
+	setwindowtext(sendsquefield,'Initializing command queue...');
+	for i3:=1 to maxsends+maxque do if fileread(sendsfile,i3,s1)=0 then i2:=filewrite(sendsfile,0,'-');
+	for i3:=1 to maxque+maxsends do if fileread(quefile,i3,s1)=0 then i2:=filewrite(quefile,0,'-');
+	for i3:=1 to 500 do 
+	begin
+		if (i3 mod 100)=1 then i4:=fileread(commfile,i3,s1);
+		if i4=0 then i2:=filewrite(commfile,0,'-');
+	end;
+
+	allenable:=i1;
+	setwindowtext(FileSizefield,'Files: '+inttostr(filecount)+', '+inttostr(totsize/16)+'MB');
+
+	Log('');
+	Log('-------------- Reset: '+unixtimetostr('c',unixtime)+' --------------');
+
+	if allenable then Log('-------------- script enabled')
+	else Log('-------------- script disabled');
+
+	if sendenable then 
+	begin
+		writeln('FileShare (c) Marc II, version ',version,'; Send ENABLED');
+		Log('-------------- send enabled');
+	end
+	else 
+	begin
+		writeln('FileShare (c) Marc II, version ',version,'; Send DISABLED');
+		Log('-------------- send disabled');
+	end;
+
+	if findenable then
+	begin
+		Log('-------------- @find enabled');
+	end
+	else Log('-------------- @find disabled');
+
+	if randomplayer then
+	begin
+		RandomPlay;
+		Log('-------------- random player is on');
+	end
+	else Log('-------------- random player is off');
+
+	if adenable then
+	begin
+		Log('-------------- advertising enabled');
+	end
+	else Log('-------------- advertising disabled');
+
+	setwindowattr(onoffcheckbox,8,allenable);
+	setwindowattr(sendcheckbox,8,sendenable);
+	setwindowattr(findcheckbox,8,findenable);
+	setwindowattr(playercheckbox,8,randomplayer);
+	setwindowattr(advertisecheckbox,8,adenable);
+	if not sendenable then
+	begin
+		setwindowattr(play2channelsradio,6,0);
+		setwindowattr(play2channelsonlyradio,6,0);
+	end;
+
+	command('/timer FSSIG die');
+	command('/timer FSSIG -1 '+inttostr(siginterval)+' /runscript [fileshare] SIGNATURE');
+	command('/timer FSCOMM die');
+	command('/timer FSCOMM -1 '+inttostr(comminterval)+' /runscript [fileshare] COMMQUE NEXT_COMMAND');
+	command('/timer FSRECOVER die');
+	command('/timer FSRECOVER -1 10 /runscript [fileshare]');
+
+	WriteStatus;
+end; {init}
+
+
+procedure ChangeSettings(s : string);
+var
+	i1,i2 : value;
+	s1,s2,s3,s4 : string;
+begin
+	if s='EDIT' then
+	begin
+		setwindowattr(settingsgroup1,7,1);
+		setwindowattr(settingssavebutton,7,1);
+		setwindowattr(settingscancelbutton,7,1);
+		setwindowattr(filelistgroup,7,0);
+
+		setwindowattr(allenablecheckbox,8,strtoint(iniread(settingsfile,'SETTINGS','allenable','1')));
+		setwindowtext(basefiledirfield,iniread(settingsfile,'SETTINGS','basefiledir',''));
+		setwindowtext(commintervalfield,iniread(settingsfile,'SETTINGS','comminterval',''));
+		setwindowattr(comquecheckbox,8,strtoint(iniread(settingsfile,'SETTINGS','commque','1')));
+		setWindowAttr(debugmodecheckbox,8,debugmode);
+		setwindowtext(listfilefield,iniread(settingsfile,'SETTINGS','listfile',''));
+		setwindowtext(lowcpsfield,iniread(settingsfile,'SETTINGS','lowcps',''));
+		setwindowtext(maxfindfield,iniread(settingsfile,'SETTINGS','maxfind',''));
+		setwindowtext(maxquefield,iniread(settingsfile,'SETTINGS','maxque',''));
+		setwindowtext(maxsendsfield,iniread(settingsfile,'SETTINGS','maxsends',''));
+		setwindowattr(msgwindownoticecheckbox,8,strtoint(iniread(settingsfile,'SETTINGS','msgwindownotice','1')));
+		setwindowattr(msgwindowproceedcheckbox,8,strtoint(iniread(settingsfile,'SETTINGS','msgwindowproceed','1')));
+		setwindowtext(myalternatenicksfield,iniread(settingsfile,'SETTINGS','myalternativenicks',''));
+		setwindowtext(quepernickfield,iniread(settingsfile,'SETTINGS','quepernick',''));
+		setwindowtext(sendspernickfield,iniread(settingsfile,'SETTINGS','sendspernick',''));
+		setwindowtext(sigintervalfield,iniread(settingsfile,'SETTINGS','siginterval',''));
+		case playeroption of
+			1 : setwindowattr(dontplay2channelsradio,8,1);
+			2 : setwindowattr(play2channelsradio,8,1);
+			3 : setwindowattr(play2channelsonlyradio,8,1);
+		end;
+	end;
+	if s='SAVE' then
+	begin
+		if getwindowattr(chansgroup,7)=1 then
+		begin
+			workingchans:='';
+			for i1:=0 to 13 do
+			begin
+				workingchans:=workingchans+inttostr(getwindowattr(chanssig[i1],8))+inttostr(getwindowattr(chanssend[i1],8));
+				workingchans:=workingchans+inttostr(getwindowattr(chansfind[i1],8))+inttostr(getwindowattr(chansplay[i1],8))+getwindowtext(chansname[i1])+' ';
+			end;
+			iniwrite(settingsfile,'SETTINGS','workingchans',workingchans);
+			setwindowattr(chansgroup,7,0);
+		end
+		else if getwindowattr(customgroup,7)=1 then
+		begin
+			i1:=savetofile(customfield,customfile);
+			setwindowattr(customgroup,7,0);
+		end
+		else
+		begin
+			iniwrite(settingsfile,'SETTINGS','allenable',inttostr(getwindowattr(allenablecheckbox,8)));
+			iniwrite(settingsfile,'SETTINGS','basefiledir',getwindowtext(basefiledirfield));
+			iniwrite(settingsfile,'SETTINGS','comminterval',getwindowtext(commintervalfield));
+			iniwrite(settingsfile,'SETTINGS','commque',inttostr(getwindowattr(comquecheckbox,8)));
+			iniwrite(settingsfile,'SETTINGS','debugmode',inttostr(Getwindowattr(debugmodecheckbox,8)));
+			iniwrite(settingsfile,'SETTINGS','listfile',getwindowtext(listfilefield));
+			iniwrite(settingsfile,'SETTINGS','lowcps',getwindowtext(lowcpsfield));
+			iniwrite(settingsfile,'SETTINGS','maxfind',getwindowtext(maxfindfield));
+			iniwrite(settingsfile,'SETTINGS','maxque',getwindowtext(maxquefield));
+			iniwrite(settingsfile,'SETTINGS','maxsends',getwindowtext(maxsendsfield));
+			iniwrite(settingsfile,'SETTINGS','msgwindownotice',inttostr(getwindowattr(msgwindownoticecheckbox,8)));
+			iniwrite(settingsfile,'SETTINGS','msgwindowproceed',inttostr(getwindowattr(msgwindowproceedcheckbox,8)));
+			iniwrite(settingsfile,'SETTINGS','myalternativenicks',getwindowtext(myalternatenicksfield));
+			iniwrite(settingsfile,'SETTINGS','quepernick',getwindowtext(quepernickfield));
+			iniwrite(settingsfile,'SETTINGS','sendspernick',getwindowtext(sendspernickfield));
+			iniwrite(settingsfile,'SETTINGS','siginterval',getwindowtext(sigintervalfield));
+			if getwindowattr(dontplay2channelsradio,8)=1 then playeroption:=1;
+			if getwindowattr(play2channelsradio,8)=1 then playeroption:=2;
+			if getwindowattr(play2channelsonlyradio,8)=1 then playeroption:=3;
+			iniwrite(settingsfile,'SETTINGS','playeroption',inttostr(playeroption));
+
+			i1:=sendenable;
+			i2:=allenable;
+			Constants;
+			sendenable:=i1;
+			allenable:=i2;
+	
+			WriteStatus;
+			command('/timer FSSIG -1 '+inttostr(siginterval)+' /runscript [fileshare] SIGNATURE');
+			command('/timer FSCOMM -1 '+inttostr(comminterval)+' /runscript [fileshare] COMMQUE NEXT_COMMAND');
+			if sendenable=0 then command('/timer FSSIG off');
+			if commque=0 then command('/timer FSCOMM off');
+
+			setwindowattr(settingsgroup1,7,0);
+			setwindowattr(settingssavebutton,7,0);
+			setwindowattr(settingscancelbutton,7,0);
+		end;
+	end;
+	if s='CANCEL' then
+	begin
+		if getwindowattr(chansgroup,7)=1 then
+		begin
+			setwindowattr(chansgroup,7,0);
+		end
+		else if getwindowattr(customgroup,7)=1 then
+		begin
+			setwindowattr(customgroup,7,0);
+		end
+		else
+		begin
+			setwindowattr(settingsgroup1,7,0);
+			setwindowattr(settingssavebutton,7,0);
+			setwindowattr(settingscancelbutton,7,0);
+		end;
+	end;
+
+	if s='EDITCHANNELS' then
+	begin
+		setwindowattr(chansgroup,7,1);
+		s1:=workingchans;
+		for i1:=0 to 13 do
+		begin
+			s2:=strtoken(s1);
+			setwindowtext(chansname[i1],strcopy(s2,5,30));
+			setwindowattr(chanssig[i1],8,strtoint(strcopy(s2,1,1)));
+			setwindowattr(chanssend[i1],8,strtoint(strcopy(s2,2,1)));
+			setwindowattr(chansfind[i1],8,strtoint(strcopy(s2,3,1)));
+			setwindowattr(chansplay[i1],8,strtoint(strcopy(s2,4,1)));
+		end;
+	end;
+
+	if s='EDITCUSTOM' then
+	begin
+		setwindowattr(customgroup,7,1);
+		i1:=loadfromfile(customfield,customfile);
+	end;
+end;{changesettings}
+
+
+procedure GetUserhost(nick : string);
+begin
+	command('/userhost '+nick+' > /runscript [fileshare] USERHOST $nick $nick $ident $domain');
+end;{getuserhost}
+
+
+procedure SendNow;
+var
+	i1,i2 : value;
+	s1,nick1,chan,time,tsend,file : string;
+begin
+	i1:=listselection(statusfield);
+	if currsends=0 then i1:=i1-4 else i1:=i1-currsends-3;
+	if (i1>0) and (i1<=currque) then
+	begin
+		i2:=fileread(quefile,i1,s1);
+		nick1:=strtoken(s1);
+		chan:=strtoken(s1);
+		time:=strtoken(s1);
+		tsend:=strtoken(s1);
+		file:=s1;
+
+		s1:='';
+		if inputquery('Confirm: Do You really want to send now?',nick1+': '+file,s1) then
+		begin
+			DeleteEntry(1,i1);
+			currque:=currque-1;
+			if (IsInChan(nick1,chan)=1) or (chan='MSGWINDOW') then
+			begin
+				tonick:=nick1; quemin:=inttostr((unixtime-strtoint(time))/60); fn:=file; UMsg(2);
+				s1:=GetPath(file);
+				i2:=strpos(' \\',s1); if i2=0 then i2:=strlen(s1)+1;
+				s1:=strcopy(s1,1,i2-1);
+				if tsend='0' then 
+				begin
+					comque('/DCC SEND '+nick1+' '+basefiledir+s1+file);
+					Log(unixtimetostr('hh:mm:ss',unixtime)+'  send off que (user forced): '+nick1+' '+chan+' '+file);
+				end
+				else 
+				begin
+					comque('/DCC TSEND '+nick1+' '+basefiledir+s1+file);
+					Log(unixtimetostr('hh:mm:ss',unixtime)+'  TDCC send off que (user forced): '+nick1+' '+chan+' '+file);
+				end;
+				currsends:=currsends+1;
+				i1:=filewrite(sendsfile,-currsends,nick1+' '+chan+' '+inttostr(unixtime)+' '+inttostr(filesize(basefiledir+s1+file))+' '+file);
+			end
+			else
+			begin
+				Log(unixtimetostr('hh:mm:ss',unixtime)+'  send cancelled (target left channel): '+nick1+' '+chan);
+			end;
+		end;
+	end;
+
+	WriteStatus;
+end; {sendnow}
+
+
+procedure MsgUser;
+var
+	i1,i2 : value;
+	s1,nick1,chan,time,size,file : string;
+begin
+	i1:=listselection(statusfield);
+	if (currsends>0) and (i1>0) and (i1<=currsends+1) then
+	begin
+		i1:=i1-1;
+		i2:=fileread(sendsfile,i1,s1);
+		nick1:=strtoken(s1);
+		s1:='';
+		if inputquery('Enter message text:',nick1,s1) then 
+		begin
+			ComQue('/msg '+nick1+' '+s1);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  messaged user: '+nick1+' '+chan+' '+s1);
+		end;
+	end;
+
+	if currsends=0 then i1:=i1-1;
+	i1:=i1-currsends-3;
+	if (currque>0) and (i1>0) and (i1<=currque) then
+	begin
+		i2:=fileread(quefile,i1,s1);
+		nick1:=strtoken(s1);
+		s1:='';
+		if inputquery('Enter message text:',nick1,s1) then 
+		begin
+			ComQue('/msg '+nick1+' '+s1);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  messaged user: '+nick1+' '+chan+' '+s1);
+		end;
+	end;
+end; {MsgUser}
+
+
+procedure MsgAll;
+var
+	s1,s2,text,nick,chan : string;
+	i1,i2 : value;
+begin
+	text:='';
+	if inputquery('Message to all receivers','type in message text',text)=0 then halt;
+	
+	s1:='';
+	for i1:=1 to currsends do
+	begin
+		i2:=fileread(sendsfile,i1,s2);
+		nick:=strtoken(s2);
+		chan:=strtoken(s2);
+		if (IsInChan(nick,chan)) and (strpos(nick,s1)=0) then
+		begin
+			s1:=s1+nick+' ';
+			comque('/msg '+nick+' '+text);
+		end;
+	end;
+	for i1:=1 to currque do
+	begin
+		i2:=fileread(quefile,i1,s2);
+		nick:=strtoken(s2);
+		chan:=strtoken(s2);
+		if (IsInChan(nick,chan)) and (strpos(nick,s1)=0) then
+		begin
+			s1:=s1+nick+' ';
+			comque('/msg '+nick+' '+text);
+		end;
+	end;
+	Log(unixtimetostr('hh:mm:ss',unixtime)+'  messaged all: '+s1);
+end;{msgall}
+
+
+
+procedure RemoveFromSendlist(nick,rate,percent,size,file : string);
+var
+	s1,s2,chan : string;
+	i1,inlist : value;
+begin
+	sentperc:=percent; sentcps:=rate; 
+
+	while strpos('\',file)>0 do strdel(file,1,strpos('\',file));
+	inlist:=GetEntry(0,nick,file,s1);
+
+	if inlist>0 then
+	begin
+		DeleteEntry(0,inlist);
+		s2:=strtoken(s1);
+		chan:=strtoken(s1);
+		if currsends>0 then currsends:=currsends-1;
+	end
+	else chan:='-no_list_entry-';
+
+	if GetPath(file)<>'-' then
+	begin
+		if percent='100' then 
+		begin
+			tonick:=nick; fn:=file; UMsg(17);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  send complete: '+nick+' '+chan+'  '+file+'  '+size+' Bytes  '+rate+' Bytes/sec');
+			i1:=strtoint(iniread(statsfile,'FULL SENDS',file,'0')); timessent:=inttostr(i1);
+			iniwrite(statsfile,'FULL SENDS',file,inttostr(i1+1));
+			i1:=strtoint(iniread(statsfile,'GENERAL','FULL SENDS','0'));
+			iniwrite(statsfile,'GENERAL','FULL SENDS',inttostr(i1+1));
+			fn:=file; tonick:=nick; sentf:=inttostr(i1+1); CMsg(3);
+			i1:=strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'));
+			iniwrite(statsfile,'GENERAL','TOTAL BYTES SENT',inttostr(i1 + strtoint(size) / 65536));
+			i1:=strtoint(iniread(statsfile,'GENERAL','FULL SENDS TOTAL BYTES SENT','0'));
+			iniwrite(statsfile,'GENERAL','FULL SENDS TOTAL BYTES SENT',inttostr(i1 + strtoint(size) / 65536));
+			i1:=strtoint(iniread(statsfile,'DOWNLOADERS',nick,'0'));
+			iniwrite(statsfile,'DOWNLOADERS',nick,inttostr(i1+1));
+		end
+		else 
+		begin
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  send failed: '+nick+' '+chan+' '+file+'  '+size+' Bytes  '+rate+' Bytes/sec  '+percent+'% complete');
+			AddNick(nick);
+			fn:=file; tonick:=nick; CMsg(4);
+			i1:=strtoint(iniread(statsfile,'GENERAL','TOTAL BYTES SENT','0'));
+			iniwrite(statsfile,'GENERAL','TOTAL BYTES SENT',inttostr(i1 + strtoint(size) / 65536));
+			i1:=strtoint(iniread(statsfile,'GENERAL','BROKEN SENDS','0'));
+			iniwrite(statsfile,'GENERAL','BROKEN SENDS',inttostr(i1+1));
+		end;
+	end;
+	
+	if inlist and (currque>0) and (currsends<maxsends) then ProcessQue;
+
+	WriteStatus;
+end;{removefromsendlist}
+
+
+procedure DeleteFromList;
+var
+	i1,i2 : value;
+	s1,nick1,chan,time,size,tsend,file : string;
+begin
+	i1:=listselection(statusfield);
+	if currsends=0 then i1:=i1-4 else i1:=i1-currsends-3;
+	if (i1>0) and (i1<=currque) then
+	begin
+		i2:=fileread(quefile,i1,s1);
+		nick1:=strtoken(s1);
+		chan:=strtoken(s1);
+		time:=strtoken(s1);
+		tsend:=strtoken(S1);
+		file:=s1;
+
+		s1:='';
+		if inputquery('Confirm: Do You really want to remove?',nick1+': '+file,s1) then
+		begin
+			DeleteEntry(1,i1);
+			currque:=currque-1;
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  que entry removed by user: '+nick1+' '+chan+' '+file);
+		end;
+	end;
+	i1:=i1+2+currsends;
+	if (currsends>0) and (i1>0) and (i1<=currsends+1) then
+	begin
+		i2:=fileread(sendsfile,i1,s1);
+		nick1:=strtoken(s1);
+		chan:=strtoken(s1);
+		time:=strtoken(s1);
+		size:=strtoken(s1);
+		file:=s1;
+
+		s1:='';
+		if inputquery('Confirm: Do You really want to remove?',nick1+': '+file,s1) then
+		begin
+			DeleteEntry(0,i1);
+			currsends:=currsends-1;
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  sends entry removed by user: '+nick1+' '+chan+' '+file);
+		end;
+	end;
+
+	if (currque>0) and (currsends<maxsends) then ProcessQue;
+	WriteStatus;
+end; {deletefromlist}
+
+
+procedure ProcessRequest(nick,chan,file : string);
+var
+	i1,exist,tsend : value;
+	s1 : string;
+begin
+	if chan<>'MSGWINDOW' then 
+	begin
+		if IsInChan(nick,chan)=0 then halt;
+	end
+	else
+	begin
+		AddNick(nick);
+		if msgwindownotice then begin tonick:=nick; UMsg(18); end;
+		if msgwindowproceed=0 then halt;
+	end;
+
+	s1:=strcopy(workingchans,strpos(chan,workingchans)-3,1);
+	if s1<>'1' then halt;
+
+	if sendenable=0 then
+	begin
+		tonick:=nick; fn:=file; UMsg(10);
+		Log(unixtimetostr('hh:mm:ss',unixtime)+'  rejected request (send disabled): '+nick+' '+chan+' '+file);
+		AddNick(nick);
+		halt;
+	end;
+
+	if strupper(strcopy(file,1,5))='TSEND' then 
+	begin
+		tsend:=true;
+		strdel(file,1,6);
+		i1:=strtoint(iniread(statsfile,'GENERAL','TDCC REQUESTS','0'));
+		iniwrite(statsfile,'GENERAL','TDCC REQUESTS',inttostr(i1+1));
+	end
+	else tsend:=false;
+
+	s1:=GetPath(file);
+	i1:=strpos(' \\',s1); if i1=0 then i1:=strlen(s1)+1;
+	s1:=strcopy(s1,1,i1-1);
+	if s1='-' then 
+	begin
+		tonick:=nick; fn:=file; UMsg(9);
+		Log(unixtimetostr('hh:mm:ss',unixtime)+'  request failed (file not found): '+nick+' '+chan+' '+file);
+		AddNick(nick);
+		halt;
+	end;
+	if GetEntry(0,nick,file,s1)>0 then
+	begin
+		tonick:=nick; fn:=file; UMsg(4);
+		Log(unixtimetostr('hh:mm:ss',unixtime)+'  duplicate request: '+nick+' '+chan+' '+file);
+		halt;
+	end;
+	if GetEntry(1,nick,file,s1)>0 then
+	begin
+		Tonick:=nick; fn:=file; UMsg(6);
+		Log(unixtimetostr('hh:mm:ss',unixtime)+'  duplicate request: '+nick+' '+chan+' '+file);
+		halt;
+	end;
+
+	if (CountNicks(0,nick)>=sendspernick) or (currsends>=maxsends) then
+	begin
+		if currque>=maxque then
+		begin
+			tonick:=nick; fn:=file; UMsg(8);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  rejected request (que full): '+nick+' '+chan+' '+file);
+			AddNick(nick);
+			halt;
+		end;
+		
+		if CountNicks(1,nick)>=quepernick then
+		begin
+			tonick:=nick; fn:=file; UMsg(7);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  rejected request (max que): '+nick+' '+chan+' '+file);
+			AddNick(nick);
+			halt;
+		end
+		else
+		begin
+			currque:=currque+1;
+			i1:=filewrite(quefile,-currque,nick+' '+chan+' '+inttostr(unixtime)+' '+inttostr(tsend)+' '+file);
+			tonick:=nick; fn:=file; quepos:=inttostr(currque); UMsg(5);
+			Log(unixtimetostr('hh:mm:ss',unixtime)+'  added que: '+nick+' '+chan+' '+s1+file);
+			i1:=strtoint(iniread(statsfile,'CHANNEL SEND REQUESTS',chan,'0'));
+			iniwrite(statsfile,'CHANNEL SEND REQUESTS',chan,inttostr(i1+1));
+			WriteStatus;
+			halt;
+		end;
+	end;
+
+	tonick:=nick; fn:=file; UMsg(1);
+	if tsend then comque('/DCC TSEND '+nick+' '+basefiledir+s1+file)
+	else comque('/DCC SEND '+nick+' '+basefiledir+s1+file);
+	currsends:=currsends+1;
+	i1:=filewrite(sendsfile,-currsends,nick+' '+chan+' '+inttostr(unixtime)+' '+inttostr(filesize(basefiledir+s1+file))+' '+file);
+	if tsend then Log(unixtimetostr('hh:mm:ss',unixtime)+'  TDCC send start: '+nick+' '+chan+' '+s1+file)
+	else Log(unixtimetostr('hh:mm:ss',unixtime)+'  send start: '+nick+' '+chan+' '+s1+file);
+	i1:=strtoint(iniread(statsfile,'CHANNEL SEND REQUESTS',chan,'0'));
+	iniwrite(statsfile,'CHANNEL SEND REQUESTS',chan,inttostr(i1+1));
+	WriteStatus;
+end;{processrequest}
+
+
+procedure SendQueStatus(nick,chan : string);
+var
+	s1,nick1,chan1,file,time,tsend : string;
+	i1,i2 : value;
+begin
+	Log(unixtimetostr('hh:mm:ss',unixtime)+'  que request: '+nick+' '+chan);
+
+	i2:=0;
+	for i1:=1 to currque do
+	begin
+		i1:=fileread(quefile,i1,s1);
+		if strpos(nick,s1)>0 then
+		begin
+			i2:=i2+1;
+			nick1:=strtoken(s1);
+			chan1:=strtoken(s1);
+			time:=strtoken(s1);
+			tsend:=strtoken(s1);
+			file:=s1;
+			tonick:=nick; fn:=file; quemin:=inttostr((unixtime-strtoint(time))/60); quepos:=inttostr(i1); UMsg(11);
+		end;
+	end;
+
+	if i2>0 then begin tonick:=nick; quef:=inttostr(i2); UMsg(12); end
+	else begin tonick:=nick; UMsg(13); end;
+end;{sendquestatus}
+
+
+procedure SendHelp(nick,chan : string);
+begin
+	Log(unixtimetostr('hh:mm:ss',unixtime)+'  help request: '+nick+' '+chan);
+	comque('/msg '+nick+' I have the following commands available: (type them INTO THE CHANNEL WINDOW)');
+	comque('/msg '+nick+' @'+$me+'    - to get the actual list of files');
+	comque('/msg '+nick+' !'+$me+' <filename>   - request download of file. (you may be added to a queue, in that case you have to be in the channel when the send starts. You can interrupt and resume the transfer anytime you want, just request a new send. If you have a PIRCH client and want a somewhat faster download, type !'+$me+' TSEND filename');
+	comque('/msg '+nick+' @'+$me+'-QUE   - to see your position in the queue');
+	comque('/msg '+nick+' @'+$me+'-REMOVE [filename]   - to remove your files out of the queue (filename os optional)');
+	comque('/msg '+nick+' @'+$me+'-HELP   - to receive this overview of commands');
+	comque('/msg '+nick+' This is a script for PIRCH98. If you want to get it, mail to markus.petz@kfunigraz.ac.at :-)');
+end;{sendhelp}
+
+
+procedure RemoveFromQue(nick,chan,file1 : string);
+var
+	s1,s2,file : string;
+	i1,i2 : value;
+begin
+	if file1='' then file1:=' ';
+	for i1:=1 to currque do
+	begin
+		i2:=fileread(quefile,i1,s1);
+		if (strpos(nick,s1)>0) and (strpos(chan,s1)>0) and (strpos(file1,s1)>0) then
+		begin
+			s2:=strtoken(s1);
+			s2:=strtoken(s1);
+			s2:=strtoken(s1);
+			s2:=strtoken(s1);
+			file:=s1;
+			DeleteEntry(1,i1);
+			if currque>0 then currque:=currque-1;
+			tonick:=nick; fn:=file; UMsg(14);
+		end;
+	end;
+	
+	WriteStatus;
+	Log(unixtimetostr('hh:mm:ss',unixtime)+'  removed from que: '+nick+' '+chan);
+end;{removefromque}
+
+
+procedure Find(nickb,maskb,chanb : string);
+var
+	s1b,s2b,s3b : string;
+	i1,i2,i3 : value;
+begin
+	i1:=strpos(nickb,recentfinds);
+	if i1>0 then s1b:=strcopy(recentfinds,i1+strlen(nickb)+1,10); if strpos(' ',s1b)=10 then s1b:=strcopy(s1b,1,9);
+	i1:=strtoint(s1b);
+	if i1 > unixtime then halt;
+	i1:=strpos(chanb,workingchans);
+	s1b:=strcopy(workingchans,i1-2,1);
+	if (i1=0) or (s1b<>'1') then halt;
+
+	if maskb='' then halt;
+	s1b:='';
+	for i1:=1 to strlen(maskb) do 
+	begin
+		s2b:=strcopy(maskb,i1,1);
+		if (s2b=' ') or (s2b='_') then s1b:=s1b+'?'
+		else s1b:=s1b+s2b;
+	end;
+	maskb:=s1b;
+	if strcopy(maskb,1,1)<>'*' then maskb:='*'+maskb;
+	if strcopy(maskb,strlen(maskb),1)<>'*' then maskb:=maskb+'*';
+
+	i3:=0;
+	i1:=0;
+	while i1<filecount do
+	begin
+		i1:=i1+1;
+		i2:=fileread(plainlistfile,i1,s1b);
+		if strmatch(maskb,strupper(s1b)) then 
+		begin
+			if i3<=maxfind then begin tonick:=nickb; fn:=s1b; UMsg(15); end;
+			i3:=i3+1;
+		end;
+		breathe;
+	end;
+	if i3>0 then 
+	begin 
+		s1b:='';
+		while strlen(recentfinds)>1 do
+		begin
+			s2b:=strtoken(recentfinds); s3b:=strtoken(recentfinds);
+			if strtoint(s3b) > unixtime then s1b:=s1b+s2b+' '+s3b+' ';
+		end;
+		recentfinds:=s1b+nickb+' '+inttostr(unixtime + (maxfind + 3) * comminterval)+' ';
+		if debugmode then writeln('recent finds: '+recentfinds);
+		tonick:=nickb; ffound:=inttostr(i3); findmask:=maskb; UMsg(20); 
+	end;
+	if i3>maxfind then begin tonick:=nickb; UMsg(16); end;
+end;{find}
+
+
+
+procedure GenerateFileList(inputfile : string);
+var
+	i1,i2,i3 : value;
+begin
+	if inputfile='FINISH' then
+	begin
+		basefiledir:=iniread(settingsfile,'SETTINGS','basefiledir','');
+		filecount:=strtoint(iniread(statsfile,'GENERAL','FILECOUNT','0'));
+		totsize:=strtoint(iniread(statsfile,'GENERAL','TOTALBYTES','0'));
+
+		Log(unixtimetostr('c',unixtime)+'  new list files generated');
+		Log('  list files generation complete, number of files: '+inttostr(filecount)+', '+inttostr(totsize/16)+' MegaBytes total');
+		Log('  paths list: '+listpaths);
+		Log('  send list: '+listfile);
+		Log('  plain list: '+plainlistfile);
+		listclear(filefield);
+		for i2:=1 to filecount do
+		begin
+			i3:=fileread(plainlistfile,i2,$s1);
+			i3:=listappend(filefield,$s1);
+		end;
+		setwindowtext(filesizefield,'Files: '+inttostr(filecount)+', '+inttostr(totsize/16)+'MB');
+		WriteStatus;
+	end 
+	else 
+	begin
+		setwindowattr(filelistgroup,7,0);
+		command('/runscript [fileshare1] generatefilelist '+inputfile+' '+inttostr(filelistfield)+' '+inttostr(sendsquefield));
+	end;
+end;{generatefilelist}
+
+
+procedure Signature;
+var
+	s1c,s2c,s3c,s4c : string;
+begin
+	if sendenable and adenable then 
+	begin
+		CMsg(6+random(10));
+	end;
+	WriteStatus;
+end;{signature}
+
+
+procedure SwitchView(s : string);
+begin
+	if s='1' then 
+	begin
+		setwindowattr(loggroup,7,0);
+		setwindowattr(playgroup,7,0);
+		setwindowattr(filelistgroup,7,0);
+		setwindowattr(statusgroup,7,1);
+	end;
+	if s='2' then
+	begin
+		setwindowattr(statusgroup,7,0);
+		setwindowattr(playgroup,7,0);
+		setwindowattr(filelistgroup,7,0);
+		setwindowattr(loggroup,7,1);
+	end;
+	if s='3' then 
+	begin
+		setwindowattr(filelistgroup,7,0);
+		setwindowattr(statusgroup,7,0);
+		setwindowattr(loggroup,7,0);
+		setwindowattr(playgroup,7,1);
+	end;
+	if s='4' then 
+	begin
+		setwindowattr(filelistgroup,7,1);
+		i1:=loadfromfile(filelistfield,workdir+'listdirs.txt');
+	end;
+end; {switchview}
+
+procedure ApplySettings;
+var
+	i1,i2 : value;
+	s1 : string;
+begin
+	i1:=getwindowattr(onoffcheckbox,8);
+	if allenable<>i1 then
+	begin
+		if i1 then Log(unixtimetostr('c',unixtime)+' script enabled')
+		else Log(unixtimetostr('c',unixtime)+' script disabled');
+		allenable:=i1;
+	end;
+
+	i1:=getwindowattr(sendcheckbox,8);
+	if sendenable<>i1 then
+	begin
+		if i1 then 
+		begin
+			setwindowattr(play2channelsradio,6,1);
+			setwindowattr(play2channelsonlyradio,6,1);
+			command('/timer FSSIG on');
+			Log(unixtimetostr('c',unixtime)+' send enabled');
+		end
+		else 
+		begin
+			setwindowattr(play2channelsradio,6,0);
+			setwindowattr(play2channelsonlyradio,6,0);
+			command('/timer FSSIG off');
+			Log(unixtimetostr('c',unixtime)+' send disabled');
+		end;
+		sendenable:=i1;
+		iniwrite(settingsfile,'SETTINGS','sendenable',inttostr(sendenable));
+	end;
+
+	i1:=getwindowattr(findcheckbox,8);
+	if findenable<>i1 then
+	begin
+		if i1 then Log(unixtimetostr('c',unixtime)+' @find enabled')
+		else Log(unixtimetostr('c',unixtime)+' @find disabled');
+		findenable:=i1;
+		iniwrite(settingsfile,'SETTINGS','findenable',inttostr(findenable));
+	end;
+
+	i1:=getwindowattr(playercheckbox,8);
+	if randomplayer<>i1 then
+	begin
+		if i1 then 
+		begin
+			RandomPlay;
+			Log(unixtimetostr('c',unixtime)+' player enabled')
+		end
+		else 
+		begin
+			command('/timer FSPLAY die');
+			Log(unixtimetostr('c',unixtime)+' player disabled');
+		end;
+		randomplayer:=i1;
+		iniwrite(settingsfile,'SETTINGS','randomplayer',inttostr(randomplayer));
+	end;
+
+	i1:=getwindowattr(advertisecheckbox,8);
+	if adenable<>i1 then
+	begin
+		if i1 then Log(unixtimetostr('c',unixtime)+' advertising enabled')
+		else Log(unixtimetostr('c',unixtime)+' advertising disabled');
+		adenable:=i1;
+		iniwrite(settingsfile,'SETTINGS','adenable',inttostr(adenable));
+	end;
+
+	writestatus;
+end; 
+
+procedure ShutDown;
+begin
+	version:='';
+	win0:=0;
+	command('/timer FSCOMM die');
+	command('/timer FSSIG die');
+	command('/timer FSPLAY die');
+	command('/timer FSRECOVER die');
+end;
+
+
+var
+	nick0 : string;
+
+begin
+	action:=strupper($1);
+	nick0:=strupper($2);
+	if (version='') and (action<>'RESET') then INIT;
+	if (not allenable) and ((action<>'') and (action<>'APPLYSETTINGS') 
+and (action<>'SWITCHONOFF')and (action<>'RESET') and (action<>'SETTINGS') and (action<>'WWW') and (action<>'MINIMIZE') and (action<>'MAXIMIZE') and (action<>'SWITCHVIEW') and (action<>'TEXTEDIT')) then halt;
+
+	case action of
+		'COMMQUE' : ComQue(*2);
+		'VERSION' : writeln('FileShare (c) Marc II, version ',version);
+		'RESET' : INIT;
+		'GENERATELIST' : GenerateFileList(*2);
+		'DCCSENDFAIL' : RemoveFromSendList(nick0,strupper($3),$4,$5,strupper(*6));
+		'DCCSENDCOMPLETE' : RemoveFromSendList(nick0,$3,'100',$4,strupper(*5));
+		'SIGNATURE' : Signature;
+		'CLEARLOGFIELD' : listclear(logfield);
+		'PLAYFILE' : PlayFile;
+		'SETTINGS' : ChangeSettings($2);
+		'WRITESTATUS' : WriteStatus;
+		'SENDNOW' : SendNow;
+		'DELETEFROMLIST' : DeleteFromList;
+		'MSGUSER' : MsgUser;
+		'MSGALL' : MsgAll;
+		'SENDTO' : SendTo;
+		'WWW' : command('/loadurl http://www.geocities.com/SiliconValley/Screen/9180/filesh/filesh.htm');
+		'MINIMIZE' : Minimize;
+		'MAXIMIZE' : Maximize;
+		'SWITCHVIEW' : SwitchView($2);
+		'APPLYSETTINGS' : ApplySettings;
+		'PLAYER' : RandomPlay;
+		'TEXTEDIT' : begin command('/execute '+customfile); setwindowattr(customgroup,7,0); end;
+		'END' : ShutDown;
+	end;
+
+	case action of
+		'AT' : 
+			if strpos(strupper($me),strupper(*4))>0 then
+			begin
+				if strpos('-VER',strupper($4))>0 then
+				begin
+					if sendenable then comque('/msg '+nick0+' FileShare fileserver (c) Marc II, version '+version+'; Send ENABLED')
+					else comque('/msg '+nick0+'FileShare fileserver (c) Marc II, version '+version+'; Send DISABLED');
+				end;
+				if strpos('-QUE',strupper($4))>0 then SendQueStatus(nick0,$3);
+				if strpos('-REMOVE',strupper($4))>0 then RemoveFromQue(nick0,$3,*5);
+				if strpos('-HELP',strupper($4))>0 then SendHelp(nick0,$3);
+				if strupper($4)='@'+strupper($me) then
+				begin
+					comque('/DCC SEND '+nick0+' '+listfile);
+					Log(unixtimetostr('c',unixtime)+'  sent filelist to '+nick0+' '+$3);
+				end;
+			end
+			else 
+			begin
+				if (strupper($4)='@FIND') and (findenable=1) then Find(nick0,strupper(*5),$3);
+				if strupper(*4)='@WHISTLE-COME-TO-DADDY' then comque('/notice '+nick0+' FileShare fileserver (c) Marc II, version '+version);
+			end;
+		'FILEREQUEST' : if strupper($4)='!'+strupper($me) then ProcessRequest(nick0,$3,*5);
+	end;
+
+	if randomplayer and (playendtime+5 < unixtime) then RandomPlay;
+	if (commhigh<>commlow) and (unixtime-commlastactive>(2*comminterval)) then 
+	begin 
+		command('/timer FSCOMM -1 '+inttostr(comminterval)+' /runscript [FILESHARE] commque NEXT_COMMAND');
+		command('/timer FSSIG -1 '+inttostr(siginterval)+' /runscript [FILESHARE] signature');
+		command('/timer FSRECOVER die');
+		command('/timer FSRECOVER -1 10 /runscript [fileshare]');
+		commlastactive:=unixtime;
+	end;
+end; {fileshare}

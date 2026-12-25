@@ -1,0 +1,46 @@
+{ Required event: ON TEXT:!roll*:#:/runscript [Dice] # $nick $2 }
+DieT := 0;
+$DiceChan := $1;
+$DiceNick := $2;
+$roll := $3;
+If $roll = '' then
+ Begin
+ command('/msg ',$DiceChan,' Enter the number and type of dice you wish to roll after the command. Example: !roll 1d20'); Halt;
+ End
+Else
+sep := strpos('d', $roll);
+DieSep := sep - 1;
+SideSep := sep + 1;
+roll := strlen($roll);
+$dice := strcopy ($roll, 1, DieSep);
+$sides := strcopy($roll, SideSep, roll);
+Dice := strtoint($dice);
+Sides := strtoint($sides);
+
+Begin
+  If Dice < 1 then Dice := 1
+  Else If Dice > 10 then Dice := 10;
+  If Sides < 2 then Sides := 6
+  Else If Sides > 100 then Sides := 100;
+  $dice := inttostr(Dice);
+  $sides :=inttostr(Sides);
+  Die1 := Random(Sides)+1;
+  $Die1 := inttostr(Die1);
+  If Dice = 1 then
+     Begin
+       $DiceResult := \22+\3+$DiceNick+' has rolled '+$dice+' '+$sides+'-sided die:'+\22+\2+\3+'  '+$die1;
+       command('/msg ',$DiceChan,' ',$DiceResult);
+       Halt;
+     End
+  Else
+     $DiceResult := \22+\3+$DiceNick+' has rolled '+$dice+' '+$sides+'-sided dice:'+\22+\2+\3+'  '+$die1;
+     DieT := DieT+Die1;
+     For DiceLoop := 2 to Dice do
+       Begin
+         Die := Random(Sides)+1;
+         $die := inttostr(Die);
+         DieT := DieT+Die;
+         $DiceResult := $DiceResult+', '+$die;
+       End;
+  command('/msg ',$DiceChan,' ',$DiceResult,'   (',DieT,')');
+End

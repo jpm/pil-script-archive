@@ -1,0 +1,47 @@
+{ wholist printer  by bind (special thanks mr_log)  12/29/96 7:32PM }
+{ Proud Member Of PdG (Pirch Devolpers Group) }
+{ alias needed wholist:
+	/display > # [%w%] Listing users on #
+	/who # > /runscript [wholist] $nick $ident $address $members # $1
+	run: 
+	/wholist loud (if you want it to echo to channel)
+}
+{ ------------------------------------------------------------------------------------------------------- }
+$nick := $1; $iden := $2; $addressX := $3; $people := $4; 
+$chanX := $5; $com := $6; $stat:=''; people2 := strtoint($people);
+$moi := $me;
+{ ------------------------------------------------------------------------------------------------------- }
+	if isop($chanX,$nick) then begin 
+		$stat:=$stat+'@'; 
+		numop:= numop + 1; 
+		end;
+	if hasvoice($chanX,$nick) then begin 
+		$stat:=$stat+'+'; 
+		numv:= numv + 1; 
+		end;
+	dostat:=dostat+1;
+	if $com = 'loud' then begin
+		command('/msg ',$chanX,' [4%] ',$stat,'',$nick,' (',$iden,'@',$addressX,')');
+		command('/display > ',$chanX,' <',$moi,'> [4%] ',$stat,'',$nick,' (',$iden,'@',$addressX,')');
+		end
+		else
+		command('/display > ',$chanX,' [4%] ',$stat,'',$nick,' (',$iden,'@',$addressX,')');
+	if dostat = people2 then begin
+		other:=people2-(numop+numv);
+		oper:=numop * 100 / people2;
+		vper:=numv * 100 / people2;
+		otper:=other * 100 / people2;
+	if $com = 'loud' then begin
+		command('/msg ',$chanX,' [%w%] Ops: ',numop,'(',oper,'%) Voiced: ',numv,'(',vper,'%) Other: ',other,'(',otper,'%)');
+		command('/display > ',$chanX,' <',$moi,'> [%w%] Ops: ',numop,'(',oper,'%) Voiced: ',numv,'(',vper,'%) Other: ',other,'(',otper,'%)');
+		end
+		else
+		command('/display > ',$chanX,' [%w%] Ops: ',numop,'(',oper,'%) Voiced: ',numv,'(',vper,'%) Other: ',other,'(',otper,'%)');
+		numop:=0;
+		numv:=0;
+		value:=0;
+		{ without it may cause some problems }
+		command('/clearcache');
+		end
+{ ------------------------------------------------------------------------------------------------------- }
+{ bind last update 12/30/96 3:20PM }

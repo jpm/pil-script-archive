@@ -1,0 +1,19 @@
+{
+USERS v. 1 ======written by MtnMan======  displays all current members of the channel to you (for logging, etc)
+Usage:/runscript [USERS] 
+}
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick :=  nicklist($audience,i); 
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ', ';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/display > ',$audience,' ',\16,\5,'Members in ',$audience,' at ',$time,':  ',\5,'( ',$s,' )');
+end;

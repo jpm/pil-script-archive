@@ -1,0 +1,1047 @@
+{events needed}
+{ON NOSOUND:*.wav;*.mid:*:/runscript [wavget] PLAYED $nick $filename #}
+{ON CTCPREPLY:version*:/runscript [wavget] GVER $nick *1}
+{ON DCCFAIL:*.wav;*.mid:/runscript [wavget] DCC FAIL $nick $filename }
+{ON DCCDONE:*.wav;*.mid:/runscript [wavget] DCC DONE $nick $filename }
+{ON JOIN:*:/runscript [wavget] JOIN $nick}
+{}
+{popups needed}
+{wavget deluxe:/runscript [wavget] CREATE}
+{}
+{this is your sound path}
+$spath := $soundpath;
+{}
+{do not change below here unless you are an expert on how pils work or have an idea what you are doing.}
+{--------------------}
+{}
+$who := $2;
+$filen := $3;
+$chan := $who;
+$chan := $4;
+$wfilea := $pirchpath + 'wavgeta.txt';
+$wfileb := $pirchpath + 'wavgetb.txt'; 
+$wfilec := $pirchpath + 'wavget.ini';
+$gets:=iniread($wfilec,'general','get','5');
+$auto:=iniread($wfilec,'general','auto','0');
+$prim := iniread($wfilec,'general','prim','1');
+$sec := iniread($wfilec,'general','sec','2');
+$esec := iniread($wfilec,'general','esec','1');
+$ejoin := iniread($wfilec,'general','ejoin','0');
+$ever := iniread($wfilec,'general','ever','0');
+$auto := iniread($wfilec,'general','auto','0');
+$active := iniread($wfilec,'general','active','0');
+$ever := iniread($wfilec,'general','ever','0');
+$gets := iniread($wfilec,'general','get','5');
+$getting := iniread($wfilec,'general','getting','0');
+gets := strtoint($gets);
+getting := strtoint($getting);
+$sfile := $spath + $filen;
+$filet := strcopy($filen,1,3);
+
+if fileexists($wfilea) <> 1 then
+begin
+	command('/write -c ',$wfilea);
+end;
+if fileexists($wfileb) <> 1 then
+begin
+	command('/write -c ',$wfileb);
+end;
+if StrUpper($1)='CREATE' then
+begin
+	iniwrite($wfilec,'general','active','1');
+	main:=CreateWindow('wave get deluxe by Sacridias',41,43,335,295);
+	SetWindowAttr(main,12,2);
+	Button1:=CreateGadget(main,4,148,18,27,25);
+	SetWindowText(Button1,'<--');
+	SetEvent(Button1,1,'/runscript [wavget] REM');
+	ListBox1:=CreateGadget(main,7,10,18,135,175);
+	dummy:=loadfromfile(listbox1,$wfilea);
+	Button2:=CreateGadget(main,4,148,44,27,25);
+	SetWindowText(Button2,'-->');
+	SetEvent(Button2,1,'/runscript [wavget] ADD');
+	ListBox2:=CreateGadget(main,7,177,17,135,175);
+	dummy := loadfromfile(listbox2,$wfileb);
+	Button3:=CreateGadget(main,4,101,223,70,25);
+	SetWindowText(Button3,'Autoget setup');
+	SetEvent(Button3,1,'/runscript [wavget] SETUP');
+	Button4:=CreateGadget(main,4,101,196,70,25);
+	SetWindowText(Button4,'Apply');
+	SetEvent(Button4,1,'/runscript [wavget] OK');
+	Button5:=CreateGadget(main,4,172,196,70,25);
+	SetWindowText(Button5,'OK');
+	SetEvent(Button5,1,'/runscript [wavget] OK CLOSE');
+	Button6:=CreateGadget(main,4,243,196,70,25);
+	SetWindowText(Button6,'Cancel');
+	SetEvent(Button6,1,'/runscript [wavget] CANCEL');
+	Button7:=CreateGadget(main,4,172,223,70,25);
+	SetWindowText(Button7,'Minimize');
+	SetEvent(Button7,1,'/runscript [wavget] MIN');
+	Label1:=CreateGadget(main,1,25,3,100,13);
+	SetWindowText(Label1,'Wavs played');
+	SetWindowAttr(Label1,2,4194368);
+	Label2:=CreateGadget(main,1,187,1,100,13);
+	SetWindowText(Label2,'Wavs in get list');
+	SetWindowAttr(Label2,2,4194368);
+	Button8:=CreateGadget(main,4,243,223,70,25);
+	SetWindowText(Button8,'About');
+	SetEvent(Button8,1,'/runscript [wavget] ABOUT');
+	Label3:=CreateGadget(main,1,11,202,50,13);
+	SetWindowText(Label3,'Max gets:');
+	SetWindowAttr(Label3,2,4194368);
+	Edit1:=CreateGadget(main,2,64,196,32,21);
+	SetWindowText(Edit1,$gets);
+	SetWindowAttr(Edit1,2,4194368);
+	CheckBox1:=CreateGadget(main,5,17,230,79,17);
+	SetWindowText(CheckBox1,'Autoget set');
+	auto := strtoint($auto);
+	SetWindowAttr(CheckBox1,8,auto);
+	Button9:=CreateGadget(main,4,147,69,29,23);
+	SetWindowText(Button9,'Del');
+	SetEvent(Button9,1,'/runscript [wavget] DEL');
+	Button10:=CreateGadget(main,4,147,93,29,25);
+	SetWindowText(Button10,'GetP');
+	SetEvent(Button10,1,'/runscript [wavget] GET P');
+	Button11:=CreateGadget(main,4,147,118,29,25);
+	SetWindowText(Button11,'GetM');
+	SetEvent(Button11,1,'/runscript [wavget] GET M');
+	Button12:=CreateGadget(main,4,147,144,29,25);
+	SetWindowText(Button12,'Get1');
+	SetEvent(Button12,1,'/runscript [wavget] GET 1');
+	Button13:=CreateGadget(main,4,147,170,29,25);
+	SetWindowText(Button13,'Get2');
+	SetEvent(Button13,1,'/runscript [wavget] GET 2');
+end
+else
+if StrUpper($1)='ABOUT' then
+begin
+	About:=CreateWindow('About wav get deluxe',88,88,150,116);
+	SetWindowAttr(About,12,2);
+	Button1:=CreateGadget(About,4,27,49,75,25);
+	SetWindowText(Button1,'OK');
+	SetEvent(Button1,1,'/runscript [wavget] ABOUTOK');
+	Labelh1:=CreateGadget(About,1,16,4,100,13);
+	SetWindowText(Labelh1,'Written by Sacridias');
+	Labelh2:=CreateGadget(About,1,17,18,100,13);
+	SetWindowText(Labelh2,'version 2.0');
+	Labelh3:=CreateGadget(About,1,6,32,126,13);
+	SetWindowText(Labelh3,'sacridias@rocketmail.com');
+end
+else
+if strupper($1)='ABOUTOK' then
+begin
+	destroywindow(about);
+end
+else
+if strupper($1)='CANCEL' then
+begin
+	iniwrite($wfilec,'general','active','0');
+	destroywindow(main);
+end
+else
+if strupper($1) = 'OK' then
+begin
+	auto := getwindowattr(checkbox1,8);
+	$auto := inttostr(auto);
+	$gets := getwindowtext(edit1);
+	iniwrite($wfilec,'general','auto',$auto);
+	iniwrite($wfilec,'general','get',$gets);
+	dummy := savetofile(listbox1,$wfilea);
+	dummy := savetofile(listbox2,$wfileb);
+	if strupper($2) = 'CLOSE' then
+	begin
+		iniwrite($wfilec,'general','active','0');
+		destroywindow(main);
+	end;
+end
+else
+if strupper($1) = 'MIN' then
+begin
+	auto := getwindowattr(checkbox1,8);
+	$auto := inttostr(auto);
+	$gets := getwindowtext(edit1);
+	iniwrite($wfilec,'general','auto',$auto);
+	iniwrite($wfilec,'general','get',$gets);
+	dummy := savetofile(listbox1,$wfilea);
+	dummy := savetofile(listbox2,$wfileb);
+	iniwrite($wfilec,'general','active','0');
+	destroywindow(main);
+	mini:=CreateWindow('Wavget delux',511,36,125,58);
+	SetWindowAttr(mini,12,2);
+	Button100:=CreateGadget(mini,4,2,3,51,25);
+	SetWindowText(Button100,'MAX');
+	SetEvent(Button100,1,'/runscript [wavget] RESTORESIZE');
+	Button200:=CreateGadget(mini,4,59,3,44,25);
+	SetWindowText(Button200,'close');
+	SetEvent(Button200,1,'/runscript [wavget] MINICLOSE');
+end
+else
+if strupper($1) = 'RESTORESIZE' then
+begin
+	command('/timer rest 1 3 /runscript [wavget] CREATE');
+	destroywindow(mini);
+end
+else
+if strupper($1)='MINICLOSE' then
+begin
+	destroywindow(mini);
+end
+else
+if strupper($1)='ADD' then
+begin
+	if listselection(listbox1) <> 0 then
+	begin
+		listnum := listselection(listbox1);
+	end
+	else
+	begin
+		listnum := 1;
+	end;
+	lcount := listcount(listbox1);
+	if lcount > 0 then
+	begin
+		$all := listget(listbox1,listnum);
+		dummy := listappend(listbox2,$all);
+		dummy := listdelete(listbox1,listnum);
+	end;
+end
+else
+if strupper($1)='REM' then
+begin
+	if listselection(listbox2) <> 0 then
+	begin
+		listnum := listselection(listbox2);
+	end
+	else
+	begin
+		listnum := 1;
+	end;
+	lcount := listcount(listbox2);
+	if lcount > 0 then
+	begin
+		$all := listget(listbox2,listnum);
+		dummy := listappend(listbox1,$all);
+		dummy := listdelete(listbox2,listnum);
+	end;
+end
+else
+if strupper($1) = 'DEL' then
+begin
+	if listselection(listbox1) <> 0 then
+	begin
+		listnum := listselection(listbox1);
+	end
+	else
+	begin
+		listnum := 1;
+	end;
+	lcount := listcount(listbox1);
+	if lcount > 0 then
+		dummy := listdelete(listbox1,listnum);
+end
+else
+if StrUpper($1)='SETUP' then
+begin
+	prim := strtoint($prim);
+	sec := strtoint($sec);
+	r1 := 0;
+	r2 := 0;
+	r3 := 0;
+	r4 := 0;
+	r5 := 0;
+	r6 := 0;
+	r7 := 0;
+	r8 := 0;
+	if prim = 1 then
+		r1 := 1;
+	if prim = 2 then
+		r2 := 1;
+	if prim = 3 then
+		r3 := 1;
+	if prim = 4 then
+		r4 := 1;
+	if sec = 1 then
+		r5 := 1;
+	if sec = 2 then
+		r6 := 1;
+	if sec = 3 then
+		r7 := 1;
+	if sec = 4 then
+		r8 := 1;	
+	esec := strtoint ($esec);
+	ejoin := strtoint ($ejoin);
+	ever := strtoint ($ever);
+	Setup:=CreateWindow('Setup auto get deluxe',4,137,256,220);
+	SetWindowAttr(Setup,12,2);
+	Group1:=CreateGadget(Setup,9,0,0,150,52);
+	SetWindowText(Group1,'Primary Get Style');
+	RadioButton1:=CreateGadget(Group1,6,2,13,70,17);
+	SetWindowText(RadioButton1,'Pirch');
+	SetWindowAttr(RadioButton1,8,r1);
+	RadioButton2:=CreateGadget(Group1,6,2,30,70,17);
+	SetWindowText(RadioButton2,'Mirc');
+	SetWindowAttr(RadioButton2,8,r2);
+	RadioButton3:=CreateGadget(Group1,6,75,13,70,17);
+	SetWindowText(RadioButton3,'Defined 1');
+	SetWindowAttr(RadioButton3,8,r3);
+	RadioButton4:=CreateGadget(Group1,6,75,30,70,17);
+	SetWindowText(RadioButton4,'Defined 2');
+	SetWindowAttr(RadioButton4,8,r4);
+	Group2:=CreateGadget(Setup,9,0,53,151,51);
+	SetWindowText(Group2,'Secondary Get Style');
+	RadioButton5:=CreateGadget(Group2,6,2,13,70,17);
+	SetWindowText(RadioButton5,'Pirch');
+	SetWindowAttr(RadioButton5,8,r5);
+	RadioButton6:=CreateGadget(Group2,6,2,30,70,17);
+	SetWindowText(RadioButton6,'Mirc');
+	SetWindowAttr(RadioButton6,8,r6);
+	RadioButton7:=CreateGadget(Group2,6,75,13,70,17);
+	SetWindowText(RadioButton7,'Defined 1');
+	SetWindowAttr(RadioButton7,8,r7);
+	RadioButton8:=CreateGadget(Group2,6,75,30,70,17);
+	SetWindowText(RadioButton8,'Defined 2');
+	SetWindowAttr(RadioButton8,8,r8);
+	suButton1:=CreateGadget(Setup,4,153,0,75,25);
+	SetWindowText(suButton1,'Edit Pirch');
+	SetEvent(suButton1,1,'/runscript [wavget] EDIT PIRCH');
+	suButton2:=CreateGadget(Setup,4,153,26,75,25);
+	SetWindowText(suButton2,'Edit Mirc');
+	SetEvent(suButton2,1,'/runscript [wavget] EDIT MIRC');
+	suButton3:=CreateGadget(Setup,4,153,52,75,25);
+	SetWindowText(suButton3,'Edit Define 1');
+	SetEvent(suButton3,1,'/runscript [wavget] EDIT 1');
+	suButton4:=CreateGadget(Setup,4,153,78,75,25);
+	SetWindowText(suButton4,'Edit Define 2');
+	SetEvent(suButton4,1,'/runscript [wavget] EDIT 2');
+	suButton5:=CreateGadget(Setup,4,153,121,75,25);
+	SetWindowText(suButton5,'OK');
+	SetEvent(suButton5,1,'/runscript [wavget] SETOK');
+	suButton6:=CreateGadget(Setup,4,153,157,75,25);
+	SetWindowText(suButton6,'CANCEL');
+	SetEvent(suButton6,1,'/runscript [wavget] SETCANCEL');
+	suCheckBox1:=CreateGadget(Setup,5,0,108,93,17);
+	SetWindowText(suCheckBox1,'Enable join get');
+	SetWindowAttr(suCheckBox1,8,ejoin);
+	suCheckBox2:=CreateGadget(Setup,5,0,125,104,17);
+	SetWindowText(suCheckBox2,'Enable secondary');
+	SetWindowAttr(suCheckBox2,8,esec);
+	suCheckBox3:=CreateGadget(Setup,5,0,142,126,17);
+	SetWindowText(suCheckBox3,'Enable Version check');
+	SetWindowAttr(suCheckBox3,8,ever);
+	suButton7:=CreateGadget(Setup,4,19,160,75,25);
+	SetWindowText(suButton7,'Configure Ver.');
+	setevent(suButton7,1,'/runscript [wavget] CONFIG');
+	setwindowattr(subutton7,6,0);
+end
+else
+if strupper($1)= 'SETCANCEL' then 
+begin
+	destroywindow(setup);
+end
+else
+if strupper($1)='SETOK' then
+begin
+	r1 := getwindowattr(radiobutton1,8);
+	r2 := getwindowattr(radiobutton2,8);
+	r3 := getwindowattr(radiobutton3,8);
+	r4 := getwindowattr(radiobutton4,8);
+	r5 := getwindowattr(radiobutton5,8);
+	r6 := getwindowattr(radiobutton6,8);
+	r7 := getwindowattr(radiobutton7,8);
+	r8 := getwindowattr(radiobutton8,8);
+	if r1 = 1 then
+		prim := 1;
+	if r2 = 1 then
+		prim := 2;
+	if r3 = 1 then
+		prim := 3;
+	if r4 = 1 then
+		prim := 4;
+	if r5 = 1 then
+		sec := 1;
+	if r6 = 1 then
+		sec := 2;
+	if r7 = 1 then
+		sec := 3;
+	if r8 = 1 then
+		sec := 4;
+	$prim := inttostr(prim);
+	$sec := inttostr(sec);
+	iniwrite($wfilec,'general','prim',$prim);
+	iniwrite($wfilec,'general','sec',$sec);
+	ejoin := getwindowattr(sucheckbox1,8);
+	esec := getwindowattr(sucheckbox2,8);
+	ever := getwindowattr(sucheckbox3,8);
+	$ejoin := inttostr (ejoin);
+	$esec := inttostr (esec);
+	$ever := inttostr (ever);
+	iniwrite($wfilec,'general','ejoin',$ejoin);
+	iniwrite($wfilec,'general','esec',$esec);
+	iniwrite($wfilec,'general','ever',$ever);
+	destroywindow(setup);
+end
+else
+if strupper($1) = 'EDIT' then
+begin
+	if strupper($2) = 'PIRCH' then
+	begin
+		$edit := 'Pirch';
+		$req := iniread($wfilec,'get','pirchm','&n &w dcctsend &f');
+		$tail := iniread($wfilec,'get','pircht','wavget deluxe by sacidias');
+	end
+	else
+	if strupper($2) = 'MIRC' then
+	begin
+		$edit := 'Mirc';
+		$req := iniread($wfilec,'get','mircm','&m &w !&f');
+		$tail := iniread($wfilec,'get','mirct','wavget deluxe by sacidias');
+	end
+	else
+	if $2 = '1' then
+	begin
+		$edit := '1';
+		$req := iniread($wfilec,'get','1m','');
+		$tail := iniread($wfilec,'get','1t','wavget deluxe by sacidias');
+	end
+	else
+	begin
+		$edit := '2';
+		$req := iniread($wfilec,'get','2m','');
+		$tail := iniread($wfilec,'get','2t','wavget deluxe by sacidias');
+	end;
+	edit:=CreateWindow($edit,88,88,242,104);
+	SetWindowAttr(edit,12,2);
+	eEdit1:=CreateGadget(edit,2,6,5,100,21);
+	SetWindowText(eEdit1,$req);
+	eEdit2:=CreateGadget(edit,2,110,5,100,21);
+	SetWindowText(eEdit2,$tail);
+	eButton1:=CreateGadget(edit,4,16,36,75,25);
+	SetWindowText(eButton1,'OK');
+	setevent(ebutton1,1,'/runscript [wavget] EDOK');
+	eButton2:=CreateGadget(edit,4,120,36,75,25);
+	SetWindowText(eButton2,'CANCEL');
+	setevent(ebutton2,1,'/runscript [wavget] EDCAN');
+end
+else
+if strupper($1) = 'EDOK' then
+begin
+	$edit := getwindowtext(edit);
+	$req := getwindowtext(eedit1);
+	$tail := getwindowtext(eedit2);
+	iniwrite($wfilec,'get',$edit + 'm',$req);
+	iniwrite($wfilec,'get',$edit + 't',$tail);
+	destroywindow(edit);
+end
+else
+if strupper($1) = 'EDCAN' then
+begin
+	destroywindow(edit);
+end
+else
+if strupper($1) = 'PLAYED' then
+begin
+	if $active = '0' then
+	begin
+		if $auto = '1' then 
+		begin
+			if $ever = '1' then
+			begin
+				if getting < gets then
+				begin
+					iniwrite($wfilec,'ver','nick',$who);
+					iniwrite($wfilec,'ver','file',$filen);
+					iniwrite($wfilec,'ver','chan',$chan);
+					command('/ctcp ',$who,' version');
+				end
+				else
+				begin
+					command('/write ',$wfilea,' ',$filen,':',$who,':',$chan,':n:',$date,':',$time);
+				end;
+			end
+			else
+			begin
+				command('/runscript [wavget] GPRI  ',$who,' ',$filen,' ',$chan);
+			end;
+		end
+		else
+		begin
+			command('/write ',$wfilea,' ',$filen,':',$who,':',$chan,':n:',$date,':',$time);
+		end;
+	end
+	else
+	begin
+		if $auto = '1' then
+		begin
+			command('/write ',$wfileb,' ',$filen,':',$who,':',$chan,':n:',$date,':',$time);
+			$all := $filen + ':' + $who + ':' + $chan + ':n:' + $date + ':' + $time;
+			dummy := listappend(listbox2,$all);	
+		end
+		else
+		begin
+			command('/write ',$wfilea,' ',$filen,':',$who,':',$chan,':n:',$date,':',$time);
+			$all := $filen + ':' + $who + ':' + $chan + ':n:' + $date + ':' + $time;
+			dummy := listappend(listbox1,$all);	
+		end;
+	end;
+end
+else
+if strupper($1)='GPRI' then
+begin
+	if getting <= gets then
+	begin
+		getting := getting +1;
+		$getting := inttostr(getting);
+		if getting <= gets then
+		begin
+			iniwrite($wfilec,'general','getting',$getting);
+			$prim := iniread($wfilec,'general','prim','1');
+			$filet := strcopy($filen,1,3);
+			$esec := iniread($wfilec,'general','esec','0');
+			$deft := 'wavget deluxe by sacridias';
+			$sfile := $spath + $filen;
+			if $prim = '1' then
+			begin
+				$ref := iniread($wfilec,'get','pirchm','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','pircht',$deft);
+			end
+			else
+			if $prim = '2' then
+			begin
+				$ref := iniread($wfilec,'get','mircm','&m &n !&f');
+				$tail := iniread($wfilec,'get','mirct',$deft);
+			end
+			else
+			if $prim = '3' then
+			begin
+				$ref := iniread($wfilec,'get','1m','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','1t',$deft);
+			end
+			else
+			if $prim = '4' then
+			begin
+				$ref := iniread($wfilec,'get','2m','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','2t',$deft);
+			end
+			else
+			begin
+				command('/display ',$activewindow,'4ERROR IN WAVGET.PIL');
+			end;
+			$gall := $ref + ' ' + $tail;
+			apos := 1;
+			slash := 0;
+			while apos <> 0 do
+			begin
+				apos := strpos('&',$gall);
+				if apos > 0 then
+				begin
+					$c := strcopy ($gall,(apos + 1),1);
+					strdel($gall,apos,2);
+					if apos = 1 then
+					begin
+						slash := 1;
+						if $c = 'm' then
+							 strins('msg',$gall,1);
+						if $c = 'n' then
+							strins('notice',$gall,1);
+					end
+					else
+					begin
+						if $c = 'w' then
+							strins($who,$gall,apos);
+						if $c = 'f' then
+							strins($filen,$gall,apos);
+						if $c = 'c' then
+							strins($chan,$gall,apos);
+					end;
+				end;{end of apos}
+			end;{end of while loop}
+			if slash = 1 then
+			begin
+				command('/',$gall);
+			end
+			else
+			begin
+				command('',$gall);
+			end;
+			if $esec = '1' then
+			begin
+				command('/timer ',$filet,'get 1 30 /runscript [wavget] GSEC ',$who,' ',$filen,' ',$chan);				
+			end
+			else
+			begin
+				command('/timer ',$filet,'get 1 30 /runscript [wavget] GFAIL ',$who,' ',$filen,' ',$chan);				
+			end;
+		end;
+	end;{}
+end{end of gpri}
+else
+{pirch from version} 
+if strupper($1) = 'GP' then
+begin	
+	$deft := 'wavget deluxe by sacridias';
+	$ref := iniread($wfilec,'get','pirchm','&n &w !dcctsend &f');
+	$tail := iniread($wfilec,'get','pircht',$deft);
+	$gall := $ref + ' ' + $tail;
+	apos := 1;
+	slash := 0;
+	while apos <> 0 do
+	begin
+		apos := strpos('&',$gall);
+		if apos > 0 then
+		begin
+			$c := strcopy ($gall,(apos + 1),1);
+			strdel($gall,apos,2);
+			if apos = 1 then
+			begin
+				slash := 1;
+				if $c = 'm' then
+					 strins('msg',$gall,1);
+				if $c = 'n' then
+					strins('notice',$gall,1);
+			end
+			else
+			begin
+				if $c = 'w' then
+					strins($who,$gall,apos);
+				if $c = 'f' then
+					strins($filen,$gall,apos);
+				if $c = 'c' then
+					strins($chan,$gall,apos);
+			end;
+		end;
+	end; {while apos}
+	if slash = 1 then
+	begin
+		command('/',$gall);
+	end
+	else
+	begin
+		command('',$gall);
+	end;
+	command('/timer ',$filet,'getb 1 25 /runscript [wavget] GPRM ',$who,' ',$filen,' ',$chan);			
+end
+else
+if strupper($1) = 'GPRM' then
+begin
+	if fileexists($sfile) <> 0 then
+	begin
+		command('/runscript [wavget] GPRI ',$who,' ',$filen,' ',$chan);
+	end
+	else
+	begin
+		i := 0;
+	end;
+end
+else
+{for mirc from version}
+if strupper($1) = 'GM' then
+begin	
+	$deft := 'wavget deluxe by sacridias';
+	$ref := iniread($wfilec,'get','mircm','&m &w !&f');
+	$tail := iniread($wfilec,'get','mirct',$deft);
+	$gall := $ref + ' ' + $tail;
+	apos := 1;
+	slash := 0;
+	while apos <> 0 do
+	begin
+		apos := strpos('&',$gall);
+		if apos > 0 then
+		begin
+			$c := strcopy ($gall,(apos + 1),1);
+			strdel($gall,apos,2);
+			if apos = 1 then
+			begin
+				slash := 1;
+				if $c = 'm' then
+					 strins('msg',$gall,1);
+				if $c = 'n' then
+					strins('notice',$gall,1);
+			end
+			else
+			begin
+				if $c = 'w' then
+					strins($who,$gall,apos);
+				if $c = 'f' then
+					strins($filen,$gall,apos);
+				if $c = 'c' then
+					strins($chan,$gall,apos);
+			end;
+		end;
+	end; {while apos}
+	if slash = 1 then
+	begin
+		command('/',$gall);
+	end
+	else
+	begin
+		command('',$gall);
+	end;
+	command('/timer ',$filet,'getb 1 25 /runscript [wavget] GPRM ',$who,' ',$filen,' ',$chan);			
+end
+else
+{secondary}
+if strupper($1) = 'GSEC' then
+begin
+	if fileexists($sfile) then
+	begin
+		i := 0;
+	end
+	else
+	begin
+		$esec := iniread($wfilec,'general','esec','0');
+		if $esec = '0' then
+		begin
+			command('/runscript [wavget] GFAIL ',$who,' ',$filen,' ',$chan);
+		end
+		else
+		begin	
+			$sec:= iniread($wfilec,'general','sec','2');
+			$deft := 'wavget deluxe by sacridias';
+			if $sec = '1' then
+			begin
+				$ref := iniread($wfilec,'get','pirchm','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','pircht',$deft);
+			end
+			else
+			if $sec = '2' then
+			begin
+				$ref := iniread($wfilec,'get','mircm','&m &n !&f');
+				$tail := iniread($wfilec,'get','mirct',$deft);
+			end
+			else
+			if $sec = '3' then
+			begin
+				$ref := iniread($wfilec,'get','1m','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','1t',$deft);
+			end
+			else
+			if $sec = '4' then
+			begin
+				$ref := iniread($wfilec,'get','2m','&n &w !dcctsend &f');
+				$tail := iniread($wfilec,'get','2t',$deft);
+			end;
+			$gall := $ref + ' ' + $tail;
+			apos := 1;
+			slash := 0;
+			while apos <> 0 do
+			begin
+				apos := strpos('&',$gall);
+				if apos > 0 then
+				begin
+					$c := strcopy ($gall,(apos + 1),1);
+					strdel($gall,apos,2);
+					if apos = 1 then
+					begin
+						slash := 1;
+						if $c = 'm' then
+							 strins('msg',$gall,1);
+						if $c = 'n' then
+							strins('notice',$gall,1);
+					end
+					else
+					begin
+						if $c = 'w' then
+							strins($who,$gall,apos);
+						if $c = 'f' then
+							strins($filen,$gall,apos);
+						if $c = 'c' then
+							strins($chan,$gall,apos);	
+					end;
+				end;
+			end; {while apos}
+			if slash = 1 then
+			begin
+				command('/',$gall);
+			end
+			else
+			begin
+				command('',$gall);
+			end;
+			command('/timer ',$filet,'getb 1 25 /runscript [wavget] GFAIL ',$who,' ',$filen,' ',$chan);			
+		end;
+	end;
+end{end of secondary}
+else
+if strupper($1) = 'GVER' then
+begin
+	$who := iniread($wfilec,'ver','nick','0');
+	$who2 := $2;
+	$msg := *3;
+	$filen := iniread($wfilec,'ver','file','0');
+	$chan := iniread($wfilec,'ver','file','0');
+	if $who = $who2 then
+	begin
+		ppos := 1;
+		test := 0;
+		while ppos <> 0 do
+		begin
+			ppos := strpos('p',$msg);
+			if ppos <> 0 then
+			begin
+				$test := strcopy ($msg,ppos,5);
+				strdel($msg,ppos,1);
+				$test := strlower($test);
+				if $test = 'pirch' then
+				begin
+					test := 1;	
+					ppos := 0;
+				end;	
+			end;
+		end; {end of test for pirch}
+		ppos := 1;
+		mtest := 0;
+		while ppos <> 0 do
+		begin
+			ppos := strpos('m',$msg);
+			if ppos <> 0 then
+			begin
+				$test := strcopy ($msg,ppos,5);
+				strdel($msg,ppos,1);
+				$test := strlower($test);
+				if $test = 'mirc' then
+				begin
+					mtest := 1;	
+					ppos := 0;
+				end;	
+			end;
+		end; {end of test for mirc}
+		if test = 1 then
+		begin
+			command('/runscript [wavget] GP ',$who,' ',$filen,' ',$chan);
+		end	
+		else if mtest = 1 then
+		begin
+			command('/runscript [wavget] GM ',$who,' ',$filen,' ',$chan);
+		end
+		else
+		begin
+			command('/runscript [wavget] GPRI ',$who,' ',$filen,' ',$chan);
+		end;
+	end;{who=who2}
+end{G VER}
+else
+if strupper($1) = 'GFAIL' then 
+begin
+	if fileexists($sfile) then
+	begin
+		i := 0;
+	end
+	else
+	begin
+		getting := getting -1;
+		$getting := inttostr(getting);
+		iniwrite($wfilec,'general','getting',$getting);
+		$all := $filen + ':' + $who + ':' + $chan + ':' + $date + ':' + $time;
+		$ejoin := iniread($wfilec,'general','ejoin','0');
+		if $ejoin = '1' then 
+		begin
+			i := 0;
+			j := 1;
+			while i = 0 do
+			begin
+				$j := inttostr(j);
+				$test := iniread($wfilec,'join',$j,'0');
+				if $test = '0' then
+				begin
+					iniwrite($wfilec,'join',$j,$all);
+					i := 1;
+				end;
+				j := j +1;
+			end;
+		end
+		else
+		begin
+			if $active = '1' then
+			begin
+				dummy := listappend(listbox1,$all);
+				command('/write ',$wfilea,' ',$all);
+			end
+			else
+			begin
+				command('/write ',$wfilea,' ',$all);
+			end;
+		end;
+	end;
+end
+else				
+if strupper($1)='GET' then
+begin
+	lcount := listcount(listbox2);
+	if lcount  <>  0 then
+	begin
+		listnum := listselection(listbox2);
+		if listnum = 0 then
+		listnum := 1;
+		$all := listget(listbox2,listnum);
+		dummy := listdelete (listbox2,listnum);
+		ppos := strpos(':',$all);
+		$filen := strcopy($all,1,(ppos - 1));
+		strdel($all,1,ppos);
+		ppos := strpos(':',$all);
+		$who := strcopy($all,1,(ppos-1));
+		strdel($all,1,ppos);
+		ppos := strpos(':',$all);
+		$chan := strcopy($all,1,(ppos-1));
+		$selection := inttostr(selection);
+		command('/write -d',$selection);
+		$getting := iniread($wfilec,'general','getting','0');
+		getting := strtoint($getting);
+		getting := getting + 1;
+		$getting := inttostr(getting);
+		iniwrite($wfilec,'general','getting',$getting);
+		$deft := 'wavget deluxe by sacridias';
+		if strupper($2) = 'P' then
+		begin
+			$ref := iniread($wfilec,'get','pirchm','&n &w !dcctsend &f');
+			$tail := iniread($wfilec,'get','pircht',$deft);
+		end;
+		if strupper($2) = 'M' then
+		begin
+			$ref := iniread($wfilec,'get','mircm','&m &n !&f');
+			$tail := iniread($wfilec,'get','mirct',$deft);
+		end;
+		if strupper($2) = '1' then
+		begin
+			$ref := iniread($wfilec,'get','1m','&n &w dcctsend &f');
+			$tail := iniread($wfilec,'get','1t',$deft);
+		end;
+		if strupper($2) = '2' then
+		begin
+			$ref := iniread($wfilec,'get','2m','&n &w dcctsend &f');
+			$tail := iniread($wfilec,'get','2t',$deft);
+		end;
+		$gall := $ref + ' ' + $tail;
+		apos := 1;
+		slash := 0;
+		while apos <> 0 do
+		begin
+			apos := strpos('&',$gall);
+			if apos > 0 then
+			begin
+				$c := strcopy ($gall,(apos + 1),1);
+				strdel($gall,apos,2);
+				if apos = 1 then
+				begin
+					slash := 1;
+					if $c = 'm' then
+						 strins('msg',$gall,1);
+					if $c = 'n' then
+						strins('notice',$gall,1);
+				end
+				else
+				begin
+					if $c = 'w' then
+						strins($who,$gall,apos);
+					if $c = 'f' then
+						strins($filen,$gall,apos);
+					if $c = 'c' then
+						strins($chan,$gall,apos);
+				end;
+			end;
+		end; {while apos}
+		if slash = 1 then
+		begin
+			command('/',$gall);
+		end
+		else
+		begin
+			command('',$gall);
+		end;
+		$filet := strcopy($filen,1,3);
+		command('/timer ',$filet,'getb 1 25 /runscript [wavget] GFAIL ',$who,' ',$filen,' ',$chan);			
+	end;
+end
+{}
+else
+{}
+{DCC transactions here down}
+if strupper($1) = 'DCC' then
+begin
+{DCC SENT}
+	getting := getting - 1;
+	$getting := inttostr(getting);
+	$who := $3;
+	$filen := $4;
+	$filet := strcopy($filen,1,3);
+	if strupper($2)='FAIL' then
+	begin
+		iniwrite($wfilec,'general','getting',$getting);
+		$all := $filen + ':' + $who + ':unknow channel:' + $date + ':' + $time;
+		$ejoin := iniread($wfilec,'general','ejoin','0');
+		if $ejoin = '1' then 
+		begin
+			i := 0;
+			j := 1;
+			while i = 0 do
+			begin
+				$j := inttostr(j);
+				$test := iniread($wfilec,'join',$j,'0');
+				if $test = '0' then
+				begin
+					iniwrite($wfilec,'join',$j,$all);
+					i := 1;
+				end;
+				j := j +1;
+			end;
+		end
+		else
+		begin
+			$active := iniread($wfilec,'general','active','0');				
+			if $active = '1' then
+			begin
+				dummy := listappend(listbox1,$all);
+				command('/write ',$wfilea,' ',$all);
+			end
+			else
+			begin
+				command('/write ',$wfilea,' ',$all);
+			end;
+		end;
+	end;
+	if strupper($2)='DONE' then
+	begin
+		iniwrite($wfilec,'general','getting',$getting);
+	end;
+end
+else
+{onjoin aspects}
+{}
+if strupper($1)='JOIN' then
+begin
+	$whob := $2;
+	$who := '0';
+	i := 0;
+	j := 1;
+	while i = 0 do
+	begin
+		$j := inttostr(j);
+		$all := iniread($wfilec,'join',$j,'0');
+		if $all <> '0' then
+		begin
+			ppos := strpos(':',$all);
+			$filen := strcopy($all,1,ppos);
+			strdel($all,1,ppos);
+			ppos := strpos(':',$all);
+			$who := strcopy($all,1,ppos);
+			strdel($all,1,ppos);
+			ppos := strpos(':',$all);
+			$chan := strcopy($all,1,ppos);
+			strdel($all,1,ppos);
+			if $who = $whob then
+			begin
+				i := 1;
+			end;
+		end
+		else
+		if $all = '0' then
+			i := 1;
+	end;
+	{command area}
+	if $who = $whob then
+	begin
+		command('/runscript [wavget] G PRI ',$who,' ',$filen,' ',$chan);
+	end;
+end
+else
+begin
+	command('/display ',*1,'----unknow command please report this to sacridias@rocketmail.com');
+end;

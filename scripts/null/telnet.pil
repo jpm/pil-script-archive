@@ -1,0 +1,9 @@
+if $1 = 'start' then begin
+$port := $3;
+command('/enable telnet');
+command('/dns ', $2);
+command('/disable telnet');
+end;
+if $1 = 'dns' then begin
+command('/ctcp ', $me, ' dcc chat chat ',  iptolongip($2), ' ', $port);
+end;

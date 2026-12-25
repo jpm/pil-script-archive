@@ -1,0 +1,49 @@
+
+	For this lesson I will show you how to create a simple text
+scroller. This one will scroll from left to right instead of the 
+conventional right to left, in order to keep it simple.
+
+_____________________________________________________________________
+
+	{ PiL - [SCROLL] - /runscript [scroll] create}
+	$newmsg:='';
+	if StrUpper($1)='CREATE' then
+	begin
+		$message := 'This is an example of a scroller...';
+		Design:=CreateWindow('Text Scroller',303,205,313,144);
+		SetWindowAttr(Design,12,1);
+		SetEvent(Design,1,'/runscript [scroll] halt');
+		Memo1:=CreateGadget(Design,3,0,0,307,119);
+		SetWindowAttr(Memo1,1,0);
+		SetWindowAttr(Memo1,2,65280);
+		for a := 1 to strlen($message) do
+		begin
+			$s := strcopy($message,a,1);
+			$newmsg := $newmsg + $s;
+			setwindowtext(Memo1,$newmsg);
+			{increase the breathe rate to go slower}
+			for b := 1 to 20000 do breathe;
+		end;
+	end;
+	if $1 = 'halt' then halt; 
+	{just in case the pil is closed before it`s done}
+
+_____________________________________________________________________
+
+
+	It is a very simple PiL, we just set up a loop to read the 
+letters from "$message" one by one and then append them to what's
+already in the messagebox, then display it. To make the text scroll
+faster or slower, just change the breathe rate where indicated.
+A lot of PiL scripts use the breathe function as a sort of "pause"
+for the script. As you can see, the breathe function is used within
+another loop. In effect, the script "breathe's" over and over until
+the loop is completed. Then the rest of the script is carried out.
+
+	We use SetEvent on the main window to halt the script when
+the window is closed. You will get an error if this is not done.
+
+
+
+jellowe
+10/10/98

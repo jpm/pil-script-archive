@@ -1,0 +1,659 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$wFPL:=$pirchPath+'wFriends.txt';
+$wOpsCntrl:='WhizzOpsControl';
+$wKckPrtctCntr:='WhizzKickProtectCenter';
+$wKckPrtctMsgF:='wKckPrtctMsg.txt';
+$wKckWrnMsgF:='wKckWrnMsg.txt';
+$wFC:='WhizzFloodCenter';
+$off:='(Off)';
+$on:='(On)';
+dBtnH:=21;
+dBtnW:=40;
+dBtnHS:=2;
+dBtnVS:=2;
+dEdtH:=16;
+dEdtW:=16;
+$frndsOnOffLbl:='friends';
+$slfOnOffLbl:='self'
+$slfMassOnOffLbl:='selfmass'
+$frndsKckOnOffLbl:='kickfriendoffender';
+$frndsTmdBnOnOffLbl:='timedbanfriendoffender';
+$frndsFrvrBnOnOffLbl:='foreverbanfriendoffender';
+$frndsPrvtWrnOnOffLbl:='privatewarnfriendoffender';
+$frndsPblcWrnOnOffLbl:='publicwarnfriendoffender';
+$frndsDeOpOnOffLbl:='deopfriendoffender';
+$frndsTmdBnScsLbl:='timedbanfriends';
+$frndsNvtOnOffLbl:='invitefriends';
+$frndsKckMsgLbl:='kickmessagefriends';
+$frndsWrnMsgLbl:='warnmessagefriends';
+$slfDeOpOnOffLbl:='selfdeopoffender';
+$slfTmdBnOnOffLbl:='selftimedbanoffender';
+$slfBnTmdScsLbl:='selfbantimedsecsoffender';
+$slfFrvrBnOnOffLbl:='selfforeverbanoffender';
+$slfKckOnOffLbl:='selfkickoffender';
+$slfPrvtNtcOnOffLbl:='selfprivatenoticeoffender';
+$slfPblcNtcOnOffLbl:='selfpublicnoticeoffender';
+$slfMassKckTmrOnOffLbl:='selfmasskicktimer';
+$slfMassDeOpOnOffLbl:='selfmassdeop';
+$slfMassTmdBnOnOffLbl:='selfmasstimedban';
+$slfMassTmdBnScsLbl:='selfmasstimedbansecs';
+$slfMassFrvrBnOnOffLbl:='selfmassforeverban';
+$slfMassKckOnOffLbl:='selfmasskick';
+$msg:=*1;
+$cmd:=StrToken($msg);
+if $cmd='create' then begin
+	$frndsOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsOnOffLbl,$off);
+	$slfOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfOnOffLbl,$off);
+	$slfMassOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfMassOnOffLbl,$off);
+	$frndsKckOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsKckOnOffLbl,$off);
+	$frndsTmdBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnOnOffLbl,$off);
+	$frndsFrvrBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsFrvrBnOnOffLbl,$off);
+	$frndsPrvtWrnOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsPrvtWrnOnOffLbl,$off);
+	$frndsPblcWrnOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsPblcWrnOnOffLbl,$off);
+	$frndsDeOpOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsDeOpOnOffLbl,$off);
+	$frndsTmdBnScs:=IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnScsLbl,'10');
+	$frndsNvtOnOff:=IniRead($wTF,$wKckPrtctCntr,$frndsNvtOnOffLbl,$off);
+	$slfDeOpOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfDeOpOnOffLbl,$off);
+	$slfTmdBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfTmdBnOnOffLbl,$off);
+	$slfBnTmdScs:=IniRead($wTF,$wKckPrtctCntr,$slfBnTmdScsLbl,$off);
+	$slfFrvrBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfFrvrBnOnOffLbl,$off);
+	$slfKckOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfKckOnOffLbl,$off);
+	$slfMssDeOpOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfMssDeOpOnOffLbl,$off);
+	$slfMssTmdBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfMssTmdBnOnOffLbl,$off);
+	$slfMssFrvrBnOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfMssFrvrBnOnOffLbl,$off);
+	$slfMssKckOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfMssKckOnOffLbl,$off);
+	$slfPrvtNtcOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfPrvtNtcOnOffLbl,$off);
+	$slfPblcNtcOnOff:=IniRead($wTF,$wKckPrtctCntr,$slfPblcNtcOnOffLbl,$off);
+		{kickProtectionOptWin}
+	kPWnL:=StrToInt(IniRead($wTF,$wFC,'kPWnL','84'));
+	kPWnT:=StrToInt(IniRead($wTF,$wFC,'kPWnT','76'));
+	kPWnW:=317;
+	kPWnH:=360;
+	kPWn:=CreateWindow('Kick Protection Options',kPWnL,kPWnT,kPWnW,kPWnH);
+	SetWindowAttr(kPWn,7,0);
+	SetEvent(kPWn,1,'/runscript [whizzkickprotectcenter] closekickprotectwin');
+	kPPnL:=1;
+	kPPnT:=1;
+	kPPnW:=kPWnW-8;
+	kPPnH:=kPWnH-24;
+	kPPn:=CreateGadget(kPWn,10,kPPnL,kPPnT,kPPnW,kPPnH);
+		{save all options btn}
+	svOptnsBtnW:=168;
+	svOptnsBtnL:=(kPWnW - svOptnsBtnW) /2;
+	svOptnsBtnT:=dBtnVS;
+	svOptnsBtn:=CreateGadget(kPPn,4,svOptnsBtnL,svOptnsBtnT,svOptnsBtnW,dBtnH);
+	SetWindowText(svOptnsBtn,'Save All Kick Protection Options');
+	SetEvent(svOptnsBtn,1,'/runscript [whizzkickprotectcenter] save');
+		{friend options panel}
+	fPnL:=1;
+	fPnT:=svOptnsBtnT+dBtnH+dBtnVS;
+	fPnW:=kPWnW-14;
+	fPnH:=160;
+	fPn:=CreateGadget(kPPn,10,fPnL,fPnT,fPnW,fPnH);
+			{friend label}
+	frndsLblW:=60;
+	frndsLblL:=(fPnW-frndsLblW)/2;
+	frndsLblT:=dBtnVS;
+	frndsLbl:=CreateGadget(fPn,1,frndsLblL,frndsLblT,frndsLblW,dEdtH);
+	SetWindowText(frndsLbl,'Friends');
+				{friend protect on/off}
+	frndsOnOffBtnW:=142;
+	frndsOnOffBtnL:=dBtnHS;
+	frndsOnOffBtnT:=frndsLblT+dEdtH+dBtnVS;
+	frndsOnOffBtn:=CreateGadget(fPn,4,frndsOnOffBtnL,frndsOnOffBtnT,frndsOnOffBtnW,dBtnH);
+	SetWindowText(frndsOnOffBtn,$frndsOnOff + ' Friends Kick Protection');
+	SetEvent(frndsOnOffBtn,1,'/runscript [whizzkickprotectcenter] friendsonoff');
+				{edit friend list}
+	frndsEdtBtnW:=142;
+	frndsEdtBtnL:=frndsOnOffBtnL+frndsOnOffBtnW+dBtnVS;
+	frndsEdtBtnT:=frndsOnOffBtnT;
+	frndsEdtBtn:=CreateGadget(fPn,4,frndsEdtBtnL,frndsEdtBtnT,frndsEdtBtnW,dBtnH);
+	SetWindowText(frndsEdtBtn,'Edit Friend List');
+	SetEvent(frndsEdtBtn,1,'/run '+IniRead($wTF,'WhizzEditCenter','edittool','notool')+' '+$wFPL);
+				{De-Op offender}
+	frndsDeOpEdtL:=dBtnHS;
+	frndsDeOpEdtT:=frndsEdtBtnT+dBtnH+dBtnVS;
+	frndsDeOpEdtW:=14;
+	frndsDeOpEdt:=CreateGadget(fPn,5,frndsDeOpEdtL,frndsDeOpEdtT,frndsDeOpEdtW,dEdtH);
+	frndsDeOpEdtLbl:=CreateGadget(fPn,1,frndsDeOpEdtL+frndsDeOpEdtW+dBtnHS,frndsDeOpEdtT,80,dBtnH);
+	SetWindowText(frndsDeOpEdtLbl,'De-Op Offender');
+	if $frndsDeOpOnOff=$on then begin
+		SetWindowAttr(frndsDeOpEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsDeOpEdt,8,0);
+	end;
+				{kick offender}
+	frndsKckEdtL:=dBtnHS;
+	frndsKckEdtT:=frndsDeOpEdtT+dEdtH+dBtnVS;
+	frndsKckEdtW:=14;
+	frndsKckEdt:=CreateGadget(fPn,5,frndsKckEdtL,frndsKckEdtT,frndsKckEdtW,dEdtH);
+	frndsKckEdtLbl:=CreateGadget(fPn,1,frndsKckEdtL+frndsKckEdtW+dBtnHS,frndsKckEdtT,80,dBtnH);
+	SetWindowText(frndsKckEdtLbl,'Kick Offender');
+	if $frndsKckOnOff=$on then begin
+		SetWindowAttr(frndsKckEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsKckEdt,8,0);
+	end;
+				{forever ban offender}
+	frndsFrvrBnEdtL:=dBtnHS;
+	frndsFrvrBnEdtT:=frndsKckEdtT+dEdtH+dBtnVS;
+	frndsFrvrBnEdtW:=14;
+	frndsFrvrBnEdt:=CreateGadget(fPn,5,frndsFrvrBnEdtL,frndsFrvrBnEdtT,frndsFrvrBnEdtW,dEdtH);
+	frndsFrvrBnEdtLbl:=CreateGadget(fPn,1,frndsFrvrBnEdtL+frndsFrvrBnEdtW+dBtnHS,frndsFrvrBnEdtT,80,dBtnH);
+	SetWindowText(frndsFrvrBnEdtLbl,'Forever Ban Offender');
+	if $frndsFrvrBnOnOff=$on then begin
+		SetWindowAttr(frndsFrvrBnEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsFrvrBnEdt,8,0);
+	end;
+				{timed ban offender}
+	frndsTmdBnEdtL:=dBtnHS;
+	frndsTmdBnEdtT:=frndsFrvrBnEdtT+dEdtH+dBtnVS;
+	frndsTmdBnEdtW:=14;
+	frndsTmdBnEdt:=CreateGadget(fPn,5,frndsTmdBnEdtL,frndsTmdBnEdtT,frndsTmdBnEdtW,dEdtH);
+	frndsTmdBnEdtLbl:=CreateGadget(fPn,1,frndsTmdBnEdtL+frndsTmdBnEdtW+dBtnHS,frndsTmdBnEdtT,80,dBtnH);
+	SetWindowText(frndsTmdBnEdtLbl,'Timed Ban Offender');
+	if $frndsTmdBnOnOff=$on then begin
+		SetWindowAttr(frndsTmdBnEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsTmdBnEdt,8,0);
+	end;
+				{invite kicked friend}
+	frndsNvtEdtL:=150;
+	frndsNvtEdtT:=frndsEdtBtnT+dBtnH+dBtnVS;
+	frndsNvtEdtW:=14;
+	frndsNvtEdt:=CreateGadget(fPn,5,frndsNvtEdtL,frndsNvtEdtT,frndsNvtEdtW,dEdtH);
+	frndsNvtEdtLbl:=CreateGadget(fPn,1,frndsNvtEdtL+frndsNvtEdtW+dBtnHS,frndsNvtEdtT,80,dBtnH);
+	SetWindowText(frndsNvtEdtLbl,'Invite Kicked Friend');
+	if $frndsNvtOnOff=$on then begin
+		SetWindowAttr(frndsNvtEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsNvtEdt,8,0);
+	end;
+				{private warn offender}
+	frndsPrvtWrnEdtL:=frndsNvtEdtL;
+	frndsPrvtWrnEdtT:=frndsNvtEdtT+dEdtH+dBtnVS;
+	frndsPrvtWrnEdtW:=14;
+	frndsPrvtWrnEdt:=CreateGadget(fPn,5,frndsPrvtWrnEdtL,frndsPrvtWrnEdtT,frndsPrvtWrnEdtW,dEdtH);
+	frndsPrvtWrnEdtLbl:=CreateGadget(fPn,1,frndsPrvtWrnEdtL+frndsPrvtWrnEdtW+dBtnHS,frndsPrvtWrnEdtT,80,dBtnH);
+	SetWindowText(frndsPrvtWrnEdtLbl,'Private Warn Offender');
+	if $frndsPrvtWrnOnOff=$on then begin
+		SetWindowAttr(frndsPrvtWrnEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsPrvtWrnEdt,8,0);
+	end;
+				{public warn offender}
+	frndsPblcWrnEdtL:=frndsNvtEdtL;
+	frndsPblcWrnEdtT:=frndsPrvtWrnEdtT+dEdtH+dBtnVS;
+	frndsPblcWrnEdtW:=14;
+	frndsPblcWrnEdt:=CreateGadget(fPn,5,frndsPblcWrnEdtL,frndsPblcWrnEdtT,frndsPblcWrnEdtW,dEdtH);
+	frndsPblcWrnEdtLbl:=CreateGadget(fPn,1,frndsPblcWrnEdtL+frndsPblcWrnEdtW+dBtnHS,frndsPblcWrnEdtT,80,dBtnH);
+	SetWindowText(frndsPblcWrnEdtLbl,'Public Warn Offender');
+	if $frndsPblcWrnOnOff=$on then begin
+		SetWindowAttr(frndsPblcWrnEdt,8,1);
+	end else begin
+		SetWindowAttr(frndsPblcWrnEdt,8,0);
+	end;
+				{Timed Ban in seconds}
+	frndsTmdBnScsEdtL:=frndsNvtEdtL;
+	frndsTmdBnScsEdtT:=frndsPblcWrnEdtT+dEdtH+dBtnVS;
+	frndsTmdBnScsEdtW:=20;
+	frndsTmdBnScsEdt:=CreateGadget(fPn,2,frndsTmdBnScsEdtL,frndsTmdBnScsEdtT,frndsTmdBnScsEdtW,dEdtH);
+	SetWindowText(frndsTmdBnScsEdt,$frndsTmdBnScs);
+	frndsTmdBnScsEdtLbl:=CreateGadget(fPn,1,frndsTmdBnScsEdtL+frndsTmdBnScsEdtW+dBtnHS,frndsTmdBnScsEdtT,80,dEdtH);
+	SetWindowText(frndsTmdBnScsEdtLbl,'Timed Ban in Seconds');
+				{Kick Message Label}
+	kckMsgLblW:=60;
+	kckMsgLblL:=20;
+	kckMsgLblT:=frndsTmdBnScsEdtT+dBtnH;
+	kckMsgLbl:=CreateGadget(fPn,1,kckMsgLblL,kckMsgLblT,kckMsgLblW,dEdtH);
+	SetWindowText(kckMsgLbl,'Kick Offense Message');
+				{Kick Message List}
+	kckMsgLstL:=2;
+	kckMsgLstT:=kckMsgLblT+dEdtH;
+	kckMsgLstW:=147;
+	kckMsgLst:=CreateGadget(fPn,8,kckMsgLstL,kckMsgLstT,kckMsgLstW,dBtnH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wKckPrtctMsgF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(kckMsgLst,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(kckMsgLst,IniRead($wTF,$wKckPrtctCntr,$frndsKckMsgLbl,'No kicking friends.'));
+				{Warn Message Label}
+	wrnMsgLblW:=60;
+	wrnMsgLblL:=10+kckMsgLstW+dBtnHS;
+	wrnMsgLblT:=kckMsgLblT;
+	wrnMsgLbl:=CreateGadget(fPn,1,wrnMsgLblL,wrnMsgLblT,wrnMsgLblW,dEdtH);
+	SetWindowText(wrnMsgLbl,'Offense Message Warning');
+				{Warn Message List}
+	wrnMsgLstL:=kckMsgLstL+kckMsgLstW+dBtnHS;
+	wrnMsgLstT:=kckMsgLblT+dEdtH;
+	wrnMsgLstW:=147;
+	wrnMsgLst:=CreateGadget(fPn,8,wrnMsgLstL,wrnMsgLstT,wrnMsgLstW,dBtnH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wKckWrnMsgF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(wrnMsgLst,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(wrnMsgLst,IniRead($wTF,$wKckPrtctCntr,$frndsWrnMsgLbl,'No kicking friends.'));
+		{self protection}
+	sPnL:=1;
+	sPnT:=fPnT+fPnH+dBtnVS;
+	sPnW:=kPWnW-14;
+	sPnH:=142;
+	sPn:=CreateGadget(kPPn,10,sPnL,sPnT,sPnW,sPnH);
+			{self label}
+	slfLblW:=60;
+	slfLblL:=(sPnW-slfLblW)/2;
+	slfLblT:=dBtnVS;
+	slfLbl:=CreateGadget(sPn,1,slfLblL,slfLblT,slfLblW,dEdtH);
+	SetWindowText(slfLbl,'Self');
+				{self protect on/off}
+	slfOnOffBtnW:=136;
+	slfOnOffBtnL:=dBtnHS;
+	slfOnOffBtnT:=slfLblT+dEdtH+dBtnVS;
+	slfOnOffBtn:=CreateGadget(sPn,4,slfOnOffBtnL,slfOnOffBtnT,slfOnOffBtnW,dBtnH);
+	SetWindowText(slfOnOffBtn,$slfOnOff + ' Self Kick Protection');
+	SetEvent(slfOnOffBtn,1,'/runscript [whizzkickprotectcenter] selfonoff');
+				{self mass protect on/off}
+	slfMassOnOffBtnW:=158;
+	slfMassOnOffBtnL:=slfOnOffBtnL+slfOnOffBtnW+dBtnHS;
+	slfMassOnOffBtnT:=slfOnOffBtnT;
+	slfMassOnOffBtn:=CreateGadget(sPn,4,slfMassOnOffBtnL,slfMassOnOffBtnT,slfMassOnOffBtnW,dBtnH);
+	SetWindowText(slfMassOnOffBtn,$slfMassOnOff + ' Self Mass Kick Protection');
+	SetEvent(slfMassOnOffBtn,1,'/runscript [whizzkickprotectcenter] selfmassonoff');
+				{self De-Op offender}
+	slfDeOpEdtL:=dBtnHS;
+	slfDeOpEdtT:=frndsEdtBtnT+dBtnH+dBtnVS;
+	slfDeOpEdtW:=14;
+	slfDeOpEdt:=CreateGadget(sPn,5,slfDeOpEdtL,slfDeOpEdtT,slfDeOpEdtW,dEdtH);
+	slfDeOpEdtLbl:=CreateGadget(sPn,1,slfDeOpEdtL+slfDeOpEdtW+dBtnHS,slfDeOpEdtT,80,dBtnH);
+	SetWindowText(slfDeOpEdtLbl,'De-Op Offender');
+	if $slfDeOpOnOff=$on then begin
+		SetWindowAttr(slfDeOpEdt,8,1);
+	end else begin
+		SetWindowAttr(slfDeOpEdt,8,0);
+	end;
+				{self kick offender}
+	slfKckEdtL:=dBtnHS;
+	slfKckEdtT:=slfDeOpEdtT+dEdtH+dBtnVS;
+	slfKckEdtW:=14;
+	slfKckEdt:=CreateGadget(sPn,5,slfKckEdtL,slfKckEdtT,slfKckEdtW,dEdtH);
+	slfKckEdtLbl:=CreateGadget(sPn,1,slfKckEdtL+slfKckEdtW+dBtnHS,slfKckEdtT,80,dBtnH);
+	SetWindowText(slfKckEdtLbl,'Kick Offender');
+	if $slfKckOnOff=$on then begin
+		SetWindowAttr(slfKckEdt,8,1);
+	end else begin
+		SetWindowAttr(slfKckEdt,8,0);
+	end;
+				{self forever ban offender}
+	slfFrvrBnEdtL:=dBtnHS;
+	slfFrvrBnEdtT:=slfKckEdtT+dEdtH+dBtnVS;
+	slfFrvrBnEdtW:=14;
+	slfFrvrBnEdt:=CreateGadget(sPn,5,slfFrvrBnEdtL,slfFrvrBnEdtT,slfFrvrBnEdtW,dEdtH);
+	slfFrvrBnEdtLbl:=CreateGadget(sPn,1,slfFrvrBnEdtL+slfFrvrBnEdtW+dBtnHS,slfFrvrBnEdtT,80,dBtnH);
+	SetWindowText(slfFrvrBnEdtLbl,'Forever Ban Offender');
+	if $slfFrvrBnOnOff=$on then begin
+		SetWindowAttr(slfFrvrBnEdt,8,1);
+	end else begin
+		SetWindowAttr(slfFrvrBnEdt,8,0);
+	end;
+				{self timed ban offender}
+	slfTmdBnEdtL:=dBtnHS;
+	slfTmdBnEdtT:=slfFrvrBnEdtT+dEdtH+dBtnVS;
+	slfTmdBnEdtW:=14;
+	slfTmdBnEdt:=CreateGadget(sPn,5,slfTmdBnEdtL,slfTmdBnEdtT,slfTmdBnEdtW,dEdtH);
+	slfTmdBnEdtLbl:=CreateGadget(sPn,1,slfTmdBnEdtL+slfTmdBnEdtW+dBtnHS,slfTmdBnEdtT,80,dBtnH);
+	SetWindowText(slfTmdBnEdtLbl,'Timed Ban Offender');
+	if $slfTmdBnOnOff=$on then begin
+		SetWindowAttr(slfTmdBnEdt,8,1);
+	end else begin
+		SetWindowAttr(slfTmdBnEdt,8,0);
+	end;
+				{Self Timed Ban in seconds}
+	slfTmdBnScsEdtL:=dBtnHS;
+	slfTmdBnScsEdtT:=slfTmdBnEdtT+dEdtH+dBtnVS;
+	slfTmdBnScsEdtW:=20;
+	slfTmdBnScsEdt:=CreateGadget(sPn,2,slfTmdBnScsEdtL,slfTmdBnScsEdtT,slfTmdBnScsEdtW,dEdtH);
+	SetWindowText(slfTmdBnScsEdt,$slfBnTmdScs);
+	slfTmdBnScsEdtLbl:=CreateGadget(sPn,1,slfTmdBnScsEdtL+slfTmdBnScsEdtW+dBtnHS,slfTmdBnScsEdtT,80,dEdtH);
+	SetWindowText(slfTmdBnScsEdtLbl,'Timed Ban in Seconds');
+				{self Mass De-Op Channel}
+	slfMassDeOpEdtL:=150;
+	slfMassDeOpEdtT:=frndsEdtBtnT+dBtnH+dBtnVS;
+	slfMassDeOpEdtW:=14;
+	slfMassDeOpEdt:=CreateGadget(sPn,5,slfMassDeOpEdtL,slfMassDeOpEdtT,slfMassDeOpEdtW,dEdtH);
+	slfMassDeOpEdtLbl:=CreateGadget(sPn,1,slfMassDeOpEdtL+slfMassDeOpEdtW+dBtnHS,slfMassDeOpEdtT,80,dBtnH);
+	SetWindowText(slfMassDeOpEdtLbl,'De-Op Chan');
+	if $slfMassDeOpOnOff=$on then begin
+		SetWindowAttr(slfMassDeOpEdt,8,1);
+	end else begin
+		SetWindowAttr(slfMassDeOpEdt,8,0);
+	end;
+				{self mass kick Channel}
+	slfMassKckEdtL:=slfMassDeOpEdtL;
+	slfMassKckEdtT:=slfDeOpEdtT+dEdtH+dBtnVS;
+	slfMassKckEdtW:=14;
+	slfMassKckEdt:=CreateGadget(sPn,5,slfMassKckEdtL,slfMassKckEdtT,slfMassKckEdtW,dEdtH);
+	slfMassKckEdtLbl:=CreateGadget(sPn,1,slfMassKckEdtL+slfMassKckEdtW+dBtnHS,slfMassKckEdtT,80,dBtnH);
+	SetWindowText(slfMassKckEdtLbl,'Kick Chan');
+	if $slfMassKckOnOff=$on then begin
+		SetWindowAttr(slfMassKckEdt,8,1);
+	end else begin
+		SetWindowAttr(slfMassKckEdt,8,0);
+	end;
+				{self mass forever ban channel}
+	slfMassFrvrBnEdtL:=slfMassDeOpEdtL;
+	slfMassFrvrBnEdtT:=slfMassKckEdtT+dEdtH+dBtnVS;
+	slfMassFrvrBnEdtW:=14;
+	slfMassFrvrBnEdt:=CreateGadget(sPn,5,slfMassFrvrBnEdtL,slfMassFrvrBnEdtT,slfMassFrvrBnEdtW,dEdtH);
+	slfMassFrvrBnEdtLbl:=CreateGadget(sPn,1,slfMassFrvrBnEdtL+slfMassFrvrBnEdtW+dBtnHS,slfMassFrvrBnEdtT,80,dBtnH);
+	SetWindowText(slfMassFrvrBnEdtLbl,'Forever Ban Chan');
+	SetWindowAttr(slfMassFrvrBnEdt,6,0);
+	{if $slfMassFrvrBnOnOff=$on then begin
+		SetWindowAttr(slfMassFrvrBnEdt,8,1);
+	end else begin
+		SetWindowAttr(slfMassFrvrBnEdt,8,0);
+	end;}
+				{self mass timed ban channel}
+	slfMassTmdBnEdtL:=slfMassDeOpEdtL;
+	slfMassTmdBnEdtT:=slfMassFrvrBnEdtT+dEdtH+dBtnVS;
+	slfMassTmdBnEdtW:=14;
+	slfMassTmdBnEdt:=CreateGadget(sPn,5,slfMassTmdBnEdtL,slfMassTmdBnEdtT,slfMassTmdBnEdtW,dEdtH);
+	slfMassTmdBnEdtLbl:=CreateGadget(sPn,1,slfMassTmdBnEdtL+slfMassTmdBnEdtW+dBtnHS,slfMassTmdBnEdtT,80,dBtnH);
+	SetWindowText(slfMassTmdBnEdtLbl,'Timed Ban Chan');
+	SetWindowAttr(slfMassTmdBnEdt,6,0);
+	{if $slfMassTmdBnOnOff=$on then begin
+		SetWindowAttr(slfMassTmdBnEdt,8,1);
+	end else begin
+		SetWindowAttr(slfMassTmdBnEdt,8,0);
+	end;}
+				{Self Mass Timed Ban channel in seconds}
+	slfMassTmdBnScsEdtL:=slfMassDeOpEdtL;
+	slfMassTmdBnScsEdtT:=slfMassTmdBnEdtT+dEdtH+dBtnVS;
+	slfMassTmdBnScsEdtW:=20;
+	slfMassTmdBnScsEdt:=CreateGadget(sPn,2,slfMassTmdBnScsEdtL,slfMassTmdBnScsEdtT,slfMassTmdBnScsEdtW,dEdtH);
+	SetWindowText(slfMassTmdBnScsEdt,$slfMassBnTmdSecsLbl);
+	slfMassTmdBnScsEdtLbl:=CreateGadget(sPn,1,slfMassTmdBnScsEdtL+slfMassTmdBnScsEdtW+dBtnHS,slfMassTmdBnScsEdtT,80,dEdtH);
+	SetWindowAttr(slfMassTmdBnScsEdt,6,0);
+	SetWindowText(slfMassTmdBnScsEdtLbl,'Timed Ban Chan in Secs');
+{}
+	if $frndsOnOff=$off then begin
+		SetWindowAttr(frndsKckEdt,6,0);
+		SetWindowAttr(frndsTmdBnEdt,6,0);
+		SetWindowAttr(frndsFrvrBnEdt,6,0);
+		SetWindowAttr(frndsPrvtWrnEdt,6,0);
+		SetWindowAttr(frndsPblcWrnEdt,6,0);
+		SetWindowAttr(frndsDeOpEdt,6,0);
+		SetWindowAttr(frndsTmdBnScsEdt,6,0);
+		SetWindowAttr(frndsNvtEdt,6,0);
+		SetWindowAttr(kckMsgLst,6,0);
+		SetWindowAttr(wrnMsgLst,6,0);
+	end else begin
+		if $frndsFrvrBnOnOff=$on then begin
+			SetWindowAttr(frndsTmdBnEdt,6,0);
+			SetWindowAttr(frndsTmdBnScsEdt,6,0);
+		end else if $frndsTmdBnOnOff=$on then begin
+			SetWindowAttr(frndsFrvrBnEdt,6,0);
+		end;
+	end;
+	if $slfOnOff=$off then begin
+		SetWindowAttr(slfKckEdt,6,0);
+		SetWindowAttr(slfTmdBnEdt,6,0);
+		SetWindowAttr(slfFrvrBnEdt,6,0);
+		SetWindowAttr(slfDeOpEdt,6,0);
+		SetWindowAttr(slfTmdBnScsEdt,6,0);
+	end else begin
+		if $slfFrvrBnOnOff=$on then begin
+			SetWindowAttr(slfTmdBnEdt,6,0);
+			SetWindowAttr(slfTmdBnScsEdt,6,0);
+		end else if $slfTmdBnOnOff=$on then begin
+			SetWindowAttr(slfFrvrBnEdt,6,0);
+		end;
+	end;
+	if $slfMassOnOff=$off then begin
+		SetWindowAttr(slfMassKckEdt,6,0);
+		SetWindowAttr(slfMassDeOpEdt,6,0);
+	end;
+	SetWindowAttr(kPWn,7,1);
+end else if $cmd='closekickprotectwin' then begin
+end else if $cmd='closeerrorwin' then begin
+	SetWindowAttr(frndsTmdBnEdt,8,0);
+	SetWindowAttr(frndsFrvrBnEdt,8,0);
+end else if $cmd='closeselferrorwin' then begin
+	SetWindowAttr(slfTmdBnEdt,8,0);
+	SetWindowAttr(slfFrvrBnEdt,8,0);
+end else if $cmd='save' then begin
+	if GetWindowAttr(frndsTmdBnEdt,8) AND GetWindowAttr(frndsFrvrBnEdt,8) then begin
+			{errorWin}
+		errWnL:=84;
+		errWnT:=76;
+		errWnW:=360;
+		errWnH:=46;
+		errWn:=CreateWindow('ERROR',errWnL,errWnT,errWnW,errWnH);
+		SetWindowAttr(errWn,7,1);
+		SetEvent(errWn,1,'/runscript [whizzkickprotectcenter] closeerrorwin');
+		errPn:=CreateGadget(errWn,10,1,1,errWnW-8,errWnH-24);
+				{error message label}
+		errLblW:=350;
+		errLblL:=dBtnHS;
+		errLblT:=dBtnVS;
+		errLbl:=CreateGadget(errPn,1,errLblL,errLblT,errLblW,dEdtH);
+		SetWindowText(errLbl,'You can NOT have Forever AND Timed ban selected at the same time.');
+	end else if GetWindowAttr(slfTmdBnEdt,8) AND GetWindowAttr(slfFrvrBnEdt,8) then begin
+			{errorWin}
+		errWnL:=84;
+		errWnT:=76;
+		errWnW:=360;
+		errWnH:=46;
+		errWn:=CreateWindow('ERROR',errWnL,errWnT,errWnW,errWnH);
+		SetWindowAttr(errWn,7,1);
+		SetEvent(errWn,1,'/runscript [whizzkickprotectcenter] closeselferrorwin');
+		errPn:=CreateGadget(errWn,10,1,1,errWnW-8,errWnH-24);
+				{error message label}
+		errLblW:=350;
+		errLblL:=dBtnHS;
+		errLblT:=dBtnVS;
+		errLbl:=CreateGadget(errPn,1,errLblL,errLblT,errLblW,dEdtH);
+		SetWindowText(errLbl,'You can NOT have Forever AND Timed ban selected at the same time.');
+	end else begin
+		if GetWindowAttr(frndsKckEdt,8) then begin
+			$frndsKckOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsKckOnOffLbl,$frndsKckOnOff);
+		end else begin
+			$frndsKckOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsKckOnOffLbl,$frndsKckOnOff);
+		end;
+		if GetWindowAttr(frndsTmdBnEdt,8) then begin
+			$frndsTmdBnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsTmdBnOnOffLbl,$frndsTmdBnOnOff);
+		end else begin
+			$frndsTmdBnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsTmdBnOnOffLbl,$frndsTmdBnOnOff);
+		end;
+		if GetWindowAttr(frndsFrvrBnEdt,8) then begin
+			$frndsFrvrBnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsFrvrBnOnOffLbl,$frndsFrvrBnOnOff);
+		end else begin
+			$frndsFrvrBnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsFrvrBnOnOffLbl,$frndsFrvrBnOnOff);
+		end;
+		if GetWindowAttr(frndsPrvtWrnEdt,8) then begin
+			$frndsPrvtWrnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsPrvtWrnOnOffLbl,$frndsPrvtWrnOnOff);
+		end else begin
+			$frndsPrvtWrnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsPrvtWrnOnOffLbl,$frndsPrvtWrnOnOff);
+		end;
+		if GetWindowAttr(frndsPblcWrnEdt,8) then begin
+			$frndsPblcWrnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsPblcWrnOnOffLbl,$frndsPblcWrnOnOff);
+		end else begin
+			$frndsPblcWrnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsPblcWrnOnOffLbl,$frndsPblcWrnOnOff);
+		end;
+		if GetWindowAttr(frndsDeOpEdt,8) then begin
+			$frndsDeOpOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsDeOpOnOffLbl,$frndsDeOpOnOff);
+		end else begin
+			$frndsDeOpOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsDeOpOnOffLbl,$frndsDeOpOnOff);
+		end;
+		IniWrite($wTF,$wKckPrtctCntr,$frndsTmdBnScsLbl,GetWindowText(frndsTmdBnScsEdt));
+		if GetWindowAttr(frndsNvtEdt,8) then begin
+			$frndsNvtOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsNvtOnOffLbl,$frndsNvtOnOff);
+		end else begin
+			$frndsNvtOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$frndsNvtOnOffLbl,$frndsNvtOnOff);
+		end;
+		IniWrite($wTF,$wKckPrtctCntr,$frndsKckMsgLbl,GetWindowText(kckMsgLst));
+		IniWrite($wTF,$wKckPrtctCntr,$frndsWrnMsgLbl,GetWindowText(wrnMsgLst));
+		if $frndsOnOff=$on then begin
+			SetWindowAttr(frndsFrvrBnEdt,6,1);
+			SetWindowAttr(frndsTmdBnEdt,6,1);
+			SetWindowAttr(frndsTmdBnScsEdt,6,1);
+			if $frndsFrvrBnOnOff=$on AND $frndsTmdBnOnOff=$on then begin
+				SetWindowAttr(frndsFrvrBnEdt,6,1);
+				SetWindowAttr(frndsTmdBnEdt,6,0);
+				SetWindowAttr(frndsTmdBnScsEdt,6,0);
+			end else if $frndsTmdBnOnOff=$on AND $frndsFrvrBnOnOff=$on then begin
+				SetWindowAttr(frndsFrvrBnEdt,6,0);
+				SetWindowAttr(frndsTmdBnEdt,6,1);
+				SetWindowAttr(frndsTmdBnScsEdt,6,1);
+			end;
+		end;
+			{self}
+		if GetWindowAttr(slfKckEdt,8) then begin
+			$slfKckOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$slfKckOnOffLbl,$slfKckOnOff);
+		end else begin
+			$slfKckOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$slfKckOnOffLbl,$slfKckOnOff);
+		end;
+		if GetWindowAttr(slfTmdBnEdt,8) then begin
+			$slfTmdBnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$slfTmdBnOnOffLbl,$slfTmdBnOnOff);
+		end else begin
+			$slfTmdBnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$slfTmdBnOnOffLbl,$slfTmdBnOnOff);
+		end;
+		if GetWindowAttr(slfFrvrBnEdt,8) then begin
+			$slfFrvrBnOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$slfFrvrBnOnOffLbl,$slfFrvrBnOnOff);
+		end else begin
+			$slfFrvrBnOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$slfFrvrBnOnOffLbl,$slfFrvrBnOnOff);
+		end;
+		if GetWindowAttr(slfDeOpEdt,8) then begin
+			$slfDeOpOnOff:=$on;
+			IniWrite($wTF,$wKckPrtctCntr,$slfDeOpOnOffLbl,$slfDeOpOnOff);
+		end else begin
+			$slfDeOpOnOff:=$off;
+			IniWrite($wTF,$wKckPrtctCntr,$slfDeOpOnOffLbl,$slfDeOpOnOff);
+		end;
+		IniWrite($wTF,$wKckPrtctCntr,$slfBnTmdSecsLbl,GetWindowText(slfTmdBnScsEdt));
+	end;
+end else if $cmd='friendsonoff' then begin
+	if $frndsOnOff=$off then begin
+		$frndsOnOff:=$on;
+		SetWindowText(frndsOnOffBtn,$frndsOnOff + ' Friends Kick Protection');
+		IniWrite($wTF,$wKckPrtctCntr,$frndsOnOffLbl,$frndsOnOff);
+			{enable all}
+		SetWindowAttr(frndsKckEdt,6,1);
+		SetWindowAttr(frndsTmdBnEdt,6,1);
+		SetWindowAttr(frndsFrvrBnEdt,6,1);
+		SetWindowAttr(frndsPrvtWrnEdt,6,1);
+		SetWindowAttr(frndsPblcWrnEdt,6,1);
+		SetWindowAttr(frndsDeOpEdt,6,1);
+		SetWindowAttr(frndsTmdBnScsEdt,6,1);
+		SetWindowAttr(frndsNvtEdt,6,1);
+		SetWindowAttr(kckMsgLst,6,1);
+		SetWindowAttr(wrnMsgLst,6,1);
+		if GetWindowAttr(frndsFrvrBnEdt,8) then begin
+			SetWindowAttr(frndsFrvrBnEdt,6,1);
+			SetWindowAttr(frndsTmdBnEdt,6,0);
+			SetWindowAttr(frndsTmdBnScsEdt,6,0);
+		end else if GetWindowAttr(frndsTmdBnEdt,8) then begin
+			SetWindowAttr(frndsTmdBnEdt,6,1);
+			SetWindowAttr(frndsTmdBnScsEdt,6,1);
+			SetWindowAttr(frndsFrvrBnEdt,6,0);
+		end;
+	end else begin
+		$frndsOnOff:=$off;
+		IniWrite($wTF,$wKckPrtctCntr,$frndsOnOffLbl,$frndsOnOff);
+		SetWindowText(frndsOnOffBtn,$frndsOnOff + ' Friends Kick Protection');
+		SetWindowAttr(frndsKckEdt,6,0);
+		SetWindowAttr(frndsTmdBnEdt,6,0);
+		SetWindowAttr(frndsFrvrBnEdt,6,0);
+		SetWindowAttr(frndsPrvtWrnEdt,6,0);
+		SetWindowAttr(frndsPblcWrnEdt,6,0);
+		SetWindowAttr(frndsDeOpEdt,6,0);
+		SetWindowAttr(frndsTmdBnScsEdt,6,0);
+		SetWindowAttr(frndsNvtEdt,6,0);
+		SetWindowAttr(kckMsgLst,6,0);
+		SetWindowAttr(wrnMsgLst,6,0);
+	end;
+end else if $cmd='selfonoff' then begin
+	if $slfOnOff=$off then begin
+		$slfOnOff:=$on;
+		SetWindowText(slfOnOffBtn,$slfOnOff + ' Self Kick Protection');
+		IniWrite($wTF,$wKckPrtctCntr,$slfOnOffLbl,$slfOnOff);
+			{enable all}
+		SetWindowAttr(slfKckEdt,6,1);
+		SetWindowAttr(slfTmdBnEdt,6,1);
+		SetWindowAttr(slfFrvrBnEdt,6,1);
+		SetWindowAttr(slfDeOpEdt,6,1);
+		SetWindowAttr(slfTmdBnScsEdt,6,1);
+		if GetWindowAttr(slfFrvrBnEdt,8) then begin
+			SetWindowAttr(slfFrvrBnEdt,6,1);
+			SetWindowAttr(slfTmdBnEdt,6,0);
+			SetWindowAttr(slfTmdBnScsEdt,6,0);
+		end else if GetWindowAttr(slfTmdBnEdt,8) then begin
+			SetWindowAttr(slfTmdBnEdt,6,1);
+			SetWindowAttr(slfTmdBnScsEdt,6,1);
+			SetWindowAttr(slfFrvrBnEdt,6,0);
+		end;
+		if $slfMassOnOff=$on then begin
+			Command('/runscript [whizzkickprotectcenter] selfmassonoff');
+		end;
+	end else begin
+		$slfOnOff:=$off;
+		IniWrite($wTF,$wKckPrtctCntr,$slfOnOffLbl,$slfOnOff);
+		SetWindowText(slfOnOffBtn,$slfOnOff + ' Self Kick Protection');
+		SetWindowAttr(slfKckEdt,6,0);
+		SetWindowAttr(slfTmdBnEdt,6,0);
+		SetWindowAttr(slfFrvrBnEdt,6,0);
+		SetWindowAttr(slfDeOpEdt,6,0);
+		SetWindowAttr(slfTmdBnScsEdt,6,0);
+	end;
+end else if $cmd='selfmassonoff' then begin
+	if $slfMassOnOff=$off then begin
+		$slfMassOnOff:=$on;
+		SetWindowText(slfMassOnOffBtn,$slfMassOnOff + ' Self Mass Kick Protection');
+		IniWrite($wTF,$wKckPrtctCntr,$slfMassOnOffLbl,$slfMassOnOff);
+			{enable all}
+		SetWindowAttr(slfMassKckEdt,6,1);
+		SetWindowAttr(slfMassDeOpEdt,6,1);
+		if $slfOnOff=$on then begin
+			Command('/runscript [whizzkickprotectcenter] selfonoff');
+		end;
+	end else begin
+		$slfMassOnOff:=$off;
+		IniWrite($wTF,$wKckPrtctCntr,$slfMassOnOffLbl,$slfMassOnOff);
+		SetWindowText(slfMassOnOffBtn,$slfMassOnOff + ' Self Mass Kick Protection');
+		SetWindowAttr(slfMassKckEdt,6,0);
+		SetWindowAttr(slfMassDeOpEdt,6,0);
+	end;
+end;

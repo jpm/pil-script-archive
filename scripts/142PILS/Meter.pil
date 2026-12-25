@@ -1,0 +1,25 @@
+{Meter Script 7/96 by _Author v1.0}
+{usage: /runscript [METER] <meter_name> <num>}
+{where <num> is a value between 1 and 10 inclusive}
+num:=strtoint ($2);
+$letter:=strupper(strcopy($1,1,1));
+if (num < 1) OR (num > 10) then
+begin
+command('/display Meter number must be an integer between 1 and 10');
+halt;
+end; 
+$line1:='[';
+$line2:='';
+i:=num-1;
+while i>0 do
+begin
+$line1:=$line1+'-';
+i:=i-1;
+end;
+for i := 1 to (10 - strtoint ($2)) do
+begin
+$line2:=$line2+'-';
+end;
+$line2:=$line2+']';
+command('/me ','looks to the ',$1,'-o-meter: ',$line1,$letter,$line2,' <',$2,'/10>');
+halt;

@@ -1,0 +1,31 @@
+{Random MID file player written by Macro 20/10/96.
+You will require a list of all your mid files (mid.txt) in your sound directory, one file per line.
+Be sure to change the $file variable to show YOUR sound directory.
+You will need to make a popup or alias with the following definition:
+/runscript[playmid] #
+This will allow you to play mid files on a random basis without repeating to any channel.
+A list of currently played mids appears in your server window.
+Be warned: if you run out of unplayed mids, the script WILL lockup.  The playlist
+is only reset when you quit Pirch so as to stop repeat selections
+====================================================================}
+$param := *1;
+$c := strtoken($param);
+$file := 'c:\your sound directory\mid.txt'; {<==== Enter YOUR location of mid.txt file here}
+begin
+	if fileread($file,L0,$m) = 0 then
+	begin
+		command('/runscript [playmid]');
+	end
+	else
+	$mid := '(' + $m + ')';
+	if strpos($mid, $midlist) <> 0 then 
+	begin
+		command('/runscript [playmid]');
+	end
+	else
+	begin
+		$midlist := $midlist + $mid;
+		command('/sound ',$c,' ',$m,' performs a Random Play from the Jukebox called ',\2,$m,\2,'  Type ',\3,'!yournick ',$m,\3,' to get this file.');
+		writeln($midlist);{                                                                CHANGE THIS TO THE NICK THAT YOU USE ===^===    }
+	end;
+end;

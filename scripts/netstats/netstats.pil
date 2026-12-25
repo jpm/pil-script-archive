@@ -1,0 +1,54 @@
+{**************************************************
+**** Name:Netstats by Kain
+**** Version:1
+**** Date:Aug 22 97
+**** About:Click button it shows stats
+**** usage /runscript [NSTATS] create
+************************************************}
+{Test file output}
+if StrUpper($1)='CREATE' then
+begin
+	netstats:=CreateWindow('NetStats',228,75,178,190);
+	SetWindowAttr(netstats,12,2);
+	Panel1:=CreateGadget(netstats,10,0,0,170,137);
+	SetWindowAttr(Panel1,1,8421440);
+	SetWindowAttr(Panel1,2,0);
+	Button1:=CreateGadget(Panel1,4,6,70,49,25);
+	SetWindowText(Button1,'Klines');
+	SetEvent(Button1,1,'/stats k');
+	Button2:=CreateGadget(Panel1,4,57,70,50,25);
+	SetWindowText(Button2,'Olines');
+	SetEvent(Button2,1,'/stats o');
+	Button3:=CreateGadget(Panel1,4,57,98,50,25);
+	SetWindowText(Button3,'CNlines');
+	SetEvent(Button3,1,'/stats c');
+	Button4:=CreateGadget(Panel1,4,57,42,50,25);
+	SetWindowText(Button4,'Uptime');
+	SetEvent(Button4,1,'/stats u');
+	Button5:=CreateGadget(Panel1,4,109,42,51,25);
+	SetWindowText(Button5,'Ilines');
+	SetEvent(Button5,1,'/stats i');
+	Button6:=CreateGadget(Panel1,4,109,98,51,25);
+	SetWindowText(Button6,'Qlines');
+	SetEvent(Button6,1,'/stats q');
+	Button7:=CreateGadget(Panel1,4,109,70,51,25);
+	SetWindowText(Button7,'Ylines');
+	SetEvent(Button7,1,'/stats y');
+	Button8:=CreateGadget(Panel1,4,6,42,49,25);
+	SetWindowText(Button8,'Lusers');
+	SetEvent(Button8,1,'/lusers');
+	Button9:=CreateGadget(Panel1,4,6,98,49,24);
+	SetWindowText(Button9,'Hlines');
+	SetEvent(Button9,1,'/stats h');
+	Button10:=CreateGadget(netstats,4,46,138,75,25);
+	SetWindowText(Button10,'Close');
+	SetEvent(Button10,1,'/runscript [nstats] DONE');
+	Label1:=CreateGadget(Panel1,1,51,17,66,13);
+	SetWindowText(Label1,'NetStats Gui');
+	SetWindowAttr(Label1,1,16777215);
+end;
+if StrUpper($1)='DONE' then
+begin
+destroywindow(netstats);
+end;
+

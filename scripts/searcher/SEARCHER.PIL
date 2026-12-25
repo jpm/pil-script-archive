@@ -1,0 +1,113 @@
+$misc:=strlower($1);
+$search:='';
+if $misc<>'' then
+begin
+$words:=getwindowtext(urladdress);
+while strpos(' ',$words)<>0 do
+$words:=(strcopy($words,1,strpos(' ',$words)-1))+'+'+(strcopy($words,strpos(' ',$words)+1,500));
+while strcopy($words,1,1)='+' do
+$words:=strcopy($words,2,500);
+while strcopy($words,strlen($words),1)='+' do
+$words:=strcopy($words,1,strlen($words)-1);
+while strpos('++',$words)<>0 do
+$words:=(strcopy($words,1,strpos('++',$words)-1))+'+'+(strcopy($words,strpos('++',$words)+2,500));
+end;
+if $misc='mini' then
+begin
+destroywindow(aboutwindow);
+setwindowattr(main,7,0);
+min:=createwindow('Searcher',0,0,80,40);
+unmin:=creategadget(min,4,-2,-3,80,25);
+setwindowtext(unmin,'Maximize');
+setevent(unmin,1,'/runscript [searcher] maxi');
+halt;
+end;
+if $misc='maxi' then
+begin
+destroywindow(min);
+setwindowattr(main,7,1);
+halt;
+end;
+if $misc='about' then
+begin
+aboutwindow:=createwindow('Searcher © Stewpid',250,190,140,122);
+icon:=creategadget(aboutwindow,14,0,0,0,0);
+temp:=loadfromfile(icon,$pirchpath+'searcher.bmp');
+aboutline:=creategadget(aboutwindow,1,5,5,125,20);
+serverline:=creategadget(aboutwindow,1,24,24,85,20);
+chanline:=creategadget(aboutwindow,1,40,43,0,0);
+minibutton:=creategadget(aboutwindow,4,17,72,100,20);
+setwindowtext(minibutton,'Minimize Searcher');
+setwindowtext(aboutline,'Stewpid can be found at:');
+setwindowtext(serverline,'Irc.StarChat.Net');
+setwindowtext(chanline,'#Phunk');
+setwindowattr(aboutline,1,0);
+setwindowattr(serverline,1,0);
+setwindowattr(chanline,1,0);
+setwindowattr(aboutline,2,15204352);
+setwindowattr(serverline,2,232);
+setwindowattr(chanline,2,64000);
+setevent(minibutton,1,'/runscript [searcher] mini');
+halt;
+end;
+if strlower(strcopy($words,1,7))='http://' then
+begin
+command('/loadurl ',$words);
+halt;
+end;
+if $misc='excite' then 
+begin
+command('/loadurl http://www.excite.com/search.gw?look=default&search=',$words,'&tsug=++&collection=web&clk=b-b-F1&trace=b');
+halt;
+end;
+if $misc='lycos' then 
+begin
+command('/loadurl http://lycos.cs.cmu.edu/cgi-bin/pursuit?cat=lycos&query=',$words);
+halt;
+end;
+if $misc='hotbot' then 
+begin
+command('/loadurl http://www.hotbot.com/?SW=web&SM=phrase&MT=',$words,'&DC=10&DE=2&RG=NA&_v=2');
+halt;
+end;
+if $misc='yahoo' then 
+begin
+command('/loadurl http://search.yahoo.com/bin/search?p=',$words);
+halt;
+end;
+if $misc='alta' then 
+begin
+command('/loadurl http://altavista.digital.com/cgi-bin/query?pg=q&what=web&kl=XX&q=',$words);
+halt;
+end;
+if $misc='infoseek' then 
+begin
+command('/loadurl http://www.infoseek.com/Titles?qt=',$words,'&col=WW&sv=IS&lk=ip-noframes&nh=10');
+halt;
+end;
+main:=createwindow('Searcher © Stewpid',250,190,140,122);
+icon:=creategadget(main,14,0,0,0,0);
+temp:=loadfromfile(icon,$pirchpath+'searcher.bmp');
+urladdress:=creategadget(main,2,5,5,125,20);
+excitesearch:=creategadget(main,4,5,32,55,20);
+lycossearch:=creategadget(main,4,5,55,55,20);
+hotbotsearch:=creategadget(main,4,5,78,55,20);
+yahoosearch:=creategadget(main,4,73,32,58,20);
+altasearch:=creategadget(main,4,73,55,58,20);
+infoseeksearch:=creategadget(main,4,73,78,58,20);
+about:=creategadget(main,4,64,32,5,66);
+setwindowattr(urladdress,1,0);
+setwindowattr(urladdress,2,232);
+setwindowtext(excitesearch,'Excite');
+setwindowtext(lycossearch,'Lycos');
+setwindowtext(hotbotsearch,'HotBot');
+setwindowtext(yahoosearch,'Yahoo');
+setwindowtext(altasearch,'AltaVista');
+setwindowtext(infoseeksearch,'InfoSeek');
+setevent(excitesearch,1,'/runscript [searcher] excite');
+setevent(lycossearch,1,'/runscript [searcher] lycos');
+setevent(hotbotsearch,1,'/runscript [searcher] hotbot');
+setevent(yahoosearch,1,'/runscript [searcher] yahoo');
+setevent(altasearch,1,'/runscript [searcher] alta');
+setevent(infoseeksearch,1,'/runscript [searcher] infoseek');
+setevent(about,1,'/runscript [searcher] about');

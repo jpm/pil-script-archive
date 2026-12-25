@@ -1,0 +1,5 @@
+$target := '';
+$source := *1 ;
+for i := 0 to strlen($source)-1 do
+	$target := $target+strcopy($source,strlen($source)-i,1);
+command('/msg ',$audience,' ',$target);

@@ -1,0 +1,206 @@
+{ ===========================================================
+========== This is DCCMGR for IRC trading of Mp3 audio ==============
+============================================================
+=========== Set for 3 Sends, and 5 Queues- 8 Total Slots==============
+=============================================================
+=For use as an auto sender for sounds. Searches subdirectories. ==========
+=REQUIRED EVENTS:							  ==========
+=ON NOTICE !DCCSEND*:*:/runscript [DCCMGR] send $nick $2==========
+=ON TEXT:!yourNick*:#:/runscript [dccmgr] send $nick *2================
+=ON DCCSENT:*.mp3:/runscript [dccmgr] sent $nick $filename $rate========
+=ON DCCSENDFAIL :*.mp3:/runscript [dccmgr] fail $nick $filename $percent==
+==============================================================
+======== Written by ErLanGen ,  mpryor@sprintmail.com=================
+================= July 12, 1998 ==================================
+==============================================================
+============== France beats Brazil, 3-0 and takes ====================
+=====================World Cup 1998============================
+==============================================================
+======= Mimicks the Functions of SprJukebox for mIrc ==================
+==============================================================
+} 							         
+$cmd := $1;
+$nick := $2;
+$filename := $3;
+if  not create then
+begin
+	$nslot := 'dcc';
+	$lsnick := '';
+	$lqnick := '';
+	idcc := 0;
+	nslot := 0;
+	ique := 0;
+	main:= createwindow('DCC Manager ', 191, 79, 231, 137);
+	Label1:= creategadget(main, 1, 11, 6, 211, 13);
+	SetWindowText(Label1,'Written by ErLanGen');
+	Label2:= creategadget(main, 1, 9, 36, 211, 13);
+	SetWindowText(Label2,'Now Sending '+inttostr(idcc)+'/3'+'  Slots');
+	Label3:= creategadget(main, 1, 9, 51, 211, 13);
+	SetWindowText(Label3 ,'Currently Queuing '+inttostr(ique)+'/5'+' requests');
+	{Image1:= creategadget(main, 14,100, 30, 100, 80);}
+	{val := loadfromfile(Image1,'c:/pirch98/NucPic.bmp');}
+	for i := 1 to 120000 do breathe;
+	setwindowattr(main,7,0);
+	$s1 := 'open';
+	writeln('slot ',char(35),' 1=',$s1);
+{
+Create Two Hidden List Boxes, One for Dcc and One for Queue
+}
+	dccgad := creategadget(main,7,10,130,70,70);	
+		setwindowattr(dccgad,7,0);
+		bid := listappend(dccgad,'open');
+	quegad := creategadget(main,7,10,55,70,70);
+		setwindowattr(quegad,7,0);
+		bid := listappend(quegad,'open');
+		create := true;
+end;
+if $cmd = 'send' then
+begin
+	$fullname := whereis($filename,$soundpath);
+	if ($fullname <> '') and ($nick<> $lsnick) then
+	begin
+		nslot := nslot + 1;
+		if (idcc < 3) then
+		begin
+			idcc := idcc + 1;
+			command('/dcc send ',$nick,' ',$fullname);
+			SetWindowText(Label1,' Now sending to '+$nick+' in slot '+inttostr(idcc));
+			$dccl := $filename;
+			$dbdcc := $nick+' '+$filename+' '+ inttostr(unixtime);
+			{writeln($dbdcc);}
+			SetWindowText(Label2,$dccl);
+			$quel := '';
+			SetWindowText(Label3 ,$quel);
+			setwindowattr(main,7,1);
+			for i := 1 to 120000 do breathe;
+			setwindowattr(main,7,0);
+			if idcc = 1 then listclear(dccgad);
+			bid := listappend(dccgad,$dbdcc);
+			$lsnick := $nick;	
+			command('/adduser 205 '+$nick+' 4');				
+		end else if (nslot < 9) and ($nick<> $lqnick)  then
+		begin
+		ique := ique + 1;
+			command('/notice '+$nick+' you are queued with rank '+inttostr(ique)+'/5');
+			SetWindowText(Label1,' Now queueing '+$nick+' in slot '+inttostr(ique));
+			$dccl := '';
+			$dbque := $nick+' '+$filename;
+			SetWindowText(Label2,$dccl);
+			$quel := $filename;
+			SetWindowText(Label3 ,$quel);
+			setwindowattr(main,7,1);
+			for i := 1 to 120000 do breathe;
+			setwindowattr(main,7,0);
+			if ique = 1 then listclear(quegad);
+			bid := listappend(quegad,$dbque);
+			$lqnick := $nick;
+			command('/adduser 210 '+$nick+' 4');
+		end else if $nick = $lqnick then
+		begin
+		writeln(char(1),'Ignoring autosend request for ',$filename,' from ',$nick);
+		command('/notice '+$nick+' We got it the First time!');
+		end else command('/notice '+$nick+' All slots and ques are full please try again later');
+	end
+	else
+	begin
+		writeln(char(1),'Ignoring autosend request for ',$filename,' from ',$nick);
+		command('/notice '+$nick+' I dont have it or you typed it wrong');
+	end;
+end else if $cmd = 'fail' then
+begin
+	command('/notice '+$nick+' transfer of '+$filename+' failed at '+$4+' percent');
+	nslot := nslot -1;
+	idcc := idcc - 1;
+	if $nick=$lsnick then $lsnick:='';
+	$item := $nick+' '+$filename;
+	index := 0;
+	for i := 1 to listcount(dccgad) do
+	begin
+		$temp := listget(dccgad,i);
+		ind := strpos('mp3 ',$temp);
+		$temp := strcopy($temp,1,(ind+2));
+		if $item = $temp then index := i;
+	end;
+	if index<>0 then
+	begin
+		writeln('Fail response: checking for pending sends...');
+		may := listdelete(dccgad,index);
+		if ique <> 0 then
+		begin
+			$item := listget(quegad,1);
+			$name := strtoken($item);
+			$filename := strtoken($item);
+			command('/runscript [DCCMGR] send '+$name+' '+$filename);
+			command('/remuser 210 '+$nick+' 4');
+			command('/adduser 205 '+$nick+' 4');
+			ind := listdelete(quegad,1);
+			ique := ique -1;
+			if ique = 0 then $lqnick := '';
+		end;
+	end else writeln(' No joy- Fail Res. doesnt work');
+end else if $cmd = 'sent' then
+begin
+	
+	nslot := nslot -1;
+	idcc := idcc - 1;
+	if idcc = 0 then $lsnick:= '';
+	$item := $nick+' '+$filename;
+	index := 0;
+	for i := 1 to listcount(dccgad) do
+	begin
+		$temp := listget(dccgad,i);
+		ind := strpos('mp3 ',$temp);
+		$s1 := $temp;
+{
+Strip out the unixtime to get the stats
+}
+		$temp := strcopy($temp,1,(ind+2));
+		if $item = $temp then begin 
+			index := i;
+			$tmp := $s1;
+		end;
+	end;
+	if index<>0 then
+	begin
+		writeln('sent response: checking for pending sends...');
+		$temp := $tmp;
+		xx := strlen($temp);
+		$tym := strcopy($temp,(xx-8),9);
+		zz := strlen($tym);
+		$s1 := inttostr(unixtime);
+		aa := strlen($s1);
+		{writeln('length of start time string is ',zz,' length of end string is ',aa);}
+		etym := unixtime - strtoint($tym);
+		s1 :=( etym mod 60 );
+		$s1 := inttostr(s1);
+		if s1 <10 then $s1 := '0'+$s1;
+		$etym:= inttostr(etym/60)+':'+$s1+' ';
+		writeln(' elapsed time for send to '+$nick+' was (',$etym,')');
+		command('/notice '+$nick+' transfer of '+$filename+' is complete with avg rate of '+$4+'cps, elapsed time was ('+$etym+')');	
+		may := listdelete(dccgad,index);
+		if $nick= $lsnick then $lsnick:='';
+		if ique <> 0 then
+		begin
+			$item := listget(quegad,1);
+			$name := strtoken($item);
+			$filename := strtoken($item);
+			command('/runscript [DCCMGR] send '+$name+' '+$filename);
+			ind := listdelete(quegad,1);
+			ique := ique -1;
+			if ique < 0 then ique := 0;
+			if ique = 0 then $lqnick := '';
+		end;
+	end else writeln(' No joy- Fail Res. doesnt work');
+
+end else if $cmd = 'close' then 
+begin
+{  Show the window inorder to close }
+	writeln(' Now closing Main ');
+	setwindowattr(main,7,1);
+end else if $cmd = 'expgad' then 
+begin
+	writeln(' Now exposing all panes of the window= Main ');
+	setwindowattr(main,7,1);
+	setwindowattr(dccgad,7,1);
+	setwindowattr(quegad,7,1);
+end;

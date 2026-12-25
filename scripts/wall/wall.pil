@@ -1,0 +1,27 @@
+{Replacement Wallop command,  Looks more like MIRC's and to be honest I like theirs better, about the only thing
+usage:
+make an alias called WALL:/runscript [wall] # *1
+Just do /wall <message>  to send a message only to the ops.
+This script was written by GTi.
+}
+$chan := $1
+$msg := *2
+x := 0
+usercount := nickcount($chan);
+$usr := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($chan,i);
+	if  (isop($audience,$s)) and ($s <> $me) then
+begin
+$usr := $usr + $s + ',';
+x := x + 1;
+if x = 6 then
+begin
+command('/verbose notice ',$usr,' :{WallOps/',$chan,'} ',$msg);
+x := 0;
+$usr := '';
+end
+end
+end;
+command('/verbose notice ',$usr,' :{WallOps/',$chan,'} ',$msg);

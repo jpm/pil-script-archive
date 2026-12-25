@@ -1,0 +1,14 @@
+{Dr StrangeGloves blackboard pil.
+Good for keeping little memos, copying pasting etc.
+Usage: /runscript [blackboard] create}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('BlackBoard',19,90,352,279);
+	SetWindowAttr(BlackBoard,12,2);
+	Memo1:=CreateGadget(Design,3,0,19,344,233);
+	SetWindowAttr(Memo1,1,0);
+	SetWindowAttr(Memo1,2,65535);
+	Label1:=CreateGadget(Design,1,0,0,344,13);
+	SetWindowText(Label1,'Dr StrangeGloves BlackBoard by none other than Dr StrangeGlove!!!');
+	SetWindowAttr(Label1,2,65535);
+end;

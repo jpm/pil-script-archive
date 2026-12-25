@@ -1,0 +1,25 @@
+{
+this is my arrows pil
+useage       
+popup      arrows:/runscript [arrows] $?="message"
+alias         arrows:/runscript [arrows] *1
+---------------------------------------------------------------------------------
+need help find me here
+#popups_for_fun             neato.org:6667
+#pirch / #chatcircuit        irc.mscomm.com:6667
+----------------------------------------------------------------------------------
+budman   
+}
+$output := '';
+$text := $1 ;
+$parm2 := *2 ;
+$fill := ' 12Û ';
+$add :=\2+\3 ;
+$add2 := \2+\3 ;
+$ctrk := '4' ;
+for i := 1 to strlen($text) do
+begin
+$word := \2+\3+$ctrk+strupper(strcopy($text,i,1))+$ctrk+\2+\3;
+$output := $output+$fill+$word;
+end;
+command('/msg ',$audience,' ',$output+$fill+$add+$ctrk+$parm2+$add2+$fill);

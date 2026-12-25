@@ -1,0 +1,547 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+-It is designed to be called by another WhizzBanger script.
+-Called by WhiizzOptsCenter, if enabled in options, and then hidden. Unhidden if WhizzOptsCenter closed.
+If your Pirch is in a different directory than "c:\Pirch32\" then change the $fpath variable below.
+Allows u 2 define up to 10 catagories of auto-greets.
+Each auto-greet catagory will consist of one or more greets, one per line, contained in a .txt file.
+Each auto-greet catagory will by 'tied' to one or more nicks, one per line, contained in a .txt file.
+Auto-Greet your different friends differently.
+Same goes for Auto-Parts.
+}
+$fPath:='c:\PirchBeta\';
+$wTF:=$fPath+'Wtools.ini';
+$wTNF:=$fPath+'Wtempnick.txt';
+$wGC:='WhizzGreetCenter';
+$wEC:='WhizzEditCenter';
+$q:='WhizzOpsControl';
+$y:='WhizzKickCenter';
+$z:='WhizzSnoopCenter';
+$wholeMsg:=*1;
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=40;
+dBnHS:=2;
+dBnVS:=2;
+$oAOn:=IniRead($wTF,$wGC,'alreadyon',$off);
+if $oAOn=$off then begin
+	$oAOn:=$on;
+	IniWrite($wTF,$wGC,'alreadyon',$on);
+	$cmd:='create';
+end;
+if $cmd='create' then begin
+	$g1:=IniRead($wTF,$wGC,'greet1','Catagory(1)');
+	$g2:=IniRead($wTF,$wGC,'greet2','Catagory(2)');
+	$g3:=IniRead($wTF,$wGC,'greet3','Catagory(3)');
+	$g4:=IniRead($wTF,$wGC,'greet4','Catagory(4)');
+	$g5:=IniRead($wTF,$wGC,'greet5','Catagory(5)');
+	$g6:=IniRead($wTF,$wGC,'greet6','Catagory(6)');
+	$g7:=IniRead($wTF,$wGC,'greet7','Catagory(7)');
+	$g8:=IniRead($wTF,$wGC,'greet8','Catagory(8)');
+	$g9:=IniRead($wTF,$wGC,'greet9','Catagory(9)');
+	$g10:=IniRead($wTF,$wGC,'greet10','Catagory(10)');
+	catBnW:=100;
+	nBnW:=40;
+	gCWnL:=StrToInt(IniRead($wTF,$wGC,'gCWnL','510'));
+	gCWnT:=StrToInt(IniRead($wTF,$wGC,'gCWnT','192'));
+	gCWnW:=dBnW+dBnHS+catBnW+15+dBnHS+nBnW;
+	gCWnH:=282;
+	gCWn:=CreateWindow('WhizzGreets Center for '+$ch,gCWnL,gCWnT,gCWnW,gCWnH);
+	SetEvent(gCWn,1,'/runscript [whizzgreetcenter] close '+$ch+' '+$nick);
+	gCPn:=CreateGadget(gCWn,10,1,1,gCWnW-8,gCWnH-24);
+		{AllGreetsBtn}
+	allGBnW:=dBnW+60;
+	allGBnT:=dBnVS;
+	allGBn:=CreateGadget(gCPn,4,dBnHS,allGBnT,allGBnW,dBnH);
+	SetWindowText(allGBn,IniRead($wTF,$q,'allgreetonoff',$off)+' All Auo-Greets');
+	SetEvent(allGBn,1,'/runscript [whizzgreetcenter] mainonoff x x');
+		{Greet1OnOff}
+	g1OOBnT:=allGBnT+dBnH+dBnVS;
+	g1OOBnL:=dBnHS;
+	g1OOBn:=CreateGadget(gCPn,4,g1OOBnL,g1OOBnT,dBnW,dBnH);
+	SetWindowText(g1OOBn,IniRead($wTF,$q,'greet1onoff',$off));
+	SetEvent(g1OOBn,1,'/runscript [whizzgreetcenter] btn1onoff x x');
+		{Greet1}
+	g1BnL:=g1OOBnL+dBnW+dBnHS;
+	g1Bn:=CreateGadget(gCPn,4,g1BnL,g1OOBnT,catBnW,dBnH);
+	SetWindowText(g1Bn,$g1);
+	SetEvent(g1Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet1.txt');
+		{Nicks1Bn}
+	n1BnL:=g1BnL+catBnW+dBnHS;
+	n1Bn:=CreateGadget(gCPn,4,n1BnL,g1OOBnT,nBnW,dBnH);
+	SetWindowText(n1Bn,'Nicks');
+	SetEvent(n1Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet1nicks.txt');
+		{Greet2OnOff}
+	g2OOBnT:=g1OOBnT+dBnH+dBnVS;
+	g2OOBnL:=dBnHS;
+	g2OOBn:=CreateGadget(gCPn,4,g2OOBnL,g2OOBnT,dBnW,dBnH);
+	SetWindowText(g2OOBn,IniRead($wTF,$q,'greet2onoff',$off));
+	SetEvent(g2OOBn,1,'/runscript [whizzgreetcenter] btn2onoff x x');
+		{Greet2}
+	g2BnL:=g2OOBnL+dBnW+dBnHS;
+	g2Bn:=CreateGadget(gCPn,4,g2BnL,g2OOBnT,catBnW,dBnH);
+	SetWindowText(g2Bn,$g2);
+	SetEvent(g2Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet2.txt');
+		{Nicks2Bn}
+	n2BnL:=g2BnL+catBnW+dBnHS;
+	n2Bn:=CreateGadget(gCPn,4,n2BnL,g2OOBnT,nBnW,dBnH);
+	SetWindowText(n2Bn,'Nicks');
+	SetEvent(n2Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet2nicks.txt');
+		{Greet3OnOff}
+	g3OOBnT:=g2OOBnT+dBnH+dBnVS;
+	g3OOBnL:=dBnHS;
+	g3OOBn:=CreateGadget(gCPn,4,g3OOBnL,g3OOBnT,dBnW,dBnH);
+	SetWindowText(g3OOBn,IniRead($wTF,$q,'greet3onoff',$off));
+	SetEvent(g3OOBn,1,'/runscript [whizzgreetcenter] btn3onoff x x');
+		{Greet3}
+	g3BnL:=g3OOBnL+dBnW+dBnHS;
+	g3Bn:=CreateGadget(gCPn,4,g3BnL,g3OOBnT,catBnW,dBnH);
+	SetWindowText(g3Bn,$g3);
+	SetEvent(g3Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet3.txt');
+		{Nicks3Bn}
+	n3BnL:=g3BnL+catBnW+dBnHS;
+	n3Bn:=CreateGadget(gCPn,4,n3BnL,g3OOBnT,nBnW,dBnH);
+	SetWindowText(n3Bn,'Nicks');
+	SetEvent(n3Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet3nicks.txt');
+		{Greet4OnOff}
+	g4OOBnT:=g3OOBnT+dBnH+dBnVS;
+	g4OOBnL:=dBnHS;
+	g4OOBn:=CreateGadget(gCPn,4,g4OOBnL,g4OOBnT,dBnW,dBnH);
+	SetWindowText(g4OOBn,IniRead($wTF,$q,'greet4onoff',$off));
+	SetEvent(g4OOBn,1,'/runscript [whizzgreetcenter] btn4onoff x x');
+		{Greet4}
+	g4BnL:=g4OOBnL+dBnW+dBnHS;
+	g4Bn:=CreateGadget(gCPn,4,g4BnL,g4OOBnT,catBnW,dBnH);
+	SetWindowText(g4Bn,$g4);
+	SetEvent(g4Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet4.txt');
+		{Nicks4Bn}
+	n4BnL:=g4BnL+catBnW+dBnHS;
+	n4Bn:=CreateGadget(gCPn,4,n4BnL,g4OOBnT,nBnW,dBnH);
+	SetWindowText(n4Bn,'Nicks');
+	SetEvent(n4Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet4nicks.txt');
+		{Greet5OnOff}
+	g5OOBnT:=g4OOBnT+dBnH+dBnVS;
+	g5OOBnL:=dBnHS;
+	g5OOBn:=CreateGadget(gCPn,4,g5OOBnL,g5OOBnT,dBnW,dBnH);
+	SetWindowText(g5OOBn,IniRead($wTF,$q,'greet5onoff',$off));
+	SetEvent(g5OOBn,1,'/runscript [whizzgreetcenter] btn5onoff x x');
+		{Greet5}
+	g5BnL:=g4OOBnL+dBnW+dBnHS;
+	g5Bn:=CreateGadget(gCPn,4,g5BnL,g5OOBnT,catBnW,dBnH);
+	SetWindowText(g5Bn,$g5);
+	SetEvent(g5Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet5.txt');
+		{Nicks5Bn}
+	n5BnL:=g5BnL+catBnW+dBnHS;
+	n5Bn:=CreateGadget(gCPn,4,n5BnL,g5OOBnT,nBnW,dBnH);
+	SetWindowText(n5Bn,'Nicks');
+	SetEvent(n5Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet5nicks.txt');
+		{Greet6OnOff}
+	g6OOBnT:=g5OOBnT+dBnH+dBnVS;
+	g6OOBnL:=dBnHS;
+	g6OOBn:=CreateGadget(gCPn,4,g6OOBnL,g6OOBnT,dBnW,dBnH);
+	SetWindowText(g6OOBn,IniRead($wTF,$q,'greet6onoff',$off));
+	SetEvent(g6OOBn,1,'/runscript [whizzgreetcenter] btn6onoff x x');
+		{Greet6}
+	g6BnL:=g5OOBnL+dBnW+dBnHS;
+	g6Bn:=CreateGadget(gCPn,4,g6BnL,g6OOBnT,catBnW,dBnH);
+	SetWindowText(g6Bn,$g6);
+	SetEvent(g6Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet6.txt');
+		{Nicks6Bn}
+	n6BnL:=g6BnL+catBnW+dBnHS;
+	n6Bn:=CreateGadget(gCPn,4,n6BnL,g6OOBnT,nBnW,dBnH);
+	SetWindowText(n6Bn,'Nicks');
+	SetEvent(n6Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet6nicks.txt');
+		{Greet7OnOff}
+	g7OOBnT:=g6OOBnT+dBnH+dBnVS;
+	g7OOBnL:=dBnHS;
+	g7OOBn:=CreateGadget(gCPn,4,g7OOBnL,g7OOBnT,dBnW,dBnH);
+	SetWindowText(g7OOBn,IniRead($wTF,$q,'greet7onoff',$off));
+	SetEvent(g7OOBn,1,'/runscript [whizzgreetcenter] btn7onoff x x');
+		{Greet7}
+	g7BnL:=g7OOBnL+dBnW+dBnHS;
+	g7Bn:=CreateGadget(gCPn,4,g7BnL,g7OOBnT,catBnW,dBnH);
+	SetWindowText(g7Bn,$g7);
+	SetEvent(g7Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet7.txt');
+		{Nicks7Bn}
+	n7BnL:=g7BnL+catBnW+dBnHS;
+	n7Bn:=CreateGadget(gCPn,4,n7BnL,g7OOBnT,nBnW,dBnH);
+	SetWindowText(n7Bn,'Nicks');
+	SetEvent(n7Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet7nicks.txt');
+		{Greet8OnOff}
+	g8OOBnT:=g7OOBnT+dBnH+dBnVS;
+	g8OOBnL:=dBnHS;
+	g8OOBn:=CreateGadget(gCPn,4,g8OOBnL,g8OOBnT,dBnW,dBnH);
+	SetWindowText(g8OOBn,IniRead($wTF,$q,'greet8onoff',$off));
+	SetEvent(g8OOBn,1,'/runscript [whizzgreetcenter] btn8onoff x x');
+		{Greet8}
+	g8BnL:=g8OOBnL+dBnW+dBnHS;
+	g8Bn:=CreateGadget(gCPn,4,g8BnL,g8OOBnT,catBnW,dBnH);
+	SetWindowText(g8Bn,$g8);
+	SetEvent(g8Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet8.txt');
+		{Nicks8Bn}
+	n8BnL:=g8BnL+catBnW+dBnHS;
+	n8Bn:=CreateGadget(gCPn,4,n8BnL,g8OOBnT,nBnW,dBnH);
+	SetWindowText(n8Bn,'Nicks');
+	SetEvent(n8Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet8nicks.txt');
+		{Greet9OnOff}
+	g9OOBnT:=g8OOBnT+dBnH+dBnVS;
+	g9OOBnL:=dBnHS;
+	g9OOBn:=CreateGadget(gCPn,4,g9OOBnL,g9OOBnT,dBnW,dBnH);
+	SetWindowText(g9OOBn,IniRead($wTF,$q,'greet9onoff',$off));
+	SetEvent(g9OOBn,1,'/runscript [whizzgreetcenter] btn9onoff x x');
+		{Greet9}
+	g9BnL:=g9OOBnL+dBnW+dBnHS;
+	g9Bn:=CreateGadget(gCPn,4,g9BnL,g9OOBnT,catBnW,dBnH);
+	SetWindowText(g9Bn,$g9);
+	SetEvent(g9Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet9.txt');
+		{Nicks9Bn}
+	n9BnL:=g9BnL+catBnW+dBnHS;
+	n9Bn:=CreateGadget(gCPn,4,n9BnL,g9OOBnT,nBnW,dBnH);
+	SetWindowText(n9Bn,'Nicks');
+	SetEvent(n9Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet9nicks.txt');
+		{Greet10OnOff}
+	g10OOBnT:=g9OOBnT+dBnH+dBnVS;
+	g10OOBnL:=dBnHS;
+	g10OOBn:=CreateGadget(gCPn,4,g10OOBnL,g10OOBnT,dBnW,dBnH);
+	SetWindowText(g10OOBn,IniRead($wTF,$q,'greet10onoff',$off));
+	SetEvent(g10OOBn,1,'/runscript [whizzgreetcenter] btn10onoff x x');
+		{Greet10}
+	g10BnL:=g10OOBnL+dBnW+dBnHS;
+	g10Bn:=CreateGadget(gCPn,4,g10BnL,g10OOBnT,catBnW,dBnH);
+	SetWindowText(g10Bn,$g10);
+	SetEvent(g10Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet10.txt');
+		{Nicks10Bn}
+	n10BnL:=g10BnL+catBnW+dBnHS;
+	n10Bn:=CreateGadget(gCPn,4,n10BnL,g10OOBnT,nBnW,dBnH);
+	SetWindowText(n10Bn,'Nicks');
+	SetEvent(n10Bn,1,'/run '+IniRead($wTF,$wEC,'edittool','notool')+' '+$fPath+'wgreet10nicks.txt');
+	if IniRead($wTF,$q,'allgreetonoff',$off)=$off then begin
+		SetWindowAttr(g1OOBn,6,0);
+		SetWindowAttr(g1Bn,6,0);
+		SetWindowAttr(n1Bn,6,0);
+		SetWindowAttr(g2OOBn,6,0);
+		SetWindowAttr(g2Bn,6,0);
+		SetWindowAttr(n2Bn,6,0);
+		SetWindowAttr(g3OOBn,6,0);
+		SetWindowAttr(g3Bn,6,0);
+		SetWindowAttr(n3Bn,6,0);
+		SetWindowAttr(g4OOBn,6,0);
+		SetWindowAttr(g4Bn,6,0);
+		SetWindowAttr(n4Bn,6,0);
+		SetWindowAttr(g5OOBn,6,0);
+		SetWindowAttr(g5Bn,6,0);
+		SetWindowAttr(n5Bn,6,0);
+		SetWindowAttr(g6OOBn,6,0);
+		SetWindowAttr(g6Bn,6,0);
+		SetWindowAttr(n6Bn,6,0);
+		SetWindowAttr(g7OOBn,6,0);
+		SetWindowAttr(g7Bn,6,0);
+		SetWindowAttr(n7Bn,6,0);
+		SetWindowAttr(g8OOBn,6,0);
+		SetWindowAttr(g8Bn,6,0);
+		SetWindowAttr(n8Bn,6,0);
+		SetWindowAttr(g9OOBn,6,0);
+		SetWindowAttr(g9Bn,6,0);
+		SetWindowAttr(n9Bn,6,0);
+		SetWindowAttr(g10OOBn,6,0);
+		SetWindowAttr(g10Bn,6,0);
+		SetWindowAttr(n10Bn,6,0);
+	end else begin
+		SetWindowAttr(g1OOBn,6,1);
+		SetWindowAttr(g2OOBn,6,1);
+		SetWindowAttr(g3OOBn,6,1);
+		SetWindowAttr(g4OOBn,6,1);
+		SetWindowAttr(g5OOBn,6,1);
+		SetWindowAttr(g6OOBn,6,1);
+		SetWindowAttr(g71OOBn,6,1);
+		SetWindowAttr(g8OOBn,6,1);
+		SetWindowAttr(g91OOBn,6,1);
+		SetWindowAttr(g10OOBn,6,1);
+		if IniRead($wTF,$q,'greet1onoff',$off)=$off then begin
+			SetWindowAttr(g1Bn,6,0);
+			SetWindowAttr(n1Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet2onoff',$off)=$off then begin
+			SetWindowAttr(g2Bn,6,0);
+			SetWindowAttr(n2Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet3onoff',$off)=$off then begin
+			SetWindowAttr(g3Bn,6,0);
+			SetWindowAttr(n3Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet4onoff',$off)=$off then begin
+			SetWindowAttr(g4Bn,6,0);
+			SetWindowAttr(n4Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet5onoff',$off)=$off then begin
+			SetWindowAttr(g5Bn,6,0);
+			SetWindowAttr(n5Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet6onoff',$off)=$off then begin
+			SetWindowAttr(g6Bn,6,0);
+			SetWindowAttr(n6Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet7onoff',$off)=$off then begin
+			SetWindowAttr(g7Bn,6,0);
+			SetWindowAttr(n7Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet8onoff',$off)=$off then begin
+			SetWindowAttr(g8Bn,6,0);
+			SetWindowAttr(n8Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet9onoff',$off)=$off then begin
+			SetWindowAttr(g9Bn,6,0);
+			SetWindowAttr(n9Bn,6,0);
+		end;
+		if IniRead($wTF,$q,'greet10onoff',$off)=$off then begin
+			SetWindowAttr(g10Bn,6,0);
+			SetWindowAttr(n10Bn,6,0);
+		end;
+	end;
+end else if $cmd='close' then begin
+	IniWrite($wTF,$wGC,'alreadyon',$off);
+end else if $cmd='unhide' then begin
+	SetWindowAttr(gCWn,7,1);
+end else if $cmd='mainonoff' then begin
+	if IniRead($wTF,$q,'allgreetonoff',$off)=$off then begin
+		IniWrite($wTF,$q,'allgreetonoff',$on);
+		SetWindowText(allGBn,IniRead($wTF,$q,'allgreetonoff',$off)+' all Auto-Greets');
+		SetWindowAttr(g1OOBn,6,1);
+		SetWindowAttr(g2OOBn,6,1);
+		SetWindowAttr(g3OOBn,6,1);
+		SetWindowAttr(g4OOBn,6,1);
+		SetWindowAttr(g5OOBn,6,1);
+		SetWindowAttr(g6OOBn,6,1);
+		SetWindowAttr(g7OOBn,6,1);
+		SetWindowAttr(g8OOBn,6,1);
+		SetWindowAttr(g9OOBn,6,1);
+		SetWindowAttr(g10OOBn,6,1);
+		if IniRead($wTF,$q,'greet1onoff',$off)=$off then begin
+			SetWindowAttr(g1Bn,6,0);
+			SetWindowAttr(n1Bn,6,0);
+		end else begin
+			SetWindowAttr(g1Bn,6,1);
+			SetWindowAttr(n1Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet2onoff',$off)=$off then begin
+			SetWindowAttr(g2Bn,6,0);
+			SetWindowAttr(n2Bn,6,0);
+		end else begin
+			SetWindowAttr(g2Bn,6,1);
+			SetWindowAttr(n2Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet3onoff',$off)=$off then begin
+			SetWindowAttr(g3Bn,6,0);
+			SetWindowAttr(n3Bn,6,0);
+		end else begin
+			SetWindowAttr(g3Bn,6,1);
+			SetWindowAttr(n3Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet4onoff',$off)=$off then begin
+			SetWindowAttr(g4Bn,6,0);
+			SetWindowAttr(n4Bn,6,0);
+		end else begin
+			SetWindowAttr(g4Bn,6,1);
+			SetWindowAttr(n4Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet5onoff',$off)=$off then begin
+			SetWindowAttr(g5Bn,6,0);
+			SetWindowAttr(n5Bn,6,0);
+		end else begin
+			SetWindowAttr(g5Bn,6,1);
+			SetWindowAttr(n5Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet6onoff',$off)=$off then begin
+			SetWindowAttr(g6Bn,6,0);
+			SetWindowAttr(n6Bn,6,0);
+		end else begin
+			SetWindowAttr(g6Bn,6,1);
+			SetWindowAttr(n6Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet7onoff',$off)=$off then begin
+			SetWindowAttr(g7Bn,6,0);
+			SetWindowAttr(n7Bn,6,0);
+		end else begin
+			SetWindowAttr(g7Bn,6,1);
+			SetWindowAttr(n7Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet8onoff',$off)=$off then begin
+			SetWindowAttr(g8Bn,6,0);
+			SetWindowAttr(n8Bn,6,0);
+		end else begin
+			SetWindowAttr(g8Bn,6,1);
+			SetWindowAttr(n8Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet9onoff',$off)=$off then begin
+			SetWindowAttr(g9Bn,6,0);
+			SetWindowAttr(n9Bn,6,0);
+		end else begin
+			SetWindowAttr(g9Bn,6,1);
+			SetWindowAttr(n9Bn,6,1);
+		end;
+		if IniRead($wTF,$q,'greet10onoff',$off)=$off then begin
+			SetWindowAttr(g10Bn,6,0);
+			SetWindowAttr(n10Bn,6,0);
+		end else begin
+			SetWindowAttr(g10Bn,6,1);
+			SetWindowAttr(n10Bn,6,1);
+		end;
+	end else begin
+		IniWrite($wTF,$q,'allgreetonoff',$off);
+		SetWindowText(allGBn,IniRead($wTF,$q,'allgreetonoff',$off)+' all Auto-Greets');
+		SetWindowAttr(g1OOBn,6,0);
+		SetWindowAttr(g1Bn,6,0);
+		SetWindowAttr(n1Bn,6,0);
+		SetWindowAttr(g2OOBn,6,0);
+		SetWindowAttr(g2Bn,6,0);
+		SetWindowAttr(n2Bn,6,0);
+		SetWindowAttr(g3OOBn,6,0);
+		SetWindowAttr(g3Bn,6,0);
+		SetWindowAttr(n3Bn,6,0);
+		SetWindowAttr(g4OOBn,6,0);
+		SetWindowAttr(g4Bn,6,0);
+		SetWindowAttr(n4Bn,6,0);
+		SetWindowAttr(g5OOBn,6,0);
+		SetWindowAttr(g5Bn,6,0);
+		SetWindowAttr(n5Bn,6,0);
+		SetWindowAttr(g6OOBn,6,0);
+		SetWindowAttr(g6Bn,6,0);
+		SetWindowAttr(n6Bn,6,0);
+		SetWindowAttr(g7OOBn,6,0);
+		SetWindowAttr(g7Bn,6,0);
+		SetWindowAttr(n7Bn,6,0);
+		SetWindowAttr(g8OOBn,6,0);
+		SetWindowAttr(g8Bn,6,0);
+		SetWindowAttr(n8Bn,6,0);
+		SetWindowAttr(g9OOBn,6,0);
+		SetWindowAttr(g9Bn,6,0);
+		SetWindowAttr(n9Bn,6,0);
+		SetWindowAttr(g10OOBn,6,0);
+		SetWindowAttr(g10Bn,6,0);
+		SetWindowAttr(n10Bn,6,0);
+	end;
+end else if $cmd='btn1onoff' then begin
+	if IniRead($wTF,$q,'greet1onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet1onoff',$on);
+		SetWindowtext(g1OOBn,$on);
+		SetWindowAttr(g1Bn,6,1);
+		SetWindowAttr(n1Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet1onoff',$off);
+		SetWindowtext(g1OOBn,$off);
+		SetWindowAttr(g1Bn,6,0);
+		SetWindowAttr(n1Bn,6,0);
+	end;
+end else if $cmd='btn2onoff' then begin
+	if IniRead($wTF,$q,'greet2onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet2onoff',$on);
+		SetWindowtext(g2OOBn,$on);
+		SetWindowAttr(g2Bn,6,1);
+		SetWindowAttr(n2Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet2onoff',$off);
+		SetWindowtext(g2OOBn,$off);
+		SetWindowAttr(g2Bn,6,0);
+		SetWindowAttr(n2Bn,6,0);
+	end;
+end else if $cmd='btn3onoff' then begin
+	if IniRead($wTF,$q,'greet3onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet3onoff',$on);
+		SetWindowtext(g3OOBn,$on);
+		SetWindowAttr(g3Bn,6,1);
+		SetWindowAttr(n3Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet3onoff',$off);
+		SetWindowtext(g3OOBn,$off);
+		SetWindowAttr(g3Bn,6,0);
+		SetWindowAttr(n3Bn,6,0);
+	end;
+end else if $cmd='btn4onoff' then begin
+	if IniRead($wTF,$q,'greet4onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet4onoff',$on);
+		SetWindowtext(g4OOBn,$on);
+		SetWindowAttr(g4Bn,6,1);
+		SetWindowAttr(n4Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet4onoff',$off);
+		SetWindowtext(g4OOBn,$off);
+		SetWindowAttr(g4Bn,6,0);
+		SetWindowAttr(n4Bn,6,0);
+	end;
+end else if $cmd='btn5onoff' then begin
+	if IniRead($wTF,$q,'greet5onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet5onoff',$on);
+		SetWindowtext(g5OOBn,$on);
+		SetWindowAttr(g5Bn,6,1);
+		SetWindowAttr(n5Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet5onoff',$off);
+		SetWindowtext(g5OOBn,$off);
+		SetWindowAttr(g5Bn,6,0);
+		SetWindowAttr(n5Bn,6,0);
+	end;
+end else if $cmd='btn6onoff' then begin
+	if IniRead($wTF,$q,'greet6onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet6onoff',$on);
+		SetWindowtext(g6OOBn,$on);
+		SetWindowAttr(g6Bn,6,1);
+		SetWindowAttr(n6Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet6onoff',$off);
+		SetWindowtext(g6OOBn,$off);
+		SetWindowAttr(g6Bn,6,0);
+		SetWindowAttr(n6Bn,6,0);
+	end;
+end else if $cmd='btn7onoff' then begin
+	if IniRead($wTF,$q,'greet7onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet7onoff',$on);
+		SetWindowtext(g7OOBn,$on);
+		SetWindowAttr(g7Bn,6,1);
+		SetWindowAttr(n7Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet7onoff',$off);
+		SetWindowtext(g7OOBn,$off);
+		SetWindowAttr(g7Bn,6,0);
+		SetWindowAttr(n7Bn,6,0);
+	end;
+end else if $cmd='btn8onoff' then begin
+	if IniRead($wTF,$q,'greet8onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet8onoff',$on);
+		SetWindowtext(g8OOBn,$on);
+		SetWindowAttr(g8Bn,6,1);
+		SetWindowAttr(n8Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet8onoff',$off);
+		SetWindowtext(g8OOBn,$off);
+		SetWindowAttr(g8Bn,6,0);
+		SetWindowAttr(n8Bn,6,0);
+	end;
+end else if $cmd='btn9onoff' then begin
+	if IniRead($wTF,$q,'greet9onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet9onoff',$on);
+		SetWindowtext(g9OOBn,$on);
+		SetWindowAttr(g9Bn,6,1);
+		SetWindowAttr(n9Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet9onoff',$off);
+		SetWindowtext(g9OOBn,$off);
+		SetWindowAttr(g9Bn,6,0);
+		SetWindowAttr(n9Bn,6,0);
+	end;
+end else if $cmd='btn10onoff' then begin
+	if IniRead($wTF,$q,'greet10onoff',$off)=$off then begin
+		IniWrite($wTF,$q,'greet10onoff',$on);
+		SetWindowtext(g10OOBn,$on);
+		SetWindowAttr(g10Bn,6,1);
+		SetWindowAttr(n10Bn,6,1);
+	end else begin
+		IniWrite($wTF,$q,'greet10onoff',$off);
+		SetWindowtext(g10OOBn,$off);
+		SetWindowAttr(g10Bn,6,0);
+		SetWindowAttr(n10Bn,6,0);
+	end;
+end;

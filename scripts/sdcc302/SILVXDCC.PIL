@@ -1,0 +1,436 @@
+{Before using SilvXDCC, please read this!!!!
+SilvXDCC works much better if you init it in your autoexec
+as well, something like this works best:
+	/runscript [SILVXDCC] init null null
+Place these in your events:
+	ON TEXT:XDCC*:?:/runscript [SILVXDCC] $2 $nick $3 
+	XDCC:/runscript [SILVXDCC] $1 $nick $2
+/close $nick
+			- SiLVEiN}
+$sdver := '3.02';
+$null := 'null';
+$cmd := $1;
+	if $cmd = '' then $cmd := $null;
+$param1 := $2;
+	if $param1 = '' then $param1 := $null;;
+$param2 := $3;
+	if $param2 = '' then $param2 := $null;
+$cfgfile := $pirchpath + 'silvxdcc.cfg';
+continue := 1; {1 is yes}
+if not fileexists($cfgfile) then begin
+			iniwrite($cfgfile,'PirchPIL','Program','SilvXDCC v' + $dsver);
+			iniwrite($cfgfile,'PirchPIL','Author','SiLVEiN');
+			iniwrite($cfgfile,'PirchPIL','RelGroup','n/a');
+			iniwrite($cfgfile,'PirchPIL','Purpose','Offer files for auto DCC');
+			iniwrite($cfgfile,'Init','display','msg');
+			iniwrite($cfgfile,'Init','input','MSG');
+			iniwrite($cfgfile,'Init','enabled','1');
+			iniwrite($cfgfile,'Init','min','1');
+			iniwrite($cfgfile,'Init','ewin','0');
+			iniwrite($cfgfile,'Init','files','0');
+			command('/display > SilvXDCC Configuration file created... ' + $cfgfile);
+		end;
+files := strtoint(iniread($cfgfile,'Init','Files','0'));
+$xdccmethod := iniread($cfgfile,'Init','display','msg');
+if strlower($cmd) = 'init' then begin {cmd init}
+		command('/newwindow SilvXDCC');
+		command('/display > SilvXDCC Initializing SilvXDCC v' + $sdver + ': ' + $day + ' ' + $date + ' ' + $time);
+		if strtoint(iniread($cfgfile,'Init','min','0')) = 1 then command('/min SilvXDCC');
+		if strtoint(iniread($cfgfile,'Init','ewin','0')) = 1 then begin {ewin create/control}
+			ewin := createwindow('SilvXDCC',270,1,80,40); 
+			ens := creategadget(ewin,10,2,2,70,15);
+			if strtoint(iniread($cfgfile,'Init','enabled','2')) = 0 then setwindowattr(ens,1,rgb(255,0,0))
+			else if strtoint(iniread($cfgfile,'Init','enabled','2')) = 1 then setwindowattr(ens,1,rgb(0,255,0))
+			else if strtoint(iniread($cfgfile,'Init','enabled','2')) = 2 then setwindowattr(ens,1,rgb(0,0,0));
+		end; {ewin create/control}
+	end {cmd init}
+else if strlower($cmd) = 'isendf' then begin
+		$file := $param1;
+		$target := $activewin;
+		if $file = 'null' then halt;
+		base := createwindow('SilvXDCC v' + $sdver + ' - File ' + $file,100,100,200,80);
+		infobar := creategadget(base,1,5,5,190,20);
+		setwindowtext(infobar,'Who would you like to send the file to?');
+		nicktype := creategadget(base,8,5,30,125,20);
+		if strmatch('#*',$target) then for i := 1 to nickcount($target) do
+			begin
+				if listappend(nicktype,nicklist($target,i)) then;
+			end
+		else if listappend(nicktype,$target) then;
+		cbut := creategadget(base,4,135,30,55,20);
+		setwindowtext(cbut,'Continue');
+		setevent(cbut,1,'/runscript [SILVXDCC] send ' + getwindowtext(nicktype) + ' ' + iniread($cfgfile,'File' + $file,'Flag','error'));
+	end
+else if strlower($cmd) = 'isendp' then begin
+		$target := $param1;
+		base := createwindow('SilvXDCC v' + $sdver + ' - ' + $target,100,100,200,80);
+		infobar := creategadget(base,1,5,5,190,20);
+		setwindowtext(infobar,'What file would you like to send?');
+		filetype := creategadget(base,8,5,30,125,20);
+		for i := 1 to files do if listappend(filetype,iniread($cfgfile,'File' + inttostr(i),'Flag','error') + ' ' + iniread($cfgfile,'File' + inttostr(i),'Desc','error')) then;
+		cbut := creategadget(base,4,135,30,55,20);
+		setevent(cbut,1,'/runscript [SILVXDCC] isendpx ' + $param1 + ' null');
+		setwindowtext(cbut,'Continue');
+	end
+else if strlower($cmd) = 'isendpx' then begin
+		$target := $param1;
+		$filedesc := getwindowtext(filetype);
+		$fileflag := strtoken($filedesc);
+		command('/runscript [SILVXDCC] send ',$target,' ',$fileflag);
+		destroywindow(base);
+	end
+else if strlower($cmd) = 'edit' then begin {cmd fview}
+	begin {window creation}
+			viewwin := createwindow('SilvXDCC v' + $sdver + ' - File view window',1,100,415,((files * 20)+65));
+			begin {info panes}
+			flagl := creategadget(viewwin,1,1,1,30,20);
+				setwindowtext(flagl,'Flag');
+			getsl := creategadget(viewwin,1,31,1,20,20);
+				setwindowtext(getsl,'Get');
+			sizel := creategadget(viewwin,1,51,1,50,20);
+				setwindowtext(sizel,' Filesize');
+			locl := creategadget(viewwin,1,101,1,40,20);
+				setwindowtext(locl,'File');
+			descl := creategadget(viewwin,1,135,1,210,20);
+				setwindowtext(descl,'File Description');
+			visl := creategadget(viewwin,1,331,1,45,20);
+				setwindowtext(visl,'Vis.');
+			funcl := creategadget(viewwin,1,356,1,49,20);
+				setwindowtext(funcl,'Functions');
+			for i := 1 to files do begin
+					flagp := creategadget(viewwin,1,1,(i * 20),30,20);
+						setwindowtext(flagp,iniread($cfgfile,'File' + inttostr(i),'Flag','error'));
+					getsp := creategadget(viewwin,1,31,(i * 20),20,20);
+						setwindowtext(getsp,iniread($cfgfile,'File' + inttostr(i),'Gets','error'));
+					sizep := creategadget(viewwin,1,51,(i * 20),50,20);
+						setwindowtext(sizep,iniread($cfgfile,'File' + inttostr(i),'Size','error'));
+					locp := creategadget(viewwin,10,101,(i * 20),20,20);
+						if fileexists(iniread($cfgfile,'File' + inttostr(i),'Loc','error')) then setwindowtext(locp,'X')
+						else if not fileexists(iniread($cfgfile,'File' + inttostr(i),'Loc','error')) then setwindowtext(locp,'O');
+						if fileexists(iniread($cfgfile,'File' + inttostr(i),'Loc','error')) then setwindowattr(locp,1,rgb(0,255,0))
+						else if not fileexists(iniread($cfgfile,'File' + inttostr(i),'Loc','error')) then setwindowattr(locp,1,rgb(255,0,0));
+					descp := creategadget(viewwin,1,135,(i * 20),210,20);
+						setwindowtext(descp,iniread($cfgfile,'File' + inttostr(i),'Desc','error'));
+					visp := creategadget(viewwin,10,331,(i * 20),20,20);
+						if strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','2')) = 0 then setwindowattr(visp,1,rgb(255,0,0))
+						else if strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','2')) = 1 then setwindowattr(visp,1,rgb(0,255,0))
+						else if strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','2')) = 2 then setwindowattr(visp,1,rgb(0,0,0));
+						if strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','2')) = 0 then setwindowtext(visp,'N')
+						else if strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','2')) = 1 then setwindowtext(visp,'Y');
+					editbut := creategadget(viewwin,4,356,(i * 20),10,20);
+						setevent(editbut,1,'/runscript [SILVXDCC] fedit ' + inttostr(i) + ' null');
+						setwindowtext(editbut,'E');
+					sendbut := creategadget(viewwin,4,369,(i * 20),10,20);
+						setevent(sendbut,1,'/runscript [SILVXDCC] isendf ' + iniread($cfgfile,'File' + inttostr(i),'Flag','error') + ' null');
+						setwindowtext(sendbut,'S');
+					delbut := creategadget(viewwin,4,382,(i * 20),10,20);
+						setevent(delbut,1,'/runscript [SILVXDCC] del ' + inttostr(i) + ' null');
+						setwindowtext(delbut,'D');
+					infobut := creategadget(viewwin,4,395,(i * 20),10,20);
+						setevent(infobut,1,'/runscript [SILVXDCC] fileinfo ' + inttostr(i) + ' null');
+						setwindowtext(infobut,'I');
+						setwindowattr(infobut,6,0);
+				end;
+			end; {info panes}
+			begin {bottom buttons}	
+			newbut := creategadget(viewwin,4,1,((files * 20) + 21),101,20);
+				setevent(newbut,1,'/runscript [SILVXDCC] fedit new null');
+				setwindowtext(newbut,'New');
+			logbut := creategadget(viewwin,4,102,((files * 20) + 21),101,20);
+				setwindowtext(logbut,'Log On');
+				setwindowattr(logbut,6,0);
+			edsbut := creategadget(viewwin,4,203,((files * 20) + 21),101,20);
+				if strtoint(iniread($cfgfile,'Init','enabled','2')) = 0 then setwindowtext(edsbut,'XDCC Disabled')
+				else if strtoint(iniread($cfgfile,'Init','enabled','2')) = 1 then setwindowtext(edsbut,'XDCC Enabled')
+				else if strtoint(iniread($cfgfile,'Init','enabled','2')) = 2 then setwindowtext(edsbut,'error')
+				else if strtoint(iniread($cfgfile,'Init','enabled','2')) = 2 then setwindowattr(edsbut,6,0);
+				if ens <> 0 then if getwindowtext(edsbut) = 'Enabled' then setwindowattr(ens,1,65280)
+				else if getwindowtext(edsbut) = 'Disabled' then setwindowattr(ens,1,255);
+				setevent(edsbut,1,'/runscript [SILVXDCC] fedsx null null');
+			quitbut := creategadget(viewwin,4,304,((files * 20) + 21),101,20);
+				setwindowtext(quitbut,'Quit');
+				setevent(quitbut,1,'/runscript [SILVXDCC] quit null null');
+			end; {bottom buttons}
+		end; {window creation}
+	end {cmd fview}
+else if strlower($cmd) = 'fedsx' then begin {cmd fedsx}
+		xi := strtoint(iniread($cfgfile,'Init','enabled','2'));
+		if xi = 0 then begin
+			setwindowtext(edsbut,'XDCC Enabled');
+			if ens <> 0 then setwindowattr(ens,1,rgb(0,255,0));
+			iniwrite($cfgfile,'Init','enabled','1');
+			end
+		else if xi = 1 then begin
+			setwindowtext(edsbut,'XDCC Disabled');
+			if ens <> 0 then setwindowattr(ens,1,rgb(255,0,0));
+			iniwrite($cfgfile,'Init','enabled','0');
+			end
+		else if xi = 2 then begin
+			setwindowtext(edsbut,'error');
+			setwindowattr(edsbut,6,0);
+			end;
+	end {cmd fedsx}
+else if strlower($cmd) = 'fedit' then begin {cmd edit}
+		$file := $param1;
+		if $file = 'null' then halt;
+		editwin := createwindow('SilvXDCC v' + $sdver + ' - File edit window: File' + $file,1,100,330,125);
+		flagl := creategadget(editwin,1,1,1,70,20);
+			setwindowtext(flagl,'File Flag');
+		flagp := creategadget(editwin,2,1,21,70,20);
+		sizel := creategadget(editwin,1,71,1,50,20);
+			setwindowtext(sizel,'Size');
+		sizec := creategadget(editwin,4,111,1,50,20);
+			setevent(sizec,1,'/runscript [SILVXDCC] sizecalc');
+			setwindowtext(sizec,'Calc');
+		sizep := creategadget(editwin,2,71,21,100,20);
+		locl := creategadget(editwin,1,171,1,150,20);
+			setwindowtext(locl,'File Location');
+		locp := creategadget(editwin,2,171,21,150,20);
+		getsl := creategadget(editwin,1,1,41,50,20);
+			setwindowtext(getsl,'Gets');
+		getsp := creategadget(editwin,2,1,61,50,20);
+		descl := creategadget(editwin,1,51,41,225,20);
+			setwindowtext(descl,'Description');
+		descp := creategadget(editwin,2,51,61,225,20);
+		visl := creategadget(editwin,1,276,41,45,20);
+			setwindowtext(visl,'Visable');
+		visb := creategadget(editwin,4,276,61,45,20);
+			setevent(visb,1,'/runscript [SILVXDCC] visx null null');
+			setwindowtext(visb,'Yes');
+		cbut := creategadget(editwin,4,1,81,160,20);
+			setwindowtext(cbut,'Continue');
+		qbut := creategadget(editwin,4,161,81,160,20);
+			setevent(qbut,1,'/runscript [SILVXDCC] equit null null');
+			setwindowtext(qbut,'Quit');
+		if $file = 'new' then begin
+			setwindowtext(flagp,'#' + inttostr(strtoint(iniread($cfgfile,'Init','files','0')) + 1));
+			setwindowtext(locp,'c:\');
+			setwindowtext(getsp,'0');
+			setwindowtext(visb,'Yes');
+			setevent(cbut,1,'/runscript [SILVXDCC] ewrite new null');
+			end
+		else begin
+			setwindowtext(flagp,iniread($cfgfile,'File' + $file,'Flag','error'));
+			setwindowtext(sizep,iniread($cfgfile,'File' + $file,'Size','error'));
+			setwindowtext(locp,iniread($cfgfile,'File' + $file,'Loc','error'));
+			setwindowtext(getsp,iniread($cfgfile,'File' + $file,'Gets','error'));
+			setwindowtext(descp,iniread($cfgfile,'File' + $file,'Desc','error'));
+			if strtoint(iniread($cfgfile,'File' + $file,'Visable','2')) = 0 then setwindowtext(visb,'No')
+			else if strtoint(iniread($cfgfile,'File' + $file,'Visable','2')) = 1 then setwindowtext(visb,'Yes')
+			else if strtoint(iniread($cfgfile,'File' + $file,'Visable','2')) = 2 then setwindowtext(visb,'error');
+			setevent(cbut,1,'/runscript [SILVXDCC] ewrite '+ $file + ' null');
+			end
+	end
+else if strlower($cmd) = 'visx' then begin
+		if getwindowtext(visb) = 'Yes' then setwindowtext(visb,'No')
+		else if getwindowtext(visb) = 'No' then setwindowtext(visb,'Yes')
+		else setwindowtext(visb,'error');
+	end
+else if strlower($cmd) = 'equit' then destroywindow(editwin)
+else if strlower($cmd) = 'ewrite' then begin
+		if $param1 = 'new' then $file := inttostr(strtoint(iniread($cfgfile,'Init','Files','0')) + 1)
+		else $file := $param1;
+		iniwrite($cfgfile,'File' + $file,'Flag',getwindowtext(flagp));
+		iniwrite($cfgfile,'File' + $file,'Size',getwindowtext(sizep));
+		iniwrite($cfgfile,'File' + $file,'Gets',getwindowtext(getsp));
+		iniwrite($cfgfile,'File' + $file,'Loc',getwindowtext(locp));
+		iniwrite($cfgfile,'File' + $file,'Desc',getwindowtext(descp));
+		if getwindowtext(visb) = 'No' then iniwrite($cfgfile,'File' + $file,'Visable','0')
+		else if getwindowtext(visb) = 'Yes' then iniwrite($cfgfile,'File' + $file,'Visable','1')
+		else iniwrite($cfgfile,'File' + $file,'Visable','1');
+		iniwrite($cfgfile,'File' + $file,'AddDate',$date);
+		if $param1 = 'new' then iniwrite($cfgfile,'Init','Files',inttostr(strtoint(iniread($cfgfile,'Init','Files','0')) + 1));
+		command('/runscript [SILVXDCC] equit null null');
+		command('/runscript [SILVXDCC] quit null null');
+		command('/runscript [SILVXDCC] edit null null');
+	end
+else if strlower($cmd) = 'sizecalc' then begin
+		if not fileexists(getwindowtext(locp)) then setwindowtext(sizep,'Error in location');
+		if fileexists(getwindowtext(locp)) then begin
+			size := filesize(getwindowtext(locp));
+				if size < 1000 then begin
+					$filesz := inttostr(size) + 'b';
+					end;
+				if size >= 1000 then 	begin									
+					real := size / 1024;
+					dec := size mod real;
+					if dec > 9 then begin
+						if strtoint(strcopy(inttostr(dec),1,2)) > 5 then dec := strtoint(strcopy(inttostr(dec),1,1)) + 1
+						else dec := strtoint(strcopy(inttostr(dec),1,1));
+						end;
+					$filesz := inttostr(real) + '.' + inttostr(dec) + 'k';
+					end;
+			setwindowtext(sizep,$filesz);
+			end;
+	end
+else if strlower($cmd) = 'del' then begin
+		del := strtoint($param1);
+		files := strtoint(iniread($cfgfile,'Init','Files','0'));
+		for i := del to files do begin
+			iniwrite($cfgfile,'File' + inttostr(i),'Flag',iniread($cfgfile,'File' + inttostr(i + 1),'Flag','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'Size',iniread($cfgfile,'File' + inttostr(i + 1),'Size','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'Gets',iniread($cfgfile,'File' + inttostr(i + 1),'Gets','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'Loc',iniread($cfgfile,'File' + inttostr(i + 1),'Loc','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'Desc',iniread($cfgfile,'File' + inttostr(i + 1),'Desc','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'Visable',iniread($cfgfile,'File' + inttostr(i + 1),'Visable','error'));
+			iniwrite($cfgfile,'File' + inttostr(i),'AddDate',iniread($cfgfile,'File' + inttostr(i + 1),'AddDate','error'));
+			end;
+		iniwrite($cfgfile,'File' + inttostr(files),'Flag','');
+		iniwrite($cfgfile,'File' + inttostr(files),'Size','');
+		iniwrite($cfgfile,'File' + inttostr(files),'Gets','');
+		iniwrite($cfgfile,'File' + inttostr(files),'Loc','');
+		iniwrite($cfgfile,'File' + inttostr(files),'Desc','');
+		iniwrite($cfgfile,'File' + inttostr(files),'Visable','');
+		iniwrite($cfgfile,'File' + inttostr(files),'AddDate','');
+		iniwrite($cfgfile,'Init','Files',inttostr(files - 1));
+		command('/runscript [SILVXDCC] quit null null');
+		command('/runscript [SILVXDCC] edit null null');		
+	end
+else if (strlower($cmd) = 'send') or (strlower($cmd) = 'tsend') then begin
+		$target := $param1;
+		$filef := $param2;
+		if strtoint(iniread($cfgfile,'Init','enabled','0')) = 1 then begin
+			for i := 1 to files do begin
+				$flag := iniread($cfgfile,'File' + inttostr(i),'Flag','error');
+				if $flag = $filef then sndfile := i;
+				end;
+			if not sndfile = 0 then begin
+				command('/',$xdccmethod,' ',$target,' SilvXDCC v',$sdver,': Sending you ',iniread($cfgfile,'File' + inttostr(sndfile),'Desc','error'));
+				command('/display > ',$activewin,' <SilvXDCC.PIL> SilvXDCC v',$sdver,': Sending ',$target,' File:',$filef,' : ',iniread($cfgfile,'File' + inttostr(sndfile),'Desc','error'));
+				command('/display > SilvXDCC *Sending ',$target,' File:',$filef,' : ',iniread($cfgfile,'File' + inttostr(sndfile),'Desc','error'));
+				command('/dcc ',$cmd,' ',$target,' ',iniread($cfgfile,'File' + inttostr(sndfile),'Loc','error'));
+				iniwrite($cfgfile,'File' + inttostr(sndfile),'Gets',inttostr(strtoint(iniread($cfgfile,'File' + inttostr(sndfile),'Gets','0')) + 1));
+				end
+			else command('/',$xdccmethod,' ',$target,' SilvXDCC v',$sdver,': ',$filef,' No such file.');
+		end
+		else if not strmatch('#*',$target) then command('/',$xdccmethod,' ',$target,' -<= SilvXDCC v',$sdver,' =>-  is currently disabled.');
+		destroywindow(base);
+	end
+else if strlower($cmd) = 'list' then begin
+		$target := $param1;
+		if strtoint(iniread($cfgfile,'Init','enabled','0')) = 1 then begin
+			vfiles := 0;
+			command('/',$xdccmethod,' ',$target,' -<= SilvXDCC v',$sdver,' =>- To get files type /',iniread($cfgfile,'Init','input','error'),' ',$me,' XDCC (T)SEND #');
+			command('/',$xdccmethod,' ',$target,' #x  Filesize  Gets  Description');
+			for i := 1 to files do begin
+				$dcc := iniread($cfgfile,'File' + inttostr(i),'Flag','error');
+				$filesz := iniread($cfgfile,'File' + inttostr(i),'Size','error');
+				len := strlen($filesz);
+				if len < 8 then while len < 8 do	begin
+					strins(' ', $filesz,1);
+					len := strlen($filesz);
+					end;
+				$gets := iniread($cfgfile,'File' + inttostr(i),'Gets','error');
+				getln := strlen($gets);
+				if getln < 2 then while getln < 2 do begin
+					strins(' ',$gets,1);
+					getln := strlen($gets);
+					end;
+				$desc := iniread($cfgfile,'File' + inttostr(i),'Desc','error');
+				visable := strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','0'));
+				if visable = 1 then begin
+					command('/',$xdccmethod,' ',$target,' ',$dcc,'  ',$filesz,'   x',$gets,'  ',$desc);
+					vfiles := vfiles + 1;
+					end;
+			end;
+			command('/',,$xdccmethod,' ',$target,' There are ','',vfiles,'',' file(s) available for DCC.');
+			command('/display > SilvXDCC *Listing to ',$target,' at ',$time,' on ',$day,' ',$date);
+			end
+		else if not strmatch('#*',$target) then command('/',$xdccmethod,' ',$target,' -<= SilvXDCC v',$sdver,' =>-  is currently disabled.');
+	end
+else if strlower($cmd) = 'count' then begin
+	$target := $param1;
+		if strtoint(iniread($cfgfile,'Init','enabled','0')) = 1 then begin
+			vfiles := 0;
+			command('/',$xdccmethod,' ',$target,' -<= SilvXDCC v',$sdver,' =>- To list files type /',iniread($cfgfile,'Init','input','error'),' ',$me,' XDCC LIST');
+			for i := 1 to files do begin
+				visable := strtoint(iniread($cfgfile,'File' + inttostr(i),'Visable','0'));
+				if visable = 1 then begin
+					vfiles := vfiles + 1;
+					end;
+				end;
+			command('/',$xdccmethod,' ',$target,' There are ','',vfiles,'',' file(s) available for DCC.');
+			command('/display > SilvXDCC *Counting to ',$target,' at ',$time,' on ',$day,' ',$date);
+			end
+		else if not strmatch('#*',$target) then command('/',$xdccmethod,' ',$target,' -<= SilvXDCC v',$sdver,' =>-  is currently disabled.');
+	end
+else if $cmd = 'xcontrol' then begin
+		xctwin := createwindow('SilvXDCC v' + $sdver + ': X Controls',100,100,200,125);
+		dispb := creategadget(xctwin,4,1,1,40,20);
+			setevent(dispb,1,'/runscript [SILVXDCC] xds');
+			setwindowtext(dispb,iniread($cfgfile,'Init','display','error'));
+		displ := creategadget(xctwin,1,41,1,170,20);
+			setwindowtext(displ,' Default display method');
+		ewinb := creategadget(xctwin,4,1,21,40,20);
+			setevent(ewinb,1,'/runscript [SILVXDCC] xes');
+			if strtoint(iniread($cfgfile,'Init','ewin','2')) = 0 then setwindowtext(ewinb,'Off')
+			else if strtoint(iniread($cfgfile,'Init','ewin','2')) = 1 then setwindowtext(ewinb,'On')
+			else if strtoint(iniread($cfgfile,'Init','ewin','2')) = 2 then setwindowtext(ewinb,'error');
+		ewinl := creategadget(xctwin,1,41,21,170,20);
+			setwindowtext(ewinl,' Status light on Init');
+		minb := creategadget(xctwin,4,1,41,40,20);
+			setevent(minb,1,'/runscript [SILVXDCC] xms');
+			if strtoint(iniread($cfgfile,'Init','min','2')) = 0 then setwindowtext(minb,'Off')
+			else if strtoint(iniread($cfgfile,'Init','min','2')) = 1 then setwindowtext(minb,'On')
+			else if strtoint(iniread($cfgfile,'Init','min','2')) = 2 then setwindowtext(minb,'error');
+		minl := creategadget(xctwin,1,41,41,170,20);
+			setwindowtext(minl,' Minimize log Window on Init');
+		inpb := creategadget(xctwin,4,1,61,40,20);
+			setevent(inpb,1,'/runscript [SILVXDCC] xis');
+			setwindowtext(inpb,iniread($cfgfile,'Init','input','error'));
+		inpl := creategadget(xctwin,1,41,61,170,20);
+			setwindowtext(inpl,' Input displayed');
+		cbut := creategadget(xctwin,4,1,81,90,20);
+			setwindowtext(cbut,'Continue');
+			setevent(cbut,1,'/runscript [SILVXDCC] xcont');
+		qbut := creategadget(xctwin,4,100,81,90,20);
+			setwindowtext(qbut,'Quit');
+			setevent(qbut,1,'/runscript [SILVXDCC] xquit');
+	end
+else if strlower($cmd) = 'xds' then begin
+		 if getwindowtext(dispb) = 'msg' then setwindowtext(dispb,'notice')
+		else if getwindowtext(dispb) = 'notice' then setwindowtext(dispb,'msg')
+		else if getwindowtext(dispb) = 'error' then command('/runscript [SILVXDCC] xquit');
+	end
+else if strlower($cmd) = 'xes' then begin
+		if getwindowtext(ewinb) = 'Off' then setwindowtext(ewinb,'On')
+		else if getwindowtext(ewinb) = 'On' then setwindowtext(ewinb,'Off')
+		else if getwindowtext(ewinb) = 'error' then command('/runscript [SILVXDCC] xquit');
+	end
+else if strlower($cmd) = 'xms' then begin
+		if getwindowtext(minb) = 'Off' then setwindowtext(minb,'On')
+		else if getwindowtext(minb) = 'On' then setwindowtext(minb,'Off')
+		else if getwindowtext(minb) = 'error' then command('/runscript [SILVXDCC] xquit');
+	end
+else if strlower($cmd) = 'xis' then begin
+		 if getwindowtext(inpb) = 'MSG' then setwindowtext(inpb,'CTCP')
+		else if getwindowtext(inpb) = 'CTCP' then setwindowtext(inpb,'MSG')
+		else if getwindowtext(inpb) = 'error' then command('/runscript [SILVXDCC] xquit');
+	end
+else if strlower($cmd) = 'xcont' then begin
+		 if getwindowtext(dispb) = 'msg' then iniwrite($cfgfile,'Init','display','msg')
+		else if getwindowtext(dispb) = 'notice' then iniwrite($cfgfile,'Init','display','notice');
+		 if getwindowtext(inpb) = 'MSG' then iniwrite($cfgfile,'Init','input','MSG')
+		else if getwindowtext(inpb) = 'CTCP' then iniwrite($cfgfile,'Init','input','CTCP');
+		if getwindowtext(ewinb) = 'Off' then iniwrite($cfgfile,'Init','ewin','0')
+		else if getwindowtext(ewinb) = 'On' then iniwrite($cfgfile,'Init','ewin','1');
+		if getwindowtext(minb) = 'Off' then iniwrite($cfgfile,'Init','min','0')
+		else if getwindowtext(minb) = 'On' then iniwrite($cfgfile,'Init','min','1');
+		destroywindow(xctwin);
+		end
+else if strlower($cmd) = 'xquit' then destroywindow(xctwin)
+else if strlower($cmd) = 'quit' then begin
+		destroywindow(viewwin);
+		destroywindow(editwin);
+	end
+else if strlower($cmd) = 'null' then xc := xc + 1
+else begin
+	command('/newwindow SilvXDCC');
+	command('/display > SilvXDCC Error: Missing or unknown command: ' + $cmd);
+	command('/display > SilvXDCC Valid  commands are:');
+	command('/display > SilvXDCC init    <- Initialize SilvXDCC');
+	command('/display > SilvXDCC send    <- Send a file');
+	command('/display > SilvXDCC list    <- List offered files');
+	command('/display > SilvXDCC count   <- Show number of files offered');
+	command('/display > SilvXDCC edit    <- Edit file list');
+end;

@@ -1,0 +1,389 @@
+{   By Merlin ICQ# 379952    merlin.warlock@bigfoot.com
+************************************************************************************************************************************
+USAGE : Add 3dtext2.pil  with the add pil script in aliases then create a alias like  3dtext2     /runscript [3dtext2] create .
+then the Alias 3dtext2 can be called with a popup like  3d: /3dtext2
+Bolth the 3dtext2.pil and alpha3d.ini MUST be in your pirch directory
+******************************************************************************************************************************************
+If you already have the old 3dtext pil in pirch  you just have to overwright the old alpha3d.ini and add the 3dtext2.pil to pirch  and create a new 
+alias to call it or just modify the old alias  you used to call the 3dtext.pil  to /runscript [3dtext2] create.
+I was able to get all background colors to work properly. 
+It  only makes a mess on a screen not full width , in other words if a user has multiple channels open and all his windows are full width it works great but if 
+his windows are  next to eachother or not ful width the lines overlap. Sorry but I couldnt figure that part out ;)
+{*****************************************************************************************************************************************}
+
+$cmd:=strupper($1);
+if $cmd='CREATE' then
+begin
+	Mage:=CreateWindow('3D Text II By Merlin',166,199,503,217);
+	Sorcerer1:=CreateGadget(Mage,9,0,0,492,41);
+setwindowattr(Sorcerer1, 7, 1);
+	SetWindowText(Sorcerer1,'Background Color');
+	Sorcerer2:=CreateGadget(Mage,9,0,58,493,56);
+setwindowattr(Sorcerer2, 7, 1);
+	SetWindowText(Sorcerer2,'Text Color');
+
+Cast0:=CreateGadget(Mage,7,1,41,30,15);
+	Cast1:=CreateGadget(Mage,10,33,41,30,15);
+	Cast2:=CreateGadget(Mage,10,63,41,30,15);
+	Cast3:=CreateGadget(Mage,10,93,41,30,15);
+	Cast4:=CreateGadget(Mage,10,124,41,30,15);
+	Cast5:=CreateGadget(Mage,10,155,41,30,15);
+	Cast6:=CreateGadget(Mage,10,185,41,30,15);
+	Cast7:=CreateGadget(Mage,10,216,41,30,15);
+	Cast8:=CreateGadget(Mage,10,247,41,30,15);
+	Cast9:=CreateGadget(Mage,10,278,41,30,15);
+	Cast10:=CreateGadget(Mage,10,309,41,30,15);
+	Cast11:=CreateGadget(Mage,10,340,41,30,15);
+	Cast12:=CreateGadget(Mage,10,371,41,30,15);
+	Cast13:=CreateGadget(Mage,10,401,41,30,15);
+	Cast14:=CreateGadget(Mage,10,431,41,30,15);
+	Cast15:=CreateGadget(Mage,10,462,41,30,15);
+	setwindowattr(Cast0, 7, 1);
+	setwindowattr(Cast1, 1,0);
+	setwindowattr(Cast2,1,9242388);
+	setwindowattr(Cast3, 1,3112968);
+	setwindowattr(Cast4, 1, 255);
+	setwindowattr(Cast5, 1, 3738192);
+	setwindowattr(Cast6, 1, 11666562);
+	setwindowattr(Cast7, 1, 432024);
+	setwindowattr(Cast8, 1, 3341050);
+	setwindowattr(Cast9, 1, 5504297);
+	setwindowattr(Cast10, 1, 9476102);
+	setwindowattr(Cast11, 1, 16711198);
+	setwindowattr(Cast12, 1, 16646144);
+	setwindowattr(Cast13, 1, 14352634);
+	setwindowattr(Cast14, 1, 8355711);
+	setwindowattr(Cast15, 1, 12566463);
+
+Wand0:=CreateGadget(Mage,6,7,15,13,17);
+	setwindowattr(Wand0,8,1);
+Wand1:=CreateGadget(Mage,6,38,15,13,17);
+	Wand2:=CreateGadget(Mage,6,69,15,13,17);
+	Wand3:=CreateGadget(Mage,6,101,15,13,17);
+	Wand4:=CreateGadget(Mage,6,131,15,13,17);
+	Wand5:=CreateGadget(Mage,6,161,15,13,17);
+	Wand6:=CreateGadget(Mage,6,193,15,13,17);
+	Wand7:=CreateGadget(Mage,6,225,15,13,17);
+	Wand8:=CreateGadget(Mage,6,254,15,13,17);
+	Wand9:=CreateGadget(Mage,6,286,15,13,17);
+	Wand10:=CreateGadget(Mage,6,317,15,13,17);
+	Wand11:=CreateGadget(Mage,6,346,15,13,17);
+	Wand12:=CreateGadget(Mage,6,376,15,13,17);
+	Wand13:=CreateGadget(Mage,6,406,15,13,17);
+	Wand14:=CreateGadget(Mage,6,436,15,13,17);
+	Wand15:=CreateGadget(Mage,6,468,15,13,17);
+	
+Seer:=CreateGadget(Sorcerer2,6,7,35,100,17);
+	SetWindowText(Seer,'Multi Colors');
+	SetWindowAttr(Seer,8,1);
+	Seer0:=CreateGadget(Sorcerer2,6,7,15,13,17);
+	Seer4:=CreateGadget(Sorcerer2,6,131,15,13,17);
+	Seer8:=CreateGadget(Sorcerer2,6,254,15,13,17);
+	Seer9:=CreateGadget(Sorcerer2,6,286,15,13,17);
+	Seer11:=CreateGadget(Sorcerer2,6,346,15,13,17);
+	Seer12:=CreateGadget(Sorcerer2,6,376,14,13,17);
+	Seer13:=CreateGadget(Sorcerer2,6,406,15,13,17);
+	Seer14:=CreateGadget(Sorcerer2,6,436,15,13,17);
+	Seer15:=CreateGadget(Sorcerer2,6,468,15,13,17);
+	
+	Incant:=CreateGadget(Mage,2,0,138,495,21);
+	SetWindowText(Incant,'');
+
+	Zap:=CreateGadget(Mage,4,1,163,493,25);
+	SetWindowText(Zap,'Click Here or Hit ENTER to send (Click on window text is to be sent first to make it active)');
+	SetWindowAttr(zap,9,1);
+	setevent(Zap,1,'/runscript [3dtext2] JAMIT');
+	Zap1:=CreateGadget(Mage,4,1,116,85,19);
+	SetWindowText(Zap1,'Give The Finger');
+	setevent(Zap1,1, '/runscript [3dtext2] 1JAMIT');
+	Zap2:=CreateGadget(Mage,4,86,116,85,19);
+	SetWindowText(Zap2,'Double Finger');
+setevent(Zap2,1, '/runscript [3dtext2] 2JAMIT');
+	Zap3:=CreateGadget(Mage,4,172,116,85,19);
+	SetWindowText(Zap3,'Heart');
+setevent(Zap3,1, '/runscript [3dtext2] 3JAMIT');
+	Zap4:=CreateGadget(Mage,4,258,116,85,19);
+	SetWindowText(Zap4,'Smile');
+	setevent(Zap4,1, '/runscript [3dtext2] 4JAMIT');
+	Zap5:=CreateGadget(Mage,4,344,116,85,19);
+	SetWindowText(Zap5,'Frown');
+	setevent(Zap5,1, '/runscript [3dtext2] 5JAMIT');
+	Zap6:=CreateGadget(Mage,4,432,116,62,19);
+	SetWindowText(Zap6,'Eye');
+	setevent(Zap6,1, '/runscript [3dtext2] 6JAMIT');
+setevent(Incant,1,'/runscript [3dtext2] JAMIT');
+end;
+
+if $cmd='1JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='[' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='2JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='#' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='3JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='*' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='4JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='/' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='5JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='\' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='6JAMIT' then
+begin
+	$bat:= getwindowtext(Incant);
+	$bats:='%' + $bat;
+	SetWindowText(Incant,$bats);
+command('/runscript',' [3dtext2] JAMIT');
+	end;
+
+if $cmd='JAMIT' then
+begin
+$bgcolor:='0';
+bgrnd1:=GETWINDOWATTR(Wand0,8);
+bgrnd2:=GETWINDOWATTR(Wand1,8);
+bgrnd3:=GETWINDOWATTR(Wand2,8);
+bgrnd4:=GETWINDOWATTR(Wand3,8);
+bgrnd5:=GETWINDOWATTR(Wand4,8);
+bgrnd6:=GETWINDOWATTR(Wand5,8);
+bgrnd7:=GETWINDOWATTR(Wand6,8);
+bgrnd8:=GETWINDOWATTR(Wand7,8);
+bgrnd9:=GETWINDOWATTR(Wand8,8);
+bgrnd10:=GETWINDOWATTR(Wand9,8);
+bgrnd11:=GETWINDOWATTR(Wand10,8);
+bgrnd12:=GETWINDOWATTR(Wand11,8);
+bgrnd13:=GETWINDOWATTR(Wand12,8);
+bgrnd14:=GETWINDOWATTR(Wand13,8);
+bgrnd15:=GETWINDOWATTR(Wand14,8);
+bgrnd16:=GETWINDOWATTR(Wand15,8);
+txtcl1:=GETWINDOWATTR(Seer,8);
+txtcl2:=GETWINDOWATTR(Seer0,8);
+txtcl3:=GETWINDOWATTR(Seer4,8);
+txtcl4:=GETWINDOWATTR(Seer8,8);
+txtcl5:=GETWINDOWATTR(Seer9,8);
+txtcl6:=GETWINDOWATTR(Seer11,8);
+txtcl7:=GETWINDOWATTR(Seer12,8);
+txtcl8:=GETWINDOWATTR(Seer13,8);
+txtcl9:=GETWINDOWATTR(Seer14,8);
+txtcl10:=GETWINDOWATTR(Seer15,8);
+if bgrnd1=1 then
+begin;
+$bgcolor:='0';
+end;
+if bgrnd2=1 then
+begin;
+$bgcolor:='1';
+end;
+if bgrnd3=1 then
+begin;
+$bgcolor:='2';
+end;
+if bgrnd4=1 then
+begin;
+$bgcolor:='3';
+end;
+if bgrnd5=1 then
+begin;
+$bgcolor:='4';
+end;
+if bgrnd6=1 then
+begin;
+$bgcolor:='5';
+end;
+if bgrnd7=1 then
+begin;
+$bgcolor:='6';
+end;
+if bgrnd8=1 then
+begin;
+$bgcolor:='7';
+end;
+if bgrnd9=1 then
+begin;
+$bgcolor:='8';
+end;
+if bgrnd10=1 then
+begin;
+$bgcolor:='9';
+end;
+if bgrnd11=1 then
+begin;
+$bgcolor:='10';
+end;
+if bgrnd12=1 then
+begin;
+$bgcolor:='11';
+end;
+if bgrnd13=1 then
+begin;
+$bgcolor:='12';
+end;
+if bgrnd14=1 then
+begin;
+$bgcolor:='13';
+end;
+if bgrnd15=1 then
+begin;
+$bgcolor:='14';
+end;
+if bgrnd16=1 then
+begin;
+$bgcolor:='15';
+end;
+if txtcl1=1 then
+begin;
+$tcolor:='16';
+end;
+if txtcl2=1 then
+begin;
+$tcolor:='0';
+end;
+if txtcl3=1 then
+begin;
+$tcolor:='4';
+end;
+if txtcl4=1 then
+begin;
+$tcolor:='8';
+end;
+if txtcl5=1 then
+begin;
+$tcolor:='9';
+end;
+if txtcl6=1 then
+begin;
+$tcolor:='11';
+end;
+if txtcl7=1 then
+begin;
+$tcolor:='12';
+end;
+if txtcl8=1 then
+begin;
+$tcolor:='13';
+end;
+if txtcl9=1 then
+begin;
+$tcolor:='14';
+end;
+if txtcl10=1 then
+begin;
+$tcolor:='15';
+end;
+{**********************************************************************************}
+$text:= getwindowtext(Incant);
+$inifile:= $pirchpath + 'alpha3d.ini';
+bc:= strtoint($bgcolor) ;
+tc:= strtoint($tcolor);
+$bat:='';
+$bats:='';
+$lone:= '';
+$ltwo:= '';
+$lthree:= '';
+$lfour:= '';
+$lfive:= '';
+	While strlen($text) > 0 do
+		Begin
+			p:= strpos(' ', $text);	
+			if p=0 then p:=strlen($text);
+			$word:= strcopy($text,1,p) ;
+			if strlen($word) >10 then
+			begin
+				wc:=strlen($word);
+				$pword:=strcopy($word,1,10);
+				$eword:=strcopy($word,13,wc);
+				$wadd:=$eword + ' ';
+				strins($wadd,$text,1);
+				$word:=$pword; 
+			end;
+			begin
+			$upword:= strupper($word);
+			strdel($text,1,p) ;
+			for x:= 1 to strlen($word) do
+				begin
+				$l:= strcopy($upword,x,1);
+				if tc=16 then
+				begin
+				rnd:=random(15);
+				while rnd=1or rnd=2 or rnd=3 or rnd=5 or rnd=6 or rnd=7 or rnd=10 or rnd=bc or (bc=1and rnd=14) or (bc=2 and rnd=12) or (bc=3 and rnd=9) or (bc=5 and rnd=4) or (bc=6 and rnd=13) or (bc=7 and rnd=8) or (bc=12 and rnd=11) or (bc=14 and rnd=15) do
+				rnd:=random(15);
+				end else rnd:=tc;
+					
+				rndrk:=rnd;
+				if rnd=0 then rndrk:=15 else
+				if rnd=4 then rndrk:=5 else
+				if rnd=8 then rndrk:=7 else
+				if rnd=9 then rndrk:=3 else
+				if rnd=11 then rndrk:=12 else
+				if rnd=12 then rndrk:=2 else
+				if rnd=13 then rndrk:=6 else
+				if rnd=14 then rndrk:=1 else
+				if rnd=15 then rndrk:=14;	
+			
+			
+					begin
+					for y := 1 to 5 do
+						begin
+						$y:=inttostr(y);
+						$ln := iniread($inifile,$l,$y,' ');
+						for v:= 1 to strlen($ln) do
+							begin
+							$b1:= strcopy($ln,v,1);
+								begin
+								if $b1 = '+' then c:=bc; 		
+								if $b1 = ' ' then c:=bc;
+	 							if $b1 = '<' then c:=rnd;
+								if $b1 = '>' then c:=rndrk;
+								c1:=c;
+								if y = 1 then $lone:= $lone + '' + inttostr(c) + ',' + inttostr(c1) + $b1;
+								if y = 2 then $ltwo:= $ltwo + '' + inttostr(c) + ',' + inttostr(c1) + $b1;
+								if y = 3 then $lthree:= $lthree + '' + inttostr(c) + ',' + inttostr(c1) + $b1;
+								if y = 4 then $lfour:= $lfour + '' + inttostr(c) + ',' + inttostr(c1) + $b1;	
+								if y = 5 then $lfive:= $lfive + '' + inttostr(c) + ',' + inttostr(c1) + $b1;
+								end;
+							end;
+						end;	
+					end;
+			 	end;
+					command('/query ',$activewin,' ',$lone);
+					command('/query ',$activewin,' ',$ltwo);
+					command('/query ',$activewin,' ',$lthree);
+					command('/query ',$activewin,' ',$lfour);
+					command('/query ',$activewin,' ',$lfive);
+					command('/query ',$activewin,' ','0,0');
+					$upword:=' ';
+					$lone:= '';
+					$ltwo:= '';
+					$lthree:= '';
+					$lfour:= '';
+					$lfive:= '';
+					SetWindowText(Incant, '');
+					
+			end;
+	end;
+end;

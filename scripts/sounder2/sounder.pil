@@ -1,0 +1,855 @@
+{                                                          ----==== Sounder Version 2 ====----
+Gahday ppl ............ well heres the next version of Sounder
+I still take no credit for the Original sounder, but I would like
+some credit for the time and effort i have put in to modifying it
+(for better or worse........)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Mods done to sounder by samis
+added some extra buttons to clear one item, replace the last item acted on, and a tdcc button
+sounder will not grab the same sound twice
+added a setup window to set buffer size, window position etc.
+added a background buffer (which will grab all sounds to a file without sounder running and then you can import them into sounder later)
+added a filter system (so you only grab from certain ppl - in the background as well as main window)
+added a system where by you can ask OTHER ppl for a wav that someone else played using several different request methods
+sorry no minimise button (you know who i'm talking about ..don't you   :))  hahahaha
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+usage: add the following alias: called SOUNDER (or better yet set it up to a function key by calling the alias F2 or F3 or F4 or one of the other keys
+(you know what I mean) 
+-
+/runscript [SOUNDER] create #
+-
+required events: put these in level 000-unknowns
+-
+ON NOSOUND:*.*:#:/runscript [sounder] add $filename $nick #
+ON NOTICE:!DCCSEND*:#:/dcc send $nick $soundpath $2
+ON NOTICE:!TSEND*:#:/dcc tsend $nick $soundpath $2	
+-	
+ON NOTICE:!yournick*:#:/dcc send $nick $soundpath $2
+ON TEXT:!yournick*:*:/dcc send $nick $soundpath $2
+-
+*** Replace the word yournick with your nickname 	***
+*** If you use more than one nick name add other  	***
+*** lines for each nick			***
+-
+IMPORTANT: REMOVE all other ON NOSOUND lines or REM them out by placing a ; in front of the line
+If ya want my stupid help file to work it must be in your pirch dir......... it's called sounder.nfo
+**sounder.nfo unfinished at the moment**
+then just type /sounder to run sounder (or press that function key .. what ever you called the alias
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+}
+$path := $pirchpath;
+$inifile := 'sounder.ini';
+$lpath := $path + $inifile;
+$setup := 'sndr.ini';
+$soundsetup := $path + $setup;
+$flist := 'FilterList';
+$dud :='XXX';
+$spc := ' ';
+width := 300;
+height := 98;
+$cmd := $1;
+$params := *2;
+$method := iniread($soundsetup,'setup','method',$dud);
+	if $method = $dud then begin
+	$method := '!Nick';
+	iniwrite($soundsetup,'setup','method',$method);
+	end
+$options := iniread($soundsetup,'setup','options',$dud);	
+	if $options = $dud then begin
+	$options := 'Setup';
+	iniwrite($soundsetup,'setup','options',$options);
+	end
+$mainfilter := iniread($soundsetup,'setup','mainfilter',$dud);	
+	if $mainfilter = $dud then begin
+	$mainfilter := 'OFF';
+	iniwrite($soundsetup,'setup','mainfilter',$mainfilter);
+	end
+$backfilter := iniread($soundsetup,'setup','backfilter',$dud);	
+	if $backfilter = $dud then begin
+	$backfilter := 'OFF';
+	iniwrite($soundsetup,'setup','backfilter',$backfilter);
+	end
+$buffersize := iniread($soundsetup,'setup','buffer',$dud);	
+	if $buffersize = $dud then begin
+	$buffersize := '30';
+	end
+maxlistsize := strtoint($buffersize);
+$bufferstep := iniread($soundsetup,'setup','bufferstep',$dud);	
+	if $bufferstep = $dud then begin
+	$bufferstep := '5';
+	iniwrite($soundsetup,'setup','bufferstep',$bufferstep);
+	end
+bufferstep := strtoint($bufferstep);
+$bufferstart := iniread($soundsetup,'setup','bufferstart',$dud);	
+	if $bufferstart = $dud then begin
+	$bufferstart := '1';
+	iniwrite($soundsetup,'setup','bufferstart',$bufferstart);
+	end
+bufferstart := strtoint($bufferstart);
+$bufferend := iniread($soundsetup,'setup','bufferend',$dud);	
+	if $bufferend = $dud then begin
+	$bufferend := $bufferstep;
+	iniwrite($soundsetup,'setup','bufferend',$bufferend);
+	end
+bufferend := strtoint($bufferend);
+bufnumber := strtoint(iniread($lpath,'number','number',$dud));
+if inttostr(bufnumber) = $dud then bufnumber := 0;
+$buftext := '# of catches = ' + inttostr(bufnumber) + $spc + $spc;
+$rightbox := iniread($soundsetup,'setup','right',$dud);	
+	if $rightbox = $dud then begin
+	$rightbox := '555';
+	end
+right := strtoint($rightbox);
+$downbox := iniread($soundsetup,'setup','down',$dud);	
+	if $downbox = $dud then begin
+	$downbox := '1';
+	end
+down := strtoint($downbox);
+if ($cmd = 'remoteclose') and (winid <> 0) then
+	begin
+		destroywindow(winid);
+	end;
+if $cmd = 'create' then
+begin
+	onflag := 1;
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'SOUND GRABBER window already open');
+		writeln('-');
+		halt;
+	end;
+	filter := 0;
+	$title := 'Sound Grabber 2.0 opened in ' + $audience;
+	winid := createwindow($title,right,down,width,height);
+	setevent(winid,1,'/runscript [sounder] close');
+	buttonpanel := creategadget(winid,10,1,1,49,44);  
+	setwindowattr(buttonpanel,3,3);
+	buttonpanel1 := creategadget(winid,10,1,1,49,44);  
+	setwindowattr(buttonpanel1,3,4);
+	Filelistbox := creategadget(winid,7,2,2,100,148);
+	setwindowattr(filelistbox,3,5);
+	control := creategadget(ButtonPanel,4,0,0,45,18);
+	setevent(control,1,'/runscript [sounder] getc');
+	setwindowtext(control,'!Nick');
+	control := creategadget(ButtonPanel,4,0,18,45,18);
+	setevent(control,1,'/runscript [sounder] getn');
+	setwindowtext(control,'!DCC');
+	control := creategadget(ButtonPanel,4,0,36,45,18);
+	setevent(control,1,'/runscript [sounder] gettdcc');
+	setwindowtext(control,'!TSEND');
+	options := creategadget(ButtonPanel,4,0,54,45,18);
+	setevent(options,1,'/runscript [sounder] options');
+	setwindowtext(options,$options);
+	control := creategadget(ButtonPanel1,4,0,0,45,18);
+	setevent(control,1,'/runscript [sounder] clearitem');
+	setwindowtext(control,'Clr Item');
+	control := creategadget(ButtonPanel1,4,0,18,45,18);
+	setevent(control,1,'/runscript [sounder] clear');
+	setwindowtext(control,'Clr All');
+	control := creategadget(ButtonPanel1,4,0,36,45,18);
+	setevent(control,1,'/runscript [sounder] replace');
+	setwindowtext(control,'Replace');
+	control := creategadget(ButtonPanel1,4,0,54,45,18);
+	setevent(control,1,'/runscript [sounder] doit');
+	setwindowtext(control,'Do It!');
+end
+else if winid <> 0 then
+begin
+	if $cmd = 'close' then
+	begin
+		onflag := 0;
+		winid := 0;
+		writeln(\1,'SOUND GRABBER is shutdown');
+		if filter <> 0 then
+		begin
+			destroywindow(filter);
+		end;
+		if buffer <> 0 then
+		begin
+			destroywindow(buffer);
+			buffer := 0;
+		end;
+	end
+	else if $cmd = 'closebuffer' then
+	begin
+		buffer := 0;
+	end
+	else if $cmd = 'closetemp' then
+	begin
+		tempwin := 0;
+	end
+	else if $cmd = 'Buffer' then
+	begin
+		bufposition := height;
+		if buffer <> 0 then 
+			begin
+				writeln(char(15),'SOUND GRABBER BUFFER window already open');
+				writeln('-');
+				halt;
+			end;
+		if filter <> 0 then bufposition := bufposition + height;
+		$setuptitle := 'Sound Grabber BUFFER Window';
+		buffer := createwindow($setuptitle,right,down + bufposition,width,height);
+		setevent(buffer,1,'/runscript [sounder] closebuffer');
+		bufferpanel := creategadget(buffer,10,1,1,300,50);  
+		setwindowattr(bufferpanel,3,3);
+		importbutton := creategadget(bufferPanel,4,0,0,45,18);
+		setevent(importbutton,1,'/runscript [sounder] bufimport');
+		setwindowtext(importbutton,'Import');
+		control := creategadget(bufferPanel,4,0,18,45,18);
+		setevent(control,1,'/runscript [sounder] delbuffer');
+		setwindowtext(control,'Delete');
+		control := creategadget(bufferPanel,4,0,36,45,18);
+		setevent(control,1,'/runscript [sounder] help');
+		setwindowtext(control,'Help');
+		control := creategadget(bufferPanel,4,0,54,45,18);
+		setevent(control,1,'/runscript [sounder] setup');
+		setwindowtext(control,'Setup');
+		title1 := creategadget(bufferpanel,1,50,2,45,118);
+		setwindowtext(title1,'<--- Import Background catches into sounder');
+		title2 := creategadget(bufferpanel,1,50,20,45,118);
+		setwindowtext(title2,'<--- DELETE ALL Background catches');
+		title3 := creategadget(bufferpanel,1,50,38,45,118);
+		setwindowtext(title3,'<--- Take a guess :)');
+		title4 := creategadget(bufferpanel,1,50,56,45,118);
+		setwindowtext(title4,'<--- Now try and guess this one :)');
+		title5 := creategadget(bufferpanel,1,200,38,45,118);
+		setwindowtext(title5,$buftext);
+	end
+	else if $cmd = 'delbuffer' then
+	begin
+		$mty := $dud;
+		bufnumber := strtoint(iniread($lpath,'number','number',$dud));
+		for x := 1 to bufnumber do
+		begin
+			$user := 'user' + inttostr(x);
+			iniwrite($lpath,'sound',$user,$mty);
+		end;
+		bufnumber := 1;
+		iniwrite($lpath,'number','number',$dud);
+	end
+	else if $cmd ='bufimport' then
+	begin
+		bufnumber := strtoint(iniread($lpath,'number','number',$dud));
+		bufstep := strtoint(iniread($soundsetup,'setup','bufferstep',$dud));
+		bufstart := strtoint(iniread($soundsetup,'setup','bufferstart',$dud));
+		bufend := strtoint(iniread($soundsetup,'setup','bufferend',$dud));
+		for x := bufstart to bufend do
+		begin
+			$user := 'user' + inttostr(x);
+			$bufsound := iniread($lpath,'sound',$user,$dud);
+			if $bufsound <> $dud then
+			begin
+				$buftemp := strtoken($bufsound)+' > '+strtoken($bufsound)+' in '+strtoken($bufsound);
+				if listsearch(filelistbox,$buftemp) = 0 then 
+					begin
+					if listcount(filelistbox) > maxlistsize then ok := listdelete(filelistbox,listcount(filelistbox));
+					index := listinsert(filelistbox,1,$buftemp);
+					end;
+			end;
+		end;
+		bufstart := bufend + 1;
+		bufend := bufend + bufstep + 1;
+		iniwrite($soundsetup,'setup','bufferstart',inttostr(bufstart));
+		iniwrite($soundsetup,'setup','bufferend',inttostr(bufend));
+		if x >= bufnumber then bufflag := 1;
+		if bufflag = 1 then 
+		begin
+			bufend := bufnumber;
+			bufstart := 1;
+			bufend := bufstep;
+			iniwrite($soundsetup,'setup','bufferstart',inttostr(bufstart));
+			iniwrite($soundsetup,'setup','bufferend',inttostr(bufend));
+			bufflag := 0;
+		end;
+	end 
+	else if $cmd = 'errorclose' then
+	begin
+		destroywindow(errorwin)
+	end
+	else if $cmd = 'closefilter' then
+	begin
+		filter := 0;
+	end
+	else if $cmd = 'add' then
+	begin
+	exists := 0;
+	filterflag := 0;
+	$junkexist := $params;
+	listcnt := listcount(filelistbox);
+	for x := 1 to listcnt do
+	begin
+		$existtest := listget(filelistbox,x);
+		if strtoken($existtest) = strtoken($junkexist) then 
+		begin
+			exists := 1;
+		end;
+	end;
+		if ($mainfilter = 'OFF') and (exists = 0) then begin
+			if listcount(filelistbox) > maxlistsize then
+				ok := listdelete(filelistbox,listcount(filelistbox));
+			index := listinsert(filelistbox,1,strtoken($params)+' > '+strtoken($params)+' in '+strtoken($params));
+		end;
+		if ($mainfilter = 'ON') and (exists = 0) then begin
+			$usercount := iniread($soundsetup,'users','usercount',$dud);
+			if $usercount <> $dud then begin
+				usercount :=strtoint($usercount);
+				for x := 1 to usercount do
+				begin
+					$user := 'user' + inttostr(x);
+					$test := iniread($soundsetup,'Filterlist',$user,$dud);
+					if $test <> $dud then 
+					begin
+						$upparams := strupper($params);
+						$test1 := '*' + $test + '*';
+						if strmatch($test1,$upparams) then filterflag :=1;
+					end;
+				end;
+			end;
+			if (filterflag = 1) and ($mainfilter = 'ON') and (exists = 0) then begin
+				if listcount(filelistbox) > maxlistsize then
+					ok := listdelete(filelistbox,listcount(filelistbox));
+				index := listinsert(filelistbox,1,strtoken($params)+' > '+strtoken($params)+' in '+strtoken($params));
+			end;
+		end;
+	end
+	else if $cmd = 'replace' then
+	begin
+		if ($replace <> '!') and ($replace <> '') then
+		begin	
+			if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+			index := listinsert(filelistbox,1,$replace);
+			$replace := '!';
+		end
+	end
+	else if $cmd = 'getc' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			command('/msg ',$chan,' !',$nick,' ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'getn' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			command('/notice ',$nick,' !DCCSEND ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'gettdcc' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			
+			command('/notice ',$nick,' !TSEND ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'clear' then
+	begin
+		listclear(filelistbox);
+	end
+else if $cmd = 'method' then
+	begin
+	methodflag := 0;
+	$meth := iniread($soundsetup,'setup','method',$dud);
+	if $meth <> $dud then
+	begin
+		if $meth = '!Nick' and methodflag = 0 then
+		begin
+			$meth := '!DCC';
+			iniwrite($soundsetup,'setup','method',$meth);
+			setwindowtext(method,$meth);
+			methodflag := 1;
+		end
+		else if $meth = '!DCC' and methodflag = 0 then
+		begin
+			$meth := '!TSEND';
+			iniwrite($soundsetup,'setup','method',$meth);
+			setwindowtext(method,$meth);
+			methodflag := 1;
+		end
+		else if $meth = '!TSEND' and methodflag = 0 then
+		begin
+			$meth := '!Nick';
+			iniwrite($soundsetup,'setup','method',$meth);
+			setwindowtext(method,$meth);
+			methodflag := 1;
+		end;
+	end;
+	end
+else if $cmd = 'ask' then
+	begin
+		$actchan := $activewin;
+		$selnick := snicklist($actchan,snickcount($actchan));
+		$askmethod := iniread($soundsetup,'setup','method',$dud);
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			if $askmethod = '!Nick' then command('/msg ',$actchan,' !',$selnick,' ',$filename);
+			if $askmethod = '!DCC' then command('/notice ',$selnick,' !DCCSEND ',$filename);
+			if $askmethod = '!TSEND' then command('/notice ',$selnick,' !TSEND ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+else if $cmd = 'clearitem' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$replace := listget(filelistbox,index);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+else if $cmd = 'Nicks' then
+	begin
+	filterposition := height;
+	if filter <> 0 then 
+		begin
+			writeln(char(15),'SOUND GRABBER FILTER window already open');
+			writeln('-');
+			halt;
+		end;
+	if buffer <> 0 then filterposition := filterposition + height;
+		$setuptitle := 'Sound Grabber NICK Filter Window';
+		filter := createwindow($setuptitle,right,down + filterposition,width,height);
+		setevent(filter,1,'/runscript [sounder] closefilter');
+		filterpanel := creategadget(filter,10,1,1,49,44);  
+		setwindowattr(filterpanel,3,3);
+		filterpanel1 := creategadget(filter,10,1,1,49,44);  
+		setwindowattr(filterpanel1,3,4);
+		AdduserBox := creategadget(filter,2,50,1,193,18);
+		Filterlistbox := creategadget(filter,7,50,20,193,55);
+		setwindowattr(filterlistbox,3,0);
+		control := creategadget(filterPanel,4,0,0,45,18);
+		setevent(control,1,'/runscript [sounder] addnick');
+		setwindowtext(control,'Add');
+		control := creategadget(filterPanel,4,0,18,45,18);
+		setevent(control,1,'/runscript [sounder] delnick');
+		setwindowtext(control,'Delete');
+		method := creategadget(filterpanel1,4,0,0,45,18);
+		setevent(method,1,'/runscript [sounder] method');
+		setwindowtext(method,$method);
+		control := creategadget(filterpanel1,4,0,18,45,18);
+		setevent(control,1,'/runscript [sounder] ask');
+		setwindowtext(control,'Ask Em');
+		control := creategadget(filterPanel,4,0,36,45,18);
+		setevent(control,1,'/runscript [sounder] help');
+		setwindowtext(control,'Help');
+		control := creategadget(filterPanel,4,0,54,45,18);
+		setevent(control,1,'/runscript [sounder] setup');
+		setwindowtext(control,'Setup');
+		listclear(dropbox);
+		$nbr := iniread($soundsetup,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+		for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$tmp := iniread($soundsetup,$flist,$nam,$dud);
+				$nk := strtoken($tmp);
+				index := listappend(filterlistbox,$nk);
+			end;
+		end;
+	end
+	else if $cmd = 'addnick' then
+	begin
+		$nbr := iniread($soundsetup,'users','usercount',$dud);
+		num := strtoint($nbr);
+		$new := strupper(getwindowtext(adduserbox));
+		for x := 1 to num do
+		begin
+			flag := 0;
+			$nam := 'user' + inttostr(x);
+			$tmp := strupper(iniread($soundsetup,$flist,$nam,$dud));
+			$nk := strtoken($tmp);
+			if $new = $nk then 
+				begin
+					flag := 1;
+					$title := '=======Nick Name exists pick another name=======';
+					errorwin := createwindow($title,right,down + filterposition,width,height);
+					okbutton := creategadget(errorwin,4,0,0,150,30);
+					setwindowattr(okbutton,3,5);
+					setevent(okbutton,1,'/runscript [sounder] errorclose');
+					setwindowtext(okbutton,'OkeDoke');
+				end;
+		end;
+		if (flag <> 1) and ($new <> '') then
+		begin
+			num := num + 1;
+			iniwrite($soundsetup,'users','usercount',inttostr(num));
+			iniwrite($soundsetup,$flist,'user' + inttostr(num),$new);
+			flag := 0;
+		end;
+		listclear(filterlistbox);
+		$nbr := iniread($soundsetup,'users','usercount',$dud);
+		if $nbr <> $dud then
+			begin
+				num := strtoint($nbr);
+			for x := 1 to num do
+				begin
+					$nam := 'user' + inttostr(x);
+					$tmp := iniread($soundsetup,$flist,$nam,$dud);
+					index := listappend(filterlistbox,$tmp);
+				end;
+			end;
+	end
+	else if $cmd = 'doit' then
+	begin
+		$button := iniread($soundsetup,'setup','options',$dud);
+		if $button <> $dud then
+		begin
+			if $button = 'Setup' then
+			begin
+				command('/runscript [sounder] setup');
+			end
+			else if $button = 'Nicks' then
+			begin
+				command('/runscript [sounder] Nicks');
+			end
+			else if $button = 'Buffer' then
+			begin
+				command('/runscript [sounder] Buffer');
+			end
+			else if $button = 'ASK' then
+			begin
+				command('/runscript [sounder] ask');
+			end;
+		end;
+	end			
+	else if $cmd = 'options' then
+	begin
+	optionflag := 0;
+	$button := iniread($soundsetup,'setup','options',$dud);
+	if $button <> $dud then
+	begin
+		if $button = 'Options' and optionflag = 0 then
+		begin
+			$button := 'Setup';
+			iniwrite($soundsetup,'setup','options',$button);
+			setwindowtext(options,$button);
+			optionflag := 1;
+		end
+		else if $button = 'Setup' and optionflag = 0 then
+		begin
+			$button := 'Nicks';
+			iniwrite($soundsetup,'setup','options',$button);
+			setwindowtext(options,$button);
+			optionflag := 1;
+		end
+		else if $button = 'Nicks' and optionflag = 0 then
+		begin
+			$button := 'Buffer';
+			iniwrite($soundsetup,'setup','options',$button);
+			setwindowtext(options,$button);
+			optionflag := 1;
+		end
+		else if $button = 'Buffer' and optionflag = 0 then
+		begin
+			$button := 'ASK';
+			iniwrite($soundsetup,'setup','options',$button);
+			setwindowtext(options,$button);
+			optionflag := 1;
+		end
+		else if $button = 'ASK' and optionflag = 0 then
+		begin
+			$button := 'Setup';
+			iniwrite($soundsetup,'setup','options',$button);
+			setwindowtext(options,$button);
+			optionflag := 1;
+		end;
+	end
+	end
+	else if $cmd = 'delnick' then
+	begin
+		$nbr := iniread($soundsetup,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+			delnick := listselection(filterlistbox);
+			$dnick := iniread($soundsetup,$flist,'user' + inttostr(delnick),$dud);
+			$last := strupper(iniread($soundsetup,$flist,'user' + $nbr,$dud));
+			if delnick <> num then
+			begin
+				iniwrite($soundsetup,$flist,'user' + inttostr(delnick),$last);
+				iniwrite($soundsetup,$flist,'user' + inttostr(num),'EMPTY');
+				num := num - 1;
+				iniwrite($soundsetup,'users','usercount',inttostr(num));
+			end
+			else
+			begin
+				iniwrite($soundsetup,$flist,'user' + inttostr(num),'EMPTY');
+				num := num - 1;
+				iniwrite($soundsetup,'users','usercount',inttostr(num));
+			end;
+		end;
+		listclear(filterlistbox);
+		$nbr := iniread($soundsetup,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+			for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$tmp := iniread($soundsetup,$flist,$nam,$dud);
+				index := listappend(filterlistbox,$tmp);
+			end;
+		end;
+	end
+else if $cmd = 'setup' then
+	begin
+	if setup <> 0 then 			
+		begin
+			writeln(char(15),'SOUND GRABBER SETUP window already open');
+			writeln('-');
+			halt;
+		end;
+	$title := 'Sound Grabber SetUP Window';
+	setup := createwindow($title,100,100,350,450);
+		setevent(setup,1,'/runscript [sounder] closesetup');
+	help := creategadget(setup,4,240,390,60,25);
+		setwindowtext(help,'Help');
+		setevent(help,1,'/runscript [sounder] help');
+	setpanel := creategadget(setup,10,1,1,250,88);  
+		setwindowattr(setpanel,3,1);
+	title1 := creategadget(setpanel,1,10,10,45,118);
+		setwindowtext(title1,'Sounder Window Position');
+	title2 := creategadget(setpanel,1,60,31,45,118);
+		setwindowtext(title2,'RIGHT this many pixels');
+	title3 := creategadget(setpanel,1,60,51,45,118);
+		setwindowtext(title3,'DOWN this many pixels');
+	rightbox := creategadget(setpanel,2,1,30,45,18);
+		setwindowtext(rightbox,$rightbox);
+	downbox := creategadget(setpanel,2,1,48,45,18);
+		setwindowtext(downbox,$downbox);
+	testit := creategadget(setpanel,4,240,50,60,25);
+		setwindowtext(testit,'Test It');
+		setevent(testit,1,'/runscript [sounder] testit');
+	saveit := creategadget(setpanel,4,240,25,60,25);
+		setwindowtext(saveit,'Save It');
+		setevent(saveit,1,'/runscript [sounder] saveit');
+	setpanel1 := creategadget(setup,10,1,1,250,88);  
+		setwindowattr(setpanel1,3,1);
+	title1 := creategadget(setpanel1,1,10,10,45,118);
+		setwindowtext(title1,'Main Window Filter');
+	title1 := creategadget(setpanel1,1,10,35,45,118);
+		setwindowtext(title1,'When ON this will filter grabs so you only grab');
+	title1 := creategadget(setpanel1,1,10,50,45,118);
+		setwindowtext(title1,'from the Nicks selected in your Filter List');
+	mainfilter := creategadget(setpanel1,4,240,42,60,25);
+		setwindowtext(mainfilter,$mainfilter);
+		setevent(mainfilter,1,'/runscript [sounder] mainfilter');
+	setpanel2 := creategadget(setup,10,1,1,250,88);  
+		setwindowattr(setpanel2,3,1);
+	title1 := creategadget(setpanel2,1,10,10,45,118);
+		setwindowtext(title1,'Background Grabber Filter');
+	title1 := creategadget(setpanel2,1,10,35,45,118);
+		setwindowtext(title1,'When ON this will filter grabs so you only grab');
+	title1 := creategadget(setpanel2,1,10,50,45,118);
+		setwindowtext(title1,'from the Nicks selected in your Filter List');
+	backfilter := creategadget(setpanel2,4,240,42,60,25);
+		setwindowtext(backfilter,$backfilter);
+		setevent(backfilter,1,'/runscript [sounder] backfilter');
+	setpanel3 := creategadget(setup,10,1,1,250,88);  
+		setwindowattr(setpanel3,3,1);
+	title1 := creategadget(setpanel3,1,10,10,45,118);
+		setwindowtext(title1,'Main Window Buffer size');
+	title1 := creategadget(setpanel3,1,10,35,45,118);
+		setwindowtext(title1,'This Number will set the amount of sounds that');
+	title1 := creategadget(setpanel3,1,10,50,45,118);
+		setwindowtext(title1,'Sounder will hold before deleting the oldest');
+	buffersize := creategadget(setpanel3,2,240,42,60,18);
+		setwindowtext(buffersize,$buffersize);
+	buffersave := creategadget(setpanel3,4,240,17,60,25);
+		setwindowtext(buffersave,'Save');
+		setevent(buffersave,1,'/runscript [sounder] buffersave');
+	limit := creategadget(setpanel3,1,230,65,45,118);
+		setwindowtext(limit,'min = 5      max = 50');
+	
+	end
+else if $cmd = 'testit' then
+	begin
+		right := strtoint(getwindowtext(rightbox));
+		down := strtoint(getwindowtext(downbox));
+		if right < 1 then right := 1;
+		if right > 1600 then right := 1600;
+		if down < 1 then down := 1;
+		if down > 1200 then down := 1200;
+	if testwin <> 0 then destroywindow(winid);
+		$title := 'This is where Sound Grabber will sit on your Desktop';
+		testwin := createwindow($title,right,down,300,98);
+	starttime := unixtime;
+	endtime := starttime + 3;
+	while starttime < endtime do starttime := unixtime;
+	destroywindow(testwin);
+		testwin := 0;
+end
+else if $cmd = 'mainfilter' then begin
+		if $mainfilter = 'OFF' then
+		begin
+			$mainfilter := 'ON';
+			iniwrite($soundsetup,'setup','mainfilter',$mainfilter);
+			setwindowtext(mainfilter,$mainfilter);
+		end
+		else
+		begin
+			$mainfilter := 'OFF';
+			iniwrite($soundsetup,'setup','mainfilter',$mainfilter);
+			setwindowtext(mainfilter,$mainfilter);
+		end;
+end
+else if $cmd = 'backfilter' then begin
+		if $backfilter = 'OFF' then
+		begin
+			$backfilter := 'ON';
+			iniwrite($soundsetup,'setup','backfilter',$backfilter);
+			setwindowtext(backfilter,$backfilter);
+		end
+		else
+		begin
+			$backfilter := 'OFF';
+			iniwrite($soundsetup,'setup','backfilter',$backfilter);
+			setwindowtext(backfilter,$backfilter);
+		end;
+end
+else if $cmd = 'help' then begin
+	$helpfile := $path + 'sounder.nfo';
+	command('/run notepad ',$helpfile);
+end
+else if $cmd = 'saveit' then begin
+	$rightbox := getwindowtext(rightbox);
+	$downbox := getwindowtext(downbox);
+	if strtoint($rightbox) > 1600 then $rightbox := inttostr(1600);
+	if strtoint($rightbox) < 0 then $rightbox := inttostr(0);
+	if strtoint($downbox) > 1200 then $downbox := inttostr(1200);
+	if strtoint($downbox) < 0 then $downbox := inttostr(0);
+	if (strtoint($rightbox) > 0) and (strtoint($rightbox) < 1600) then iniwrite($soundsetup,'setup','right',$rightbox);
+	if (strtoint($downbox) > 0) and (strtoint($downbox) < 1200) then iniwrite($soundsetup,'setup','down',$downbox);
+end
+else if $cmd = 'buffersave' then begin
+	$buffersize := getwindowtext(buffersize);
+	if strtoint($buffersize) > 50 then $buffersize := inttostr(50);
+	if strtoint($buffersize) < 0 then $buffersize := inttostr(0);
+	if (strtoint($buffersize) > 0) and (strtoint($buffersize) < 50) then iniwrite($soundsetup,'setup','buffer',$buffersize);
+end
+else if $cmd = 'closesetup' then begin
+	setup := 0;
+end
+else 
+		writeln('SOUNDER GRABBER: Unknown command ('+$cmd+')');
+end;
+if onflag = 0 then
+begin
+	noini := 0;
+	filterflag := 0;
+	if fileexists($lpath) then noini := 1;
+	exists := 0;
+	listcnt := strtoint(iniread($lpath,'number','number',$dud));
+	for x := 1 to listcnt do
+	begin
+		$junkexist := $params;
+		$user := 'user' + inttostr(x);
+		$existtest := iniread($lpath,'sound',$user,$dud);
+		if strtoken($existtest) = strtoken($junkexist) then 
+		begin
+			exists := 1;
+		end;
+	end;
+		if ($backfilter = 'OFF') and (exists = 0) then
+			begin
+				$file := strtoken($params);
+				$person := strtoken($params);
+				$chan := strtoken($params);
+				if ($file <> '') and ($person <> '') and ($chan <> '') then
+				begin
+					$num := iniread($lpath,'number','number',$dud);
+					if ($num <> $dud) and (noini = 1) then
+					begin
+						number := strtoint($num)+1;
+					end;
+					if $num = $dud then
+					begin
+						number := 1;
+					end;
+				$longfile := $file + $spc + $person + $spc + $chan;
+				$user := 'user' + inttostr(number);
+				$num := inttostr(number);
+				iniwrite($lpath,'sound',$user,$longfile);
+				iniwrite($lpath,'number','number',inttostr(number));
+				{number := number + 1;}
+				end;
+			end;
+	if ($backfilter = 'ON') and (exists = 0) then begin
+		$usercount := iniread($soundsetup,'users','usercount',$dud);
+		if $usercount <> $dud then begin
+			usercount :=strtoint($usercount);
+			for x := 1 to usercount do
+			begin
+				$user := 'user' + inttostr(x);
+				$test := iniread($soundsetup,'Filterlist',$user,$dud);
+				if $test <> $dud then 
+				begin
+					$upparams := strupper($params);
+					$test1 := '*' + $test + '*';
+					if strmatch($test1,$upparams) then filterflag :=1;
+				end;
+			end;
+		end;
+		if (filterflag = 1) and ($backfilter = 'ON') and (exists = 0) then
+		begin
+			$file := strtoken($params);
+			$person := strtoken($params);
+			$chan := strtoken($params);
+			if ($file <> '') and ($person <> '') and ($chan <> '') then
+			begin
+				$num := iniread($lpath,'number','number',$dud);
+				if ($num <> $dud) and (noini = 0) then
+				begin
+					number := strtoint($num);
+				end;
+				if $num = $dud then
+				begin
+					number := 1;
+				end;
+			$longfile := $file + $spc + $person + $spc + $chan;
+			$user := 'user' + inttostr(number);
+			$num := inttostr(number);
+			iniwrite($lpath,'sound',$user,$longfile);
+			iniwrite($lpath,'number','number',inttostr(number));
+			number := number + 1;
+		end;
+	end;
+end;
+	if exists <> 1 then
+	end

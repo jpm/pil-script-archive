@@ -1,0 +1,307 @@
+{------------------------------------------------------------------------------
+Pirch X-Mailer POP3 Client by Jellowe
+-------------------------------------------------------------------------------
+Unzip everything to your pirch directory.
+OK you need two event levels for this one.
+-
+005-Pirch-X-Mail Reader
+ON CHAT:*:/runscript [emailread] msg *1
+-
+and
+-
+010-Pirch-X-Mail Reader
+ON CHATOPEN:/runscript [emailread] login |/min DCC- $+ $me
+ON CHAT:*message*:/runscript [emailread] show $4
+-
+in both, put *!*@* as the mask.
+"/runscript [emailread] create" to run.
+Click change to enter your info, click save to 
+save it. NOTE*** your password will be 
+encrypted. you're welcome.
+jellowe@usa.net
+-------------------------------------------------------------------------------}
+$configfile:=$pirchpath+'system\config.ini';
+$cmd:=$1;
+if iniread($pirchpath+'events.ini','Levels','800-Dcc IgnoreEnabled','0')='1' then
+begin
+	command('/disable -q 800');
+	command('/display > ',$activewin,' ',\15,' Level 800-DCC Ignore has been disabled in order for you to be able to use the email reader.');
+end;
+if StrUpper($1)='CREATE' then
+begin
+	command('/enable -q 010');
+	$popip:=iniread($configfile,'Email','Popip','');
+	$acct:=iniread($configfile,'Email','PopAcct','');
+	$passtmp := iniread($configfile,'Email','PopPass','');
+	begin
+		$target := '';
+		key := 128;
+		for i := 1 to strlen($passtmp) do
+		begin
+			$c := strcopy($passtmp,i,1);
+			if ord($c) > 32 then
+			$c := char(ord($c)-key);
+			$target := $target + $c;
+		end;
+	end;
+	$pass:=$target;
+	ERead:=CreateWindow('Pirch Email Reader v0.2 by Jellowe',202,172,456,329);
+	SetWindowAttr(ERead,12,1);
+	EGroup1:=CreateGadget(ERead,9,0,0,156,74);
+	SetWindowText(EGroup1,'Messages');
+	EListBox1:=CreateGadget(EGroup1,7,5,14,65,55);
+	EPanel1:=CreateGadget(EGroup1,10,72,14,79,55);
+	EButton1:=CreateGadget(EPanel1,4,0,0,75,25);
+	SetWindowText(EButton1,'Read');
+	SetEvent(EButton1,1,'/runscript [emailread] read');
+	EButton2:=CreateGadget(EPanel1,4,0,26,75,25);
+	SetWindowText(EButton2,'Delete');
+	SetEvent(EButton2,1,'/runscript [emailread] dele');
+	EPanel2:=CreateGadget(ERead,10,159,5,291,69);
+	SetWindowAttr(EPanel2,1,8421440);
+	SetWindowAttr(EPanel2,5,0);
+	EEdit1:=CreateGadget(EPanel2,2,88,2,100,21);
+	SetWindowAttr(EEdit1,6,0);
+	setwindowtext(eedit1,$popip);
+	ELabel1:=CreateGadget(EPanel2,1,6,7,76,13);
+	SetWindowText(ELabel1,'POP3 Server IP');
+	SetWindowAttr(ELabel1,1,8421440);
+	SetWindowAttr(ELabel1,2,0);
+	ELabel2:=CreateGadget(EPanel2,1,6,28,73,13);
+	SetWindowText(ELabel2,'Account Name');
+	SetWindowAttr(ELabel2,1,8421440);
+	SetWindowAttr(ELabel2,2,0);
+	EEdit2:=CreateGadget(EPanel2,2,88,24,100,21);
+	SetWindowAttr(EEdit2,6,0);
+	setwindowtext(eedit2,$acct);
+	ELabel3:=CreateGadget(EPanel2,1,6,48,73,13);
+	SetWindowText(ELabel3,'Password');
+	SetWindowAttr(ELabel3,1,8421440);
+	SetWindowAttr(ELabel3,2,0);
+	EEdit3:=CreateGadget(EPanel2,2,88,47,100,21);
+	SetWindowAttr(EEdit3,6,0);
+	$shadow:='';
+	$tmp:=iniread($configfile,'Email','PopPass','');
+	for g:=1 to strlen($tmp) do
+	begin
+		strdel($tmp,1,1);
+		$shadow:=$shadow+'*';
+	end;
+	setwindowtext(eedit3,$shadow);
+	EPanel3:=CreateGadget(EPanel2,10,200,7,79,55);
+	SetWindowAttr(EPanel3,1,0);
+	SetWindowAttr(EPanel3,2,0);
+	EButton3:=CreateGadget(EPanel3,4,0,0,75,25);
+	SetWindowText(EButton3,'Change');
+	SetEvent(EButton3,1,'/runscript [emailread] change');
+	EButton4:=CreateGadget(EPanel3,4,0,26,75,25);
+	setwindowattr(ebutton4,6,0);
+	SetWindowText(EButton4,'Save');
+	SetEvent(EButton4,1,'/runscript [emailread] save');
+	EPanel4:=CreateGadget(ERead,10,0,77,450,197);
+	SetWindowAttr(EPanel4,1,16777215);
+	SetWindowAttr(EPanel4,5,0);
+	ETextScroller1:=CreateGadget(EPanel4,7,0,0,450,197);
+	SetWindowAttr(ETextScroller1,3,5);
+	z:=listappend(etextscroller1,'-Please wait.');
+	z:=listappend(etextscroller1,'-Verifying username and password');
+	ESPanel5:=CreateGadget(ERead,10,2,277,215,26);
+	SetWindowText(ESPanel5,'Pirch-X Email Reader v0.2 (c) 1998 Jellowe');
+	SetWindowAttr(ESPanel5,1,8421440);
+	SetWindowAttr(ESPanel5,2,0);
+	SetWindowAttr(ESPanel5,5,0);
+	ESPanel6:=CreateGadget(ERead,10,220,276,230,28);
+	ESButton5:=CreateGadget(ESPanel6,4,0,0,75,24);
+	SetWindowText(ESButton5,'About');
+	SetEvent(ESButton5,1,'/runscript [about]');
+	ESButton6:=CreateGadget(ESPanel6,4,76,0,75,24);
+	SetWindowText(ESButton6,'Save Message');
+	SetEvent(ESButton6,1,'/runscript [emailread] savemsg');
+	ESButton7:=CreateGadget(ESPanel6,4,151,0,75,24);
+	SetWindowText(ESButton7,'Close');
+	SetEvent(ESButton7,1,'/runscript [emailread] close');
+	$popip:=getwindowtext(eedit1);
+	if $popip<>'' then
+	begin
+		command('/ctcp ',$me,' DCC CHAT Ansi ',iptolongip($popip),' 110');
+	end
+	else
+	begin
+		ESetup:=CreateWindow('Email Reader not configured!',280,296,232,203);
+		SetWindowAttr(ESetup,12,1);
+		ESImage1:=CreateGadget(ESetup,14,9,6,40,40);
+		SetWindowText(ESImage1,'Image1');
+		SetWindowAttr(ESImage1,13,1);
+		SetWindowAttr(ESImage1,14,1);
+		if LoadFromFile(ESImage1,$pirchpath+'Bmp\error.ico') then;
+		ESLabel1:=CreateGadget(ESetup,1,64,9,136,13);
+		SetWindowText(ESLabel1,'You must enter the following ');
+		ESLabel2:=CreateGadget(ESetup,1,62,25,139,13);
+		SetWindowText(ESLabel2,'information before continuing.');
+		ESLabel3:=CreateGadget(ESetup,1,4,60,100,13);
+		SetWindowText(ESLabel3,'POP3 IP address');
+		ESEdit1:=CreateGadget(ESetup,2,110,56,100,21);
+		ESLabel4:=CreateGadget(ESetup,1,4,86,100,13);
+		SetWindowText(ESLabel4,'Your Username');
+		ESEdit2:=CreateGadget(ESetup,2,110,79,100,21);
+		ESLabel5:=CreateGadget(ESetup,1,4,111,100,13);
+		SetWindowText(ESLabel5,'Your Password');
+		ESEdit3:=CreateGadget(ESetup,2,110,102,100,21);
+		ESButton1:=CreateGadget(ESetup,4,25,139,75,25);
+		SetWindowText(ESButton1,'Continue');
+		setevent(esbutton1,1,'/runscript [emailread] continue');
+		ESButton2:=CreateGadget(ESetup,4,124,139,75,25);
+		SetWindowText(ESButton2,'Cancel');
+		setevent(esbutton2,1,'/runscript [emailread] cancel');
+	end;
+end;
+if $cmd='change' then
+begin
+	setwindowattr(eedit1,6,1);
+	setwindowattr(eedit2,6,1);
+	setwindowattr(eedit3,6,1);
+	setwindowattr(ebutton4,6,1);
+end;
+if $cmd='save' then
+begin
+	setwindowattr(eedit1,6,0);
+	setwindowattr(eedit2,6,0);
+	setwindowattr(eedit3,6,0);
+	setwindowattr(ebutton4,6,0);
+	$popip:=getwindowtext(eedit1);
+	$acct:=getwindowtext(eedit2);
+	$pass:=getwindowtext(eedit3);
+	$pass2:=$pass;
+	iniwrite($configfile,'Email','PopIP',$popip);
+	iniwrite($configfile,'Email','PopAcct',$acct);
+	$shadow:='';
+	for g:=1 to strlen($pass) do
+	begin
+		strdel($pass,1,1);
+		$shadow:=$shadow+'*';
+	end;
+	setwindowtext(eedit3,$shadow);
+	key:=128;
+	$target:='';
+	for h:=1 to strlen($pass2) do
+	begin
+		$c := strcopy($pass2,h,1);
+		if ord($c) > 32 then
+		$c := char(ord($c)+key);
+		$target := $target + $c
+	end;
+	iniwrite($configfile,'Email','PopPass',$target);
+end;
+if $cmd='cancel' then
+	destroywindow(esetup);
+if $cmd='continue' then
+begin
+	setwindowattr(eedit1,6,0);
+	setwindowattr(eedit2,6,0);
+	setwindowattr(eedit3,6,0);
+	setwindowattr(ebutton4,6,0);
+	$popip:=getwindowtext(esedit1);
+	setwindowtext(eedit1,$popip);
+	$acct:=getwindowtext(esedit2);
+	setwindowtext(eedit2,$acct);
+	$pass:=getwindowtext(esedit3);
+	$shadow:='';
+	for g:=1 to strlen($pass) do
+	begin
+		$shadow:=$shadow+'*';
+	end;
+	setwindowtext(eedit3,$shadow);
+	$pass2:=$pass;
+	iniwrite($configfile,'Email','PopIP',$popip);
+	iniwrite($configfile,'Email','PopAcct',$acct);
+	key:=128;
+	$target:='';
+	for h:=1 to strlen($pass2) do
+	begin
+		$c := strcopy($pass2,h,1);
+		if ord($c) > 32 then
+		$c := char(ord($c)+key);
+		$target := $target + $c
+	end;
+	iniwrite($configfile,'Email','PopPass',$target);
+	command('/enable -q 010');
+	command('/ctcp ',$me,' DCC CHAT Ansi ',iptolongip($popip),' 110');
+	destroywindow(esetup);
+end;
+if $cmd='login' then
+begin
+	command('/timer er1 1 5 /dccmsg ',$me,' USER ',$acct);
+	command('/timer er2 1 6 /dccmsg ',$me,' PASS ',$pass);
+	command('/timer er3 1 10 /disable -q 010');
+end;
+if $cmd='close' then
+begin
+	command('/disable -q 005');
+	command('/disable -q 010');
+	command('/dccmsg ',$me,' quit');
+	command('/close DCC-',$me);
+	destroywindow(Eread);
+end;
+if $cmd='show' then
+begin
+	$msgnum:=$2;
+	if $msgnum='0' then
+	begin
+		listclear(etextscroller1);
+		z:=listappend(Etextscroller1,'-No messages on server')		
+	end
+	else begin
+		listclear(etextscroller1);
+		if $msgnum='1' then
+			z:=listappend(etextscroller1,'-You have one message')
+		else
+			z:=listappend(etextscroller1,'-You have '+$msgnum+' messages');
+		msgnum:=strtoint($msgnum);
+		for k:=1 to msgnum do
+		z:=listappend(EListBox1,inttostr(k));
+	end;
+end;
+if $cmd='read' then
+begin
+	command('/disable -q 010');
+	listclear(etextscroller1);
+	if not(listselection(elistbox1)=0) then
+	begin
+		command('/enable -q 005');
+		$enum:=listget(elistbox1,listselection(elistbox1));
+		command('/dccmsg ',$me,' RETR ',$enum);
+	end;
+end;
+if $cmd='msg' then
+begin
+	$email:=*2;
+	if $email='.' then
+	command('/disable -q 005')
+	else
+	z:=listappend(etextscroller1,$email);
+end;
+if $cmd='savemsg' then
+begin
+	$fname:=*2;
+	if $fname<>'' then
+	begin
+		if savetofile(etextscroller1,$fname) then;
+		listclear(etextscroller1);
+		z:=listappend(etextscroller1,'-Message saved as '+$fname);
+	end
+	else
+		command('/file Save_As /runscript [emailread] savemsg')
+end;
+if $cmd='dele' then
+begin
+	command('/disable -q 010');
+	listclear(etextscroller1);
+	if not(listselection(elistbox1)=0) then
+	begin
+		$enum:=listget(elistbox1,listselection(elistbox1));
+		command('/dccmsg ',$me,' DELE ',$enum);
+		z:=listappend(etextscroller1,'-Message '+$enum+' has been deleted');
+		z:=listdelete(elistbox1,listsearch(elistbox1,$enum));
+	end;
+	
+end;

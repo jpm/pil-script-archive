@@ -1,0 +1,104 @@
+{Numeric CallBack Tracker v1.6 final   --  wolff@j51.com }
+{ used chooks gui desinger. }
+{ to start -- /runscript [callback] start }
+{ Options --
+	
+	-- Clear option 
+	-- Status Bar
+	-- CheckBox For NonNumeric Callbacks
+	-- show/hide option to hide the window or bring it back.
+	    (/runscript [callback] hide / show)
+Have fun..
+Shane Wolff aka Bind (wolff@j51.com)
+}
+$pp := $pirchpath;
+$clist := $pp+'callback.lst';
+$cmd := $1;
+$cmd2 := $2;
+$ni := $nick;
+$ti := $time;
+if $cmd = 'start' then
+	begin
+	Design:=CreateWindow('CallBack Tracker [not tracking]',0,0,420,390);
+	setwindowattr(Design,12,2);
+	Panel1:=CreateGadget(Design,10,0,0,331,35); 
+	SetWindowAttr(Panel1,1,12632256); 
+	Label2:=CreateGadget(Design,10,0,0,43,15);
+	SetWindowText(Label2,'CallBack Tracker 1.6 by bind(wolff@j51.com)');
+	SetWindowAttr(Label2,5,0);
+	TextScroller1:=CreateGadget(Design,7,0,0,95,50);	
+	setwindowattr(TextScroller1,3,2); 
+	setwindowattr(TextScroller1,3,3);
+	setwindowattr(TextScroller1,3,4);
+	setwindowattr(TextScroller1,3,5);  
+	Setwindowattr(Label2,3,2); 
+	setwindowattr(Panel1,3,1);
+	Label1:=CreateGadget(Panel1,1,5,9,10,13);
+	SetWindowText(Label1,'CallBack');
+	Edit1:=CreateGadget(Panel1,8,54,6,160,22);
+	{ ACK!!!! LoadFromFile Isnt Working For comboboxes!!! }
+	{ this is just a list of "test" callbacks.. }
+		sup:=ListAppend(Edit1,'372 (MOTD)');
+	 	sup:=ListAppend(Edit1,'303 (ISON)');
+		sup:=ListAppend(Edit1,'PRIVMSG (Message)');
+	check1:=creategadget(Panel1,5,223,6,15,22); 
+	SetWindowText(Edit1,'callback');
+	Button1:=CreateGadget(Panel1,4,245,6,75,22);
+	SetWindowText(Button1,'Track');
+	Button2:=CreateGadget(Panel1,4,325,6,75,22);
+	SetWindowText(Button2,'Clear');
+	setevent(Button2,1,'/runscript [callback] tclear');
+	setevent(Button1,1,'/runscript [callback] tstart');
+	setevent(Design,1,'/runscript [callback] tdie');
+	halt;
+	end;
+if $cmd = 'hide' then begin
+	setwindowattr(Design,7,0);
+	writeln('CallBack Tracker Hidden /runscript [callback] show to restore');
+	halt;
+	end;
+if $cmd = 'show' then begin
+	setwindowattr(Design,7,1);
+	halt;
+	end;
+if $cmd = 'tstart' then begin 
+	blahA:=0;blahA := getwindowattr(check1,8);
+	$cb9:=getwindowtext(Edit1);
+	$cb9:=StrToken($cb9);
+	SetWindowText(Button1,'Stop');
+	setevent(Button1,1,'/runscript [callback] tend');	
+	command('/callback ',$cb9,' [callback]');
+	SetWindowText(Design,'CallBack Tracker [tracking '+$cb9+']');
+	SetWindowText(Label2,'Started Tracking '+$cb9);
+	halt;	
+	end;
+if $cmd = 'tend' then begin 
+	command('/callback -d ',$cb9,' [callback]');
+	SetWindowText(Button1,'Track');
+	setevent(Button1,1,'/runscript [callback] tstart');
+	SetWindowText(Design,'CallBack Tracker [not tracking]');
+	SetWindowText(Label2,'Stoped Tracking '+$cb9);
+	halt;
+	end;
+if $cmd = 'tdie' then begin 
+	command('/callback -d ',$cb9,' [callback]');
+	halt;
+	end;
+if $cmd = 'tclear' then begin 
+	listclear(TextScroller1);
+	setwindowtext(Panel2,'inactive');
+	SetWindowText(Label2,'Cleared Work Area');
+	halt;
+	end;
+if $cmd2 = $ni then begin 
+		$data:=*4;
+		if blahA = 1 then begin 
+		$data:=*1;
+		end;
+	SetWindowText(Panel2,$ti); 
+	wherd:=ListAppend(TextScroller1,$data);
+	scriptresult:=1;
+	halt; 
+	end;
+writeln('Error... Invalid cmd ',$cmd);
+scriptresult:=1;

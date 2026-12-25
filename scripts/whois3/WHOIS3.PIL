@@ -1,0 +1,111 @@
+{
+WHOIS3.PIL
+Intro definitions derived from whois2.pil by markv
+Written by Andrew Owens [ajowens@carmen.murdoch.edu.au], nick 'shuttle' on oz.org
+Date : 14 April 1997
+
+This script is designed to override the standard whois/whowas responses.  This
+script does change the look of all away messages sent to you by the server
+(whether this be an inevitable consequence, or a happy event, you choose :)
+
+To get this script to work you will need the following lines in your autoexec.  If
+
+/callback 301 [WHOIS3]
+/callback 311 [WHOIS3]
+/callback 312 [WHOIS3]
+/callback 313 [WHOIS3]
+/callback 314 [WHOIS3]
+/callback 317 [WHOIS3]
+/callback 318 [WHOIS3]
+/callback 319 [WHOIS3]
+/callback 369 [WHOIS3]
+/callback 401 [WHOIS3]
+/callback 406 [WHOIS3]
+
+Good luck and happy playing :) -- Andrew.
+}
+$msg := *2;
+$rplcode := strtoken($msg);
+$x := strtoken($msg);
+$nick := strtoken($msg);
+{
+
+$myid is the target window.  This is set up for the server window (eg
+mpx.sydney.oz.org:shuttle).  However, if you wish to have your own window
+for whois responses, please change it :)  eg $myid := $server+'WHOIS'. In
+which case you'll need to pop "/newwindow $server $+ :WHOIS" in your
+autoexec :)
+
+}
+$myid := $server+':'+$me;
+code := strtoint($rplcode);
+if code = 301 then
+        begin
+        strdel($msg,1,1);
+        command('/display > ',$myid,' ',\19,'4[AWAY]:     ',$nick,' is away: ',$msg,'');
+        end;
+if code = 311 then
+	begin
+	$id := strtoken($msg);
+	$ps := strtoken($msg);
+        $x := strtoken($msg);
+        command('/display > ',$myid,' ',\19);
+	command('/display > ',$myid,' ',\19,'------ WHOIS info for ',$nick,' ------');
+	command('/display > ',$myid,' ',\19,'3Hostmask:   ',$id,'@',$ps);
+	strdel($msg,1,strpos(':',$msg));
+	command('/display > ',$myid,' ',\19,'3IRC name:   ',$msg);
+	end;
+if code = 312 then
+	begin
+	$serv := strtoken($msg);
+	strdel($msg,1,strpos(':',$msg));
+	command('/display > ',$myid,' ',\19,'3IRC server: ',$serv,' (',$msg,')');
+	end;
+if code = 313 then
+	command('/display > ',$myid,' ',\19,'3IRC status: ',$nick,' ',$msg,'.');
+if code = 314 then
+	begin
+	$id := strtoken($msg);
+	$ps := strtoken($msg);
+	$x := strtoken($msg);
+	command('/display > ',$myid,' ',\19);
+	command('/display > ',$myid,' ',\19,'------ WHOWAS info for ',$nick,' ------');
+	command('/display > ',$myid,' ',\19,'3Hostmask:   ',$id,'@',$ps);
+	strdel($msg,1,strpos(':',$msg));
+	command('/display > ',$myid,' ',\19,'3IRC name:   ',$msg);
+	end;
+if code = 317 then
+	begin
+	$idl := strtoken($msg);
+	$tm := strtoken($msg);
+	command('/display > ',$myid,' ',\19,'3Idle time:  ',$idl,' seconds idle');
+{
+If you want to customise this date to suit yourself, the 'dddd ...' bit is
+the format.  Instructions for this can be found in Help -> Contents ->
+Index button -> PIL procedures/functions -> unixtimetostr ...  Only change
+the bit between the ''s however.
+}
+	$tme := UnixTimeToStr('dddd, d mmmm yyy  hh:nn:ss',strtoint($tm));
+  command('/display > ',$myid,' ',\19,'3Logged on:  ',$tme,' GMT');
+	end;
+if code = 319 then
+	begin
+	strdel($msg,1,1);
+	command('/display > ',$myid,' ',\19,'3Channels:   ',$msg);
+	end;
+{
+
+Next one might get slightly annoying cos it happens every time you refer to
+a user who isn't on (not just when you do a /whois and the nick isn't on,
+which was the intended purpose...)  I like it personally, but some may not :)
+You might wish to make it slightly less noticeable.
+
+}
+if code = 401 then
+	command('/display > ',$myid,' ',\19,'------ ',$nick,' is not on IRC ------');
+if code = 406 then
+        command('/display > ',$myid,' ',\19,'------ ',$nick,' has not been on IRC ------');
+if code = 318 then
+        command('/display > ',$myid,' ',\19,'------ end of WHOIS report ------');
+if code = 369 then
+        command('/display > ',$myid,' ',\19,'------ end of WHOWAS report ------');

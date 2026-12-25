@@ -1,0 +1,59 @@
+{ Seeded Character Manipulater By Bind(wolff@j51.com)                                          }
+{ /runscript [charw] fgbg TEXT								 }
+$string:=$1;
+$sold:=$string;
+$talk:=*2;
+$target:='';
+$talk2:=$talk;
+len:=0;
+while strtoken($talk2) <> '' do begin
+	len:=len+1;
+end	
+for o := 1 to len do begin
+	$fg:=strcopy($string,1,1);
+		if strupper($fg) = 'W' then $fg:='0'; 
+		if strupper($fg) = 'B' then $fg:='1'; 
+		if strupper($fg) = 'N' then $fg:='2'; 
+		if strupper($fg) = 'G' then $fg:='3'; 
+		if strupper($fg) = 'R' then $fg:='4'; 
+		if strupper($fg) = 'M' then $fg:='5'; 
+		if strupper($fg) = 'P' then $fg:='6'; 
+		if strupper($fg) = 'O' then $fg:='7'; 
+		if strupper($fg) = 'Y' then $fg:='8'; 
+		if strupper($fg) = 'L' then $fg:='9'; 
+		if strupper($fg) = 'T' then $fg:='10'; 
+		if strupper($fg) = 'A' then $fg:='11'; 
+		if strupper($fg) = 'U' then $fg:='12'; 
+		if strupper($fg) = 'F' then $fg:='13'; 
+		if strupper($fg) = 'G' then $fg:='14';
+		if strupper($fg) = 'S' then $fg:='15';
+	$bg:=strcopy($string,2,1);
+		if strupper($bg) = 'W' then $bg:='0';
+		if strupper($bg) = 'B' then $bg:='1';
+		if strupper($bg) = 'N' then $bg:='2';
+		if strupper($bg) = 'G' then $bg:='3';
+		if strupper($bg) = 'R' then $bg:='4';
+		if strupper($bg) = 'M' then $bg:='5';
+		if strupper($bg) = 'P' then $bg:='6';
+		if strupper($bg) = 'O' then $bg:='7';
+		if strupper($bg) = 'Y' then $bg:='8';
+		if strupper($bg) = 'L' then $bg:='9';
+		if strupper($bg) = 'T' then $bg:='10';
+		if strupper($bg) = 'A' then $bg:='11';
+		if strupper($bg) = 'U' then $bg:='12';
+		if strupper($bg) = 'F' then $bg:='13';
+		if strupper($bg) = 'G' then $bg:='14';
+		if strupper($bg) = 'S' then $bg:='15';
+	StrDel($string,1,2);
+		if strlen($string) = 0 then begin
+			$string:=$sold;
+			$sold:=$string;
+		end;
+	if strupper($bg) = 'E' then begin
+		 $target := $target+''+$fg+strtoken($talk)+' '+'';
+	end
+	else
+		$target := $target+''+$fg+','+$bg+strtoken($talk)+' '+'';
+	
+end
+	command($target);

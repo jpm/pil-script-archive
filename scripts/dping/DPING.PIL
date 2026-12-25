@@ -1,0 +1,31 @@
+{DCC PING version 1.0 - this PIL essentially does a PING via DCC CHAT...
+in order to use it you must have a DCC CHAT establised with someone...
+you then use /dping nick and providing they have this script it will return
+a time (in seconds) it took that DCCMSG to reach that person... generally
+DCC CHAT is not affected by "lag"... but if your ISP is bogged down it may
+take longer than normal, creating "lag". 
+................................by cls for #pirchPIL.........................................
+Come to #pirchPIL to give / recieve help.. or to chat / trade PIL ideas :)
+..............UnderNet is the official home for #pirchPIL.......................
+...  visit #pirchPIL page @ http://pirch.simplenet.com/pirchpil/   ...
+REQUIRED EVENTS
+	ON CHAT:+PING*:/dccmsg $nick +PONG $2 :-
+	ON CHAT:+PONG*:/runscript [DPING] +PONG $2 $nick :-
+REQUIRED ALIAS
+	DPING:/runscript [dping] +PING $1
+}
+$type := strupper($1);
+strdel($type,1,1);
+if $type = 'PONG' then
+begin
+	$prtime := $2;
+	$nickname := $3;
+	command('/display > DCC-',$nickname,' ',\13,'[',$nickname,' DCC PING Response]: ',unixtime-strtoint($prtime));
+end
+else if $type = 'PING' then
+begin
+	$ctime := inttostr(unixtime);
+	$nickname := $2;
+	command('/dccmsg ',$nickname,' +PING ',$ctime);
+	command('/display > ',$server,' ',\12,' DPING *',$nickname,'*');
+end

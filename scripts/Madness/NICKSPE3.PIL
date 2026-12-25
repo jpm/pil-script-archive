@@ -1,0 +1,106 @@
+{====================================================================
+[nickspeak3.pil] written by catseye  Based on : nickspeak1.pil  This is my 13rd PIL script
+Written at : 5.May.1997
+Recommend using ALIAS : N3 = /runscript [nickspeak3] *1
+Usage : /n3 <text U wanna say>
+This PIL will make a hug on the currently selected nick name with 4 random symbols.
+Making random color on ur speech using FIXED, ITALICS and UNDERLINED fonts in 
+a random way.
+=====================================================================}
+{ PIL script BEGINS below this line }
+$hugnick := snicklist($audience,1);		       				{ Assign selected nick name to string }
+$target := char(2);								{ Initialize the output string CTRL-B }
+$k := char(3);								{ CTRL-K }
+$f := char(17);								{ CTRL-F }
+$s := char(18);								{ CTRL-S }
+$i := char(22);								{ CTRL-I }
+$u := char(31);								{ CTRL-U }
+$nicktarget := '';								{ Initialize temp nick string }
+$speechtarget := *1;							{ Assign speech to string }
+hugsymbol1 := random(12)/3+1;						{ Random nick HUG symbol }
+if hugsymbol1 = 1 then $hugsymbol1 := char(167);					{ HUG symbol1 set 1 CLUB }
+if hugsymbol1 = 2 then $hugsymbol1 := char(168);					{ HUG symbol1 set 2 DIAMOND }
+if hugsymbol1 = 3 then $hugsymbol1 := char(169);					{ HUG symbol1 set 3 HEART }
+if hugsymbol1 = 4 then $hugsymbol1 := char(170);					{ HUG symbol1 set 4 SPADE }
+hugsymbol2 := random(12)/3+1;						{ Random speech HUG symbol }
+if hugsymbol2 = 1 then $hugsymbol2 := char(167);					{ HUG symbol2 set 1 CLUB }
+if hugsymbol2 = 2 then $hugsymbol2 := char(168);					{ HUG symbol2 set 2 DIAMOND }
+if hugsymbol2 = 3 then $hugsymbol2 := char(169);					{ HUG symbol2 set 3 HEART }
+if hugsymbol2 = 4 then $hugsymbol2 := char(170);					{ HUG symbol2 set 4 SPADE }
+rfont := random(9)/3+1;							{ Random FONT set }
+if rfont = 1 then								{ FONT set 1 FIXED }
+	begin
+	for x := 1 to strlen($hugnick) do					{ Make random color on nick name }
+		begin
+			fcolor1 := random(14)+1;				{ Random nick name foreground color }
+			if fcolor1 = 8 then fcolor1 := 13;			{ Color yellow is hard to read, so change to fuchsia }
+			$fcolor1 := inttostr(fcolor1);				{ Make nick name foreground color to string }			
+			$nicktarget := $nicktarget+$f+$k+$fcolor1+strcopy($hugnick,x,1)+$k+$f;
+			{ Assign font codes and color codes to nick name }
+		end;
+	fcolor2 := random(15)+1;						{ Random HUG symbol color }
+	$fcolor2 := inttostr(fcolor2);						{ Make HUG symbol foreground color to string }
+	$nicktarget := $s+$k+$fcolor2+$hugsymbol1+$k+$s+$nicktarget+$s+$k+$fcolor2+$hugsymbol1+$k+$s;
+	{ Make total nick name output string }
+	fcolor3 := random(14)+1;						{ Random speech foreground color }
+	if fcolor3 = 8 then fcolor3 := 13;					{ Color yellow is hard to read, so change to fuchsia }
+	if fcolor3 = 9 then fcolor3 := 4;						{ Color lime is hard to read, so change to red }
+	if fcolor3 = 11 then fcolor3 := 12;					{ Color aqua is hard to read, so change to blue }	
+	$fcolor3 := inttostr(fcolor3);						{ Make speech foreground color to a string }
+	fcolor4 := random(15)+1;						{ Random speech HUG symbol color }
+	$fcolor4 := inttostr(fcolor4);						{ Make speech HUG symbol color to string }		
+	$speechtarget := $s+$k+$fcolor4+$hugsymbol2+$k+$s+$f+$k+$fcolor3+' '+$speechtarget+' '+$k+$f+$s+$k+$fcolor4+$hugsymbol2+$k+$s;
+	{ Make total speech output string }
+	end;
+if rfont = 2 then								{ FONT set 2 ITALICS }
+	begin
+	for x := 1 to strlen($hugnick) do					{ Make random color on nick name }
+		begin
+			fcolor1 := random(14)+1;				{ Random nick name foreground color }
+			if fcolor1 = 8 then fcolor1 := 13;			{ Color yellow is hard to read, so change to fuchsia }
+			$fcolor1 := inttostr(fcolor1);				{ Make nick name foreground color to string }			
+			$nicktarget := $nicktarget+$i+$k+$fcolor1+strcopy($hugnick,x,1)+$k+$i;
+			{ Assign font codes and color codes to nick name }
+		end;
+	fcolor2 := random(15)+1;						{ Random HUG symbol color }
+	$fcolor2 := inttostr(fcolor2);						{ Make HUG symbol foreground color to string }
+	$nicktarget := $s+$k+$fcolor2+$hugsymbol1+$k+$s+$nicktarget+$s+$k+$fcolor2+$hugsymbol1+$k+$s;
+	{ Make total nick name output string }
+	fcolor3 := random(14)+1;						{ Random speech foreground color }
+	if fcolor3 = 8 then fcolor3 := 13;					{ Color yellow is hard to read, so change to fuchsia }
+	if fcolor3 = 9 then fcolor3 := 4;						{ Color lime is hard to read, so change to red }
+	if fcolor3 = 11 then fcolor3 := 12;					{ Color aqua is hard to read, so change to blue }	
+	$fcolor3 := inttostr(fcolor3);						{ Make speech foreground color to a string }
+	fcolor4 := random(15)+1;						{ Random speech HUG symbol color }
+	$fcolor4 := inttostr(fcolor4);						{ Make speech HUG symbol color to string }		
+	$speechtarget := $s+$k+$fcolor4+$hugsymbol2+$k+$s+$i+$k+$fcolor3+' '+$speechtarget+' '+$k+$i+$s+$k+$fcolor4+$hugsymbol2+$k+$s;
+	{ Make total speech output string }
+	end;
+if rfont = 3 then								{ FONT set 3 UNDERLINED }
+	begin
+	for x := 1 to strlen($hugnick) do					{ Make random color on nick name }
+		begin
+			fcolor1 := random(14)+1;				{ Random nick name foreground color }
+			if fcolor1 = 8 then fcolor1 := 13;			{ Color yellow is hard to read, so change to fuchsia }
+			$fcolor1 := inttostr(fcolor1);				{ Make nick name foreground color to string }			
+			$nicktarget := $nicktarget+$u+$k+$fcolor1+strcopy($hugnick,x,1)+$k+$u;
+			{ Assign font codes and color codes to nick name }
+		end;
+	fcolor2 := random(15)+1;						{ Random HUG symbol color }
+	$fcolor2 := inttostr(fcolor2);						{ Make HUG symbol foreground color to string }
+	$nicktarget := $s+$k+$fcolor2+$hugsymbol1+$k+$s+$nicktarget+$s+$k+$fcolor2+$hugsymbol1+$k+$s;
+	{ Make total nick name output string }
+	fcolor3 := random(14)+1;						{ Random speech foreground color }
+	if fcolor3 = 8 then fcolor3 := 13;					{ Color yellow is hard to read, so change to fuchsia }
+	if fcolor3 = 9 then fcolor3 := 4;						{ Color lime is hard to read, so change to red }
+	if fcolor3 = 11 then fcolor3 := 12;					{ Color aqua is hard to read, so change to blue }	
+	$fcolor3 := inttostr(fcolor3);						{ Make speech foreground color to a string }
+	fcolor4 := random(15)+1;						{ Random speech HUG symbol color }
+	$fcolor4 := inttostr(fcolor4);						{ Make speech HUG symbol color to string }		
+	$speechtarget := $s+$k+$fcolor4+$hugsymbol2+$k+$s+$u+$k+$fcolor3+' '+$speechtarget+' '+$k+$u+$s+$k+$fcolor4+$hugsymbol2+$k+$s;
+	{ Make total speech output string }
+	end;
+$target := $target+$nicktarget+' '+$k+'1:'+' '+$k+$speechtarget;			{ Make the total output string }
+command('/verbose PRIVMSG ',$activewin,' :',$target);				{ Output procedure 1 }
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);				{ Output procedure 2 }
+{ END of PIL script }

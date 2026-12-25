@@ -1,0 +1,22 @@
+{
+useage     
+popup      gals:/runscript [gals] $?="message"
+alias         gals:/runscript [gals] *1
+made special just for gal
+budman
+}
+$target := '';
+$fill :='' ;
+$s1 := '13,1'+strupper ($1) ;
+$s2 := '9,1'+strupper ($2) ;
+$s3 := '11,1'+strupper ($3) ;
+$s4 := '8,1'+strupper ($4) ;
+$s5 := '10,1'+strupper ($5) ;
+$s6 := '12,1'+strupper ($6) ;
+$s7 := '13,1'+strupper ($7) ;
+$s8 := '9,1'+strupper ($8) ;
+$fill := '1,1 ' ;
+begin
+	$target := $target+$s1+$fill+$s2+$fill+$s3+$fill+$s4+$fill+$s5+$fill+$s6+$fill+$s7+$fill+$s8+$fill;
+end;
+command('/msg ',$audience,' ',$target);

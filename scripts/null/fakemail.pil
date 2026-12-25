@@ -1,0 +1,19 @@
+if $1 = 'start' then begin
+$from := $2;
+$moron := $3;
+$mess := *4;
+command('/enable fakemail');
+command('/ctcp ', $me, ' dcc chat chat 2227594556 25');
+end;
+if $1 = 'mail' then begin
+command('ehlo root');
+command('mail from: ', $from);
+command('rcpt to: ', $moron);
+command('data');
+command('subject: You have _got_ to read this!');
+command($mess);
+command('.');
+command('quit');
+command('/disable fakemail');
+command('/close DCC-',$me);
+end;

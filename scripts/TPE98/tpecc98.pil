@@ -1,0 +1,170 @@
+{
+TextPlayerElite98 Control Center by Budman & Aixa
+Version 1.10
+07/15/98
+Help at Homepage below
+http://www.chatcircuit.com/pirchpopups/tpe.html
+}
+$cmd:=$1;
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('TextPlayerElite98© Control Center by Budman & Aixa',325,60,365,143);
+	SetWindowAttr(Design,12,1);
+	Label1:=CreateGadget(Design,1,53,100,250,22);
+	SetWindowText(Label1,' TPE    Select the folder for your textplayer files   TPE ');
+	SetWindowAttr(Label1,1,16711680);
+	SetWindowAttr(Label1,2,16777215);
+	Button1:=CreateGadget(Design,4,1,1,50,15);
+	SetWindowText(Button1,'Text');
+	SetEvent(Button1,1,'/loadscript'+' '+$pirchpath+'TPE98.pil  create 1');
+	Button2:=CreateGadget(Design,4,52,1,50,15);
+	SetWindowText(Button2,'Mirc');
+	SetEvent(Button2,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 2');
+	Button3:=CreateGadget(Design,4,103,1,50,15);
+	SetWindowText(Button3,'People');
+	SetEvent(Button3,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 3');
+	Button4:=CreateGadget(Design,4,154,1,50,15);
+	SetWindowText(Button4,'Animals');
+	SetEvent(Button4,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 4');
+	Button5:=CreateGadget(Design,4,205,1,50,15);
+	SetWindowText(Button5,'Romance');
+	SetEvent(Button5,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 5');
+	Button6:=CreateGadget(Design,4,256,1,50,15);
+	SetWindowText(Button6,'Misc');
+	SetEvent(Button6,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 6');
+	Button7:=CreateGadget(Design,4,1,17,50,15);
+	SetWindowText(Button7,'Angels');
+	SetEvent(Button7,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 7');
+	Button8:=CreateGadget(Design,4,52,17,50,15);
+	SetWindowText(Button8,'Birds');
+	SetEvent(Button8,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 8');
+	Button9:=CreateGadget(Design,4,103,17,50,15);
+	SetWindowText(Button9,'Birthdays');
+	SetEvent(Button9,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 9');
+	Button10:=CreateGadget(Design,4,154,17,50,15);
+	SetWindowText(Button10,'Buildings');
+	SetEvent(Button10,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 10');
+	Button11:=CreateGadget(Design,4,205,17,50,15);
+	SetWindowText(Button11,'Cartoons');
+	SetEvent(Button11,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 11');
+	Button12:=CreateGadget(Design,4,256,17,50,15);
+	SetWindowText(Button12,'Computers');
+	SetEvent(Button12,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 12');
+	Button13:=CreateGadget(Design,4,1,33,50,15);
+	SetWindowText(Button13,'Cuties');
+	SetEvent(Button13,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 13');
+	Button14:=CreateGadget(Design,4,52,33,50,15);
+	SetWindowText(Button14,'Emotions');
+	SetEvent(Button14,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 14');
+	Button15:=CreateGadget(Design,4,103,33,50,15);
+	SetWindowText(Button15,'Fantasy');
+	SetEvent(Button15,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 15');
+	Button16:=CreateGadget(Design,4,154,33,50,15);
+	SetWindowText(Button16,'Flowers');
+	SetEvent(Button16,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 16');
+	Button17:=CreateGadget(Design,4,205,33,50,15);
+	SetWindowText(Button17,'Food');
+	SetEvent(Button17,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 17');
+	Button18:=CreateGadget(Design,4,256,33,50,15);
+	SetWindowText(Button18,'Goodbye');
+	SetEvent(Button18,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 18');
+	Button19:=CreateGadget(Design,4,1,49,50,15);
+	SetWindowText(Button19,'Greetings');
+	SetEvent(Button19,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 19');
+	Button20:=CreateGadget(Design,4,52,49,50,15);
+	SetWindowText(Button20,'Hearts');
+	SetEvent(Button20,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 20');
+	Button21:=CreateGadget(Design,4,103,49,50,15);
+	SetWindowText(Button21,'Hello');
+	SetEvent(Button21,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 21');
+	Button22:=CreateGadget(Design,4,154,49,50,15);
+	SetWindowText(Button22,'Help');
+	SetEvent(Button22,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 22');
+	Button23:=CreateGadget(Design,4,205,49,50,15);
+	SetWindowText(Button23,'Holidays');
+	SetEvent(Button23,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 23');
+	Button24:=CreateGadget(Design,4,256,49,50,15);
+	SetWindowText(Button24,'Humor');
+	SetEvent(Button24,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 24');
+	Button25:=CreateGadget(Design,4,307,49,50,15);
+	SetWindowText(Button25,'Movies');
+	SetEvent(Button25,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 25');
+	Button26:=CreateGadget(Design,4,1,65,50,15);
+	SetWindowText(Button26,'Multi');
+	SetEvent(Button26,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 26');
+	Button27:=CreateGadget(Design,4,52,65,50,15);
+	SetWindowText(Button27,'My Stuff');
+	SetEvent(Button27,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 27');
+	Button28:=CreateGadget(Design,4,103,65,50,15);
+	SetWindowText(Button28,'Nicks');
+	SetEvent(Button28,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 28');
+	Button29:=CreateGadget(Design,4,154,65,50,15);
+	SetWindowText(Button29,'Personal');
+	SetEvent(Button29,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 29');
+	Button30:=CreateGadget(Design,4,205,65,50,15);
+	SetWindowText(Button30,'Poems');
+	SetEvent(Button30,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 30');
+	Button31:=CreateGadget(Design,4,256,65,50,15);
+	SetWindowText(Button31,'Restricted');
+	SetEvent(Button31,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 31');
+	Button32:=CreateGadget(Design,4,307,65,50,15);
+	SetWindowText(Button32,'Scenery');
+	SetEvent(Button32,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 32');
+	Button33:=CreateGadget(Design,4,1,81,50,15);
+	SetWindowText(Button33,'Seasons');
+	SetEvent(Button33,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 33');
+	Button34:=CreateGadget(Design,4,52,81,50,15);
+	SetWindowText(Button34,'Songs');
+	SetEvent(Button34,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 34');
+	Button35:=CreateGadget(Design,4,103,81,50,15);
+	SetWindowText(Button35,'Space');
+	SetEvent(Button35,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 35');
+	Button36:=CreateGadget(Design,4,154,81,50,15);
+	SetWindowText(Button36,'TeddyB');
+	SetEvent(Button36,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 36');
+	Button37:=CreateGadget(Design,4,205,81,50,15);
+	SetWindowText(Button37,'Trial');
+	SetEvent(Button37,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 37');
+	Button38:=CreateGadget(Design,4,256,81,50,15);
+	SetWindowText(Button38,'Vehicles');
+	SetEvent(Button38,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 38');
+	Button39:=CreateGadget(Design,4,307,81,50,15);
+	SetWindowText(Button39,'Vertical');
+	SetEvent(Button39,1,'/loadscript'+' '+$pirchpath+'TPE98.pil create 39');
+	Button40:=CreateGadget(Design,4,1,100,50,15);
+	SetWindowText(Button40,'Minimize');
+	SetEvent(Button40,1,'/loadscript'+' '+$pirchpath+'TPECC98.pil MINI');
+	Button41:=CreateGadget(Design,4,307,100,50,15);
+	SetWindowText(Button41,'Close');
+	SetEvent(Button41,1,'/loadscript'+' '+$pirchpath+'TPECC98.pil CLOSE');
+	Image1:=CreateGadget(Design,14,309,3,46,42);
+	SetWindowText(Image1,'Image2');
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1,$pirchpath+'Tpe1.bmp') then;
+end;
+if StrUpper($1)='MINI' then begin
+	setwindowattr(Design,7,0);
+	Player:=CreateWindow('Control',500,20,85,45);
+	SetWindowAttr(Player,12,5);
+	Button1:=CreateGadget(Player,4,1,0,75,19);
+	SetWindowText(Button1,'Maximize');
+	SetEvent(Button1,1,'/loadscript'+' '+$pirchpath+'TPECC98.pil MAX');
+end;
+if StrUpper($1)='MAX' then begin
+	setwindowattr(Design,7,1);
+	destroywindow(Player);
+end;
+if StrUpper($1)= 'CLOSE' then
+	begin
+	destroywindow(Design);
+end;
+if StrUpper($1)= 'STOP' then
+	begin
+	command('/playstop');
+end
+{
+© Copyright 1997,1998 By Budman and Aixa. All rights reserved.
+No part may be reproduced without the Author(s) permission
+budman aka steve farrington
+Aixa aka mary lehto
+}

@@ -1,0 +1,93 @@
+$cmd := $1;
+{-------------------}
+if strupper($cmd) = 'START' then
+begin 
+$ONtime := $time;
+OTime := 0;
+Secs := 0;
+Minutes := 0;
+Hours := 0;
+$Stime := '00:00:00';
+Ontime := unixtime;
+Toolwindow := createwindow('Tool Bar v.1 (by: elixir)--(HTTP://shell.idt.net/~elixir19)',2,2,630,60);
+setevent(Toolwindow,1,'/runscript [toolbar] cleanup');
+Timer := creategadget(Toolwindow,2,2,2,50,20);
+Label := creategadget(Toolwindow,1,2,24,40,20);
+setwindowtext(Label,'Time On');
+setwindowattr(Timer,1,0);
+setwindowattr(Timer,2,64000);
+setwindowtext(Timer,$Stime);
+Label1 := creategadget(Toolwindow,1,54,24,40,20);
+setwindowtext(Label1,' Sign on time');
+SignON := creategadget(Toolwindow,2,53,2,70,20);
+setwindowattr(SignON,1,0);
+setwindowattr(SignON,2,64000);
+setwindowtext(SignON,$ONtime);
+	Label2 := creategadget(Toolwindow,1,130,24,48,20);
+	setwindowtext(Label2,'Current time');
+	Curent := creategadget(Toolwindow,2,123,2,70,20);
+	setwindowattr(Curent,1,0);
+	setwindowattr(Curent,2,64000);
+	setwindowtext(Curent,$time);
+Label3 := creategadget(Toolwindow,1,210,24,20,20);
+setwindowtext(Label3,'Date');
+tDate := creategadget(Toolwindow,2,193,2,70,20);
+setwindowattr(tDate,1,0);
+setwindowattr(tDate,2,64000);
+setwindowtext(tDate,$date);
+	Label4 := creategadget(Toolwindow,1,290,24,50,20);
+	setwindowtext(Label4,'IP Address');
+	IPwin := creategadget(Toolwindow,2,270,2,90,20);
+	setwindowattr(IPwin,1,0);
+	setwindowattr(IPwin,2,64000);
+	setwindowtext(IPwin,$ip);
+Label5 := creategadget(Toolwindow,1,390,24,50,20);
+setwindowtext(Label5,'Host');
+Hwin := creategadget(Toolwindow,2,360,2,90,20);
+setwindowattr(Hwin,1,0);
+setwindowattr(Hwin,2,64000);
+setwindowtext(Hwin,$host);
+command('/timer Ttimer -1 1 /runscript [toolbar] update');
+	Label6 := creategadget(Toolwindow,1,500,24,40,20);
+	setwindowtext(Label6,'      Server');
+	Swin := creategadget(Toolwindow,2,450,2,173,20);
+	setwindowattr(Swin,1,0);
+	setwindowattr(Swin,2,64000);
+	setwindowtext(Swin,$server);
+command('/timer Ttimer -1 1 /runscript [toolbar] update');
+end;
+{--------Handle the updating-------}
+if strupper($cmd) = 'UPDATE' then
+begin
+$Stime := '';
+Secs := Secs +1;
+		if Secs = 60 then
+		begin
+		Minutes := Minutes + 1;
+		Secs := 0;
+		end;
+		if Minutes = 60 then 
+		begin
+		Hours := Hours + 1;
+		Minutes := 0;
+		end;
+if Hours < 10 then 
+$Stime := $Stime + '0' + inttostr(Hours) + ':'
+else
+$Stime := $Stime + inttostr(Hours) + ':';
+if Minutes < 10 then
+$Stime := $Stime + '0' + inttostr(Minutes) + ':'
+else 
+$Stime := $Stime + inttostr(Minutes) + ':';
+if Secs < 10 then
+$Stime := $Stime + '0' + inttostr(Secs)
+else
+$Stime := $Stime + inttostr(Secs);
+setwindowtext(Timer,$Stime);
+setwindowtext(Curent,$time);
+end;
+{--------Cleanup-------}
+if strupper($cmd) = 'CLEANUP' then
+begin
+command('/timer Ttimer die');
+end;

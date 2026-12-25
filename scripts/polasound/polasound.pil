@@ -1,0 +1,172 @@
+{POLASOUND.PIL version en Español de
+EZYSOUND.PIL v1.2 escrito por Macro el 12 de Agosto de 1997 (bharvey@crafti.com.au)
+Este pil manejara casi cualquier envio o recepcion de sonidos. (This pil will handle almost any sound get or send.)
+Las peticiones de archivos en el siguiente formato son gestionados por... (File requests in the following format are catered for...)
+ON NOTICE: !dccsend, !tsend or !tunick (sin importar cual es tu nick actual) (regardless of what your current nick is)
+ON TEXT: !tunick (sin importar cual es tu nick actual) (regardless of what your current nick is)
+Sacara peticiones de envio in formatos de Pirch & Mirc de acuerdo a lo seleccionado por el usuario. 
+(Will output send requests in both Pirch & Mirc formats as selected by the user.)
+Podra almacenar sus archivos de sonido en diferentes subdirectorios de su directorio de sonidos principal
+y el pil buscara en los subdirectorios para encontrarlos. 
+(You can store your sound files in different sub-directories of your main sound
+directory and the pil will search the sub-directories to find them.)
+*** Nuevo para la version 1.2 *** *** New for version 1.2 ***
+Ventana de historial agregada, mostrara una lista de los ultimos 5 sonidos ejecutados. El boton
+"PolaSound" aparecera con el primer sonido desconocido. Cliquee en el boton "PolaSound" para abrir la lista.
+Seleccione el archivo que desee y cliquee en los botones de F3 o F4 en la ventana para solicitarlo al usuario.
+(History window added, will show a list of last 5 unknown sounds played. The "PolaSound"
+button will appear with first unknown sound.  Click on "PolaSound" button to open list.
+Select the file you want and click on F3 or F4 button in window to request it from user.)
+************ PARA INSTALAR ************** ************ TO INSTALL **************
+ASEGURESE DE DESHABILITAR/REMOVER TODO EVENTO DE SONIDO APARTE.
+Para prevenir los nuevos eventos de tener conflictos con otras lineas ON TEXT & ON NOTICE
+haga un NUEVO nivel llamado !POLASOUND (note que no hay numero de nivel)
+Asegurese de que tiene *!*@* en la lista de usuarios para este nivel & que el nivel este habilitado.
+Agregue los siguientes 3 eventos en el nivel !POLASOUND
+ON NOTICE:!*:*:/runscript [PolaSound] send $nick *1
+ON TEXT:!*:*:/runscript [PolaSound] send $nick *1
+ON NOSOUND:*.*:*:/runscript [PolaSound] get $nick $filename #
+Haga 2 nuevos alias (F3 y F4)
+F3: /runscript [PolaSound] askm
+F4: /runscript [PolaSound] askp
+========================================================
+
+(BE SURE TO DISABLE/REMOVE ALL OTHER SOUND RELATED EVENTS.
+To stop the new events conflicting with other ON TEXT & ON NOTICE lines
+make a NEW level called !POLASOUND (note no level number)
+Make sure you have *!*@* in the user list for this level & the level is enabled.
+Add the following 3 events in the !POLASOUND level
+ON NOTICE:!*:*:/runscript [PolaSound] send $nick *1
+ON TEXT:!*:*:/runscript [PolaSound] send $nick *1
+ON NOSOUND:*.*:*:/runscript [PolaSound] get $nick $filename #
+Make 2 new aliases (F3 and F4)
+F3: /runscript [PolaSound] askm
+F4: /runscript [PolaSound] askp)
+========================================================}
+$comm := strupper($1);
+$tag := '  0,10=[8,10PolaSound0,10]=';
+if strupper($comm) = 'GET' then
+begin
+	$whoget := $2;
+	$whatget := $3;
+	$whereget := $4;
+	$newsnd := $whatget+' por '+$whoget+' en '+$whereget;
+	command('/display > ',$activewin,' ',\11,\22,\3,4,' ',$whoget,\3,12,' acaba de tocar ',\3,\5,$whatget,\5,\3,12,' en ',\3,4,$whereget,\3,12,' si lo deseas teclea ',\3,4,'F3',\3,12,'(Mirc) o ',\3,4,'F4',\3,12,'(Pirch).');
+	if Esguihide = 0 and Esgiuwin = 0 then 
+	begin
+		Esguihide:=CreateWindow('',520,0,61,38);
+		SetWindowAttr(Esguihide,12,4);
+		Button4:=CreateGadget(Esguihide,4,0,0,55,16);
+		SetWindowText(Button4,'PolaSound');
+		SetEvent(Button4,1,'/runscript [PolaSound] restore');
+		Esguiwin:=CreateWindow('PolaSound History List',420,0,187,112);
+		SetWindowAttr(Esguiwin,7,0);
+		SetEvent(Esguiwin,1,'/runscript [PolaSound] close');
+		SndList:=CreateGadget(Esguiwin,7,0,0,180,70);
+		a := ListInsert(SndList,1,$newsnd);
+		Button1:=CreateGadget(Esguiwin,4,0,70,60,20);
+		SetWindowText(Button1,'F3(Mirc)');
+		SetEvent(Button1,1,'/runscript [PolaSound] askmg');
+		Button2:=CreateGadget(Esguiwin,4,60,70,60,20);
+		SetWindowText(Button2,'Ocul');
+		SetEvent(Button2,1,'/runscript [PolaSound] hide');
+		Button3:=CreateGadget(Esguiwin,4,120,70,60,20);
+		SetWindowText(Button3,'F4(Pirch)');
+		SetEvent(Button3,1,'/runscript [PolaSound] askpg');
+	end
+	else
+	begin
+		a := ListInsert(SndList,1,$newsnd);
+		t := ListCount(SndList);
+		if t = 6 then t := ListDelete(SndList,6);
+	end;
+end
+else if $comm = 'CLOSE' then
+begin
+	Esguihide := 0;
+	Esguiwin := 0;
+end
+else if $comm = 'ASKMG' then
+begin
+	g := ListSelection(SndList);
+	if g > 0 then
+	begin
+		$gs := ListGet(SndList,g);
+		$whatget := strtoken($gs);
+		$by := strtoken($gs);
+		$whoget := strtoken($gs);
+		$on := strtoken($gs);
+		$whereget := $gs;
+		command('/runscript [PolaSound] askm');
+	end
+	else command('/beep');
+end
+else if $comm = 'ASKM' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/query ',$whereget,' !',$whoget,' ',$whatget);
+	end;
+end
+else if $comm = 'ASKPG' then
+begin
+	g := ListSelection(SndList);
+	if g > 0 then
+	begin
+		$gs := ListGet(SndList,g);
+		$whatget := strtoken($gs);
+		$by := strtoken($gs);
+		$whoget := strtoken($gs);
+		$on := strtoken($gs);
+		$whereget := $gs;
+		command('/runscript [PolaSound] askp');
+	end
+	else command('/beep');
+end
+else if $comm = 'ASKP' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/notice ',$whoget,' !DCCSEND ',$whatget,' !TSEND ',$tag);
+	end;
+end
+else if $comm = 'SEND' then
+begin
+	$whosend := $2;
+	$line := *3;
+	$word1 := strtoken($line);
+	$word2 := strtoken($line);
+	if $word2 <> '*.*' then begin
+	$whatsend := whereis($word2,$soundpath);
+	if $whatsend > '' then
+	if strpos('!TSEND',strupper(*3)) > 0 then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),' ',\2,' esta en camino! ',$tag);
+		command('/dcc tsend ',$whosend,' ',$whatsend);
+		halt;
+	end
+	else if strupper($word1) = '!DCCSEND' then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' esta en camino!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end
+	else if strupper($word1) = '!' + strupper($me) then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' esta en camino!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end;
+	end;
+end
+else if $comm = 'HIDE' then
+begin
+	SetWindowAttr(Esguiwin,7,0);
+	SetWindowAttr(Esguihide,7,1);
+end
+else if $comm = 'RESTORE' then 
+begin
+	if Esguiwin > 0 then begin
+	SetWindowAttr(Esguihide,7,0);
+	SetWindowAttr(Esguiwin,7,1);
+	end
+	else DestroyWindow(Esguihide);
+end;

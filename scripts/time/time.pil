@@ -1,0 +1,6 @@
+{
+take note of how long you've been going written by null
+suggestion: add the line /timer on -1 60 /runscript [time] to autoexec commands
+}
+timeon := timeon + 1;
+writeln ('You have been on for ', timeon, ' minutes.');

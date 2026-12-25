@@ -1,0 +1,20 @@
+usercount := strtoint($members);
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if isop($audience,$s) then
+		$ops := nicklist($audience,i);
+	if ($ops <> $me) and ($ops <> 'X') and ($ops <> 'W') then
+		$deop := $deop + ' ' + $ops;
+	if ($ops <> $me) and ($ops <> 'X') and ($ops <> 'W') then
+		$o := $o+'o';
+end;
+	command ('/mode ',  $audience, ' -', $o, $deop);
+	command ('/mode ', $audience, ' +b *!*@*');
+	command ('/mode ', $audience, ' +i');
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if ($s <> $me) and ($s <> 'X') and ($s <> 'W') then
+	command ('/kick ', $audience, ' ', $s);
+end;

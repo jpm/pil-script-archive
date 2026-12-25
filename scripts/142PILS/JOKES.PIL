@@ -1,0 +1,159 @@
+{Usage: Add the following alias called JOKES
+-----------------------------------------
+/runscript [jokes] create #
+-----------------------------------------
+then type /jokes
+required event: ON CTCPREPLY:*:/runscript [uwho] $nick *1:-
+This version doesnt keep a database of persons, but would be easy enough to add.
+Something for those that like to play around to finish up.
+}
+$cmd := $1;
+$chan := $2;
+$jokecats := 'Funny Rude Nastey';
+$funny := 'Addict Annoying BadDay Blunders Bubba Elevator FactsOfLife KeepInMind Redneck Signs Virus';
+funnynum := 11;
+$rude := 'BlindDate Blondes Excuse OneLiners Why? YoMama';
+rudenum := 6;
+$nastey := 'Beer Chocolate Confucius Cucumbers GolfCourses InBed Motorcycle ShitList';
+nasteynum := 8;
+if $cmd = 'create' then begin
+	$joketype := 'Funny';
+	winid := createwindow('WhizzBanger Jokester',115,65,540,224);
+	control := creategadget(winid,1,5,8,50,18);
+	setevent(winid,1,'/runscript [jokes] close');
+	setwindowtext(control,'User: ');
+	joketypecombobox := creategadget(winid,8,40,5,200,185);
+	setwindowtext(joketypecombobox,$joketype);
+	jokeslistbox := creategadget(winid,7,390,30,100,148);
+	jokepane := creategadget(winid,13,1,30,387,148);
+	{ close } 
+{
+	control := creategadget(winid,4,400,5,70,20);
+	setevent(control,1,'/runscript [jokes] clear');
+	setwindowtext(control,'Clear list');
+}
+	{ Set up the buttons }
+	$labels := '&List &View &Tell &Close';
+	$commands := 'list view tell close';
+	for i := 0 to 3 do begin
+		control := creategadget(winid,4,(70*i),180,70,20);
+		setevent(control,1,'/runscript [jokes] '+strtoken($commands) + ' ' + $chan);
+		setwindowtext(control,strtoken($Labels));
+	end;
+	$s := '';
+	for i := 1 to 3 do begin
+		index := listappend(joketypecombobox,strtoken($jokecats));
+	end;
+	for x := 1 to funnynum do begin
+		index := listappend(jokeslistbox,strtoken($funny));
+	end;
+end else if $cmd = 'list' then begin
+	listclear(jokeslistbox);
+	$name := getwindowtext(joketypecombobox);
+	if $name = 'Funny' then begin
+		for x := 1 to funnynum do begin
+			index := listappend(jokeslistbox,strtoken($funny));
+		end;
+	end else if $name = 'Rude' then begin
+		for x := 1 to rudenum do begin
+			index := listappend(jokeslistbox,strtoken($rude));
+		end;
+	end else if $name = 'Nastey' then begin
+		for x := 1 to nasteynum do begin
+			index := listappend(jokeslistbox,strtoken($nastey));
+		end;
+	end else begin
+		command('/display couldnt build a joke list');
+	end;
+end else if $cmd = 'close' then begin
+	$s := '';
+	command('/undefine jokeglobal');
+end else if $cmd = 'view' then begin
+	catindex := listselection(jokeslistbox);
+	if catindex then begin
+		$catagory := listget(jokeslistbox,catindex);
+		if $catagory = 'Addict' then begin
+			$filename := 'c:\pirch32\addict.txt';
+			$joke := 'You know you are an IRC addict when........';
+		end else if $catagory = 'Annoying' then begin
+			$filename := 'c:\pirch32\sick.txt';
+			$joke := 'How to be really annoying...';
+		end else if $catagory = 'BadDay' then begin
+			$filename := 'c:\pirch32\badday.txt';
+			$joke := 'You know you have had a bad day when...';
+		end else if $catagory = 'Blunders' then begin
+			$filename := 'c:\pirch32\blunders.txt';
+			$joke := 'Major blunders--->';
+		end else if $catagory = 'Bubba' then begin
+			$filename := 'c:\pirch32\bubba.txt';
+			$joke := 'Bubbas favorite song--->';
+		end else if $catagory = 'Elevator' then begin
+			$filename := 'c:\pirch32\elevator.txt';
+			$joke := 'When ya jus got nothin to do in an elevator..--->';
+		end else if $catagory = 'FactsOfLife' then begin
+			$filename := 'c:\pirch32\lifefact.txt';
+			$joke := 'The Facts of Life...';
+		end else if $catagory = 'KeepInMind' then begin
+			$filename := 'c:\pirch32\keepmind.txt';
+			$joke := 'Things to keep in mind...';
+		end else if $catagory = 'Redneck' then begin
+			$filename := 'c:\pirch32\redneck.txt';
+			$joke := 'You know you are a redneck when--->';
+		end else if $catagory = 'Signs' then begin
+			$filename := 'c:\pirch32\signs.txt';
+			$joke := 'Real signs around the world--->';
+		end else if $catagory = 'Virus' then begin
+			$filename := 'c:\pirch32\virus.txt';
+			$joke := '--->';
+		end else if $catagory = 'BlindDate' then begin
+			$filename := 'c:\pirch32\blnddate.txt';
+			$joke := 'How to get rid of a blind date.........';
+		end else if $catagory = 'Blondes' then begin
+			$filename := 'c:\pirch32\blonde.txt';
+			$joke := '--->';
+		end else if $catagory = 'Excuse' then begin
+			$filename := 'c:\pirch32\sayno.txt';
+			$joke := 'I would love to stick around, but....';
+		end else if $catagory = 'OneLiners' then begin
+			$filename := 'c:\pirch32\insults.txt';
+			$joke := '--->';
+		end else if $catagory = 'Why?' then begin
+			$filename := 'c:\pirch32\partfun.txt';
+			$joke := '--->';
+		end else if $catagory = 'YoMama' then begin
+			$filename := 'c:\pirch32\yomama.txt';
+			$joke := '--->';
+		end else if $catagory = 'Beer' then begin
+			$filename := 'c:\pirch32\beer.txt';
+			$joke := 'Beer is better than women, because.....';
+		end else if $catagory = 'Chocolate' then begin
+			$filename := 'c:\pirch32\chocolat.txt';
+			$joke := 'Chocolate is better than sex, because....';
+		end else if $catagory = 'Confucius' then begin
+			$filename := 'c:\pirch32\confucus.txt';
+			$joke := 'Confucius say....';
+		end else if $catagory = 'Cucumbers' then begin
+			$filename := 'c:\pirch32\cucumber.txt';
+			$joke := 'Cucumbers are better than men, because...';
+		end else if $catagory = 'GolfCourses' then begin
+			$filename := 'c:\pirch32\golf.txt';
+			$joke := 'Bedroom Golf Rules & Regulations...';
+		end else if $catagory = 'InBed' then begin
+			$filename := 'c:\pirch32\inbed.txt';
+			$joke := 'Do not '+\3+\22+\5+'EVER '+\22+\5+\3+' say this during sex....'+\3;
+		end else if $catagory = 'Motorcycle' then begin
+			$filename := 'c:\pirch32\mtrcycle.txt';
+			$joke := 'A motorcycle is better than a women, because....';
+		end else if $catagory = 'ShitList' then begin
+			$filename := 'c:\pirch32\shit.txt';
+			$joke := '--->';
+		end;
+		if fileexists($filename) then
+			if fileread($filename,0,$s) then
+				$joke := \3+$joke+\3+\2+\31+\2+\31+$s+\2+\31+\2+\31;
+		listclear(jokepane);
+		index := listappend(jokepane,$joke);
+	end;					
+end else if $cmd = 'tell' then begin
+	command('/msg ',$chan,' ',$joke);
+end;

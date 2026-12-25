@@ -1,0 +1,302 @@
+{ Captive - Nuke v1.0 - mailto:Captive@peakpeak.com
+Created: Tue/07/Jul/1998
+Last Edit: Fri/10/Jul/1998
+-
+This PIL (For Pirch - http://www.pirchat.com/ ) works with NukeNabber.
+Scans the channels you are on for the nuker, and will kick/ignore them.
+-
+Usage:
+Make an alias called NUKE which goes... /runscript [NUKE] *1
+Then use...
+/NUKE SHOW
+	Brings up the GUI Options window.
+-
+Thanks go to puppet.
+}
+var
+
+{*** Gui Variables ***}
+
+NukeWin : value;
+NukeOptionGroup : value;
+NukeOptionDoWhoScanCheck : value;
+NukeOptionIgnoreAddressCheck, NukeOptionIgnoreNumericCheck : value;
+NukeOptionPerformKickCheck, NukeOptionPerformBanCheck : value;
+NukeDefaultKickMsgBev, NukeDefaultKickMsgBevInfo : value;
+NukeDefaultKickMsgInfo, NukeDefaultKickMsgEdit : value;
+NukeOptionPendingTimeoutBev : value;
+NukeOptionPendingTimeoutInfo, NukeOptionPendingTimeoutEdit : value;
+NukeOptionPendingTimeoutEditInfo : value;
+
+{*** Other Variables ***}
+
+NukeStatus : value;
+NukeCallBacksSet : value;
+NukeParams, NukeIni : string;
+NukeParamOne, NukeParamTwo : string;
+NukeCallBackWhoPending : string;
+NukeOptionPendingTimeout : value;
+NukeOptionDisplayWarning : value;
+
+NukeOptionDoWhoScan : value;
+NukeOptionIgnoreNukerAddress : value;
+NukeOptionIgnoreNukerNumeric : value;
+NukeOptionPerformKick : value;
+NukeOptionPerformBan : value;
+NukeDefaultKickMsg : string;
+
+{*** Procedures ***}
+
+	{ Initialize some settings when the PIL compiles into binary cache. }
+procedure NukeInit();
+	begin
+	NukeIni := $pirchpath+'NukeScript.INI';
+	if not fileexists(NukeIni) then
+		begin
+		iniwrite(NukeIni,'Info','Reason','This file is used by Nuke.PIL By Captive Captive@peakpeak.com ('+$time+' - '+$date+')');
+		if not messagebox('NUKE is a Pirch Script for NukeNabber.  To set your options, type /Nuke Show','NUKE for NukeNabber',0) then halt
+		end;
+	NukeCallBackWhoPending := '';
+	NukeCallBacksSet := 0;
+	NukeOptionPendingTimeout := strtoint(iniread(NukeIni,'Options','Pending_Timeout','120'));
+	NukeDefaultKickMsg := iniread(NukeIni,'Options','Kick_Message','Get off my ports!!');
+
+	NukeOptionDoWhoScan := strtoint(iniread(NukeIni,'Options','Scan_For_Nuker','1'));
+	NukeOptionIgnoreNukerAddress := strtoint(iniread(NukeIni,'Options','Ignore_Address','1'));
+	NukeOptionIgnoreNukerNumeric := strtoint(iniread(NukeIni,'Options','Ignore_Numeric','1'));
+	NukeOptionPerformKick := strtoint(iniread(NukeIni,'Options','Perform_Kick','1'));
+	NukeOptionPerformBan := strtoint(iniread(NukeIni,'Options','Perform_Ban','1'));
+
+	NukeOptionDisplayWarning := strtoint(iniread(NukeIni,'Options','Display_Warning','1'));
+	NukeStatus := 1;
+	end;
+
+
+	{ Checks to see if callback should be set or unset }
+procedure NukeCallBackCheck();
+	begin
+	if NukeCallBacksSet then
+		begin
+		if not strlen(NukeCallBackWhoPending) then
+			begin
+			Command('/callback -d 315');
+			Command('/callback -d 352');
+			NukeCallBacksSet := 0;
+			end;
+		end
+	else
+		begin
+		if strlen(NukeCallBackWhoPending) then
+			begin
+			Command('/callback 315 [NUKE]');
+			Command('/callback 352 [NUKE]');
+			NukeCallBacksSet := 1;
+			end;
+		end;
+	end;
+
+
+	{ Checks NukeCallBackWhoPending for entries older than NukeOptionPendingTimeout }
+procedure NukeCheckPending();
+	var
+	CheckWhoPending, CheckWhoEntry : string;
+	CheckWhoAge : value;
+	begin
+	CheckWhoPending := '';
+	CheckWhoEntry := '';
+	while strlen(NukeCallBackWhoPending) do
+		begin
+		CheckWhoEntry := strcopy(NukeCallBackWhoPending,1,strpos(',',NukeCallBackWhoPending));
+		strdel(NukeCallBackWhoPending,1,strpos(',',NukeCallBackWhoPending));
+		CheckWhoAge := strtoint(strcopy(CheckWhoEntry,(strpos(':',CheckWhoEntry) + 1),(strlen(CheckWhoEntry)) - (strpos(':',CheckWhoEntry) + 1)));
+		if (unixtime - CheckWhoAge) < NukeOptionPendingTimeout then CheckWhoPending := CheckWhoPending+CheckWhoEntry;
+		end;
+	NukeCallBackWhoPending := CheckWhoPending;
+	end;
+
+
+	{ Begin process to handle a detected Nuke }
+procedure NukeNabberDetect(NukeIPAddress,NukeIPNumeric,NabberDetectParams : string);
+	var
+	NukePort, NukeProtocol : string;
+	begin
+	NukeCheckPending();
+	NukePort := strtoken(NabberDetectParams);
+	NukeProtocol := strtoken(NabberDetectParams);
+	Command('/display > '+$activewin+' '+char(16)+'NukeNabber - Detected attack on port '+NukePort+' ('+NukeProtocol+') from '+NukeIPAddress+' ['+NukeIPNumeric+'].');
+	if (NukeOptionIgnoreNukerAddress and strpos('.',NukeIPAddress)) then Command('/ignore *!*@'+NukeIPAddress);
+	if NukeOptionIgnoreNukerNumeric then Command('/ignore *!*@'+NukeIpNumeric);
+	if NukeOptionDoWhoScan then
+		begin
+		if not strpos(NukeIPAddress+':',NukeCallBackWhoPending) then
+			begin
+			if strpos('.',NukeIPAddress) then
+				begin
+				NukeCallBackWhoPending := NukeCallBackWhoPending+NukeIPAddress+':'+inttostr(unixtime)+',';
+				Command('/who *'+NukeIPAddress);
+				end;
+			end;
+		if not strpos(NukeIPNumeric+':',NukeCallBackWhoPending) then
+			begin
+			NukeCallBackWhoPending := NukeCallBackWhoPending+NukeIPNumeric+':'+inttostr(unixtime)+',';
+			Command('/who *'+NukeIPNumeric);
+			end;
+		end;
+
+	NukeCallBackCheck();
+	end;
+
+
+	{ Handles the RPL code 315 - End of /WHO list. }
+procedure NukeCallBack315(CallBack315Params: string);
+	var
+	CallBack315Null, CallBack315SeachMask : string;
+	begin
+	CallBack315Null := strtoken(CallBack315Params);
+	CallBack315SeachMask := strtoken(CallBack315Params);
+	if strcopy(CallBack315SeachMask,1,1) = '*' then strdel(CallBack315SeachMask,1,1);
+	if strpos(CallBack315SeachMask+':',NukeCallBackWhoPending) then
+		begin
+		strdel(NukeCallBackWhoPending,strpos(CallBack315SeachMask+':',NukeCallBackWhoPending),strlen(CallBack315SeachMask)+11);
+		NukeCallBackCheck();
+		end;
+	end;
+
+
+	{ Handles the RPL code 352 - /WHO list data. }
+procedure NukeCallBack352(NukeParams: string);
+	var
+	CallBack352Null, CallBack352Address, CallBack352Nick : string;
+	ChannelScanList, ChannelToScan : string;
+	ChannelToScanCount, ChannelToScanDone, ChannelToScanPos : value;
+	begin
+	CallBack352Null := strtoken(NukeParams);
+	CallBack352Null := strtoken(NukeParams);
+	CallBack352Null := strtoken(NukeParams);
+	CallBack352Address := strtoken(NukeParams);
+	CallBack352Null := strtoken(NukeParams);
+	CallBack352Nick := strtoken(NukeParams);
+	if strpos(CallBack352Address+':',NukeCallBackWhoPending) then
+		begin
+		ChannelScanList := dderequest('pirch','IRC_CHANNELS',$ddetag);
+		while strlen(ChannelScanList) do
+			begin
+			ChannelToScan := strtoken(ChannelScanList);
+			ChannelToScanCount := nickcount(ChannelToScan);
+			ChannelToScanDone := 0;
+			ChannelToScanPos := 1;
+			while not ChannelToScanDone do
+				begin
+				if nicklist(ChannelToScan,ChannelToScanPos) = CallBack352Nick then
+					begin
+					ChannelToScanDone := 1;
+					if NukeOptionDisplayWarning then Command('/display > '+ChannelToScan+' '+char(7)+char(2)+'NUKE WARNING'+char(2)+' NukeNabber detected a connection from '+CallBack352Nick);
+					if NukeOptionPerformBan then Command('/mode '+ChannelToScan+' -o+b '+CallBack352Nick+' *!*@'+CallBack352Address);
+					if NukeOptionPerformKick then Command('/kick '+ChannelToScan+' '+CallBack352Nick+' '+NukeDefaultKickMsg);
+					end;
+				ChannelToScanPos := ChannelToScanPos + 1;
+				if ChannelToScanPos > ChannelToScanCount then ChannelToScanDone := 1;
+				end;
+			end;
+		end;
+
+	end;
+
+
+procedure NukeShowGUI();
+	begin
+	if NukeWin then
+		begin
+		Command('/display > '+$activewin+' '+char(15)+char(2)+'Nuke'+char(2)+' - I thought the GUI was already visible... try'+char(2)+' /clearcache [NUKE] '+char(2)+'and try again.');
+		end
+	else
+		begin
+		NukeWin := CreateWindow('Nuke Options',50,50,267,270);
+		SetEvent(NukeWin,1,'/runscript [NUKE] GUIKILLED');
+		NukeOptionGroup := CreateGadget(NukeWin,9,5,10,252,225);
+		SetWindowText(NukeOptionGroup,'Reaction Options');
+		NukeOptionDoWhoScanCheck := CreateGadget(NukeOptionGroup,5,10,20,200,15);
+		SetWindowText(NukeOptionDoWhoScanCheck,'Scan IRC for the nuker.');
+		NukeOptionIgnoreAddressCheck := CreateGadget(NukeOptionGroup,5,10,35,200,15);
+		SetWindowText(NukeOptionIgnoreAddressCheck,'/Ignore *!*@address of nuker.');
+		NukeOptionIgnoreNumericCheck := CreateGadget(NukeOptionGroup,5,10,50,200,15);
+		SetWindowText(NukeOptionIgnoreNumericCheck,'/Ignore *!*@numeric.ip of nuker.');
+
+		NukeDefaultKickMsgBev := CreateGadget(NukeOptionGroup,10,5,70,240,95);
+
+		NukeDefaultKickMsgBevInfo := CreateGadget(NukeDefaultKickMsgBev,1,5,3,250,18);
+		SetWindowText(NukeDefaultKickMsgBevInfo,'If nuker is in channel(s) you are oped channel in...');
+		NukeOptionPerformBanCheck := CreateGadget(NukeDefaultKickMsgBev,5,5,20,200,15);
+		SetWindowText(NukeOptionPerformBanCheck,'Ban nuker from channel(s) I'+char(39)+'m op in.');
+		NukeOptionPerformKickCheck := CreateGadget(NukeDefaultKickMsgBev,5,5,35,200,15);
+		SetWindowText(NukeOptionPerformKickCheck,'Kick nuker from channel(s) I'+char(39)+'m op in.');
+
+		NukeDefaultKickMsgInfo := CreateGadget(NukeDefaultKickMsgBev,1,5,53,200,20);
+		NukeDefaultKickMsgEdit := CreateGadget(NukeDefaultKickMsgBev,2,5,67,220,23);
+		SetWindowText(NukeDefaultKickMsgInfo,'Kick Message (to nuker)');
+		SetWindowText(NukeDefaultKickMsgEdit,NukeDefaultKickMsg);
+
+		SetWindowAttr(NukeOptionDoWhoScanCheck,8,NukeOptionDoWhoScan);
+		SetWindowAttr(NukeOptionIgnoreAddressCheck,8,NukeOptionIgnoreNukerAddress);
+		SetWindowAttr(NukeOptionIgnoreNumericCheck,8,NukeOptionIgnoreNukerNumeric);
+
+		SetWindowAttr(NukeOptionPerformKickCheck,8,NukeOptionPerformKick);
+		SetWindowAttr(NukeOptionPerformBanCheck,8,NukeOptionPerformBan);
+
+		NukeOptionPendingTimeoutBev := CreateGadget(NukeOptionGroup,10,5,173,240,40);
+		NukeOptionPendingTimeoutInfo := CreateGadget(NukeOptionPendingTimeoutBev,1,5,3,200,20);
+		SetWindowText(NukeOptionPendingTimeoutInfo,'Timeout waiting for /WHO Data');
+		NukeOptionPendingTimeoutEdit := CreateGadget(NukeOptionPendingTimeoutBev,2,5,18,30,20);
+		SetWindowText(NukeOptionPendingTimeoutEdit,inttostr(NukeOptionPendingTimeout));
+		NukeOptionPendingTimeoutEditInfo := CreateGadget(NukeOptionPendingTimeoutBev,1,38,20,100,20);
+		SetWindowText(NukeOptionPendingTimeoutEditInfo,'Seconds');
+
+		end;
+	end;
+
+
+procedure NukeGuiKilled();
+	begin
+
+	NukeOptionDoWhoScan := GetWindowAttr(NukeOptionDoWhoScanCheck,8);
+	NukeOptionIgnoreNukerAddress := GetWindowAttr(NukeOptionIgnoreAddressCheck,8);
+	NukeOptionIgnoreNukerNumeric := GetWindowAttr(NukeOptionIgnoreNumericCheck,8);
+	NukeOptionPerformKick := GetWindowAttr(NukeOptionPerformKickCheck,8);
+	NukeOptionPerformBan := GetWindowAttr(NukeOptionPerformBanCheck,8);
+
+	NukeOptionPendingTimeout := strtoint(GetWindowText(NukeOptionPendingTimeoutEdit));
+	NukeDefaultKickMsg := GetWindowText(NukeDefaultKickMsgEdit);
+
+	iniwrite(NukeIni,'Options','Scan_For_Nuker',inttostr(NukeOptionDoWhoScan));
+	iniwrite(NukeIni,'Options','Ignore_Address',inttostr(NukeOptionIgnoreNukerAddress));
+	iniwrite(NukeIni,'Options','Ignore_Numeric',inttostr(NukeOptionIgnoreNukerNumeric));
+	iniwrite(NukeIni,'Options','Perform_Kick',inttostr(NukeOptionPerformKick));
+	iniwrite(NukeIni,'Options','Perform_Ban',inttostr(NukeOptionPerformBan));
+	iniwrite(NukeIni,'Options','Pending_Timeout',inttostr(NukeOptionPendingTimeout));
+
+	iniwrite(NukeIni,'Options','Kick_Message',NukeDefaultKickMsg);
+	NukeWin := 0;
+	end;
+
+
+{Start of Main}
+begin
+
+if not NukeStatus then NukeInit();
+
+NukeParams := *1;
+
+{ Param Two can determine if it's an RPL reply (and which one), or if it's nukenabber.}
+NukeParamOne := strtoken(NukeParams);
+NukeParamTwo := strtoken(NukeParams);
+
+{ For now, if NukeParamTwo has got a '.' in - it's NukeNabber informing us of a Nuke. }
+if strpos('.',NukeParamTwo) then NukeNabberDetect(NukeParamOne,NukeParamTwo,NukeParams)
+else if NukeParamTwo = '315' then NukeCallBack315(NukeParams)
+else if NukeParamTwo = '352' then NukeCallBack352(NukeParams)
+else if NukeParamOne = 'GUIKILLED' then NukeGuiKilled()
+else if strupper(NukeParamOne) = 'SHOW' then NukeShowGui()
+else if NukeParamOne = '' then Command('/')
+else Command('/display > '+$activewin+' '+char(15)+char(2)+'NUKE'+char(2)+' Unhandled Params: '+NukeParamOne+' '+NukeParamTwo+' '+NukeParams);
+
+end;

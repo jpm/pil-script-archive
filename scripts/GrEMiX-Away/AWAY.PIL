@@ -1,0 +1,107 @@
+{Away Pager Made By GrEMiX}
+{If You Got This With My Script,Then You're All Set}
+{***********************************************GrEMiX*************************************************
+In Events Insert The Following:
+Event Number 015 (if you want different,goto line 57 and 76 and change it to the correct
+number)
+PAGE:/playmedia $pirchpath $+ \cow.wav |/display > Pages \-3 10 $+ $Time - $Date \-3 $+ 2On \-3 $Server \-3 $+ \-31 From $Nick $+ : \-31 *1 \-31 | /notice $nick -=-=~: \-3 7Page Recorded \-3 on \-31 \-3 10 $date \-3 - \-3 2 $time EST \-3 \-31 :
+PAGE:/notice $nick Your Page Has Been Recorded.
+in User List Put *!*@*
+It's Pretty Easy To Use;Just Type /runscript [away] create to begin
+************************************************GrEMiX*************************************************}
+
+$cmd := '';
+$cmd := $1;
+if $cmd = 'create' then
+begin
+
+main:=createwindow('Away Pager',8, 9, 314, 146);
+away:=creategadget(main,2,6,6,114,19);
+setwindowtext(away,'Away Message');
+setwindowattr(away,2,255);
+setwindowattr(away,1,65280);
+newnick:=creategadget(main,2,7,35,114,19);
+setwindowtext(newnick,'New Nick');
+setwindowattr(newnick,2,255);
+setwindowattr(newnick,1,65280);
+oldnick:=creategadget(main,2,186,35,114,19);
+setwindowtext(oldnick,'Old Nick');
+setwindowattr(oldnick,2,255);
+setwindowattr(oldnick,1,65280);
+backm:=creategadget(main,2,186,6,114,19);
+setwindowtext(backm,'Back Message');
+setwindowattr(backm,2,255);
+setwindowattr(backm,1,65280);
+pageron:=creategadget(main,4,6,71,114,17);
+setwindowtext(pageron,'Away Pager On');
+setevent(pageron,1,'/runscript [away] on');
+pageroff:=creategadget(main,4,186,71,114,17);
+setwindowtext(pageroff,'Away Pager Off');
+setevent(pageroff,1,'/runscript [away] off');
+back:=creategadget(main,4,120,95,66,17);
+setwindowtext(back,'Back');
+setevent(back,1,'/runscript [away] back');
+exit:=creategadget(main,4,125,6,57,21);
+setwindowtext(exit,'Exit');
+setevent(exit,1,'/runscript [away] exit');
+minimize:=creategadget(main,4,125,34,57,21);
+setwindowtext(minimize,'Minimize');
+setevent(minimize,1,'/runscript [away] minimized');
+
+end;
+
+if $cmd = 'on' then
+begin
+
+Command('/aserv /nick ',GetWindowText(newnick),'');
+Command('/achan /me 1][3Away1][4',GetWindowText(away),'1][3Pager 4ON1][5/ctcp ',GetWindowText(newnick),' PAGE <message>  2to page me1][');
+Command('/aserv /away 3-=-2',GetWindowText(newnick),'3-=-2Away3-=-4 ',GetWindowText(away),'3-=-PAGER ON');
+Command('/enable 015');
+Command('/newwindow Pages')
+
+end;
+
+if $cmd = 'off' then
+begin
+
+Command('/aserv /nick ',GetWindowText(newnick),'');
+Command('/achan /me 1][3Away1][4',GetWindowText(away),'1][3Pager 4OFF1][');
+Command('/aserv /away 3-=-2',GetWindowText(newnick),'3-=-2Away3-=-4 ',GetWindowText(away),'3-=-PAGER OFF');
+
+end;
+
+if $cmd = 'back' then
+begin
+
+command('/aserv /nick ',GetWindowText(oldnick),'');
+command('/aserv /away');
+command('/disable 015');
+command('/achan /me 1][3Back1][4',GetWindowText(away),'1][4',GetWindowText(backm),'1][');
+
+end;
+
+if $cmd = 'minimized' then
+begin
+
+destroywindow(main);
+mini:=createwindow('Mini',17, 156, 113, 95);
+maximize:=creategadget(mini,4,7,7,85,48);
+setwindowtext(maximize,'Maximize');
+setevent(maximize,1,'/runscript [away] maxi');
+
+end;
+
+if $cmd = 'maxi' then
+begin
+
+command('/runscript [away] create');
+destroywindow(mini);
+
+end;
+
+if $cmd = 'exit' then
+begin
+
+destroywindow(main);
+
+end

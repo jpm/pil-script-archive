@@ -1,0 +1,9 @@
+{Hearts pil by corVONero
+usage /runscript [HEARTS] text}
+$target := '';
+$source := *1 ;
+for i := 1 to strlen($source) do
+begin
+	$target := $target+'4,0 ©'+strcopy($source,i,1);
+end;
+command('/msg ',$audience,' ',$target,'4,0 ©');

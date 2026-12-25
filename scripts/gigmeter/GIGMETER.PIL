@@ -1,0 +1,44 @@
+{Gigetto digital meter 1.5, Usage: /runscript [gigmeter] metername number}
+if $1='HELP' then begin
+command ('/run winhelp gigmeter.hlp'); {change your path here eventually!}
+halt;
+end;
+$bar:='';
+$mname:=$1;
+num:=strtoint($2);
+{$cmd:=$3;}
+	if num<0 or num>10 then 
+		begin
+		command('/display ',\15,' Invalid number');
+		halt;
+		end;
+$lmeter:=',14'+$mname+'';
+$border:='0,14 0,15 0,0 0,15 0,14 '; 
+	if num=0 then $bar:='3,1  lllllllllllll7,1llllllllll5,1lllllll  ';
+	if num=1 then $bar:='9,1  lll3,1llllllllll7,1llllllllll5,1lllllll  ';
+	if num=2 then $bar:='9,1  llllll3,1lllllll7,1llllllllll5,1lllllll  ';
+	if num=3 then $bar:='9,1  lllllllll3,1llll7,1llllllllll5,1lllllll  ';
+	if num=4 then $bar:='9,1  llllllllllll3,1l7,1llllllllll5,1lllllll  ';
+	if num=5 then $bar:='9,1  lllllllllllll8,1l7,1lllllllll5,1lllllll  ';
+	if num=6 then $bar:='9,1  lllllllllllll8,1llll7,1llllll5,1lllllll  ';
+	if num=7 then $bar:='9,1  lllllllllllll8,1lllllll7,1lll5,1lllllll  ';
+	if num=8 then $bar:='9,1  lllllllllllll8,1llllllllll4,1l5,1llllll  ';
+	if num=9 then $bar:='9,1  lllllllllllll8,1llllllllll4,1llll5,1lll  ';
+	if num=10 then $bar:='9,1  lllllllllllll8,1llllllllll4,1lllllll  ';
+$target:=*4+' '+$border+$lmeter+$border+$bar+$border
+if $3='LAG' then begin
+command('/notice ',$1,' ',$border,',14 Lag to ',$me,$border,'',$bar,$border,'11,1 ',$4,' ',$border,',14Sec.',$border);
+halt;
+end;
+if $3='NOTICE' then begin
+$target:=*5+' '+$border+$b+$mname+$border+$bar+$border;
+command('/notice ',$4,' ',$target);
+halt;
+end;
+if $3='ACTION' then begin
+command('/me ' ,$target);
+halt;
+end;
+$target:=*3+' '+$border+$lmeter+$border+$bar+$border
+command('/msg ',$audience,' ',$target);
+

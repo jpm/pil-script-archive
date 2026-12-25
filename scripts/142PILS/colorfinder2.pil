@@ -1,0 +1,185 @@
+{ColorFinder v.2 by: eLiXiR}
+{
+-Usage: aliase F3
+-/runscript [colorfinder2] new
+--------------------------------------------
+This little PIL I use to get the number of colors.. I found it time consuming to blindly search for colors.. 
+--------------------------
+Use:
+the window with the color in it is the colorwindow.. duh.. 
+the window to the right of that is the current color number.. 
+the +/- buttons to the right of the color number increase the color number by the number in the window to the bottom right.. 
+(if you type a number into the window directly to right of the color window and press change it will change to the color of that number.. )
+(if you type a number into the window above the Steps button and press the Steps button The Pil will start counting in incrememts of that number...)
+the 3 boxes on the bottom of the window represent the RGB values of the colors.. enter values from 0 to 255 in them and press 'M' to 
+-display the color and the color number.. When you use the +/- buttons under the number panels.. press 'M' to get the color number..
+-------------------------
+Have fun with this.. 
+If you find it usfull please tell me so.. 
+}
+$cmd := $1;
+{-----------create the new window--------------}
+if $cmd = 'new' then
+begin 
+Step := 1;
+undocolor := 1;
+colorfinder := 1;
+Color := 0;
+R := 0;
+G := 0;
+G := 0;
+Mainwin := createwindow('Color Finder v.2',300,200,140,78);
+Colorwin := creategadget(Mainwin,2,1,1,20,20);
+setwindowattr(Colorwin,1,Color);
+Colornumwin := creategadget(Mainwin,2,22,1,55,20);
+{--------------------}
+Plus := creategadget(Mainwin,4,79,1,10,10);
+setevent(Plus,1,'/runscript [colorfinder2] +');
+setwindowtext(Plus,'+');
+{--------------------}
+Minus := creategadget(Mainwin,4,79,11,10,10);
+setevent(Minus,1,'/runscript [colorfinder2] -');
+setwindowtext(Minus,'-');
+{--------------------}
+Change := creategadget(Mainwin,4,93,1,40,20);
+setwindowtext(Change,'Change');
+setevent(Change,1,'/runscript [colorfinder2] change');
+{--------------------}
+RGBR := creategadget(Mainwin,2,1,22,25,17);
+setwindowtext(RGBR,'0');
+RGBG := creategadget(Mainwin,2,27,22,25,17);
+setwindowtext(RGBG,'0');
+RGBB := creategadget(Mainwin,2,53,22,25,17);
+Make := creategadget(Mainwin,4,78,22,13,17);
+setwindowtext(RGBB,'0');
+setwindowtext(Make,'M');
+setevent(Make,1,'/runscript [colorfinder2] make');
+Rplus := creategadget(Mainwin,4,3,40,10,10);
+setwindowtext(Rplus,'+');
+setevent(Rplus,1,'/runscript [colorfinder2] r+');
+Rminus := creategadget(Mainwin,4,14,40,10,10);
+setwindowtext(Rminus,'-');
+setevent(Rminus,1,'/runscript [colorfinder2] r-');
+Gplus := creategadget(Mainwin,4,29,40,10,10);
+setwindowtext(Gplus,'+');
+setevent(Gplus,1,'/runscript [colorfinder2] g+');
+Gminus := creategadget(Mainwin,4,40,40,10,10);
+setwindowtext(Gminus,'-');
+setevent(Gminus,1,'/runscript [colorfinder2] g-');
+Bplus := creategadget(Mainwin,4,55,40,10,10);
+setwindowtext(Bplus,'+');
+setevent(Bplus,1,'/runscript [colorfinder2] b+');
+Bminus := creategadget(Mainwin,4,66,40,10,10);
+setwindowtext(Bminus,'-');
+setevent(Bminus,1,'/runscript [colorfinder2] b-');
+{--------------------}
+Stepsnum := creategadget(Mainwin,2,93,22,40,17);
+setwindowtext(MakeStep,'1');
+MakeStep := creategadget(Mainwin,4,93,40,40,17);
+setwindowtext(MakeStep,'Step');
+setevent(MakeStep,1,'/runscript [colorfinder2] step');
+{--------------------}
+About := creategadget(Mainwin,4,78,40,13,17);
+setwindowtext(About,'?');
+setevent(About,1,'/runscript [colorfinder2] Info');
+end;
+{-----------------Script commands------------}
+if $cmd = '+' then
+begin
+undocolor := Color;
+Color := Color + Step;
+$tempColor := inttostr(Color);
+setwindowattr(Colorwin,1,Color);
+setwindowtext(Colornumwin,$tempColor);
+colorfinder := Color;
+end;
+{--------}
+if $cmd = '-' then
+begin
+undocolor := Color;
+Color := Color - Step;
+$tempColor := inttostr(Color);
+setwindowattr(Colorwin,1,Color);
+setwindowtext(Colornumwin,$tempColor);
+colorfinder := Color;
+end;
+{--------}
+if strupper($cmd) = 'CHANGE' then
+begin
+undocolor := Color;
+Color := strtoint(getwindowtext(Colornumwin));
+$tempColor := inttostr(Color);
+setwindowattr(Colorwin,1,Color);
+setwindowtext(Colornumwin,$tempColor);
+colorfinder := Color;
+end;
+if strupper($cmd) = 'STEP' then
+begin
+Step := strtoint(getwindowtext(Stepsnum));
+end;
+{--------}
+if strupper($cmd) = 'MAKE' then
+begin
+undocolor := getwindowattr(Colorwin,1);
+R := strtoint(getwindowtext(RGBR));
+G := strtoint(getwindowtext(RGBG));
+B := strtoint(getwindowtext(RGBB));
+setwindowattr(Colorwin,1,rgb(R,G,B));
+$tempColor := inttostr(getwindowattr(Colorwin,1));
+Setwindowtext(Colornumwin,$tempColor);
+Color := getwindowattr(Colorwin,1);
+colorfinder := Color;
+end;
+{------------------}
+if strupper($cmd) = 'INFO' then
+begin
+About := createwindow('About',330,220,150,60);
+MemoWin := creategadget(About,3,2,2,140,35);
+setwindowtext(MemoWin,'Colorfinder v.2 by: eLiXiR (Aug,31,1996)');
+end;
+{----------------------------------}
+if $cmd = 'r+' then
+begin
+R := R + Step;
+$tempColor := inttostr(R);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBR,$tempColor);
+end;
+if $cmd = 'r-' then
+begin
+R := R - Step;
+$tempColor := inttostr(R);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBR,$tempColor);
+end;
+{-------------------------------------}
+if $cmd = 'g+' then
+begin
+G := G + Step;
+$tempColor := inttostr(G);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBG,$tempColor);
+end;
+if $cmd = 'g-' then
+begin
+G := G - Step;
+$tempColor := inttostr(G);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBG,$tempColor);
+end;
+{-------------------------------------}
+if $cmd = 'b+' then
+begin
+B := B + Step;
+$tempColor := inttostr(B);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBB,$tempColor);
+end;
+if $cmd = 'b-' then
+begin
+R := R - Step;
+$tempColor := inttostr(R);
+setwindowattr(Colorwin,1,rgb(R,G,B));
+setwindowtext(RGBB,$tempColor);
+end;
+{-------------------------------------}

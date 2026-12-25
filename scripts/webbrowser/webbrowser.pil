@@ -1,0 +1,18 @@
+{Test file output}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Pirch Web Browser',97,69,617,578);
+	Panel1:=CreateGadget(Design,10,0,531,611,25);
+	SetWindowAttr(Panel1,3,2);
+	SetWindowAttr(Panel1,5,0);
+	Edit1:=CreateGadget(Panel1,2,2,3,546,21);
+	Button1:=CreateGadget(Panel1,4,553,0,58,25);
+	SetWindowText(Button1,'Go');
+	browser:=CreateGadget(Design,18,0,0,611,531);
+setevent(button1,1,'/runscript [webbrowser] go');
+end;
+
+if Strupper($1)= 'GO' then
+begin
+navigateweb(browser, getwindowtext(edit1));
+end;

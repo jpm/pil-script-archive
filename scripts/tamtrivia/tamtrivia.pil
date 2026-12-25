@@ -1,0 +1,553 @@
+{Quiz control panel created to enable the running of games on IRC}
+{ created by Tam O Shanter May 1997,}
+{Please contact me if you have trouble running this script or have a bug report}
+{	Tam_O_Shanter@rics.demon.co.uk	}
+{or alternatively I can be found on the Undernet network in #UK_Plus}
+{}
+{Quiz players must open a DCC window to the host to play}
+{The host can minimise all DCC windows as the DCC messages are rerouted to the message box}
+{}
+{question file format is <question>=<answer>}
+{	ie Name the best IRC chat channel=#UK_Plus }
+{}
+{}
+{ To start the control panel use }
+{	 /runscript [tamtrivia] create }
+{}
+{Event level required 100 with Level User List  *!*@* and the following events}
+{ON CHATOPEN:/runscript [tamtrivia] addplayer $nick}
+{ON CHAT:*:/runscript [tamtrivia] addline $nick *1}
+{}
+{}
+{ Additional files required}
+{	quiz.txt (the question and answer file) }
+{	crash.txt (this is a blank text file) }
+{	both these files must be in the same path }
+{}
+{}
+{Buttons}
+{ << - scroll backwards through the question file}
+{ >> - scroll forwards through the question file}
+{ Send Question - post the question to the channel and also to all DCC players}
+{ Scoring Complete - display scoring complete message and prepare all players for next question}
+{ Rules to channel - Display the quiz game rules to the selected channel }
+{ Rules to nick - Display the quiz rules to a highlighted nickname on the selected channel}
+{ Channel - selected channel}
+{ Question File - path and filename of quiz text file}
+{ Correct - Mark the selected nickname in the players list as correct and send a message to the user}
+{ Wrong - Mark the selected nickname in the players list as wrong and send a message to the user}
+{ Display Scores - display all scores on selected channel}
+{ Time per question - Time allowed per question, this is editable for each question}
+{ << - reduce time per question by one second}
+{ >> - increase time per question by one second}
+{ +1 - increase the highlighted player in the player list by one point}
+{ -1 - decrease the highlighted player in the player list by one point}
+{ Add - manually add the highlighted nickname on the selected channel to the game}
+{ Delete - remove the highlighted player in the player list from the game}
+{ Crash recovery - after each scoring phase the players and scores are saved to a text file. Should you become disconected}
+{	from your server and need to restart the quiz program, this button will try to restore the players, scores and next question number}
+{}
+{}
+{Limitations}
+{Only players who establish a DCC connection will be auto added and recieve the auto message for correct and wrong}
+{	workaround is to manually add the player and then create a couple of POP UP messages for correct and wrong}
+{		and to use +1 and -1 buttons to adjust score. I intend to fix this in the next major version}
+{The sending of information to channel does not work properly, I tried /msg but that does not show the host the info}
+{	currently I use /achan so ensue you are only on one channel <s>}
+{}
+{}
+{}
+{}
+{}
+$params := *1;
+$cmd := strtoken($params);
+$message := strlower($cmd);
+{}
+{setup and start routine}
+if $cmd = 'create' then
+	begin
+{}
+{Initialise user variables}
+		$path := 'c:\winapps\pirch32\pilscrpt\tamtrivia\'; {<----- path to quiz file and crash file}
+		$quiz := 'quiz.txt'; {<---- filename of quiz file}
+		$crash := 'crash.txt'; {<---- filename of crash recovery file}		
+		questiontime := 40; {<---- time allowed per question}
+		$correct := 'Correct. Well done you scored a point for that answer'; {<----- Correct message}
+		$wrong := 'Sorry but that was the wrong answer.'; {<----- wrong message}
+{}
+{Create window and gadgets}
+		$tversion := '1.6';
+		$channelname := '#UK_Plus';
+		$messageline := '';
+		$quizfile := $path + $quiz;
+		$crashfile := $path + $crash;
+		$bold := '';
+		$italic := '';
+		$underline := '';
+		$colour := '';
+		$apostrophe := char(146);
+		questionpointer := 0;
+		qnumb := 1;
+		winid := createwindow('Tam O Shanter' + $apostrophe + 's Trivia Controller  (v'+$tversion+')      (Tam_O_Shanter@rics.demon.co.uk)',25,90,520,375);
+		labelquestion := creategadget(winid,1,10,10,50,20);
+		setwindowtext(labelquestion,'Question');
+		labelquestionnumber := creategadget(winid,1,100,10,50,20);
+		setwindowtext(labelquestionnumber,'Next question will be number 1');
+		textquestion := creategadget(winid,2,10,25,300,20);
+		labelanswer := creategadget(winid,1,10,50,50,20);
+		setwindowtext(labelanswer,'Answer');
+		textanswer := creategadget(winid,2,10,65,300,20);
+		buttonprevquestion := creategadget(winid,4,10,90,40,20);
+		setwindowtext(buttonprevquestion,'<<');
+		buttonsetquestion := creategadget(winid,4,55,90,80,20);
+		setwindowtext(buttonsetquestion,'Send Question');
+		buttonnextquestion := creategadget(winid,4,140,90,40,20);
+		setwindowtext(buttonnextquestion,'>>');
+		buttonscores := creategadget(winid,4,190,90,100,20);
+		setwindowtext(buttonscores,'Display Scores');
+		labelchannel := creategadget(winid,1,10,120,50,20);
+		setwindowtext(labelchannel,'Channel');
+		textchannel := creategadget(winid,2,10,135,100,20);
+		buttonruleschannel := creategadget(winid,4,120,135,90,20);
+		setwindowtext(buttonruleschannel,'Rules to channel');
+		buttonrulesnick := creategadget(winid,4,220,135,90,20);
+		setwindowtext(buttonrulesnick,'Rules to nick');
+		labelquestionfile := creategadget(winid,1,10,160,80,20);
+		setwindowtext(labelquestionfile,'Question File');
+		textquestionfile := creategadget(winid,2,10,175,200,20);
+		buttoneditquestions := creategadget(winid,4,220,175,90,20);
+		setwindowtext(buttoneditquestions,'Edit question file');
+		labelquestiontime := creategadget(winid,1,320,160,80,20);
+		setwindowtext(labelquestiontime,'Time per question');
+		textquestiontime := creategadget(winid,2,350,175,20,20);
+		buttonquestiontimeup := creategadget(winid,4,320,175,20,20);
+		setwindowtext(buttonquestiontimeup,'<<');
+		buttonquestiontimedown := creategadget(winid,4,380,175,20,20);
+		setwindowtext(buttonquestiontimedown,'>>');
+		labelplayers := creategadget(winid,1,320,10,80,20);
+		setwindowtext(labelplayers,'Players');
+		listplayers := creategadget(winid,7,320,25,130,105);
+		buttoncorrect := creategadget(winid,4,320,135,40,20);
+		setwindowtext(buttoncorrect,'Correct');
+		buttonwrong := creategadget(winid,4,365,135,40,20);
+		setwindowtext(buttonwrong,'Wrong');
+		buttonscoring := creategadget(winid,4,410,135,90,20);
+		setwindowtext(buttonscoring,'Scoring Complete');
+		buttonplus := creategadget(winid,4,460,25,50,20);
+		setwindowtext(buttonplus,'+ 1');
+		buttonminus := creategadget(winid,4,460,50,50,20);
+		setwindowtext(buttonminus,'- 1');
+		buttondelete := creategadget(winid,4,460,110,50,20);
+		setwindowtext(buttondelete,'Delete');
+		buttonadd := creategadget(winid,4,460,85,50,20);
+		setwindowtext(buttonadd,'Add');
+		buttoncrashrecover := creategadget(winid,4,410,175,100,20);
+		setwindowtext(buttoncrashrecover,'Crash Recover');
+		listmessagebox := creategadget(winid,13,10,205,500,140);
+{}
+{set initial state of gadgets that are disabled}
+		setwindowattr(buttonscoring,6,0);
+		setwindowattr(buttonscores,6,0);
+		setwindowattr(buttoncorrect,6,0);
+		setwindowattr(buttonwrong,6,0);
+		setwindowattr(buttonsetquestion,6,0);
+{}
+{set gadget events}
+		setevent(winid,1,'/runscript [tamtrivia] close');
+		setevent(buttonprevquestion,1,'/runscript [tamtrivia] prev');
+		setevent(buttonnextquestion,1,'/runscript [tamtrivia] next');
+		setevent(buttonsetquestion,1,'/runscript [tamtrivia] setquestion');
+		setevent(buttoneditquestions,1,'/runscript [tamtrivia] editquestions');
+		setevent(buttonscoring,1,'/runscript [tamtrivia] scoring');
+		setevent(buttonruleschannel,1,'/runscript [tamtrivia] ruleschannel');
+		setevent(buttonrulesnick,1,'/runscript [tamtrivia] rulesnick');
+		setevent(buttonquestiontimeup,1,'/runscript [tamtrivia] questiontimeup');
+		setevent(buttonquestiontimedown,1,'/runscript [tamtrivia] questiontimedown');
+		setevent(buttoncorrect,1,'/runscript [tamtrivia] correct');
+		setevent(buttonwrong,1,'/runscript [tamtrivia] wrong');
+		setevent(buttonscores,1,'/runscript [tamtrivia] scores');
+		setevent(buttonplus,1,'/runscript [tamtrivia] plus');
+		setevent(buttonminus,1,'/runscript [tamtrivia] minus');
+		setevent(buttondelete,1,'/runscript [tamtrivia] delete');
+		setevent(buttonadd,1,'/runscript [tamtrivia] add');
+		setevent(buttoncrashrecover,1,'/runscript [tamtrivia] crashrecover');
+{}
+{set initial text displays}
+		setwindowtext(textquestionfile,$quizfile);
+		setwindowtext(textchannel,$channelname);
+		setwindowtext(textquestiontime,inttostr(questiontime));
+		command('/enable 100');
+	end
+{
+}
+else if $cmd = 'prev'  then
+	begin
+		setwindowattr(buttonsetquestion,6,1);
+		questionpointer := questionpointer - 1;
+		if questionpointer < 1 then questionpointer := 1;
+		if fileread($quizfile,questionpointer,$line) <> 0 then
+		begin
+			lineend := strlen($line);
+			index := strpos('=',$line);
+			$question := strcopy($line,1,(index - 1));
+			setwindowtext(textquestion,$question);
+			$answer := strcopy($line,(index + 1),lineend);
+			setwindowtext(textanswer,$answer)
+		end;
+	end
+{
+}
+else if $cmd = 'next' then
+	begin
+		setwindowattr(buttonsetquestion,6,1);
+		questionpointer := questionpointer + 1;
+		if fileread($quizfile,questionpointer,$line) <> 0 then
+		begin
+			lineend := strlen($line);
+			index := strpos('=',$line);
+			$question := strcopy($line,1,(index - 1));
+			setwindowtext(textquestion,$question);
+			$answer := strcopy($line,(index + 1),lineend);
+			setwindowtext(textanswer,$answer)
+		end
+		else questionpointer := questionpointer -1;
+	end
+{
+}
+else if $cmd = 'editquestions' then
+	begin
+		$quizfile := getwindowtext(textquestionfile);	
+		command('/execute ',$quizfile);
+	end
+{
+}
+else if $cmd = 'setquestion' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		$question := getwindowtext(textquestion);	
+		$questiontime := getwindowtext(textquestiontime);
+		questiontime := strtoint($questiontime);
+		setwindowattr(buttonprevquestion,6,0);
+		setwindowattr(buttonnextquestion,6,0);
+		setwindowattr(buttonsetquestion,6,0);
+		setwindowattr(buttonscores,6,0);
+		setwindowattr(buttoncrashrecover,6,0);
+		player := listappend(listmessagebox,$bold + $italic + 'Question ' + inttostr(qnumb) + ' Set -  ' + $bold + $question);
+		command('/msg ',$channelname,' ',$bold,' Question number ' ,qnumb);
+		command('/msg ',$channelname,' ',$italic,$question,' ?');
+		command('/msg ',$channelname,' ',$colour,6,' You have ',questiontime,' seconds to answer');
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						command('/dccmsg ',$playername,' ',$bold,' Question number ' ,qnumb);
+						command('/dccmsg ',$playername,' ',$italic,$question,' ?');
+						command('/dccmsg ',$playername,' ',$colour,6,' You have ',questiontime,' seconds to answer');
+					end;
+			end;
+		command('/timer quiztimer 1 ',questiontime,' /runscript [tamtrivia] timeup');
+	end
+{
+}
+else if $cmd = 'timeup' then
+	begin
+		$answer := getwindowtext(textanswer);	
+		command('/msg ',$channelname,' ',$bold,' *** Time Up ***');
+		command('/msg ',$channelname,' ',$italic,' The answer was - ',$bold,$answer);
+		command('/msg ',$channelname,' ',$italic,' Please wait, scoring in progress');
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						command('/dccmsg ',$playername,' ',$bold,' *** Time Up ***');
+						command('/dccmsg ',$playername,' ',$italic,' The answer was - ',$bold,$answer);
+						command('/dccmsg ',$playername,' ',$italic,' Please wait, scoring in progress');
+					end;
+			end;
+		setwindowattr(buttonscoring,6,1);
+		setwindowattr(buttoncorrect,6,1);
+		setwindowattr(buttonwrong,6,1);
+		player := listappend(listmessagebox,$bold + $italic + 'Time Up');
+	end
+{
+}
+else if $cmd = 'scoring' then
+	begin
+		setwindowattr(buttonprevquestion,6,1);
+		setwindowattr(buttonnextquestion,6,1);
+		setwindowattr(buttonscoring,6,0);
+		setwindowattr(buttoncorrect,6,0);
+		setwindowattr(buttonwrong,6,0);
+		qnumb := qnumb +1;
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerline := $playername + '   =   ' + $playerscore;
+						score := listdelete(listplayers,playerid);
+						score := listinsert(listplayers,playerid,$playerline);
+						command('/dccmsg ',$playername,' ',$bold,' Scoring Complete');
+						command('/dccmsg ',$playername,' ',$italic,' Next question follows shortly');
+					end;
+			end;
+		setwindowtext(labelquestionnumber,'Next question will be number ' + inttostr(qnumb));
+		command('/msg ',$channelname,' ',$bold,' Scoring Complete');
+		command('/msg ',$channelname,' ',$italic,' Next question follows shortly');
+		setwindowattr(buttonscores,6,1);
+		command('/runscript [tamtrivia] crashprotect');
+	end
+{
+}
+else if $cmd = 'questiontimeup' then
+	begin
+		questiontime := questiontime - 1;
+		if questiontime = 0 then questiontime := 1;
+		setwindowtext(textquestiontime,inttostr(questiontime));
+	end
+{
+}
+else if $cmd = 'questiontimedown' then
+	begin
+		questiontime := questiontime + 1;
+		setwindowtext(textquestiontime,inttostr(questiontime));
+	end
+{
+}
+else if $cmd = 'ruleschannel' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		command('/msg ',$channelname,' ',$bold,' Welcome to ',$channelname,' Trivia');
+		command('/msg ',$channelname,' ',$italic,' Running Tam' + $apostrophe + 's Trivia pil version ',$tversion);
+		command('/msg ',$channelname,' ',$italic,' To play you must open a DCC chat window with the QuizHost');
+		command('/msg ',$channelname,' ',$italic,' All answers must be typed in the DCC chat window to be scored');
+		command('/msg ',$channelname,' ',$italic,' If you cannot establish a DCC connection with the QuizHost please ask on channel');
+		command('/msg ',$channelname,' ',$italic,' Your QuizHost tonight is ',$bold,$me);
+		command('/msg ',$channelname,' ',$italic,' We will begin when all players and the QuizHost are ready...');
+	end
+{
+}
+else if $cmd = 'rulesnick' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		$nickname := snicklist($channelname,1);
+		command('/msg ',$channelname,' ',$bold,' Welcome ',$italic,$nickname,$italic,' to ',$channelname,' Trivia');
+		command('/msg ',$channelname,' ',$italic,' Running Tam' + $apostrophe + 's Trivia pil version ',$tversion);
+		command('/msg ',$channelname,' ',$italic,' To play you must open a DCC chat window with the QuizHost');
+		command('/msg ',$channelname,' ',$italic,' If you cannot establish a DCC connection with the QuizHost please ask on channel');
+		command('/msg ',$channelname,' ',$italic,' All answers must be typed in the DCC chat window to be scored');
+		command('/msg ',$channelname,' ',$italic,' Your QuizHost tonight is ',$bold,$me);
+	end
+{
+}
+else if $cmd = 'addplayer' then
+	begin
+		$player := strtoken($params);
+		player := listsearch(listplayers,$player);
+		if player = 0 then
+			begin
+				player := listappend(listplayers,($player + '  =  0'));
+			end
+	end
+{
+}
+else if $cmd = 'correct' then
+	begin
+		playerid := listselection(listplayers);
+		$playerline := listget(listplayers,playerid);
+		$playername := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		score := strtoint($playerscore);
+		score := score +1;
+		$playerline := $playername + '  =  ' + inttostr(score) + '   scored';
+		score := listdelete(listplayers,playerid);
+		score := listinsert(listplayers,playerid,$playerline);
+		command('/dccmsg ',$playername,' ',$correct);
+	end
+{
+}
+else if $cmd = 'wrong' then
+	begin
+		playerid := listselection(listplayers);
+		$playerline := listget(listplayers,playerid);
+		$playername := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		score := strtoint($playerscore);
+		$playerline := $playername + '  =  ' + inttostr(score) + '   scored';
+		score := listdelete(listplayers,playerid);
+		score := listinsert(listplayers,playerid,$playerline);
+		command('/dccmsg ',$playername,' ',$wrong);
+	end
+{
+}
+else if $cmd = 'scores' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				command('/msg ',$channelname,' ',$bold,'Scores in no particular order');
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerline := $playername + '  =  ' + $playerscore;
+						command('/msg ',$channelname,' ',$italic,$playerline);
+					end;
+			end;
+	end
+{
+}
+else if $cmd = 'close' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		command('/msg ',$channelname,' ',$bold,$channelname,' Trivia is finished, thank you for playing');
+		command('/disable 100');
+		command('/timer quiztimer die');
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						command('/dccmsg ',$playername,' ',$bold,$channelname,' Trivia is finished, thank you for playing');
+					end;
+			end;
+	end
+{
+}
+else if $cmd = 'plus' then
+	begin
+		playerid := listselection(listplayers);
+		$playerline := listget(listplayers,playerid);
+		$playername := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		score := strtoint($playerscore);
+		score := score +1;
+		$playerline := $playername + '  =  ' + inttostr(score);
+		score := listdelete(listplayers,playerid);
+		score := listinsert(listplayers,playerid,$playerline);
+	end
+{
+}
+else if $cmd = 'minus' then
+	begin
+		playerid := listselection(listplayers);
+		$playerline := listget(listplayers,playerid);
+		$playername := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		$playerscore := strtoken($playerline);
+		score := strtoint($playerscore);
+		score := score - 1;
+		$playerline := $playername + '  =  ' + inttostr(score);
+		score := listdelete(listplayers,playerid);
+		score := listinsert(listplayers,playerid,$playerline);
+	end
+{
+}
+else if $cmd = 'delete' then
+	begin
+		playerid := listselection(listplayers);
+		score := listdelete(listplayers,playerid);
+	end
+{
+}
+else if $cmd = 'add' then
+	begin
+		$channelname := getwindowtext(textchannel);	
+		$nickname := snicklist($channelname,1);
+		if $nickname <> '' then
+			begin
+				player := listappend(listplayers,($nickname + '  =  0'));
+			end;
+	end
+{
+}
+else if $cmd = 'addline' then
+	begin
+		$player := strtoken($params);
+		$message := $params;
+		$messageline := $player + ' > ' + $message;
+		player := listappend(listmessagebox,$messageline);
+		if listcount(listmessagebox) > 100 then
+			begin
+				player := listdelete(listmessagebox,1);
+			end;	
+		player := listcount(listmessagebox);
+	end
+{
+}
+else if $cmd = 'crashprotect' then
+	begin
+		command('/write -c ',$crashfile);
+		command('/write -d1 ',$crashfile);
+		players := listcount(listplayers);
+		if players <> 0 then
+			begin
+				for playerid := 1 to players do
+					begin
+						$playerline := listget(listplayers,playerid);
+						$playername := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerscore := strtoken($playerline);
+						$playerline := 'Player ' + $playername + '  =  ' + $playerscore;
+						command('/write -i ',$crashfile,' ',$playerline);
+					end;
+			end;
+		command('/write -i ',$crashfile,' QuestionNumber = ',qnumb);
+		command('/write -i ',$crashfile,' QuestionTime = ',questiontime);
+		command('/write -i ',$crashfile,' End');
+	end
+{
+}
+else if $cmd = 'crashrecover' then
+	begin
+		player := listappend(listmessagebox,($italic + 'Crash recovery started'));
+		player := listappend(listmessagebox,($italic + 'Retrieving players and scores'));
+		$line := '';
+		pointer := 1;
+		while $param <> 'End' do
+		begin
+			score := fileread($crashfile,pointer,$line);
+			$param := strtoken($line);
+				if $param = 'Player' then
+					begin
+						player := listappend(listplayers,$line);
+					end
+				else if $param = 'QuestionNumber' then
+					begin
+						player := listappend(listmessagebox,($italic + 'Retrieving question number'));
+						$param := strtoken($line);
+						$param := strtoken($line);
+						qnumb := strtoint($param);						
+						setwindowtext(labelquestionnumber,'Next question will be number ' + inttostr(qnumb));
+					end
+				else if $param = 'QuestionTime' then
+					begin
+						player := listappend(listmessagebox,($italic + 'Retrieving question time'));
+						$param := strtoken($line);
+						$param := strtoken($line);
+						questiontime := strtoint($param);						
+						setwindowtext(textquestiontime,inttostr(questiontime));
+					end;
+			pointer := pointer + 1;
+		end;
+		player := listappend(listmessagebox,($italic + 'Crash recovery complete'));
+		setwindowattr(buttoncrashrecover,6,0);
+	end

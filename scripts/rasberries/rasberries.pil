@@ -1,0 +1,16 @@
+{By palidin}
+{usage: /runscript [rasberries] nick
+or an alias RASBERRIES:/runscript [rasberries] *1
+or a popup nicklist RASBERRIES:/runscript [rasberries] $1}
+$target := '';
+$ts := *1
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '4þ2~~~1' + strlower(strcopy($source,i,1));
+		$target := $target + '4þ2~~~1' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+command('/msg ',$audience,' ',$target,' 4RASBERRIES 1for ',$ts);

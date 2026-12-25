@@ -1,0 +1,234 @@
+{	
+	Alltools is a PIL designed to be included in other scripts 
+	by corVONero expecially for Pirozzi98.
+
+	There is nothing much to say about this PIL, just include it in your code
+	and use the embedded functions.
+
+	No help is given out at this time. I assume that if you know how to include it
+	in your code you are able to use it as well.
+
+	Here is a short explanation of the included functions:
+
+	strcomp - String Compare
+	usage: strcomp($pattern,$string)
+	returns true if $string matches $pattern, it was intended to bypass
+	the bug contained in PILs strmatch.
+	* is the only available wildcard, you can send a diff or a new function that supports ? as well
+	but please before sending, make sure it works!
+
+	mvlw - Move Last Word
+	usage: mvlw($string)
+	returns a new string that will have the first word moved to last position.
+	I needed something like this :-))
+	
+	strchange - String Change
+	usage: strchange($string,$out,$in)
+	returns a new string where any text matching $out in $string will be changed into $in
+	that is very helpful because it is recursive.
+
+	trim - Space Trimmer
+	usage: trim($string)
+	returns a new string without spaces at the beginning or at the end of it,
+	helpful when dealing with strtoken($string)
+
+	coltonum - Colours To Number
+	usage: coltonum($string)
+	returns the number corresponding to the colour long name.
+	helpful? I needed it for a GUI :-)))
+
+	numtocol - Number To Colour
+	usage: numtocol($string)
+	returns the colour long name corresponding to the number.
+	Read above.
+
+	ischan - Is Channel
+	usage: ischan($string)
+	returns 1 if $string is a valid channel name (full support for IRCnet channels)
+	otherwise returns 0
+	may be used when dealing with incoming TEXT
+
+	simpletime - Simple Time
+	usage: simpletime() 
+	returns local time in a simple and nicer format: hh:mm 
+	useful, it is new, I think it works, but did not test it too much, feedbacks welcome.
+
+	alphaorder -Alphabetical Order
+	usage: alphaorder($string1,$string2)
+	returns true if string1 is alphabetically before string2, otherwise returns false
+	useful I think...
+
+	corVONero
+	Last modified november 11st 1998
+	manu@cappelleri.net
+	Please send any other useful procedure that might be included in this kind of PIL.
+	Share your knowledge. GNU is the way to heaven.
+}
+	{##################STRCOMP#################}
+	function strcomp($pattern,$string:string):value;
+	begin
+	start:=0;
+	once:=0;
+	$co:='';
+	lp:=0;
+	flag:=1;
+	for pos:=1 to strlen($pattern) do begin
+	$c:=strcopy($pattern,pos,1);
+		if $c='*' then begin
+		subflag:=0;
+		for z:=lp+1 to strlen($string) do begin
+			if subflag=0 and strcopy($string,z,strlen($co))=$co then begin
+				subflag:=1;
+				if once=0 and z<>1 then subflag:=0;
+				lp:=z+strlen($co);
+				end;
+			end;
+		once:=1;
+		if subflag=0 then flag:=0;
+		$co:='';
+		$c:='';
+	end;
+	$co:=$co+$c;
+	end;
+		subflag:=0;
+		if $c='' then lp:=lp-1;
+		for z:=lp+1 to strlen($string) do begin
+			if subflag=0 and strcopy($string,z,strlen($co))=$co then begin
+				subflag:=1;
+				if once=0 and z<>1 then subflag:=0;
+				if $co='' and strlen($string)>lp then subflag:=1;
+				if $co<>'' and strcopy($string,z+strlen($co),1)<>'' then subflag:=0;
+				lp:=z;
+				end;
+			end;
+		if subflag=0 then flag:=0;
+	strcomp:=flag
+	end;
+
+	{##################MVLW#################}
+
+	function mvlw($w:string):string;
+	begin
+	lung:=strlen($w);
+	if lung=0 then halt;
+	if lung=1 and $w=' ' then halt;
+	$lw:='';
+	a:=lung;
+	while a > 0 do begin
+	$l:=strcopy($w,a,1);
+	if $l<>' ' then begin
+	strdel($w,a,1);
+	$lw:=$l+$lw;
+	end;
+	if $l=' ' and a<>lung and $lw<>'' then a:=0;
+	a:=a-1;
+	end;
+	mvlw:=$lw + ' ' + $w;
+	end;
+	 
+	{##################STRCHANGE#################}
+	
+	function strchange($w,$c1,$c2:string):string;
+	begin
+	for a:=1 to strlen($w) do begin
+	$c:=strcopy($w,a,strlen($c1));
+	if $c=$c1 then begin
+	strdel($w,a,strlen($c1));
+	strins($c2,$w,a);
+	end;
+	end;
+	strchange:=$w;
+	end;
+	
+	{##################TRIM#################}
+
+	function trim($w:string):string;
+	begin
+	while strcopy($w,1,1)=' ' do begin
+	strdel($w,1,1);
+	end;
+	while strcopy($w,strlen($w),1)=' ' do begin
+	strdel($w,strlen($w),1);
+	end;
+	trim:=$w;
+	end;
+	
+	{##################NUMTOCOL#################}
+
+	function numtocol($w:string):string;
+	begin
+	if $w='0' then numtocol:='White'
+	else if $w='1' then numtocol:='Black'
+	else if $w='2' then numtocol:='Navy'
+	else if $w='3' then numtocol:='Green'
+	else if $w='4' then numtocol:='Red'
+	else if $w='5' then numtocol:='Maroon'
+	else if $w='6' then numtocol:='Purple'
+	else if $w='7' then numtocol:='Olive'
+	else if $w='8' then numtocol:='Yellow'
+	else if $w='9' then numtocol:='Lime'
+	else if $w='10' then numtocol:='Teal'
+	else if $w='11' then numtocol:='Aqua'
+	else if $w='12' then numtocol:='Blue'
+	else if $w='13' then numtocol:='Fuchsia'
+	else if $w='14' then numtocol:='Gray'
+	else if $w='15' then numtocol:='Silver'
+	else if $w='16' then numtocol:='White'
+	else numtocol:='Black'
+	end;
+
+	{##################COLTONUM#################}
+
+	function coltonum($w:string):string;
+	begin
+	$w:=strupper($w);
+	if $w='WHITE' then coltonum:='0'
+	else if $w='BLACK' then coltonum:='1'
+	else if $w='NAVY' then coltonum:='2'
+	else if $w='GREEN' then coltonum:='3'
+	else if $w='RED' then coltonum:='4'
+	else if $w='MAROON' then coltonum:='5'
+	else if $w='PURPLE' then coltonum:='6'
+	else if $w='OLIVE' then coltonum:='7'
+	else if $w='YELLOW' then coltonum:='8'
+	else if $w='LIME' then coltonum:='9'
+	else if $w='TEAL' then coltonum:='10'
+	else if $w='AQUA' then coltonum:='11'
+	else if $w='BLUE' then coltonum:='12'
+	else if $w='FUCHSIA' then coltonum:='13'
+	else if $w='GRAY' then coltonum:='14'
+	else if $w='SILVER' then coltonum:='15'
+	else coltonum:='1'
+	end;
+	
+	{##################ISCHAN#################}
+
+	function ischan($w:string):string;
+	begin
+	$c:=strcopy($w,1,1);
+	if $c='#' or $c='&' or $c='+' or $c='!' then ischan:='1'
+	else ischan:='0';
+	end;
+
+	{##################SIMPLETIME#################}
+
+	function simpletime():string;
+	begin
+	$tt:=strchange($time,'.',':');
+	for a:=3 to strlen($tt) do
+	begin
+	$c:=strcopy($tt,a,1);
+	if $c=':' then simpletime:=strcopy($tt,1,a-1);
+	end
+	end;
+
+	{##################ALPHAORDER#################}
+
+	function alphaorder($s,$c:string):value;
+	begin
+	if strupper($s)<strupper($c) then alphaorder:=1
+	else alphaorder:=0
+	end;
+
+	begin
+	end

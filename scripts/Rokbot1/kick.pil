@@ -1,0 +1,19 @@
+$channel := $1;
+$kicker := $2;
+$kicked := $3;
+Banmask := $4;
+$reason := *5;
+if isop($channel,$kicked) then
+begin 
+command('/display > Operator_Commands (A [kick] was placed on ',$kicked,' an operator by ',$kicker,' )-( ',$date,' - ',$time,' )');
+command('/notice ',$kicked,' -={UTOPIA·43( ',$kicker,' Tired to [kick] you on ',$date,' at ',$time,' (PST)');
+command('/notice ',$kicker,' ERROR: You cannot [kick] an op. This action has been recorded and ',$kicked,' has been notified of the attempt.');
+end
+else
+begin
+command('/display > Operator_Commands (A [kick] was placed on ',$kicked,' ( ',$time,' on ',$date,' ) ');
+command('/msg ',$channel,' -={UTOPIA·43(kick REQ: ',$kicker,' on ',$kicked,' )}=- ');
+command('/ban ',$channel,' ',$kicked,' ',Banmask);
+command('/kick ',$channel,' ',$kicked,' -=(UTOPIA·43( ',*5,' )}=- ');
+command('/ingore ',$kicked,' 2');
+end;

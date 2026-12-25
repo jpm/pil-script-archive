@@ -1,0 +1,133 @@
+Events accessible by *!*@*:
+ON JOIN:#:/runscript [track] add $nick $date $address :+
+ON PART:#:/runscript [track] add $nick $date $address :+
+ON QUIT:/runscript [track] add $nick $date $address :+
+ON TEXT:!seen*:*:/runscript [track] find $2 $nick
+-
+Global variables (/define var=value):
+trackini=track
+path=c:\pirch32\ (don't forget the ending \)
+timezone= (your time zone ex:  CDT or CST)
+-
+Aliases:
+FIND:/runscript [track] $1 $me
+-
+Popup lines:
+Tracking
+.Find:/find $$?='Enter the nick you are tracking.'
+.On:/enable -q Tracking 
+/display > Status \-1 \-2 Tracking \-2 has been \-22 enabled $+ \-22 .
+.Off:/disable -q Tracking 
+/display > Status \-1 \-2 Tracking \-2 has been \-22 disabled $+ \-22 .
+.Delete Log
+..Really??:/runscript [track] delete $?='Type current day of the week to continue (Monday).'
+-
+Be sure to run the following when you install it, after that you shouldn't need to unless something 
+happens when you delete the logs:
+/runscript [track] create
+-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-}
+if $1 = 'add' then
+begin
+	curnum := 1;
+	num := strtoint(iniread($path + $trackini + '1.ini', 'File', 'Number', '0'));
+	if num = 0 then
+	   begin
+		command('/display > Status  Error in script [TRACK]:  ', $trackini, '1.ini', 
+' not found.  To fix type:  /runscirpt [TRACK] create');
+		halt;
+	   end;
+	$line := $3+ ' ' + $time + ' ' + $timezone;
+	$line := $line + ' ' + $4;
+	while curnum <= num do
+	   begin
+		$curfile := $path + $trackini + inttostr(curnum) + '.ini';
+		$tmp := iniread($curfile, 'Tracked', $2, 'Not Found');
+		if $tmp <> 'Not Found' then
+		   begin
+			iniwrite($curfile, 'Tracked', $2, $line);
+			halt;
+		   end
+		else if curnum = num then
+		   begin
+			if filesize($curfile) >= 64000 then
+			   begin
+				iniwrite($path + $trackini + '1.ini', 'File', 'Number', inttostr(num + 1));
+				$curfile := $trackini + inttostr(num + 1) + '.ini';
+			   end;
+			iniwrite($curfile, 'Tracked', $2, $line);
+			halt;
+		   end;
+		curnum := curnum + 1;
+	end;
+end
+else if $1 = 'find' then
+begin
+	curnum := 1;
+	num := strtoint(iniread($path + $trackini + '1.ini', 'File', 'Number', '0'));
+	if num = 0 then
+	   begin
+		command('/display > Status  Error in script [TRACK]:  ', $trackini, '1.ini', ' not found.  To fix type:  /runscirpt [TRACK] create');
+		halt;
+	   end;
+	while curnum <= num do
+	   begin
+		$curfile := $path + $trackini + inttostr(curnum) + '.ini';
+		$tmp := iniread($curfile, 'Tracked', $2, 'Not Found');
+		if $tmp <> 'Not Found' then
+		   begin
+			$tdate := strtoken($tmp);
+			$ttime := strtoken($tmp);
+			$tampm := strtoken($tmp);
+			$ttz := strtoken($tmp);
+			$taddr := strtoken($tmp);
+			$send := 'last saw ' + $2 + ' on IRC on ';
+			$send := $send + '' + $tdate + '' + ' at ';
+			$send := $send + $ttime + ' ' + strlower($tampm) + ' ' + $ttz + ' from ';
+			$send := $send + $taddr;
+			if $3 = $me then
+			   command('/display > ', $audience, '  You ', $send, '.')
+			else
+			   command('/notice ', $3, ' I ', $send, '.');
+			halt;
+		   end
+		else if curnum = num then
+		   begin
+			if $3 = $me then
+			   command('/display > ', $audience, '  You have no records of ', $2, ' being on IRC.');
+			halt;
+		   end;
+		curnum := curnum + 1;
+	   end;
+end
+else if $1 = 'create' then
+begin
+	iniwrite($path + $trackini + '1.ini', 'File', 'Number', '1');
+end
+else if $1 = 'delete' then
+begin
+	curnum := 1;
+	$curfile := $path + $trackini + inttostr(curnum) + '.ini';
+	num := strtoint(iniread($curfile, 'File', 'Number', '0'));
+	if num = 0 then
+	   begin
+		command('/display > Status  Error in script [TRACK]:  ', $trackini, '1.ini', ' not found.  To fix type:  /runscirpt [TRACK] create');
+		halt;
+	   end;
+	if strmatch($2, $day) then
+	   begin
+		while curnum <= num do
+		   begin
+			command('/filedel ', $curfile);
+			curnum := curnum + 1;
+			$curfile := $trackini + inttostr(curnum) + '.ini';
+		   end;
+		command('/write -C ', $path + $tackini);
+		iniwrite($path + $trackini + '1.ini', 'File', 'Number', '1');
+		command('/display > Status  Tracking Files deleted.');
+	   end
+	else
+	   begin
+		command('/display > Status  Failed to delete tracking files, incorrect day given.');
+		command('/display > ', $audience, '  Failed to delete tracking files, incorrect day given.');
+	   end;
+end;

@@ -1,0 +1,98 @@
+{ Modul (ddarkam.pil) vers 1.1 per a Pirch coded by  ÐÂ®KÂM. Decode Codig to run with DK-Module (darkam.pil }
+{ To run automatic put this envent:
+ON TEXT:§§§*:#:/runscript [ddarkam] decode *1
+ON TEXT:×ø×*:#:/runscript [ddarkam] decode *1  }
+{ Sisplau No renombrar el Modul. A Pendre pel cul els Lamers / Please not rename this module . Fuck off Lamers}
+$cmd := $1;
+$eltexte:=*2;
+if $cmd = 'decode' then
+begin	
+	$audi:=$audience;
+	$nom:=$nick;
+	Deco := createwindow('DK-Mode  [by  ÐÂ®KÂM] ',450,3,150,55);
+	Boto1:= creategadget (Deco,4,100,4,40,20);
+	setwindowtext(Boto1,'OK');
+	Pils:= creategadget (Deco,10,4,4,90,20);
+	setwindowattr(Pils,2,64000);
+	setwindowattr(Pils,1,0);
+	setwindowtext(Pils,'..Alert DKCode..');
+	inputtexte:= creategadget (Deco,2,4,4,100,20);
+	setwindowtext(inputtexte,$eltexte);
+	setwindowattr(inputtexte,7,0);
+	setevent(Boto1,1,'/runscript [ddarkam] Cont '+$eltexte);
+	
+end
+	else if $cmd = 'Cont' then 
+	begin
+	$cadena:=$2;
+	$eltexte:=*2;
+	setwindowtext(inputtexte,$eltexte);
+	setwindowtext(Pils,'Decoding...');
+	while ($cadena='§§§') or ($cadena='×ø×')  do
+	begin
+		if $cadena='§§§' then 
+		begin
+		$darkam := getwindowtext(inputtexte); 
+		$msg2:=''; $msg :='';
+		$noms := strtoken($darkam);
+		$msg := $darkam;
+		len := 1;
+		while len <= strlen($msg) do
+		begin
+		$test := strcopy($msg,len,1);
+		strins($test,$msg2,1);
+		len := len +1
+		end;
+		$eltexte:=$msg2;
+		$cadena:=strtoken($eltexte);
+		$eltexte:=$msg2;
+		setwindowtext(inputtexte,$eltexte);
+		end;
+		
+		if $cadena='×ø×' then 
+		begin
+		$darkam := getwindowtext(inputtexte); 
+		$code:=$darkam;
+		$par:='Buscacode';
+			while ($par<>'') and (strlen($code)>4) do
+			 begin
+			    $code:=$darkam;
+			    $par:=strtoken($darkam);
+			 end;
+		code:=strtoint($code);
+		par:=strlen($code);
+		vkey := code;
+		$darkam := getwindowtext(inputtexte); 
+		$nick:=strtoken($darkam);
+		$source := $darkam;
+		$target := '';
+		for i := 1 to strlen($source) - (strlen($code)+1) do
+		begin
+		$c := strcopy($source,i,1);
+		if ($c<>'×') and ($c<>'ø') then
+		begin
+		if ord($c) > 32 then
+		begin
+		if (ord($c)-vkey) < 33 then  $c:= char(((ord($c)-vkey)+253)-33) else
+		$c := char(ord($c)-vkey); 
+		end;
+		end;
+		$target := $target + $c;
+		end;
+		$eltexte:=$target;
+		$cadena:=strtoken($eltexte);
+		$eltexte:=$target;
+		setwindowtext(inputtexte,$eltexte);
+		end;
+		
+	end;
+	setwindowtext(inputtexte,$eltexte);
+	$sort2:= getwindowtext(inputtexte);
+	command('/display > ',$audi,' <',$nom,'> ',\3,' *Modulado DK*  ',\3,$sort2);
+	destroywindow(Deco);
+	end;
+{ Modul (ddarkam.pil) vers 1.1 per a Pirch coded by  ÐÂ®KÂM. Decode Codig to run with DK-Module (darkam.pil }
+{ To run automatic put this envent:
+ON TEXT:§§§*:#:/runscript [darkam] decode *1
+ON TEXT:×ø×*:#:/runscript [darkam] decode *1  }
+{ Sisplau No renombrar el Modul. A Pendre pel cul els Lamers / Please not rename this module . Fuck off Lamers}

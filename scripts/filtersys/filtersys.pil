@@ -1,0 +1,253 @@
+{
+=============================================================================
+Filtering System by MaNiaK
+(maniak@thepentagon.com)
+=============================================================================
+This is just another killer PIL Script, made to filter advertising and Dcc Send requests thru
+incoming messages. It has a nice GUI interface and it is completely made for PIRCH98.
+If you find any bugs in this PIL Script, send me an e-mail or come to Dalnet's #pIRChPil .
+=============================================================================
+Event Line Needed :
+ON INCOMING:/runscript [filtersys] check $nick $address *0 :-
+=============================================================================
+}
+Procedure LoadStrings(controle : value);
+begin
+	$inizim:=$pirchpath+'filtersys.ini';
+	valor:=iniread($inizim,'Strings','count','');
+	If valor <> 0 then 
+	begin
+		for i:=1 to valor do
+		begin
+			$serve:=iniread($inizim,'Strings',IntToStr(i),'');
+			adiciona:=listappend(controle,$serve);
+		end;
+	end;
+end;
+{}
+Procedure SaveStrings(controle : value);
+begin
+	$inizim:=$pirchpath+'filtersys.ini';
+	valor:=iniread($inizim,'Strings','count','');
+	numproxy:=listcount(controle);
+	iniwrite($inizim,'Strings','count',IntToStr(numproxy));
+	for i:=1 to numproxy do
+	begin
+		$proxyzim:=listget(controle,i);
+		iniwrite($inizim,'Strings',IntToStr(i),$proxyzim);
+	end;
+end;
+{}
+Procedure SaveOptions(controle, controle2, controle3, controle4 : value);
+begin
+	$inizim:=$pirchpath+'filtersys.ini';
+	If GetWindowAttr(controle,8) <> 0 then iniwrite($inizim,'FilterSys','BlockAds','1')
+	else iniwrite($inizim,'FilterSys','BlockAds','0');
+	If GetWindowAttr(controle2,8) <> 0 then iniwrite($inizim,'FilterSys','BlockDCC','1')
+	else iniwrite($inizim,'FilterSys','BlockDCC','0');
+	If GetWindowAttr(controle3,8) <> 0 then iniwrite($inizim,'FilterSys','WarnUser','1')
+	else iniwrite($inizim,'FilterSys','WarnUser','0');
+	If GetWindowAttr(controle4,8) <> 0 then iniwrite($inizim,'FilterSys','Redirect','1')
+	else iniwrite($inizim,'FilterSys','Redirect','0');
+end;
+Procedure InitialLoad(controle, controle2, controle3, controle4 : value);
+begin
+	$inizim:=$pirchpath+'filtersys.ini';
+	If FileExists($inizim) then
+	begin
+		$blockads:=iniread($inizim,'FilterSys','BlockAds','');
+		$blockdcc:=iniread($inizim,'FilterSys','BlockDCC','');
+		$warn:=iniread($inizim,'FilterSys','WarnUser','');
+		$redirect:=iniread($inizim,'FilterSys','Redirect','');
+		If $blockads='1' then SetWindowAttr(controle,8,1)
+		else SetWindowAttr(controle,8,0);
+		If $blockdcc='1' then SetWindowAttr(controle2,8,1)
+		else SetWindowAttr(controle2,8,0);
+		If $warn='1' then SetWindowAttr(controle3,8,1)
+		else SetWindowAttr(controle3,8,0);
+		If $redirect='1' then SetWindowAttr(controle4,8,1)
+		else SetWindowAttr(controle4,8,0);
+	end
+	else
+	begin
+		iniwrite($inizim,'FilterSys','BlockAds','1');
+		iniwrite($inizim,'FilterSys','BlockDCC','0');
+		iniwrite($inizim,'FilterSys','WarnUser','1');
+		iniwrite($inizim,'FilterSys','Redirect','0');
+		iniwrite($inizim,'Strings','count','0');
+		SetWindowAttr(controle,8,1);
+		SetWindowAttr(controle2,8,0);
+		SetWindowAttr(controle3,8,1);
+		SetWindowAttr(controle4,8,0);
+	end;
+end;
+{}
+Begin
+$cmd:='';
+$cmd:=$1;
+If StrUpper($cmd)='CREATE' then
+begin
+	NoSpam:=CreateWindow('Filtering System                                                                                                                    by MaNiaK',47,46,500,147);
+	mainp:=CreateGadget(NoSpam,10,0,0,494,125);
+	SetWindowAttr(mainp,1,12615680);
+	SetWindowAttr(mainp,2,16777215);
+	saveb:=CreateGadget(mainp,4,5,102,480,17);
+	SetWindowText(saveb,'Save Changes');
+	SetEvent(saveb,1,'/runscript [filtersys] save');
+	Group1:=CreateGadget(mainp,9,5,5,234,94);
+	SetWindowText(Group1,' Filter Options : ');
+	OptCB1:=CreateGadget(Group1,5,8,19,118,17);
+	SetWindowText(OptCB1,'Block Advertisement');
+	SetWindowAttr(OptCB1,1,12615680);
+	OptCB2:=CreateGadget(Group1,5,8,36,121,17);
+	SetWindowText(OptCB2,'Block DCC Requests');
+	SetWindowAttr(OptCB2,1,12615680);
+	OptCB3:=CreateGadget(Group1,5,8,53,115,17);
+	SetWindowText(OptCB3,'Warn Ignored Users');
+	SetWindowAttr(OptCB3,1,12615680);
+	OptCB4:=CreateGadget(Group1,5,8,70,220,17);
+	SetWindowText(OptCB4,'Redirect Ignored Msgs To Active Window');
+	SetWindowAttr(OptCB4,1,12615680);
+	Group2:=CreateGadget(mainp,9,243,5,241,94);
+	SetWindowText(Group2,' Advertisement Blocker String List : ');
+	Panel2:=CreateGadget(Group2,10,107,17,129,72);
+	SetWindowAttr(Panel2,1,12615680);
+	SetWindowAttr(Panel2,2,0);
+	SetWindowAttr(Panel2,5,0);
+	StringList:=CreateGadget(Panel2,7,0,0,129,72);
+	StringAddEd:=CreateGadget(Group2,2,6,17,100,21);
+	SetWindowAttr(StringAddEd,2,0);
+	StringB1:=CreateGadget(Group2,4,6,39,50,17);
+	SetWindowText(StringB1,'Add');
+	SetEvent(StringB1,1,'/runscript [filtersys] add');
+	StringB2:=CreateGadget(Group2,4,56,39,50,17);
+	SetWindowText(StringB2,'Remove');
+	SetEvent(StringB2,1,'/runscript [filtersys] remove');
+	StringB3:=CreateGadget(Group2,4,6,56,100,17);
+	SetWindowText(StringB3,'Clear List');
+	SetEvent(StringB3,1,'/runscript [filtersys] clear');
+	InitialLoad(OptCB1,OptCB2,OptCB3,OptCB4);
+	LoadStrings(StringList);
+end;
+If StrUpper($cmd)='CHECK' then
+begin
+	$nickey:=$2;
+	$addy:=$3;
+	$msg:=*4;
+	$inizim:=$pirchpath+'filtersys.ini';
+	$blockads:=iniread($inizim,'FilterSys','BlockAds','');
+	$blockdcc:=iniread($inizim,'FilterSys','BlockDCC','');
+	$warn:=iniread($inizim,'FilterSys','WarnUser','');
+	$redirect:=iniread($inizim,'FilterSys','Redirect','');
+	{ == Block Advertising Now! == }
+	If $blockads='1' and $blockdcc='1' then
+	begin
+		$pattern:='!'+$me;
+		$pattern2:='!DCCSEND';
+		If StrPos($pattern,$msg)<>0 or StrPos($pattern2,$msg)<>0 then
+		begin
+			If $warn='1' then command('/verbose notice ',$nickey,' :6[5Filtering System Warning6]10 :Your DCC Request is being ignored. Have a nice day ;-)');	
+			halt;
+		end;
+		valor:=iniread($inizim,'Strings','count','');
+		If valor <> 0 then 
+		begin
+			for i:=1 to valor do
+			begin
+				$serve:=iniread($inizim,'Strings',IntToStr(i),'');
+				If StrPos($serve,$msg)<>0 then
+				begin
+					If $warn='1' then command('/verbose notice ',$nickey,' :6[5Filtering System Warning6]10 :You are being ignored. Have a nice day ;-)');
+					If $redirect='1' then command('/display > ',$activewin,' ',\16,'6[5Filtering System Redirection6]10 : <'+$nickey+'> ',$msg);
+					halt;
+				end
+				else
+				begin
+					If i = valor then
+					begin
+						command('/query ',$nickey);
+						command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+						halt;
+					end;
+				end;
+			end;
+		end
+		else
+		begin
+			command('/query ',$nickey);
+			command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+		end;
+	end;
+	If $blockdcc='1' and $blockads='0' then
+	begin
+		$pattern:='!'+$me;
+		$pattern2:='!DCCSEND';
+		If ( StrPos($pattern,$msg)<>0 or StrPos($pattern2,$msg)<>0 ) AND $warn='1' then command('/notice ',$nickey,' 6[5Filtering System Warning6]10 :You are being ignored. Have a nice day ;-)')
+		else
+		begin
+			command('/query ',$nickey);
+			command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+		end;
+	end;
+	If $blockads='1' and $blockdcc='0' then
+	begin
+		valor:=iniread($inizim,'Strings','count','');
+		If valor <> 0 then 
+		begin
+			for i:=1 to valor do
+			begin
+				$serve:=iniread($inizim,'Strings',IntToStr(i),'');
+				If StrPos($serve,$msg)<>0 then
+				begin
+					If $warn='1' then command('/notice ',$nickey,' 6[5Filtering System Warning6]10 :You are being ignored. Have a nice day ;-)');
+					If $redirect='1' then command('/display > ',$activewin,' ',\16,'6[5Filtering System Redirection6]10 : <'+$nickey+'> ',$msg);
+					halt;
+				end
+				else
+				begin
+					If i = valor then
+					begin
+						command('/query ',$nickey);
+						command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+						halt;
+					end;
+				end;
+			end;
+		end
+		else
+		begin
+			command('/query ',$nickey);
+			command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+		end;
+	end;
+	If $blockads='0' and $blockdcc='0' then
+	begin
+		command('/query ',$nickey);
+		command('/display > ',$activewin,' <',$nickey,'> ',$msg);
+	end;
+end;
+If $cmd='add' then
+begin
+	$newstring:=GetWindowText(StringAddEd);
+	If StrPos('*',$newstring)<>0 then
+	begin
+		blah:=MessageBox('Please remove the " * " characters from your string.','Filtering System Error',16);
+		halt;
+	end;
+	addnow:=ListAppend(StringList,$newstring);
+	SetWindowText(StringAddEd,'');
+end;
+If $cmd='remove' then
+begin
+	removenow:=ListDelete(StringList,ListSelection(StringList));
+end;
+If $cmd='clear' then
+begin
+	ListClear(StringList);
+end;
+If $cmd='save' then
+begin
+	SaveStrings(StringList);
+	SaveOptions(OptCB1,OptCB2,OptCB3,OptCB4);
+end;
+End

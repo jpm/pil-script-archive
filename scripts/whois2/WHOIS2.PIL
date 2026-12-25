@@ -1,0 +1,63 @@
+{ Written by markv
+  This script modifies the output of a /whois command
+  and pipes it to the current window (not including DCC Chat)
+
+  make the following an alias in your aliases, call it WI or whatever
+  and then do a /wi nickname and it'll repipe the /whois information
+  to your current window, but it will not repipe it to a DCC Chat since
+  $activewin doesn't support that yet.
+
+   /callback 301 [WHOIS]
+   /callback 311 [WHOIS]
+   /callback 312 [WHOIS]
+   /callback 313 [WHOIS]
+   /callback 317 [WHOIS]
+   /callback 318 [WHOIS]
+   /callback 319 [WHOIS]
+   /callback 401 [WHOIS]
+   /whois $$1
+}
+$msg := *2;
+$rplcode := strtoken($msg);
+$x := strtoken($msg);
+$nick := strtoken($msg);
+code := strtoint($rplcode);
+if code = 301 then
+  command('/display > ',$activewin,' ',\17,$nick,' ',$msg);
+if code = 311 then
+  begin
+    $id := strtoken($msg);
+    $ps := strtoken($msg);
+    $x := strtoken($msg);
+    command('/display > ',$activewin,' ',\16,$nick,' ',$id,'@',$ps,' ',$msg);
+  end;
+if code = 312 then
+  begin
+    $serv := strtoken($msg);
+    $dns := strtoken($msg);
+    command('/display > ',$activewin,' ',\16,$nick,' ',$serv,' ',$dns,' ',$msg);
+  end;
+if code = 313 then
+  command('/display > ',$activewin,' ',\18,$nick,' ',$msg);
+if code = 317 then
+  begin
+    $idl := strtoken($msg);
+    $tm := strtoken($msg);
+    command('/display > ',$activewin,' ',\16,$nick,' ',$idl,' seconds idle');
+  end;
+if code = 319 then
+  command('/display > ',$activewin,' ',\16,$nick,' ',$msg);
+if code = 401 then
+  command('/display > ',$activewin,' ',\15,$nick,' ',$msg);
+if code = 318 then
+  begin
+    command('/display > ',$activewin,' ',\16,$nick,' ',$msg);
+    command('/callback -d 301');
+    command('/callback -d 311');
+    command('/callback -d 312');
+    command('/callback -d 313');
+    command('/callback -d 317');
+    command('/callback -d 318');
+    command('/callback -d 319');
+    command('/callback -d 401');
+  end;

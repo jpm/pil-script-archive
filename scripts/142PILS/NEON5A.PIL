@@ -1,0 +1,17 @@
+{Neon5  by cpw}
+{Based on Neon.pil - now you can write words in tricolour :) }
+{usage: /runscript [NEON5] <message>}
+$target := '0,10';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'4'+'*'+'0'+strcopy($source,i,1);
+	$target := $target+'8'+'*'+'0'+strcopy($source,i+1,1);
+	$target := $target+'9'+'*'+'0'+strcopy($source,i+2,1);
+	$target := $target+'11'+'*'+'0'+strcopy($source,i+3,1);
+	$target := $target+'13'+'*'+'0'+strcopy($source,i+4,1);
+	i:=i+5;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);

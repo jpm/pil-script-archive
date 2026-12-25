@@ -1,0 +1,63 @@
+{File Maker v.1 (Part of File PRO v.1) by: eLiXiR (Wed Sept 4, 1996 [05:07:32 AM]}
+{
+- usage: /runscript [filemaker] start
+-NOTE: you need the file u43setup.ini and you need to change the path below 'c:\newpirch\u43setup.ini' to your own path.
+-FILE: line#1 = [filemaker]
+-FILE: line#2 = path=c:\pirch32\   <----replace the path with you current path. 
+-------------------------------------------------------------------------------------------------------------------------
+-This is a beta release and is really meant to be included with File Pro v.1 a supplement of Tool Bar v.1 both are .85 Pils.. 
+-Use: At this stage the only use is making file within pirch and not having to make them in NotePad or some other texteditor.
+-If you try to overwrite a file it will tell you so and won't do it.. 
+-LAYOUT: the box on the left is where you want the file to go.. and the box on the left is the filename. The make button
+-Makes the file.. you can type any path ans filename in asl long as they are valid.. 
+-Contact: if you have any problems with this pil or any of my other pils you can usually find me in #pil.. 
+NOTE: In the real version of Tool Bar v.1 all the files will be installed automaticly and configured to you liking.
+------------------------------------------------------eLiXiR--------------------------------------------------------
+$cmd := $1;
+if strupper($cmd) = 'START' then
+begin
+$path := iniread('c:\newpirch\u43setup.ini' , 'filemaker' , 'path', 'ERROR'); 
+FileWin := createwindow('File Maker v.1',250,200,290,43);
+{PathBox}
+	PathBox := creategadget(FileWin,2,1,1,140,20);
+	setwindowattr(PathBox,1,6579300);
+	setwindowattr(PathBox,2,13158600);
+	setwindowtext(PathBox,$path);
+{FilnameBox}
+	FilenameBox := creategadget(FileWin,2,143,1,80,21);
+	setwindowattr(FilenameBox,1,14474460);
+	setwindowtext(FilenameBox,'File.txt');
+{MakeButton}
+	MakeButton := creategadget(FileWin,4,225,1,60,21);
+	setwindowtext(MakeButton,'Make File');
+	setevent(MakeButton,1,'/runscript [filemaker] makefile');
+end;
+{---Make File routine---}
+if strupper($cmd) = 'MAKEFILE' then
+begin
+{-Grab the text in the boxes-}
+	$filename := getwindowtext(PathBox)  + getwindowtext(FilenameBox);
+	{-Check to see if file exists-}
+		if fileexists($filename) then
+		begin
+			$errormsg := 'The file:' + $filename + ' already exists [Cannot write file]';
+			ErrorWin := createwindow('ERROR',300,200,(strlen($errormsg) * 5),50);
+			Panel1 := creategadget(ErrorWin,10,1,1,(strlen($errormsg) * 5 - 7),27);
+			setwindowattr(Panel1,1,255);
+			setwindowattr(Panel1,2,16777215);
+			setwindowtext(Panel1,$errormsg);
+			halt;
+		end
+		else
+		begin
+			command('/filecopy ',$path,'events.ini ',$filename);
+			command('/write -C ',$filename);
+			$msg := 'The file:' + $filename + ' has been written';
+			GoodWin := createwindow('Good',300,200,(strlen($msg) * 5),50);
+			Panel2 := creategadget(GoodWin,10,1,1,(strlen($msg) * 5 - 7),27);
+			setwindowattr(Panel2,1,65280);
+			setwindowattr(Panel2,2,0);
+			setwindowtext(Panel2,$msg);
+		end		
+end;		
+		

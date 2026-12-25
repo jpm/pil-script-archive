@@ -1,0 +1,259 @@
+{Poker v2  By: kIRC
+Revised 12 Jun 97
+for use with PokerBot game - Shows graphical cards, dealt by PokerBot II
+Requires the following to be placed in EVENTS : 
+	
+ON ACTION:¡*:#:/runscript [poker] new # # # #  
+/runscript [poker] newgame
+ON TEXT:¤*:?:/runscript [poker] card $2 $3 $4 $5 $6
+ON ACTION:¥*:*:/runscript [poker] startdiscards
+ON ACTION:º*:*:/runscript [poker] enddiscard
+	
+	
+These events should be entered in a seperate Level, i.e. 401-Pokerbot.
+So that the script doesn't react to anyone but the dealerbot. 
+	
+You will then have to add the pokerbot to the userlist.  the command is:
+	/ADDuser 401 <nick of pokerbot> 2 
+example:
+	/adduser 401 DealerDog 2 
+	
+If you play with more than one dealerbot, do that /adduser command for each one. 
+make sure the events are  enabled.
+------------------------------------------------
+Thanks & credits to eLiXiR for his CardFinder  PIL, which  I used as a starting point for this PIL. kIRC.
+================================================================================================= }
+$cmd := $1; 
+$parm2 := $2;
+$parm3 := $3;
+$parm4 := $4;
+$parm5 := $5;
+$parm6 := $6;
+{------------------------------------------------}
+if $cmd = 'new' then 
+begin
+$titleText := 'PirchShark v2 - by kIRC';
+$pokerChan := $parm2;
+{ --- test if window is already up -- }
+$test1 := 'no';
+$test1 := getwindowtext(popup);
+if $test1 <> $titletext  then 
+begin
+card1val :=   0;
+card2val :=  13;
+card3val :=  26;
+card4val :=  39;
+card5val :=  18;
+{ == Create Parent Window == }
+	popup := createwindow($titleText,5,5,475,150);
+	setevent(popup,1,'/clearcache');  
+{ == Create Control buttons == }
+	Ante :=  creategadget(popup,4,390,10,70,25);
+	setwindowtext(Ante,'Ante 10');
+	setevent(Ante,1,'/runscript [poker] Ante'); 
+	
+	Discard :=  creategadget(popup,4,390,45,70,25);
+	setwindowtext(Discard,'Do Discards');
+	setevent(Discard,1,'/runscript [poker] Discard');  
+	
+	Bet10 := creategadget(popup,4,390,80,70,25);
+	setwindowtext(Bet10,'Bet 10');
+	setevent(Bet10,1,'/runscript [poker] Bet10');  
+{ === creat Card Window === }
+	gamewin := creategadget(popup,10,3,3,381,110);
+	setwindowattr(gamewin,1,109090); 
+{ === create Cards === }
+	card1 := creategadget(gamewin,11,3,5,70,95);
+	card2 := creategadget(gamewin,11,78,5,70,95);
+	card3 := creategadget(gamewin,11,153,5,70,95);
+	card4 := creategadget(gamewin,11,228,5,70,95);
+	card5 := creategadget(gamewin,11,303,5,70,95);
+{ set inital card values - value 20 = card, followed by 0-51 for card }
+	setwindowattr(card1,20,card1val); 
+	setwindowattr(card2,20,card2val);
+	setwindowattr(card3,20,card3val);
+	setwindowattr(card4,20,card4val);
+	setwindowattr(card5,20,card5val); 
+{ Set Card Click Events (it works yea! ) } 
+	setevent(card1,1,'/runscript [poker] click1');
+	setevent(Card1,1,'/runscript [poker] click1');
+	setevent(Card2,1,'/runscript [poker] click2');
+	setevent(Card3,1,'/runscript [poker] click3');
+	setevent(Card4,1,'/runscript [poker] click4');
+	setevent(Card5,1,'/runscript [poker] click5');
+{ setwindowtext(dealercardnum,inttostr(Dealercard)); }
+	card1discard := 1;
+	card2discard := 1;
+	card3discard := 1;
+	card4discard := 1;
+	card5discard := 1;
+End;	
+End;
+{------------------------------------}
+if $cmd = 'click1' then 
+begin
+	if card1discard = 1 Then 
+	begin
+		card1discard := 0;
+		setwindowattr(card1,20,-1); 
+	end
+	else if card1discard = 0 then 
+	begin
+		card1discard := 1; 
+		setwindowattr(card1,20,card1val); 
+	end;
+end;
+{------------------------------------}
+	
+if $cmd = 'click2' then 
+begin
+	if card2discard = 1 Then 
+	begin
+		card2discard := 0;
+		setwindowattr(card2,20,-1); 
+	end
+	Else if card2discard = 0 then 
+	begin
+		setwindowattr(card2,20,card2val); 
+		card2discard := 1;
+	end;
+end;
+{------------------------------------}
+	
+if $cmd = 'click3' then 
+begin	
+	if card3discard = 1 Then 
+	begin
+		setwindowattr(card3,20,-1); 
+		card3discard :=0;
+	end
+	Else if card3discard = 0 then 
+	begin
+		setwindowattr(card3,20,card3val); 
+		card3discard := 1;
+	end;
+end;
+{------------------------------------}
+	
+if $cmd = 'click4' then 
+begin
+	
+	if card4discard = 1 Then begin
+		setwindowattr(card4,20,-1); 
+		card4discard := 0;
+	end
+	Else if card4discard = 0 then begin
+		setwindowattr(card4,20,card4val); 
+		card4discard := 1;
+	end;
+end;
+{------------------------------------}
+if $cmd = 'click5' then 
+begin
+	if card5discard = 1 Then begin
+		setwindowattr(card5,20,-1); 
+		card5discard := 0;
+	end
+	Else if card5discard = 0 then begin
+		setwindowattr(card5,20,card5val); 
+		card5discard := 1;
+	end;
+end;
+{------------------------------------}
+if $cmd = 'Discard' then
+begin
+	if card1discard = 0 then begin
+		setwindowattr(card1,7,card1discard);
+		 command('/msg ',$pokerChan,' !discard 1'); 
+		 card1discard := 2;
+	end;
+	if card2discard = 0 then begin
+		setwindowattr(card2,7,card2discard);
+		command('/msg ',$pokerChan,' !discard 2'); 
+		card2discard := 2;
+	end;
+	if card3discard = 0 then begin
+		setwindowattr(card3,7,card3discard);
+		 command('/msg ',$pokerChan,' !discard 3'); 
+		 card3discard := 2;
+	end;
+	if card4discard = 0 then begin
+		setwindowattr(card4,7,card4discard);
+		 command('/msg ',$pokerChan,' !discard 4'); 
+		card4discard := 2;
+	end;
+	if card5discard = 0 then begin
+		setwindowattr(card5,7,card5discard); 
+		command('/msg ',$pokerChan,' !discard 5'); 
+		card5discard := 2;
+	end;
+end;
+{------------------------------------}
+	
+if $cmd = 'newgame' then
+begin
+{ starting new game }
+{ ============ hide cards ================ }
+	setwindowattr(card1,7,0);
+	setwindowattr(card2,7,0);
+	setwindowattr(card3,7,0);
+	setwindowattr(card4,7,0);
+	setwindowattr(card5,7,0); 
+{ == Initialize Some Variables  == }
+	card1discard := 1;
+	card2discard := 1;
+	card3discard := 1;
+	card4discard := 1;
+	card5discard := 1;
+{ == enable buttons == }
+	setwindowattr(Ante,6,1);
+{ -- disable do discard button -- }
+	setwindowattr(discard,6,0);
+end;
+{ ------------------------------------------------- }
+if $cmd = 'Ante' then command ('/Msg ',$pokerChan,' !ante 10'); 
+if $cmd = 'Bet10' then command('/msg ',$pokerChan,' !Bet 10');
+if $cmd = 'startdiscards' then setwindowattr(discard,6,1);
+if $cmd = 'enddiscard' then 
+begin 
+	setwindowattr(discard,6,0);
+	setwindowattr(card1,6,0);
+	setwindowattr(card2,6,0);
+	setwindowattr(card3,6,0);
+	setwindowattr(card4,6,0);
+	setwindowattr(card5,6,0);
+end;
+	
+if $cmd = 'card' then
+begin
+{ show cards recieved } 
+	
+		card1val := strtoint($parm2);
+		Card1val := Card1val - 1;
+		setwindowattr(card1,20,card1val);
+		setwindowattr(card1,7,1);
+	
+		card2val := strtoint($parm3);
+		card2val := card2val - 1;
+		setwindowattr(card2,20,card2val);
+		setwindowattr(card2,7,1);
+		card3val := strtoint($parm4);
+		card3val := card3val -1;
+		setwindowattr(card3,20,card3val);
+		setwindowattr(card3,7,1);
+	
+		card4val := strtoint($parm5);
+		card4val := card4val -1;
+		setwindowattr(card4,20,card4val);
+		setwindowattr(card4,7,1);
+	
+		card5val := strtoint($parm6);
+		card5val := card5val -1;
+		setwindowattr(card5,20,card5val);
+		setwindowattr(card5,7,1);
+		setwindowattr(card1,6,1);
+		setwindowattr(card2,6,1);
+		setwindowattr(card3,6,1);
+		setwindowattr(card4,6,1);
+		setwindowattr(card5,6,1);
+end;

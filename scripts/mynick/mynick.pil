@@ -1,0 +1,31 @@
+{
+MYNICK.pil v. 2.1 ============written by MtnMan 11/13/96==========
+When a chosen nick leaves irc, your nick will change to the nick that just left.
+(good for getting your nick back if someone else has it)
+Usage:/mynick <nick>
+----------------alias MN--------------------------------------------------------------------------------------
+/mynick $$1
+/timer ison -1 5 /mynick $$1
+----------------alias MYNICK------------------------------------------------------------------------------
+/define sn= $+ $$1
+/callback 303 [MYNICK]
+/ison $$1
+------------------------------------------------------------------------------------------------------------------- 
+}
+$snick := $sn
+$inick := *4
+if $me = $snick then
+begin
+	command('/timer ison die');
+	writeln(\5,\2,'You already have the nick:  ',$snick);
+	command('/undefine sn');
+end;
+if $inick = ':' then
+begin
+	command('/timer ison die');
+	writeln(\5,$snick,' is no longer on irc, nick change is underway');
+	command('/nick ',$snick);
+	command('/playmedia tada.wav');
+	command('/undefine sn');
+end;
+command('/callback -d 303');

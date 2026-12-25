@@ -1,0 +1,19 @@
+{
+colortalk.pil v 1.1 == written by MtnMan
+Usage:/runscript [tricolor] <#,#> <#,#> <text to follow>
+Create an alias TRI:/runscript [tricolor] *1
+Examples: /tri 10 12 14 Hello
+	   /tri 3,8 4,8 Hello
+}
+$target := '';
+$source := *4 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+\3+$1+strcopy($source,i,1)+\3;
+	$target := $target+\3+$2+strcopy($source,i+1,1)+\3;
+	$target := $target+\3+$3+strcopy($source,i+2,1)+\3;
+	
+i:=i+3;
+end;
+command('/msg ',$audience,' ',\2,$target);

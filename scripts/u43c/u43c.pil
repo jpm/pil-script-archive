@@ -1,0 +1,31 @@
+{u43d by: eLiXiR}
+{usage: /runscript [u43d] key <encrypted text>
+When first using this PIL I suggest using you nick like $me for the password.. till ya get the hang of it}
+writeln('begin');
+$pkey := $1; {command line key}
+$text := *2; {command line text}
+{----define internal variables---}
+$copy := ''; {Empty string for the new encrypted text to be placed}
+{---Main program loops---}
+x := 1;
+while x <= strlen($text)-1 do 
+begin
+for y := 1 to strlen($pkey) do 
+begin
+$c := strcopy($text,x,1);
+$k := strcopy($pkey,y,1);
+if $c = '' then 
+writeln('Filler')
+else
+begin
+h := ord($k);
+$e := char(ord($c) + h);
+$copy := $copy + $e;
+x := x + 1;
+{writeln(x,'<[cntr][ ',$k,'<[key][ ',$c,'<[char][ ',$e,'<[crypt][ ',$copy);}
+end
+end
+end;
+{writeln($copy);}
+command('/msg ',$audience,' [U] ',$copy);
+command('/display > ',$audience,' ENCRYPTED: ',$text);

@@ -1,0 +1,98 @@
+{
+Configuration Utility for Message Filter 1.0
+Author: Prairie Wolf
+Disclaimer: By loading and running this script you take full responsibility for the 
+outcome and agree that I can not be held responsible for any damages
+or losses, direct or consequential, to you or others resulting from the use
+or misuse of this script as a whole or in part.  I make no guarantees as to
+this script's function or safety.
+GUI configuration utility
+Usage:
+	/runscript [filtercfg]
+Dependencies:
+	I would recommend adding the following to your popups:
+	Filter Configuration:/runscript [filtercfg]
+*Feel free to modify this script or incorporate it as a whole or in part into your own
+scripts.  If you feel like giving me credit, great.  If not - I'll probably live.*
+}
+{set variables}
+$cmd := $1;
+{initialize window}
+if winid=0 then
+	begin
+	winid := createwindow('Message Filter Configuration',200,125,300,150);
+	setwindowattr(winid,12,2);
+	setevent(winid,1,'/runscript [filtercfg] close');
+	buttonpanel := creategadget(winid,10,0,0,135,0);
+	setwindowattr(buttonpanel,3,4);
+	statuspanel := creategadget(winid,10,0,0,0,18);
+	setwindowattr(statuspanel,3,1);
+	temp := creategadget(statuspanel,1,0,0,100,16);
+	setwindowtext(temp,'Advertising Masks');
+	multiedit := creategadget(winid,3,0,0,0,0);
+	setwindowattr(multiedit,3,5);
+	display := creategadget(ButtonPanel,5,0,0,0,20);
+	setwindowattr(display,3,1);
+	setwindowtext(display,'Notify Self on Ignore');
+	annoy := creategadget(ButtonPanel,5,0,0,0,20);
+	setwindowattr(annoy,3,1);
+	setwindowtext(annoy,'Notify Sender on Ignore');
+	advertising := creategadget(ButtonPanel,5,0,0,0,20);
+	setwindowattr(advertising,3,1);
+	setwindowtext(advertising,'Block Advertising');
+	welcome := creategadget(ButtonPanel,5,0,0,0,20);
+	setwindowattr(welcome,3,1);
+	setwindowtext(welcome,'Redirect Welcome');
+	request := creategadget(buttonpanel,5,0,0,0,20);
+	setwindowattr(request,3,1);
+	setwindowtext(request,'Enable DCC Request');
+	{set check boxes}
+	$file := $pirchpath+'filter.ini';
+	setwindowattr(request,8,strtoint(iniread($file,'filter','request','0')));
+	setwindowattr(welcome,8,strtoint(iniread($file,'filter','welcome','1')));
+	setwindowattr(advertising,8,strtoint(iniread($file,'filter','advertising','1')));
+	setwindowattr(annoy,8,strtoint(iniread($file,'filter','annoy','0')));
+	setwindowattr(display,8,strtoint(iniread($file,'filter','display','1')));
+	{fill in multi-line edit}
+	if fileexists($pirchpath+'advertise.txt') then
+		begin
+		index := 1;
+		ok := 1;
+		$data := '';
+		while ok=1 and $data<>'[END]' do
+			begin
+			ok := fileread($pirchpath+'advertise.txt',index,$data);
+			if ok=1 and $data<>'[END]' then
+				begin
+				temp := listappend(multiedit,$data);
+				end;
+			index := index+1;
+			end;
+		end;
+	end;
+{idiot proofing}
+if winid=0 then
+	halt;
+{exit script}
+if $cmd='close' then
+	begin
+	{save ini file}
+	$file := $pirchpath+'filter.ini';
+	iniwrite($file,'filter','request',inttostr(getwindowattr(request,8)));
+	iniwrite($file,'filter','welcome',inttostr(getwindowattr(welcome,8)));
+	iniwrite($file,'filter','advertising',inttostr(getwindowattr(advertising,8)));
+	iniwrite($file,'filter','annoy',inttostr(getwindowattr(annoy,8)));
+	iniwrite($file,'filter','display',inttostr(getwindowattr(display,8)));
+	{save compare file}
+	$file := $pirchpath+'advertise.txt';
+	if fileexists($file) then command('/filedel -q ',$file);
+	if listcount(multiedit) then
+		for index := 1 to listcount(multiedit) do
+			ok := filewrite($file,index,strupper(listget(multiedit,index)));
+	index := index+1;
+	ok := filewrite($file,index,'[END]');
+	{save ini file}
+	{reset window id}
+	winid := 0;
+	halt;
+	end;

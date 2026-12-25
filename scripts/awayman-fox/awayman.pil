@@ -1,0 +1,349 @@
+{
+FoxMulder's Away Manager v1.7 (32-bit)
+Official release - November 15, 1997
+Copyright (c) 1997 #Cafeetje Entertainment Systems, FoxMulder
+-
+		            http://www.cafeetje.net
+		            foxmulder@hisemail.com
+-
+This product is registered to: No1, it's FreeWare! ;-)
+Serial Number: 0123-456789
+Expires: Never
+}
+{
+For FoxMulder's Away Manager to work properly
+you need to add these things to you events:
+	PAGE: /runscript [awayman] page $nick *1
+	ON INCOMING: /runscript [awayman] message $nick *1
+A popup could look something like this: -[Away Manager]- : /runscript [awayman] start
+}
+$cmd := $1;
+$functie := $1;
+$wattu := *2;
+$pagenaam := $2;
+$pagewatte := *3;
+if $functie = 'start' then
+	begin
+		$weg := 'nee';
+		awaymanager := createwindow('awaymanager...', 200, 75, 300, 410);
+			SetWindowAttr(awaymanager,12,1);
+			setevent(awaymanager,1,'/runscript [awayman] sluitu');
+		Label1:= creategadget(awaymanager, 1, 8, 4, 97, 13);
+			SetWindowText(Label1, 'What away text? :');
+		Label2:= creategadget(awaymanager, 1, 8, 22, 110, 13);
+			SetWindowText(Label2, 'every how many minutes');
+		Label3:= creategadget(awaymanager, 1, 192,30, 67, 13);
+			SetWindowText(Label3, '(©) 1997 FoxMulder');
+		Label4:= creategadget(awaymanager, 1, 8, 35, 98, 13);
+			SetWindowText(Label4, ' show the text? (min. 15):');
+		Edit1:= CreateGadget(awaymanager, 2, 140, 4, 144, 20);
+			SetWindowText(Edit1, 'no reason...');
+		Edit2:= CreateGadget(awaymanager, 2, 140, 26, 48, 20);
+			SetWindowText(Edit2, '15');
+		uren := 0;
+		$uren := inttostr(uren);
+		minuten := 0;
+		$minuten := inttostr(minuten);
+		seconden := 0;
+		$seconden := inttostr(seconden);
+		$timerbox := $uren + ' uur ' + $minuten + ' min. ' + $seconden + ' sec.';
+		wegsindsbox:= CreateGadget(awaymanager, 2, 56, 77, 51, 20);
+			setwindowattr(wegsindsbox, 1, 0);
+			setwindowattr(wegsindsbox,2,64000);
+			setwindowtext(wegsindsbox, 'not away.');
+		Label5:= creategadget(awaymanager, 1, 0, 79, 99, 13);
+			SetWindowText(Label5, 'away since:');
+		timer := creategadget(awaymanager,2, 56, 98,112,20);
+			setwindowattr(timer,1,0);
+			setwindowattr(timer,2,64000);
+			setwindowtext(timer, $timerbox);
+		Label6:= creategadget(awaymanager, 1, 17, 99, 99, 13);
+			SetWindowText(Label6, '   away:');
+		Button1:=CreateGadget(awaymanager,4, 10, 50,70,24);
+			SetWindowText(Button1,'Start Timer');
+			SetEvent(Button1,1,'/runscript [awayman] weg');
+		Button2:=CreateGadget(awaymanager,4, 214, 50,70,24);
+			SetWindowText(Button2,'Stop Timer');
+			SetEvent(Button2,1,'/runscript [awayman] nietmeerweg');
+		Button3:=CreateGadget(awaymanager,4, 112, 50,70,24);
+			SetWindowText(Button3,'Reset Timer');
+			SetEvent(Button3,1,'/runscript [awayman] resettimer');
+		Button4:=CreateGadget(awaymanager,4, 262, 105,30,24);
+			SetWindowText(Button4,'Yes');
+			SetEvent(Button4,1,'/runscript [awayman] pageraanuit');
+			$Pagerau := 'aan';
+		Button5:=CreateGadget(awaymanager,4, 144, 357,30,24);
+			SetWindowText(Button5,'No');
+			SetEvent(Button5,1,'/runscript [awayman] awaynick');
+			$awaynickau := 'uit';
+		Button6:=CreateGadget(awaymanager,4, 218, 357,70,24);
+			SetWindowText(Button6,'Minimize');
+			SetEvent(Button6,1,'/runscript [awayman] mini');
+		Button7:=CreateGadget(awaymanager,4, 262, 78,30,24);
+			SetWindowText(Button7,'Yes');
+			SetEvent(Button7,1,'/runscript [awayman] awaypraat');
+			$awaypraatau := 'aan';
+		Label7:= creategadget(awaymanager, 1, 6, 122, 99, 13);
+			SetWindowText(Label7, 'CTCP Page messages:');
+		Memo1:= creategadget(awaymanager, 13, 6, 136, 282, 88);
+		Label8:= creategadget(awaymanager, 1, 6, 223, 99, 13);
+			SetWindowText(Label8, 'Messages:');
+		Memo2:= creategadget(awaymanager, 13, 6, 235, 282, 96);
+		awaynaam := creategadget(awaymanager,2, 70, 335,104,20);
+		Label9:= creategadget(awaymanager, 1, 9, 338, 99, 13);
+			SetWindowText(Label9, 'AwayNick:');
+		Label10:= creategadget(awaymanager, 1, 178, 103, 99, 13);
+			SetWindowText(Label10, 'remember Pages');
+		Label11:= creategadget(awaymanager, 1, 187, 116, 99, 13);
+			SetWindowText(Label11, '     and msg`s?:');
+		Label12:= creategadget(awaymanager, 1, 9, 357, 99, 13);
+			SetWindowText(Label12, 'Use an other nick');
+		Label13:= creategadget(awaymanager, 1, 9, 368, 99, 13);
+			SetWindowText(Label13, 'when youre away?:');
+		Label14:= creategadget(awaymanager, 1, 182, 76, 99, 13);
+			SetWindowText(Label14, 'Show away text');
+		Label15:= creategadget(awaymanager, 1, 169, 89, 99, 13);
+			SetWindowText(Label15, '     in the channel?:');
+		Memo:= creategadget(awaymanager, 2, 108, 77, 60, 20);
+		setwindowtext(Memo, 'not away');
+		setwindowattr(awaynaam,1,0);
+		setwindowattr(awaynaam,2,64000);
+		setwindowattr(memo,1,0);
+		setwindowattr(memo,2,64000);
+		setwindowattr(Memo1, 7, 1);
+		setwindowattr(Memo2, 7, 1);
+		setwindowattr(Edit1, 1, 0);
+		setwindowattr(Edit1,2,64000);
+		setwindowattr(Label1, 7, 1);
+		setwindowattr(Label2, 7, 1);
+		setwindowattr(Edit2, 1, 0);
+		setwindowattr(Edit2,2,64000);
+		setwindowattr(Label3, 7, 1);
+		setwindowattr(Label4, 7, 1);
+		setwindowattr(Button1, 7, 1);
+		$Scroll := 'Away Manager (c) 1997 FoxMulder.';
+		$TScroll := '                                                         ';
+		$Scroll := $Scroll + $TScroll;
+		Length := 0;
+		Tlength := strlen($Tscroll);
+		command('/timer ScrollAwayTimer -1 0.25 /runscript [awayman] scroll');
+	end;
+if $functie = 'weg' then
+	begin
+		if $weg = 'nee' then
+			begin
+				if $awaynickau = 'aan' then
+					begin
+						$ikke := $me;
+						$awaynaampie := GetWindowText(awaynaam);
+						command('/nick ',$awaynaampie);
+					end;
+				$wegsinds2 := $time;
+				SetWindowText(wegsindsbox, $wegsinds2);
+				$tekst := GetWindowText(Edit1);
+				if $tekst = '' then 
+					begin
+						$tekst := 'no reason...';
+					end;
+				begin
+					$tijd := getwindowtext(Edit2);
+					temp := strtoint($tijd);
+						if temp < 15 then
+							begin
+								temp := 15;
+								SetWindowText(Edit2, '15');
+							end;
+					temp := temp * 60;
+					$tijdje := inttostr(temp);
+				end;
+				$wegsinds2 := GetWindowText(wegsindsbox);
+				$pageaanuit1 := GetWindowText(Button4);
+					if $pageaanuit1 = 'Yes' then
+						begin
+							$pageaanuit2 := 'Pager aan';
+						end;
+					if $pageaanuit1 = 'No' then
+						begin
+							$Pageaanuit2 := 'Pager uit';
+						end;
+				setwindowtext(Memo,'away');
+				command('/timer ffweg2 -1 1 /runscript [awayman] timertje');
+				$weg := 'ja';
+				if $awaypraatau = 'aan' then
+					begin
+						command('/achan /me is 12-[Away]- 5 ',$tekst,' 4(',$pageaanuit2,') 10,16automsg: 4FoxMulder`s 12Away 10Manager');
+						command('/timer ffweg -1 ',$tijdje,' /achan /me is 12-[Away]- 5 ',$tekst,' 12away since5 ',$wegsinds2,' 4(',$pageaanuit2,') 10,16automsg: 4FoxMulder`s 12Away 10Manager');
+					end;
+			end;
+	end;
+if $functie = 'nietmeerweg' then
+	begin
+		if $weg = 'ja' then
+		begin
+			setwindowtext(Memo,'not away');
+			command('/timer ffweg2 die');
+				if $awaynickau = 'aan' then
+					begin
+						command('/nick ',$ikke);
+					end;
+			$weg := 'nee';
+			if $awaypraatau = 'aan' then
+			begin
+				command('/timer ffweg die');
+				command('/achan /me is 12-[Back]- 4I was away since5 ',$wegsinds2,' 12with the reason: "5',$tekst,'12"');
+			end
+		end;
+	end;
+if $functie = 'timertje' then
+	begin
+		seconden := seconden + 1;
+		$seconden := inttostr(seconden);
+		if $seconden = '59' then
+		begin
+			minuten := minuten + 1;
+			seconden := 0;
+		end;
+		$uren := inttostr(uren);
+		if $minuten = '59' then
+		begin
+			uren := uren + 1;
+			minuten := 0;
+			seconden := 0;
+		end;
+		$seconden := inttostr(seconden);
+		$minuten := inttostr(minuten);
+		$uren := inttostr(uren);
+		$timerbox := $uren + ' uur ' + $minuten + ' min. ' + $seconden + ' sec.';
+		setwindowtext(timer, $timerbox);
+	end;
+if $functie = 'resettimer' then
+	begin
+		seconden := 0;
+		minuten := 0;
+		uren := 0;
+		$timerbox := $uren + ' uur ' + $minuten + ' min. ' + $seconden + ' sec.';
+		SetWindowText(wegsindsbox, 'not away.');
+		setwindowtext(Memo, 'not away');
+		SetWindowText(timer, '0 hours 0 min. 0 sec.');
+		if $weg = 'ja' then
+		begin
+			if $awaynickau = 'aan' then
+				begin
+					command('/nick ',$ikke);
+				end;
+			command('/timer ffweg die');
+			command('/timer ffweg2 die');
+			$weg := 'nee';
+		end
+	end;
+if $functie = 'page' then
+	begin
+	if $weg = 'ja' then
+		begin
+			if $pagerau = 'aan' then
+				begin
+					resultaat := listappend(Memo1,$time+ '<' + $pagenaam+ '> ' + $pagewatte);
+					command('/playmedia page.wav');
+					command('/notice ',$pagenaam,' ',$me,' is away now. Your page has been logged.');
+				end
+		end
+	end;
+if $functie = 'message' then
+	begin
+	if $weg = 'ja' then
+		begin
+			if $pagerau = 'aan' then
+				begin
+					resultaat2 := listappend(Memo2,$time+ '<' + $pagenaam+ '> ' + $pagewatte);
+					command('/notice ',$pagenaam,' ',$me,' is away now. Your message has been logged.');
+				end
+		end
+	end;
+if $functie = 'sluitu' then
+	begin
+		command('/timer ScrollAwayTimer die');
+	if $weg = 'ja' then
+		begin
+			if $awaynickau = 'aan' then
+				begin
+					command('/nick ',$ikke);
+				end;
+			setwindowtext(Memo, 'Niet weg');
+			command('/timer ffweg2 die');
+			$weg := 'nee';
+		if $awaypraatau = 'aan' then
+			begin
+				command('/timer ffweg die');
+				command('/achan /me is 12-[Back]- 4I was away since5 ',$wegsinds2,' 12with the reason: "5',$tekst,'12"');
+			end
+		end
+	end;
+if strupper($cmd) = 'SCROLL' then
+	begin
+		Length := Length + 1;
+		strdel($TScroll,1,1);
+		$TScroll := $TScroll + ' ';
+		strins(strcopy($Scroll,Length,1),$TScroll,Tlength -1);
+		setwindowtext(awaymanager,$TScroll);
+		if Length = strlen($Scroll) then
+			begin
+				$TScroll :=  '                                                    '; 
+				Length := 0;
+			end
+	end;
+if $functie = 'pageraanuit' then
+	begin;
+		$pageaanuit1 := GetWindowText(Button4);
+	if $pageaanuit1 = 'Yes' then
+		begin;
+			SetWindowText(Button4,'No');
+			$pagerau := 'uit';
+		end;
+	if $pageaanuit1 = 'No' then
+		begin;
+			SetWindowText(Button4,'Yes');
+			$pagerau := 'aan';
+		end;
+	end;
+if $functie = 'awaynick' then
+	begin;
+		$awaynick1 := GetWindowText(Button5);
+	if $awaynick1 = 'Yes' then
+		begin;
+			SetWindowText(Button5,'No');
+			$awaynickau := 'uit';
+		end;
+	if $awaynick1 = 'No' then
+		begin;
+			SetWindowText(Button5,'Yes');
+			$awaynickau := 'aan';
+		end;
+	end;
+if $cmd = 'mini' then
+	begin;
+		setwindowattr(awaymanager,7,0);
+		Minimali := createwindow('Away',200,100,55,38);
+			setevent(minimali,1,'/runscript [awayman] herstel');
+		RestoreButton := creategadget(minimali,4,0,0,49,16);
+			setwindowtext(RestoreButton,'Herstel');
+			setevent(RestoreButton,1,'/runscript [awayman] herstel');
+	end;
+if $cmd = 'herstel' then
+	begin
+		setwindowattr(minimali,7,0);
+		setwindowattr(awaymanager,7,1);
+	end;
+if $functie = 'awaypraat' then
+	begin;
+		$awayaanuit1 := GetWindowText(Button7);
+	if $awayaanuit1 = 'Yes' then
+		begin;
+			SetWindowText(Button7,'No');
+			$awaypraatau := 'uit';
+		end;
+	if $awayaanuit1 = 'No' then
+		begin;
+			SetWindowText(Button7,'Yes');
+			$awaypraatau := 'aan';
+		end;
+	end;

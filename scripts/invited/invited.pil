@@ -1,0 +1,28 @@
+{==================================================================================
+Invited will notify you if you are invited to a channel and will allow you to Join the channel, Decline
+the user inviting you, or Ignore the user inviting you using push buttons. Another creation of:
+			--==ScRiPTaZ==--
+for more cool PILs, BOTZ, addons and Scriptz visit our site on the web:
+http://www.geocities.com/
+Required Event:
+ON INVITE:#:/runscript [invited] # $nick
+==================================================================================}
+$ch:=$1;
+$ni:=$2;
+begin
+popup := createwindow('Invitation from ' + $ni + ' ',300,200,220,60);
+join := createGADGET(popup,4,0,0,65,20);
+no := createGADGET(popup,4,66,0,75,20);
+ignore := createGADGET(popup,4,142,0,71,20);
+hey := createGADGET(popup,10,0,21,214,20);
+$heytext:='You are invited to ' +$ch;
+setwindowattr(hey,2,16711935);
+setwindowattr(hey,1,0);
+setwindowtext(hey,$heytext);
+setwindowtext(join,'JOIN');
+setwindowtext(no,'DECLINE');
+setwindowtext(ignore,'IGNORE');
+setevent(join,1,'/join '+$ch+' ');
+setevent(no,1,'/notice '+$ni+' Sorry '+$ni+' I do not wish to join '+$ch+' at this time.');
+setevent(ignore,1,'/ignore '+$ni+' ');
+end;

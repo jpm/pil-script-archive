@@ -1,0 +1,253 @@
+{Room is made by Taz1.  This PIL will allow the operator of a room to have
+their own little op center to kick, ban, op, deop, and set channel modes of
+the room they are in.  If there are any comments please e-mail me at taz1@ida.net 
+or you may find me at #Taz_Palace. Server you may find me on: 
+Anothernet: neato.ca.us.another.net:7000 To run this script, make a separate alias 
+called room and put the following command: /runscript [room] start. Also a popup
+may be made. In your popup menu put:  room:/runscript [room] start. }
+{===================DO NOT CHANGE ANYTHING BELOW THIS LINE===============}
+$msg:=*1
+$cmd:=strtoken($msg);
+if $cmd='start' then
+begin
+{MAINWINDOW}
+room:=createwindow('Room made by Taz1',309, 115, 215, 138);
+{GROUPING BOX}
+modes:=creategadget(room,9,6,6,66,100);
+setwindowtext(modes,'MODES');
+{INVITE}
+invite:=creategadget(room,4,11,22,26,17);
+setwindowtext(invite,'+i');
+setevent(invite,1,'/runscript [room] invites');
+invite2:=creategadget(room,4,39,22,26,17);
+setwindowtext(invite2,'-i');
+setevent(invite2,1,'/runscript [room] uninvites');
+{PRIVATE}
+private:=creategadget(room,4,11,40,26,17);
+setwindowtext(private,'+p');
+setevent(private,1,'/runscript [room] privates');
+private2:=creategadget(room,4,39,40,26,17);
+setwindowtext(private2,'-p');
+setevent(private2,1,'/runscript [room] unprivates');
+{SECRET}
+secret:=creategadget(room,4,11,58,26,17);
+setwindowtext(secret,'+s');
+setevent(secret,1,'/runscript [room] secrets');
+secret2:=creategadget(room,4,39,58,26,17);
+setwindowtext(secret2,'-s');
+setevent(secret2,1,'/runscript [room] unsecrets');
+{MODERATED}
+moderated:=creategadget(room,4,11,76,26,17);
+setwindowtext(moderated,'+m');
+setevent(moderated,1,'/runscript [room] moderates');
+moderated2:=creategadget(room,4,39,76,26,17);
+setwindowtext(moderated2,'-m');
+setevent(moderated2,1,'/runscript [room] unmoderates');
+{CHANNEL PANEL}
+channel:=creategadget(room,10,80,12,90,20);
+setwindowtext(channel,$audience);
+setwindowattr(channel,2,16776960);
+setwindowattr(channel,1,0);
+{GROUP BOX2}
+opbox:=creategadget(room,9,80,45,90,60);
+setwindowtext(opbox,'OP CENTER');
+{OPCENTER BUTTONS}
+op:=creategadget(room,4,85,60,40,20);
+setwindowtext(op,'OP');
+setevent(op,1,'/runscript [room] ops');
+deop:=creategadget(room,4,125,60,40,20);
+setwindowtext(deop,'DEOP');
+setevent(deop,1,'/runscript [room] deops');
+kick:=creategadget(room,4,85,80,40,20);
+setwindowtext(kick,'KICK');
+setevent(kick,1,'/runscript [room] kicks');
+ban:=creategadget(room,4,125,80,40,20);
+setwindowtext(ban,'BAN');
+setevent(ban,1,'/runscript [room] bans');
+{MINIMIZE BUTTON}
+minimize:=creategadget(room,4,80,32,90,13);
+setwindowtext(minimize,'MINIMIZE');
+setevent(minimize,1,'/runscript [room] minimizes');
+end
+{INVITE EVENTS}
+else if $cmd = 'invites' then
+begin
+command('/mode ',$activewin,' +i ',);
+end
+else if $cmd = 'uninvites' then
+begin
+command('/mode ',$activewin,' -i ',);
+end
+{PRIVATE EVENTS}
+else if $cmd = 'privates' then
+begin
+command('/mode ',$activewin,' +p ',);
+end
+else if $cmd = 'unprivates' then
+begin
+command('/mode ',$activewin,' -p ',);
+end
+{SECRET EVENTS}
+else if $cmd = 'secrets' then
+begin
+command('/mode ',$activewin,' +s ',);
+end
+else if $cmd = 'unsecrets' then
+begin
+command('/mode ',$activewin,' -s ',);
+end
+{MODERATED EVENTS}
+else if $cmd = 'moderates' then
+begin
+command('/mode ',$activewin,' +m ',);
+end
+else if $cmd = 'unmoderates' then
+begin
+command('/mode ',$activewin,' -m ',);
+end
+{OP EVENTS}
+else if $cmd = 'ops' then
+begin
+opie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while opie <> number do
+begin
+opie:=opie+1;
+$opies:=snicklist($chan,opie);
+command('/mode ',$chan,' +o ',$opies);
+end
+end
+else if $cmd = 'deops' then
+begin
+opie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while opie <> number do
+begin
+opie:=opie+1;
+$opies:=snicklist($chan,opie);
+command('/mode ',$chan,' -o ',$opies);
+end 
+end
+{KICK EVENTS}
+else if $cmd = 'kicks' then
+begin
+kickie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while kickie <> number do
+begin
+kickie:=kickie+1;
+$kickies:=snicklist($chan,kickie);
+command('/kick ',$chan,' ',$kickies);
+end
+end
+{BAN EVENTS}
+else if $cmd = 'bans' then
+begin
+banroom:=createwindow('Ban Room',309,115,105,150);
+ban1:=creategadget(banroom,4,5,5,90,20);
+setwindowtext(ban1,'User');
+setevent(ban1,1,'/runscript [room] one');
+ban2:=creategadget(banroom,4,5,25,90,20);
+setwindowtext(ban2,'IdentPortServer');
+setevent(ban2,1,'/runscript [room] two');
+ban3:=creategadget(banroom,4,5,45,90,20);
+setwindowtext(ban3,'IdentServer');
+setevent(ban3,1,'/runscript [room] three');
+ban4:=creategadget(banroom,4,5,65,90,20);
+setwindowtext(ban4,'PortServer');
+setevent(ban4,1,'/runscript [room] four');
+ban5:=creategadget(banroom,4,5,85,90,20);
+setwindowtext(ban5,'Nick Only');
+setevent(ban5,1,'/runscript [room] five');
+ban6:=creategadget(banroom,4,5,105,90,20);
+setwindowtext(ban6,'Server Only');
+setevent(ban6,1,'/runscript [room] six');
+end
+else if $cmd = 'one' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 0');
+end
+end
+else if $cmd = 'two' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 1');
+end
+end
+else if $cmd = 'three' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 2');
+end
+end
+else if $cmd = 'four' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 3');
+end
+end
+else if $cmd = 'five' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 4');
+end
+end
+else if $cmd = 'six' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+command('/ban ',$chan,' ',$banies,' 5');
+end
+end
+else if $cmd = 'minimizes' then
+begin
+setwindowattr(room,7,0);
+minimizewindow:=createwindow('Room',309,115,85,40);
+maximizewindow:=creategadget(minimizewindow,4,0,0,80,19);
+setwindowtext(maximizewindow,'MAXIMIZE');
+setevent(maximizewindow,1,'/runscript [room] maximizes');
+end
+else if $cmd = 'maximizes' then
+begin
+setwindowattr(room,7,1);
+setwindowattr(minimizewindow,7,0);
+end

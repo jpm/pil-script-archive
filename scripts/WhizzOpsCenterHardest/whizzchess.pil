@@ -1,0 +1,347 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+This event MUST be in event level WhizzChess ON NOTICE:!whizzchesscommand*:*:/runscript [whizzchess] *2
+POPUP: WhizzChess:/runscript [whizzchess] create master x # $me $$1
+POPUP: Enable WhizzChess:/enable WhizzChess
+POPUP: Disable WhizzChess:/disable WhizzChess
+Each player must have this pil in thier aliases AND have the event enabled.
+To begin play a player highlights the nick he/she wants to play and then executes the popup.
+The highlited nick, the one that did not start the game, goes first and therefor is red(white).
+There are no rules, this game is played like in real life, players CAN cheat and play out of turn.
+At the present there is no way to Load, Save, Set or Undo.
+If you make a move that doesnt result in a piece taken, you can undo the move by playing out of turn and moving back.
+If you make a move where a piece is taken, the piece is lost and cannot be returned.
+I have plans to update this pil with all the options and then some :)
+UPDATES AT http://www.wwd.net/user/whiz
+Lemme know what u think, email me at whizz@wwd.net
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$off:='(Off)';
+$on:='(On)';
+$no:='no';
+$msg:=*1;
+$cmd:=StrToken($msg);{for: create, close, etc...}
+if $cmd='create' then begin
+	$mstrSlv:=StrToken($msg);{for: master, slave, etc...}
+	$once:=StrToken($msg);
+	$ch:=StrToken($msg);
+	$nick1:=StrToken($msg);
+	$nick2:=StrToken($msg);
+	if $once<>'once' then begin
+		Command('/notice ',$nick2,' !whizzchesscommand create slave once ',$ch,' ',$nick2,' ',$nick1);
+	end;
+	dBnH:=21;
+	dBnW:=40;
+	dBnHS:=2;
+	dBnVS:=2;
+	sqSz:=40;
+	wC:=16777215;
+	bC:=12632256;
+	aC:=16776960;
+	gC:=65280;
+	$red:='255';
+	$black:='0';
+	mWnL:=0;
+	mWnT:=0;
+	mWnW:=400;
+	mWnH:=380;
+	mWn:=CreateWindow('WhizzChess: '+$Nick1+' vs '+$nick2,mWnL,mWnT,mWnW,mWnH);
+	SetEvent(mWn,1,'/runscript [whizzchess] close x '+$ch+' '+$nick1+' '+$nick2);
+	SetWindowAttr(mWn,7,0);
+		{thsMstrSlv}
+	thsMstrSlvLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(thsMstrSlvLst,7,0);
+	i:=ListInsert(thsMstrSlvLst,1,$mstrSlv);
+		{othrMstrSlv}
+	othrMstrSlvLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(othrMstrSlvLst,7,0);
+	if $mstrSlv='master' then
+		i:=ListInsert(othrMstrSlvLst,1,'slave')
+	else if $mstrSlv='slave' then
+		i:=ListInsert(othrMstrSlvLst,1,'master')
+	else
+		i:=ListInsert(othrMstrSlvLst,1,'crap');
+	i:=ListInsert(othrMstrSlvLst,1,$Nick2);
+		{othrNck}
+	othrNckLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(othrNckLst,7,0);
+	i:=ListInsert(othrNckLst,1,$Nick2);
+		{thsNck}
+	thsNckLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(thsNckLst,7,0);
+	i:=ListInsert(thsNckLst,1,$me);
+		{list of nicks playing}
+	plyrsLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(plyrsLst,7,0);
+	if $mstrSlv='master' then begin
+		i:=ListInsert(plyrsLst,1,$nick1);
+		i:=ListInsert(plyrsLst,2,$nick2);
+	end else begin
+		i:=ListInsert(plyrsLst,1,$nick2);
+		i:=ListInsert(plyrsLst,2,$nick1);
+	end;
+		{list of whos turn}
+	trnLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(trnLst,7,0);
+	i:=ListInsert(trnLst,1,ListGet(plyrsLst,1));
+		{List of panel ID's}
+	idLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(idLst,7,0);
+		{List of whats in the panel}
+	whtLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(whtLst,7,0);
+		{List of owner in the panel}
+	ownLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(ownLst,7,0);
+		{List of color in the panel}
+	clrLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowAttr(clrLst,7,0);
+	for x:= 1 to 64 do BEGIN
+		i:=ListInsert(whtLst,x,$no);
+		i:=ListInsert(ownLst,x,$no);
+		i:=ListInsert(clrLst,x,$no);
+	end;
+		{list of mode}
+	mdLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(mdLst,7,0);
+	i:=ListAppend(mdLst,'no');
+		{list of piecechosen}
+	pChsnLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(pChsnLst,7,0);
+		{list of panelAttrChosen}
+	pnlAttrChsnLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(pnlAttrChsnLst,7,0);
+		{list of panel Number Chosen}
+	pnlNmChsnLst:=CreateGadget(mWn,7,0,0,1,1);
+	SetWindowattr(pnlNmChsnLst,7,0);
+	pL:=1;
+	pT:=1;
+	y:=0;
+	z:=0;
+		{array of windowID's}
+	for x:=1 to 64 do begin
+		y:=y+1;
+		i:=ListInsert(idLst,x,IntToStr(CreateGadget(mWn,10,pL,pT,sqSz,sqSz)));
+		SetEvent(StrToInt(ListGet(idLst,x)),1,'/runscript [whizzchess] clickpanel '+IntToStr(x)+' x '+$ch+' '+ListGet(othrMstrSlvLst,1));
+		if ((((x <= 8) OR ((x > 16) AND (x <= 24))) OR ((x > 32) AND (x <= 40))) OR ((x > 48) AND (x <= 56))) then begin
+			if z=0 then begin
+				setWindowAttr(StrToInt(ListGet(idLst,x)),1,wC);
+				z:=1;
+			end else begin
+				setWindowAttr(StrToInt(ListGet(idLst,x)),1,bC);
+				z:=0;
+			end;
+		end else if ((((x <= 16) OR ((x > 24) AND (x <= 32))) OR ((x > 40) AND (x <= 48))) OR ((x > 56) AND (x <= 64))) then begin
+			if z=0 then begin
+				setWindowAttr(StrToInt(ListGet(idLst,x)),1,bC);
+				z:=1;
+			end else begin
+				setWindowAttr(StrToInt(ListGet(idLst,x)),1,wC);
+				z:=0;
+			end;
+		end;
+		if y=8 then begin
+			y:=0;
+			pT:=pT+sqSz;
+			pL:=1;
+		end else begin
+			pL:=pL+sqSz;
+		end;
+	end;
+		{NewBtn}
+	ngBnL:=mWnL+(sqsz * 8) + dBnHS;
+	ngBnT:=dBnVS;
+	ngBn:=CreateGadget(mWn,4,ngBnL,ngBnT,dBnW,dBnH);
+	SetWindowText(ngBn,'New');
+	SetEvent(ngBn,1,'/runscript [whizzchess] new '+ListGet(thsMstrSlvLst,1)+' x '+$ch+' '+$nick1+' '+$nick2);
+		{LoadBtn}
+	ldBnT:=ngBnT+dBnH+dBnVS;
+	ldBn:=CreateGadget(mWn,4,ngBnL,ldBnT,dBnW,dBnH);
+	SetWindowText(ldBn,'Load');
+	SetEvent(ldBn,1,'/runscript [chess] load 1 x '+$me+' load');
+		{SaveBtn}
+	svBnT:=ldBnT+dBnH+dBnVS;
+	svBn:=CreateGadget(mWn,4,ngBnL,svBnT,dBnW,dBnH);
+	SetWindowText(svBn,'Save');
+	SetEvent(svBn,1,'/runscript [chess] save 1 x '+$me+' save');
+		{SetBtn}
+	stBnT:=svBnT+dBnH+dBnVS;
+	stBn:=CreateGadget(mWn,4,ngBnL,stBnT,dBnW,dBnH);
+	SetWindowText(stBn,'Set');
+	SetEvent(stBn,1,'/runscript [chess] set x '+$me+' set');
+		{UndoBtn}
+	udBnT:=stBnT+dBnH+dBnVS;
+	udBn:=CreateGadget(mWn,4,ngBnL,udBnT,dBnW,dBnH);
+	SetWindowText(udBn,'Undo');
+	SetEvent(udBn,1,'/runscript [chess] undo x '+$me+' undo');
+	SetWindowAttr(mWn,7,1);
+	{i:=LoadFromFile(img1,'c:\pirch\NewBishopW.bmp');}
+end else if $cmd='close' then begin
+	Command('/timer whizzchess die');
+	Command('/disable WhizzChess');
+	Command('/notice ',$nick2,' !whizzchesscommand iclosedit x ',$ch,' ',$me);
+end else if $cmd='iclosedit' then begin
+	closeWn:=CreateWindow('Close Window',401,0,200,50);
+	closePn:=createGadget(closeWn,10,1,1,194,24);
+	SetWindowtext(closePn,'Other player has quit game');
+end else if $cmd='new' then begin
+	$mstrSlv:=StrToken($msg);
+	$once:=StrToken($msg);
+	if $once<>'once' then begin
+		Command('/notice ',ListGet(othrNckLst,1),' !whizzchesscommand new ',ListGet(othrMstrSlvLst,1),' once ',$ch,' ',ListGet(plyrsLst,1),' ',ListGet(plyrsLst,2));
+	end;
+		{SetRedBlack}
+	for x:= 1 to 16 do begin
+		i:=ListDelete(ownLst,x);
+		i:=ListDelete(clrLst,x);
+		if ListGet(thsMstrSlvLst,1)='slave' then begin
+			i:=ListInsert(ownLst,x,listGet(plyrsLst,1));
+			i:=ListInsert(clrLst,x,$black);
+		end else begin
+			i:=ListInsert(ownLst,x,listGet(plyrsLst,2));
+			i:=ListInsert(clrLst,x,$red);
+		end;
+		if ((x=1) OR (x=8)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Rook');
+		end else if ((x=2) OR (x=7)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Knight');
+		end else if ((x=3) OR (x=6)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Bishop');
+		end else if x=4 then begin
+			i:=ListDelete(whtLst,x);
+			if ListGet(thsMstrSlvLst,1)='slave' then begin
+				i:=ListInsert(whtLst,x,'Queen');
+			end else begin
+				i:=ListInsert(whtLst,x,'King');
+			end;
+		end else if x=5 then begin
+			i:=ListDelete(whtLst,x);
+			if ListGet(thsMstrSlvLst,1)='slave' then begin
+				i:=ListInsert(whtLst,x,'King');
+			end else begin
+				i:=ListInsert(whtLst,x,'Queen');
+			end;
+		end else begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Pawn');
+		end;
+	end;
+	for x:=49 to 64 do begin
+		i:=ListDelete(ownLst,x);
+		i:=ListInsert(ownLst,x,listGet(plyrsLst,1));
+		i:=ListDelete(clrLst,x);
+		i:=ListInsert(clrLst,x,$black);
+		if ListGet(thsMstrSlvLst,1)='slave' then begin
+			i:=ListInsert(ownLst,x,listGet(plyrsLst,2));
+			i:=ListInsert(clrLst,x,$red);
+		end else begin
+			i:=ListInsert(ownLst,x,listGet(plyrsLst,1));
+			i:=ListInsert(clrLst,x,$black);
+		end;
+		if ((x=57) OR (x=64)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Rook');
+		end else if ((x=58) OR (x=63)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Knight');
+		end else if ((x=59) OR (x=62)) then begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Bishop');
+		end else if x=60 then begin
+			i:=ListDelete(whtLst,x);
+			if ListGet(thsMstrSlvLst,1)='slave' then begin
+				i:=ListInsert(whtLst,x,'Queen');
+			end else begin
+				i:=ListInsert(whtLst,x,'King');
+			end;
+		end else if x=61 then begin
+			i:=ListDelete(whtLst,x);
+			if ListGet(thsMstrSlvLst,1)='slave' then begin
+				i:=ListInsert(whtLst,x,'King');
+			end else begin
+				i:=ListInsert(whtLst,x,'Queen');
+			end;
+		end else begin
+			i:=ListDelete(whtLst,x);
+			i:=ListInsert(whtLst,x,'Pawn');
+		end;
+	end;
+	for x:= 1 to 64 do begin
+		if ListGet(whtLst,x) <> $no then begin
+			SetWindowAttr(StrtoInt(ListGet(idLst,x)),2,StrToInt(ListGet(clrLst,x)));
+			SetWindowText(StrToInt(ListGet(idLst,x)),ListGet(whtLst,x));
+		end;
+	end;
+	ListClear(mdLst);
+{	ListClear(trnLst);}
+	ListClear(pChsnLst);
+	ListClear(pnlAttrChsnLst);
+	ListClear(pnlNmChsnLst);
+	ListClear(mdLst);
+	i:=ListAppend(mdLst,'start');
+		{A panel was clicked}
+end else if $cmd='clickpanel' then begin
+	{Command('/display > ',$activewin,' Made it into clickpanel for ',$mstrSlv);}
+	$pnlNm:=StrToken($msg);{for: panel number chosen}
+	i:=ListAppend(pnlNmChsnLst,$pnlNm);
+	$once:=StrToken($msg);
+	$ch:=StrToken($msg);
+	$mstrSlv:=StrToken($msg);
+	if $once<>'once' then begin
+		x:=StrToInt(ListGet(pnlNmChsnLst,ListCount(pnlNmChsnLst)));
+		x:=65-x;
+		$s:=IntToStr(x);
+		command('/notice ',ListGet(othrNckLst,1),' !whizzchesscommand clickpanel ',$s,' once ',$ch,' ',ListGet(othrMstrSlvLst,1));
+	end;
+		{If first panel chosen}
+	if ListGet(mdLst,ListCount(mdLst))='start' then begin
+		i:=ListAppend(mdLst,'piecechosen');
+			{text of piece chosen}
+		i:=ListAppend(pChsnLst,ListGet(whtLst,StrToInt(ListGet(pnlNmChsnLst,ListCount(pnlNmChsnLst)))));
+			{attr of panel chosen}
+		i:=ListAppend(pnlAttrChsnLst,IntToStr(GetWindowAttr(StrToInt(ListGet(idLst,StrtoInt(ListGet(pnlNmChsnLst,ListCount(pnlNmChsnLst))))),1)));
+		Command('/timer whizzchess -1 1 /runscript [whizzchess] toggle ',ListGet(pnlNmChsnLst,ListCount(pnlNmChsnLst)),' x ',$ch,' ',$nick1,' ',$nick2);
+		{if a piece was already chosen}
+	end else if ListGet(mdLst,ListCount(mdLst))='piecechosen' then begin
+			{if same panel chosen, effect is to eliminate the choice and start again}
+		if ListGet(pnlNmChsnLst,2)=ListGet(pnlNmChsnLst,1) then begin
+			i:=ListAppend(mdLst,'start');
+			Command('/timer whizzchess die');
+			SetWindowAttr(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,1)))),1,StrToInt(ListGet(pnlAttrChsnLst,1)));
+			ListClear(pnlAttrChsnLst);
+			ListClear(pnlNmChsnLst);
+			ListClear(pChsnLst);
+			{check to see if panel is not owned by player}
+		end else begin {if ListGet(ownLst,StrToInt($pnlNm))<>ListGet(trnLst,1) then begin}
+			i:=ListAppend(mdLst,'start');
+			Command('/timer whizzchess die');
+				{set to panel}
+			{SetWindowAttr(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,2)))),1,StrToInt(ListGet(pnlAttrChsnLst,2)));}
+			{$t:=GetWindowText(StrToInt(ListGet(idLst,StrToInt(ListGet(pChsnLst,ListCount(pChsnLst))))));}
+			i:=ListDelete(ownLst,StrToInt(ListGet(pnlNmChsnLst,2)));
+			i:=ListInsert(ownLst,StrToInt(ListGet(pnlNmChsnLst,2)),ListGet(ownLst,StrToInt(ListGet(pnlNmChsnLst,1))));
+			i:=ListDelete(clrLst,StrToInt(ListGet(pnlNmChsnLst,2)));
+			i:=ListInsert(clrLst,StrToInt(ListGet(pnlNmChsnLst,2)),ListGet(clrLst,StrToInt(ListGet(pnlNmChsnLst,1))));
+			i:=ListDelete(whtLst,StrToInt(ListGet(pnlNmChsnLst,2)));
+			i:=ListInsert(whtLst,StrToInt(ListGet(pnlNmChsnLst,2)),ListGet(pChsnLst,ListCount(pChsnLst)));
+			SetWindowAttr(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,2)))),2,StrToInt(ListGet(clrLst,StrToInt(ListGet(pnlNmChsnLst,1)))));
+			SetWindowText(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,2)))),ListGet(pChsnLst,1));
+				{set from panel}
+			SetWindowAttr(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,1)))),1,StrToInt(ListGet(pnlAttrChsnLst,1)));
+			SetWindowText(StrToInt(ListGet(idLst,StrToInt(ListGet(pnlNmChsnLst,1)))),' ');
+			ListClear(pnlAttrChsnLst);
+			ListClear(pnlNmChsnLst);
+			ListClear(pChsnLst);
+		end;
+	end;
+		{Highlight the piece chosen to move}
+end else if ($cmd='toggle') AND (ListGet(mdLst,ListCount(mdLst))='piecechosen') then begin
+	x:=GetWindowAttr(StrToInt(Listget(idLst,StrtoInt(ListGet(pnlNmChsnLst,1)))),1);
+	if x <> gC then
+		SetWindowAttr(StrToInt(Listget(idLst,StrtoInt(ListGet(pnlNmChsnLst,1)))),1,gC)
+	else
+		SetWindowAttr(StrToInt(Listget(idLst,StrtoInt(ListGet(pnlNmChsnLst,1)))),1,aC);
+end;

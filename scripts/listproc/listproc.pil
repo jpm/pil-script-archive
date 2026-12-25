@@ -1,0 +1,54 @@
+{-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+			Listbox procedures and functions - By Pachunka
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+Simply place {$i [ListProc]}      {at the top of any pils you wish to use these in,
+including the chain brackets.
+Usage:
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+sort(listid);
+
+will sort the specified listbox in alphabetical order.
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+If listid had four items in it:
+Hello
+Hiya
+How are ya?
+Heya d00d!
+using this procedure:
+
+inisave(listid,'Filename.ini','Section','Key');
+
+Will save the contents of the list to Filename.ini in the following format:
+
+[Section]
+KeyCount=4
+Key1=Hello
+Key2=Hiya
+Key3=How are ya?
+Key4=Heya d00d!
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+inisave2(listid,'Filename.ini','Section','Key');
+
+Will save the contents of the same list to Filename.ini in the following format:
+
+[Section]
+Count=4
+Key1=Hello
+Key2=Hiya
+Key3=How are ya?
+Key4=Heya d00d!
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+inisave(listid,'Filename.ini','Section','Key');
+
+Will load the contents of Filename.ini (which has been stored using inisave()) to a listbox.
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+See the esort pil for an example.
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-
+http://www.iol.ie/~mfmurray/   -  - -=- -  -   mfmurray@iol.ie   -  - -=- -  -   ICQ:16151562
+-=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=--=-}
+function isalpha(gg:value):value;begin for x:=1to listcount(gg)-1do if strlower(listget(gg,x))>strlower((listget(gg,x+1)))then wrongorder:=1;if wrongorder then isalpha:=0else isalpha:=1;end;
+procedure sort(gg:value);var data:string;begin while not isalpha(gg)do begin for x:=1to listcount(gg)-1do if strlower(listget(gg,x))>strlower(listget(gg,x+1))then begin data:=listget(gg,x);z:=listdelete(gg,x);z:=listinsert(gg,x+1,data);end;end;end;
+procedure iniload(gg:value;a,b,c:string);var d:string;begin if listcount(gg)then if listget(gg,1)<>'$noclear'then listclear(gg);for y:=1to strtoint(iniread(a,b,c+'Files','1'))do begin if y>1then d:=inttostr(y);for x:=1to strtoint(iniread(a+d,b,c+'Count',''))do z:=listappend(gg,iniread(a,b,c+inttostr(x),''));end;end;
+procedure inisave(gg:value;a,b,c:string);var d:string;begin y:=1;for x:=1to listcount(gg)do begin iniwrite(a+d,b,c+inttostr(x),listget(gg,x));if filesize(a+d)/1024>62then begin y:=y+1;iniwrite(a+d,b,c+'Count',inttostr(x));d:=inttostr(y);end;end;iniwrite(a+d,b,c+'Count',inttostr(x));iniwrite(a,b,c+'Files',inttostr(y));end;
+procedure iniload2(gg:value;a,b,c:string);var d:string;begin if listcount(gg)then if listget(gg,1)<>'$noclear'then listclear(gg);for y:=1to strtoint(iniread(a,b,c+'Files','1'))do begin if y>1then d:=inttostr(y);for x:=1to strtoint(iniread(a+d,b,'Count',''))do z:=listappend(gg,iniread(a,b,c+inttostr(x),''));end;end;
+procedure inisave2(gg:value;a,b,c:string);var d:string;begin y:=1;for x:=1to listcount(gg)do begin iniwrite(a+d,b,c+inttostr(x),listget(gg,x));if filesize(a+d)/1024>62then begin y:=y+1;iniwrite(a+d,b,'Count',inttostr(x));d:=inttostr(y);end;end;iniwrite(a+d,b,'Count',inttostr(x));iniwrite(a,b,c+'Files',inttostr(y));end;

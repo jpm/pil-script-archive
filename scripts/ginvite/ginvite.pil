@@ -1,0 +1,49 @@
+{Global Invite - Written by GTi
+
+Needed Aliases - GINVITE        /runscript [GINVITE] $1 $2
+
+This script does a /who and invited all of the people who meet the hostmask you input to the channel you input.
+
+Syntax: /ginvite *.fbibbs.com #fbibbs
+
+This would invite everyone on irc from fbibbs.com who is not +i to #fbibbs.  It also gives a tally of how many people were invited.
+
+}
+$all := *2;	
+if flag <> 1 then	
+begin
+	$imask := $1;
+	$sendto := $2;
+	command('/callback 352 [GINVITE]');
+	command('/callback 315 [GINVITE]');
+	flag := 1;
+	invitecount := 0;
+	command('/who ',$imask);
+end;
+$code := strtoken($all);
+if $code = '352' then
+begin
+	$invitetmp := strtoken($all);
+	$invitechn := strtoken($all);
+	$invitename := strtoken($all);
+	$inviteadd := strtoken($all);
+	$inviteserver := strtoken($all);
+	$invitenik := strtoken($all);
+	$invitetmp := strtoken ($all);
+	$invitehops := strtoken ($all);
+	command('/invite ',$invitenik,' ',$sendto);
+	invitecount := invitecount + 1;
+	halt;
+	breathe;
+end;
+if $code = '315' then
+begin
+	command('/callback -d 315');
+	command('/callback -d 352');
+	$invitecount := inttostr(invitecount);
+	command('/display > MyFaultStats ',\16,' 12Mass Invite Complete for 4',$imask);
+	command('/display > MyFaultStats ',\16,' 12Total Invites:4 ',$invitecount);
+	command('/display > ',$sendto,' ',\16,' 12Mass Invite Complete for 4',$imask);
+	command('/display > ',$sendto,' ',\16,' 12Total Invites:4 ',$invitecount);
+	flag := 0;
+end;

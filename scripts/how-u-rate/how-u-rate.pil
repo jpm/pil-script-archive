@@ -1,0 +1,152 @@
+{
+	How-U-ratE pil created by DiaIVIonD on Nov. 24, 1998...
+	This will create a custom meter for what ever, lol, all you need to do
+	is higlight a nick in the channel and run this pil.
+
+	HOW TO USE:	Function Key - F(whatever) /runscript [how-u-rate] create
+				popup - How-U-ratE: /runscript [how-u-rate] create
+}
+	$chan:=$activewin;
+	$cmd:=$1;
+if Strlower($cmd)='create' then
+begin
+	beepin:=0;
+	ddmeter:=CreateWindow('  How-U-ratE                         V1',369,211,214,164);
+	Panel1:=CreateGadget(ddmeter,10,0,0,82,77);
+	SetWindowAttr(Panel1,1,255);
+	SetWindowAttr(Panel1,2,0);
+	Button1:=CreateGadget(Panel1,4,1,1,76,17);
+	SetWindowText(Button1,'SEXY');
+	SetEvent(Button1,1,'/runscript [how-u-rate] SEXY');
+	Button2:=CreateGadget(Panel1,4,1,19,76,17);
+	SetWindowText(Button2,'LAMER');
+	SetEvent(Button2,1,'/runscript [how-u-rate] LAMER');
+	Button3:=CreateGadget(Panel1,4,1,37,76,17);
+	SetWindowText(Button3,'NO CLUE');
+	SetEvent(Button3,1,'/runscript [how-u-rate] NOCLUE');
+	Button4:=CreateGadget(Panel1,4,1,55,76,17);
+	SetWindowText(Button4,'CUSTOM');
+	SetEvent(Button4,1,'/runscript [how-u-rate] CUSTOM');
+	Panel2:=CreateGadget(ddmeter,10,0,81,82,59);
+	SetWindowAttr(Panel2,1,16711680);
+	SetWindowAttr(Panel2,2,0);
+	Button5:=CreateGadget(Panel2,4,1,1,76,17);
+	SetWindowText(Button5,'Refresh Nick');
+	SetEvent(Button5,1,'/runscript [how-u-rate] SELNIK');
+	Button6:=CreateGadget(Panel2,4,1,19,76,17);
+	SetWindowText(Button6,'Clear Custom');
+	SetEvent(Button6,1,'/runscript [how-u-rate] CLRCSTM');
+	Button7:=CreateGadget(Panel2,4,1,37,76,17);
+	SetWindowText(Button7,'QUIT');
+	SetEvent(Button7,1,'/runscript [how-u-rate] DONE');
+	Group1:=CreateGadget(ddmeter,9,87,0,118,38);
+	SetWindowText(Group1,'NICKNAME');
+	Edit1:=CreateGadget(Group1,2,4,13,109,21);
+	SetWindowText(Edit1,' no name is selected');
+	SetWindowAttr(Edit1,1,0);
+	SetWindowAttr(Edit1,2,65535);
+	Group2:=CreateGadget(ddmeter,9,87,38,118,39);
+	SetWindowText(Group2,'CUSTOM NAME');
+	Edit2:=CreateGadget(Group2,2,4,14,109,21);
+	SetWindowText(Edit2,' optional meter name');
+	SetWindowAttr(Edit2,1,0);
+	SetWindowAttr(Edit2,2,65280);
+	Group3:=CreateGadget(ddmeter,9,87,77,118,44);
+	SetWindowText(Group3,'METER VALUE');
+	Edit3:=CreateGadget(Group3,2,82,15,31,21);
+	SetWindowText(Edit3,'100');
+	SetWindowAttr(Edit3,1,0);
+	SetWindowAttr(Edit3,2,255);
+	Label1:=CreateGadget(Group3,1,24,13,40,13);
+	SetWindowText(Label1,'ENTER');
+	Label2:=CreateGadget(Group3,1,23,25,41,13);
+	SetWindowText(Label2,'1 -- 100');
+	Button8:=CreateGadget(ddmeter,4,88,123,117,17);
+	SetWindowText(Button8,'Created by Dia'+char(124)+'V'+char(124)+'onD');
+	SetEvent(Button8,1,'/runscript [how-u-rate] BEEPIN');
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	if $nickname<>'' then SetWindowText(Edit1,$nickname);
+end;
+	if StrUpper($cmd) = 'SEXY' then begin
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	if $nickname<>'' then SetWindowText(Edit1,$nickname);
+	$metername:='13,1 SEXY';
+	$nickname:='13,1 '+GetWindowText(Edit1);
+	command('/runscript [how-u-rate] SEND');
+end;
+	if StrUpper($cmd) = 'LAMER' then begin
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	if $nickname<>'' then SetWindowText(Edit1,$nickname);
+	$metername:='7,1 LAMER';
+	$nickname:='7,1 '+GetWindowText(Edit1);
+	command('/runscript [how-u-rate] SEND');
+end;
+	if StrUpper($cmd) = 'NOCLUE' then begin
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	if $nickname<>'' then SetWindowText(Edit1,$nickname);
+	$metername:='11,1 NO CLUE';
+	$nickname:='11,1 '+GetWindowText(Edit1);
+	command('/runscript [how-u-rate] SEND');
+end;
+	if StrUpper($cmd) = 'CUSTOM' then begin
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	if $nickname<>'' then SetWindowText(Edit1,$nickname);
+	if (GetWindowText(Edit2))=' optional meter name' then halt;
+	if (GetWindowText(Edit2))='' then halt;
+	$metername:='4,1 '+GetWindowText(Edit2);
+	$nickname:='4,1 '+GetWindowText(Edit1);
+	command('/runscript [how-u-rate] SEND');
+end;
+	if StrUpper($cmd) = 'SELNIK' then begin
+	for i := 1 to snickcount($chan)do
+	$nickname:= snicklist($chan,i);
+	SetWindowText(Edit1,$nickname);
+end;
+	if StrUpper($cmd) = 'CLRCSTM' then begin
+	SetWindowText(Edit2,'');
+end;
+	if StrUpper($cmd) = 'DONE' then begin
+	$nickname:='';
+	setwindowtext(Edit1,'');
+	setwindowtext(Edit2,'');
+	setwindowtext(Edit3,'');
+	DestroyWindow(ddmeter);
+end;
+	if StrUpper($cmd) = 'SEND' then begin
+	$cmd:='';
+	if $nickname='' then halt;
+	if $nickname='4,1 '+' no name is selected' then halt;
+	if $chan = $server then halt;
+	vals:=strtoint(GetWindowText(Edit3));
+	if vals=0 then $meter:='3,1  lllllllllllll7,1llllllllll5,1lllllll  ';
+	if (vals<=10) and (vals>0) then $meter:='9,1  lll3,1llllllllll7,1llllllllll5,1lllllllI  ';
+	if (vals<=20) and (vals>10) then $meter:='9,1  llllll3,1lllllll7,1llllllllll5,1lllllllI  ';
+	if (vals<=30) and (vals>20) then $meter:='9,1  lllllllll3,1llll7,1llllllllll5,1lllllllI  ';
+	if (vals<=40) and (vals>30) then $meter:='9,1  llllllllllll3,1l7,1llllllllll5,1lllllllI  ';
+	if (vals<=50) and (vals>40) then $meter:='9,1  lllllllllllll8,1l7,1lllllllll5,1lllllllI  ';
+	if (vals<=60) and (vals>50) then $meter:='9,1  lllllllllllll8,1llll7,1llllll5,1lllllllI  ';
+	if (vals<=70) and (vals>60) then $meter:='9,1  lllllllllllll8,1lllllll7,1lll5,1lllllllI  ';
+	if (vals<=80) and (vals>70) then $meter:='9,1  lllllllllllll8,1llllllllll4,1l5,1llllllI  ';
+	if (vals<=90) and (vals>80) then $meter:='9,1  lllllllllllll8,1llllllllll4,1llll5,1lllI  ';
+	if (vals>90) and (vals<100) then $meter:='9,1  lllllllllllll8,1llllllllll4,1llllI5,1lll  ';
+	if vals>=100 then $meter:='9,1  lllllllllllll8,1llllllllll4,1lllllllI  ';
+	$vals := inttostr(vals) + '%';
+	command('/display > '+$chan+' <'+$me+'> [][0,1]'+$metername+'0,1 meter for'+ $nickname+'1,1.0,1[1,0][][0,1]'+$meter+'0,1[1,0][][0,1]9,1 '+$vals+'1,1.0,1[][]');
+	command('/verbose PRIVMSG '+$chan+' :[][0,1]'+$metername+'0,1 meter for'+ $nickname+'1,1.0,1[1,0][][0,1]'+$meter+'0,1[1,0][][0,1]9,1 '+$vals+'1,1.0,1[][]');
+end;
+	if StrUpper($cmd) = 'BEEPIN' then begin
+	beepin:=beepin+1;
+	command('/beep');
+	if beepin = 4 then begin
+	$metername:='9,1 EASILY AMUSED';
+	$nickname:='9,1 '+$me;
+	beepin := 0;
+	SetWindowText(Edit3,'100');
+	command('/runscript [how-u-rate] SEND');
+end;
+end;

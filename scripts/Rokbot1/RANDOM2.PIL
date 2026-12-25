@@ -1,0 +1,20 @@
+$source := *1;
+$textfile := 'd:\wavs\media.txt';             { this is the path to your txt file from the dir command }
+$msgfile := 'd:\wavs\mediames.txt';      { this is the msg txt file }
+if fileread($msgfile(,0,$t) then
+	begin
+		$msg := $t;
+	end;
+if $source <> '' then
+	begin
+		$msg := $source;
+	end;
+if fileread($textfile,0,$s) then
+	begin
+	for t := 1 to 5 do
+		begin
+			$junk := strtoken($s);
+		end;
+	end;
+$filename := strtoken($s);
+command('/sound',' ',$audience,' ',$filename,' ',$msg);

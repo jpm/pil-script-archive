@@ -1,0 +1,154 @@
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Protection Against "Port Bomb" / "Hard Drive Kill" by La0Tz3
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  (from the forthcoming pIRCh script "¶õtä££¥ Mé§§èÐ-µþ")
+
+
+
+
+Introduction.
+-------------
+
+Q. What is a Port Bomb or a Hard Drive Kill Flood???
+
+From observation, they seem to work on a bug in the DCC protocol...
+The Flooder sends a DCC request, and without any further work on
+their behalf, the DCC finds data streaming in at increasing speeds...
+on a 14.4 modem it started at 800cps and worked up to 2000cps 
+approx within a minute. 
+In a Port Bomb, the data comes thru a DCC Chat... and completely
+locks up pIRCh within a matter of seconds on most computers...
+In a Hard Drive Kill, you'd probably just find your hard drive
+filling up pretty fast of its own accord :)
+
+Q. So what can I do about it? 
+
+I like to use Auto-Accept DCC. That puts me at risk with these
+types of Floods... so I wrote the following PIL and event to handle
+it. 
+
+Q. What does the script do?
+
+1 Attempts to cancel the chat after 4 seconds... the perfect timing
+if you use Auto-Accept.
+2 Brings up a "WARNING" window with information about the incoming DCC.
+3 Plays a Wav so you know what happened :)
+4 Puts the Flooder on ignore
+5 Tells the Flooder he's lame and you're leet =)
+
+
+
+Instructions
+------------
+
+*****************************************************************************
+
+THE WAV: INCLUDED WITH THIS ZIP, COPY IT TO YOUR MEDIA DIRECTORY :)
+
+*****************************************************************************
+
+
+
+
+
+
+*****************************************************************************
+
+EVENTS: ADD TO THE "UNKNOWNS" LEVEL
+
+*****************************************************************************
+
+DCC:/runscript [PB/HDK-DETECT] $3 $4 $nick
+
+
+
+
+
+
+*****************************************************************************
+
+THE PIL SCRIPT: COPY TO ALIASES AS "[PB/HDK-DETECT]"
+
+*****************************************************************************
+
+$parm1:=$1;
+$parm2:=$2;
+$person:=$3;
+if $parm1='3353362454' or $parm2='19' then
+Begin
+	command('/timer wait4it 1 4 /close DCC-',$person);
+	command('/ignore ',$person);
+	command('/define LastIgnored=',$person);
+	command('/notice ',$person,' Nice try. pIRCh and La0Tz3´s PIL protects me against Port Bomb/HD Kills ya punk-ass lamah! =)');
+	command('/playmedia invncble.wav');
+	command('/newwindow WARNING');
+	command('/display > WARNING ',\6,' Incoming Port Bomb or Hard Drive Kill from ',$person);
+	command('/display > WARNING ',\7,' If you dont have Auto-Accept enabled, DO NOT accept it!');
+	command('/display > WARNING ',\7,' If you do... the Chat is now cancelled...');
+	command('/display > WARNING ',\7,' ',$person,' is now on /ignore.');
+	command('/display > WARNING ',\16,' Port Bomb/Hard Drive Kill protection by La0Tz3');
+End
+
+*****************************************************************************
+
+
+
+
+
+
+The Aftermath
+-------------
+
+Okay, the dork is on ignore... to remove it, go to Preferences/Ignore
+Better, is to use what I use... the F9 key:-
+
+Alias: F9 
+Command Definition:/ignore -d $LastIgnored
+
+
+
+
+
+
+
+Improvements
+------------
+The ignore should probably be by user@host...
+
+
+
+
+
+
+Using This In Your Own Script
+-----------------------------
+
+You may use this protection in your own script, I just ask to be credited
+for it. :)
+
+
+
+
+Greets
+------
+
+Archadian, Brandt, Emaleth, Euclid, GrtWyrm, Hobbit-B, Seraphina
+Sihme, Sunnie, Pavo, PolarGeek (of course! :), Warlord.
+
+...and everyone in #pirch, #pirchpil and #pil :)
+
+
+
+
+Feedback
+--------
+Any comments, suggestions, bug/flaw reports, flames etc to:-
+wmonk@mars.nettrek.net.au
+
+
+----------------------------------------------------------------------------
+         Dedicated, as all my works of past, present and future,
+              To my everlasting love, Tammy Gouker =)
+----------------------------------------------------------------------------
+(c)1996 La0Tz3 - A ¬§kµ££'n'ßøñé§ '96¬ Production. "The élite of the élite"
+----------------------------------------------------------------------------

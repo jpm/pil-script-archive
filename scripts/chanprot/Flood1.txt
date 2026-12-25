@@ -1,0 +1,91 @@
+Put these in your events under 000-Unknowns
+
+@ON JOIN:#:/runscript [flood1] join $nick #
+@ON TEXT:*:*:/runscript [flood1] text $nick #
+@ON ACTION:*:*:/runscript [flood1] text $nick #
+@ON NOTICE:*:*:/runscript [flood1] notice $nick #
+
+{==============================[ Text Flood Protection ]==============================}
+$cmd := $1;
+$nick := $2;
+$chan := $3;
+$ini := $pirchpath + 'protect.ini'
+if $cmd = 'join' then begin
+	$check := iniread($ini,'Join',$nick,'Nope');
+	check := strtoint($check);
+		if $check = 'Nope' then begin
+			iniwrite($ini,'Join',$nick,'1');
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Join ',$nick);
+		end;
+		if check < 5 then begin
+			total := (check + 1);
+			iniwrite($ini,'Join',$nick,inttostr(total));
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Join ',$nick);
+		end;
+		if check = 5 then begin
+			command('/kick ',$chan,' ',$nick,' Join/Part Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 10 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Join ',$nick);
+		end;
+		if check > 5 or check = 6 then begin
+			command('/ban ',$chan,' ',$nick,' 5');
+			command('/kick ',$chan,' ',$nick,' Join/Part Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 10 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Join ',$nick);
+		end;
+end;
+if $cmd = 'text' then begin
+	$check := iniread($ini,'Text',$nick,'Nope');
+	check := strtoint($check);
+		if $check = 'Nope' then begin
+			iniwrite($ini,'Text',$nick,'1');
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Text ',$nick);
+		end;
+		if check < 7 then begin
+			total := (check + 1);
+			iniwrite($ini,'Text',$nick,inttostr(total));
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Text ',$nick);
+		end;
+	if check = 4 then begin
+			command('/ban ',$chan,' ',$nick,' 5');
+			command('/kick ',$chan,' ',$nick,' Text Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 20 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Text ',$nick);
+		end;
+			if check > 7 or check = 8 then begin
+			command('/ban ',$chan,' ',$nick,' 5');
+			command('/kick ',$chan,' ',$nick,' Text Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 20 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 10 /remini ',$ini,' Text ',$nick);
+		end;
+end;
+if $cmd = 'notice' then begin
+	$check := iniread($ini,'Notice',$nick,'Nope');
+	check := strtoint($check);
+		if $check = 'Nope' then begin
+			iniwrite($ini,'Notice',$nick,'1');
+			command('/timer ',$nick,' 1 20 /remini ',$ini,' Notice ',$nick);
+		end;
+		if check < 5 then begin
+			total := (check + 1);
+			iniwrite($ini,'Notice',$nick,inttostr(total));
+			command('/timer ',$nick,' 1 20 /remini ',$ini,' Notice ',$nick);
+		end;
+		if check = 5 then begin
+			command('/kick ',$chan,' ',$nick,' Notice Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 20 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 20 /remini ',$ini,' Notice ',$nick);
+		end;
+		if check > 5 or check = 6 then begin
+			command('/ban ',$chan,' ',$nick,' 5');
+			command('/kick ',$chan,' ',$nick,' Notice Flood');
+			command('/ignore ',$nick);
+			command('/timer unig',$nick,' 1 20 /ignore -d ',$nick);
+			command('/timer ',$nick,' 1 20 /remini ',$ini,' Notice ',$nick);
+		end;
+end;

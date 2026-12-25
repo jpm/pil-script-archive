@@ -1,0 +1,16 @@
+{jblist 1.0 last edited 4/28/1997 by Gigetto
+it works for jb2.pil displays playing list in channel useful alias JBLIST:/runscript [jblist]
+then /jblist a will display your list at level a, /jblist b displays list at level b...}
+$file:=whereis('midlist.txt', $soundpath);
+$letter:=strupper(strcopy($1,1,1)); 
+Pos:=10*(ord($letter)-65)+1;
+command('/msg ',$audience,' ','Make your choice: Type @'+$letter+'<number>'+'!! 0,14 0,15 0,14 10,1 4,1 juke box list 11,1',$letter,' 0,14 0,15 0,14 10,1 '); 
+for  j:=0 to 1 do
+begin
+for i:=0 to 4  do
+	begin
+	if fileread($file,Pos+5*j+i,$mid) then $target:=$target+'11,1'+$letter+'8,17'+IntToStr(5*j+i)+'2,15 '+strupper($mid)+' ';
+	end;
+command('/msg ',$audience,' ',$target); 
+$target:='';
+end;

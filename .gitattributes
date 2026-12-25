@@ -1,0 +1,3 @@
+# The scripts are kept byte for byte.
+scripts/** -text
+manifest.json linguist-generated

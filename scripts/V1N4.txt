@@ -1,0 +1,237 @@
+ _______________________________________________________________________________
+
+      _/_/ _/_/_/_/              _/   _/                                     _/_/
+     _/      _/   _/            _/   _/        _/                             _/
+    _/      _/   _/            _/   _/        _/                             _/
+   _/      _/   _/_/_/ _/_/_/ _/   _/ _/_/   _/_/ _/_/  _/_/  _/  _/ _/_/   _/
+  _/      _/   _/  _/ _/_/   _/   _/ _/ _/ _/_/  _/ _/ _/ _/ _/_/_/ _/ _/  _/
+ _/_/    _/   _/  _/ _/_/_/  _/_/_/ _/ _/ _/ _/ _/ _/  _/_/  _/_/  _/ _/_/_/
+ 
+ _______________________________________________________________________________
+
+V1N4
+
+*********************************************************************************
+In this issue:
+1. News - Pirch page updated
+2. Pirch Tip of the Week - Channel Hop Killer
+3. Script Review - ~Live~Wire by Guard~Dog
+4. Articles - Jellowe was bored one night...
+5. Reader Discussion - Let's vote!
+6. PIL Codez - Kewl Clock
+7. Whatever - (duh)
+*********************************************************************************
+
+
+________
+        |
+News... |
+________|
+
+	Pirch page updated... The Pirch Homepage has been updated. Well, not the 
+whole thing, just the support page. It used to do wierd things when you tried to
+send in a bug report or whatever. It was updated about six months ago and it seemed
+better. It was updated on 6/22/98. Keep looking for that new Pirch release!
+
+	Have you heard about all the fires in Florida? There's hundreds of them
+all over the state. It's been declared a national disaster. Oh yeah, did I mention
+the drought?? This is where I live d00d!
+
+	[TheUnknown] v3.4 Social Decay will be released probably next weekend. It
+has most of the same features of previous versions, plus a lot of modifications.
+Features include an ascii player, mp3 player and mp3 sound support, gui away, user-
+defined ctcp replies, a killer finger response, privacy features, pirch mailer and
+mail reader, NetCheckers (a really kewl checkers game you play with another player
+over an internet connection), help files for colors, aliases, sounds, a new configure
+script, clone protection, flood protection, flash protection, channel protection,
+plus all the usual stuff, wallpaper changer, random real name, random quit messages,
+kewl new splash screen which can be disabled, etc. Look for it at [TheUnknown] homepage
+at http://users.leading.net/~kirkland/index.html around July 2nd.
+
+
+
+_________________________
+		         |
+Pirch Tip of the Week... |
+_________________________|
+
+	This week's tip of the week is Channel Hop Killer
+	Level - Advanced
+
+	Channel hoppers are really annoying, especially if there are several clones
+doing a part/join flood on the channel. This tip will protect your channel from 
+channel hoppers, and will also help with flyby's (people who join then immediately
+part the channel without typing a word).
+
+	You'll need two new event levels for this. ON JOIN is one of those conflicting
+events, so you'll need to create levels with a higher number than any other ON JOIN
+levels. Like 998 and 999 for example.
+
+	In level 998-Hopper Killer 1 put *!*@* as the hostmask and add this line. Make
+sure it is all on one line.
+
+		ON JOIN:#:/enable -q 999 |/adduser 999 $nick 3 |/timer $nick $+ HOP 1 15 /disable -q 999 |/timer $nick $+ REM 1 16 /remuser 999 $nick 3
+
+	Now create level 999-Hopper Killer 2. Make sure you leave the hostlist blank! do
+NOT put *!*@* in the hostlist! Now add this line.
+
+		ON PART:#:/mode # +b $nick |/notice $nick ChannelHoppers Suck |/timer $nick $+ BAN 1 300 /mode # -b $nick
+
+	What happens is when a user joins the channel they get added to level 999 and
+level 999 gets enabled. You won't see an "enable" message because of the -q switch.
+A timer is set at fifteen seconds that will disable level 999 and remove the user.
+If that person parts within 15 seconds, they are (temp)banned. You might get a few 
+stale hostmasks left in the level over time. You can delete them if you like.
+
+
+
+
+_________________
+                 |
+Script Review... |
+_________________|
+
+This week's script review is ~Live~Wire by ^GuardDog^
+Rating 7/10
+
+Installation- 
+Just a zip file. No installation prog.
+Rating 9/10
+
+File Size- 
+1.06Mb All because of external apps. This is close to the borderline.
+Rating 7/10
+
+Setup/Configuration- 
+N/A
+Rating 9/10
+
+Features- 
+This script is not really a script. It is a bunch of programs like nukers
+and stuff. It is the authors intent to provide these progs for people who may not have 
+access to or be able to find them. The aliases.paf, events.ini and all pop.irc files 
+are clean. Kind of a "make-your-own-script-and-use-these-progs-if-you-want-to" script.
+Rating 5/10
+
+Comments- 
+A novel idea.
+
+
+
+
+____________
+            |
+Articles... |
+____________|
+	Jellowe was bored one night...
+	
+	OK, first of all let me say that I do not condone IRC war. All it does is 
+make people mad etc etc. Really stupid. However, I was really bored one night so I
+whipped up a neat little cloning PIL with 10 clones. My pals' names were Frooty,
+Flannigan, EddieS, Torrid, Franky, Donatello, Hoarde, Kong-0, HartleyT and Vampira.
+I was sittin on MSN and I noticed a channel called #*****ScriptsHelp. I had been
+there before and those people (actually one person and a bot) were very 
+unknownledgeable in the area of Pirch Scripts in my humble opinion. The real person's
+name was ********^^ and the bot's name was [_-_] or something, I'll just call it the 
+bot formerly known as crap. Anyway I figured I'd ask for some help on using my script
+[TheUnknown] (duh). I said my script did some kinda "wierd thing" and I showed them.
+I loaded up three clones and proceeded to flood the channel with a combination "@",
+BlackPlague, and Tsunami. 
+
+	About three seconds went by and I started to wonder what the hell was the
+channel bot doing? I never got kicked, banned, warned, etc. What good is a bot that
+just sits there? ********^^ had written his/her own script, which I noticed obviously
+did not have any form of channel/clone/flood protection. Must be one of those color-
+popup scripts. Eventually ********^^ kicked one of my clones (it rejoined and 
+continued flooding) so I figured he/she'd had enough so I called off the troops.
+
+	My point is this: if you're gonna be an op in a channel, at least have some 
+kinda protection. For Pirch, a simple "ON CLONES:*:/ban # $clonemask" would've 
+successfully kept me from doing this. Users of [TheUnknown] don't have to worry
+about this. Whether you're an op in a channel or a user who doesn't want to get
+clone-flooded, have no fear, [TheUnknown] knows...
+
+*  Disclaimer * The channel name and nicks were shadowed to protect the innocent.
+
+
+
+
+_____________________
+                     |
+Reader Discussion... |
+_____________________|
+	Let's vote!
+
+	What would you like to see in the next mailing? Send your input to
+jellowe@usa.net and your comments will be posted here and taken into consideration.
+
+
+
+
+_____________
+             |
+PIL Codez... |
+_____________|
+
+	This is a pil that I wrote. It creates a clock out of your title bar. Install
+in AutoExec so that the clock runs at startup.
+______________________________________________________________________________
+
+{----------------------------------------------------------------------
+Script -:- [TIME]  by Jellowe 6/2/98
+Usage -:- Install in autoexec so that the clock 
+runs at startup. -:- Click "Options" select
+"AutoExec Commands" and type in
+"/runscript [time]" (without quotes).
+enjoy!  -:-  jellowe@usa.net
+----------------------------------------------------------------------}
+$cmd:=$1;
+if $cmd='update' then
+begin
+	command('/set title ',$time,' ',$day,' ',$date);
+end
+else
+begin
+	command('/set title ',$time,' ',$day,' ',$date);
+	command('/timer title -1 1 /runscript [time] update');
+end;
+
+______________________________________________________________________________
+
+
+
+
+____________
+            |
+Whatever... |
+____________|
+
+	This is the part that I hate the most. Saying goodbye to the readers...
+Anyway... To subscribe to this list, send an email to kirkland@leading.net with
+"List Request" as the subject and "Subscribe" in the body of the message.
+ You can un-subscribe at any time by sending mail to kirkland@leading.net
+with the subject "List Request" and "Unsubscribe" in the body of the message. 
+
+	Send all articles/questions/suggestions/comments to kirkland@leading.net,
+and if you put "List Request" as the subject, procmail will send it straight to me!
+Send all flames/threats/mailbombs to /dev/null@southeast.net.
+
+	Feel free to re-distribute this to anyone you like, as long as this message
+is left here.
+
+	Disclaimer - All information here is provided as informational or humorous
+reading material. Neither myself nor my ISP is to be held responsible for readers'
+use of this information. Blah blah blah...
+
+©1998 Jellowe
+
+jellowe@usa.net
+xtrah@prodigy.net
+
+Greetz to 	Xtrah
+		Deleted
+		Peachiz =P
+		baby`
+
+
+

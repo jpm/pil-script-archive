@@ -1,0 +1,15 @@
+{Here is what you need to put in popup
+Cool Sound mp3:/runscript [mp3]  $-file "Select Sound" e:\ftp\waves\*.mp3;*.mp2 #
+}{One thing also you need To change this (e:\aceghost\download\winamp\winamp.exe) to were your mp3 player is} 
+$nick := $2;
+$filename := $1;
+$program := 'E:\AcEgHoSt\Download\winamp-1_1-beta\Winamp.exe';
+$fullname := whereis($filename,$soundpath);
+size := filesize($fullname);
+if $fullname <> '' then
+begin
+	command('/run ',$program,' ',$fullname);
+command('/msg ',$nick,' @mp3 ',$filename,' 12,12!10,10!5,15«', size ,' Bytes»'+'10,10!12,12! 12Type 4!',$me,' ',$filename,' 10 Pirch .92 (5ver 0.06 mp3 Player)',);
+end
+else
+writeln(char(1),'Ignoring play request for ',$filename,' becuse you do not have it. To play in ',$nick);

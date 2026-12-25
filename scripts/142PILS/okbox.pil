@@ -1,0 +1,11 @@
+$ni:=$1;
+popup := createwindow('Kick on TextFlood',300,200,150,110);
+OKBtn := creategadget(popup,4,10,10,120,30);
+$btntext:='Kick : ' + $ni + '!!!';
+setwindowtext(OKBtn,$btntext);
+CBtn := creategadget(popup,4,10,50,120,30);
+setwindowtext(CBtn,'Cancel kick!');
+{setwindowattr(OKBtn,7,1);
+setwindowattr(OKBtn,6,1);}
+setevent(OKBtn,1,'/kick #funfactory '+$ni+' Kicked for flooding the channel (repeating text), come back when you can behave!');
+{setevent(CBtn,1,'/runscript [destroy]');}

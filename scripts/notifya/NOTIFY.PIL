@@ -1,0 +1,123 @@
+{
+-
+This is Andrew Byrne's improved notify list for Pirch.
+Last updated: 24th July, 1997.
+-
+Usage:	place the following line into your autoexec
+	commands in pirch's Options menu:
+-
+		 /runscript [notify] init
+-
+	create an alias called "N" and make the command:
+-
+		/runscript [notify] clear
+-
+Please continue to add/remove users as usual.. only the
+checking and display of your notify list has been
+rewritten.  All notifies will appear in the ACTIVE window.
+If you wish to manually perform a notify command.. please type /n
+rather than /notify.
+-
+For help, email me: andwoo@earthling.net
+WWW: http://andwoo.home.ml.org/
+-
+I WILL be upgrading this script when I think of other interesting
+things that it could do :)
+-
+}
+$cmd := $1;
+if $cmd = 'init' then
+	begin
+		command('/callback 303 [notify]');
+		command('/callback 302 [notify]');
+		command('/set notify off');
+		command('/timer notify -1 45 /notify');
+		$oldison := '';
+		$newison := '';
+		$signon := '';
+		$signoff := '';
+		$userhost := '';
+	end
+else if $cmd = 'clear' then
+	begin
+		$oldison := '';
+		command('/notify');
+	end
+else if $cmd = 'notify' then
+	begin
+		$oldison2 := $oldison;
+		$newison2 := $newison;
+		$newison3 := $newison;
+		$signon := '';
+		while $newison2 <> '' do
+			begin
+				$name := strtoken($newison2);
+				if strpos(strupper($name),strupper($oldison2)) = 0 then
+					begin
+						$signon := $signon+$name+' ';
+					end;
+			end;
+		$signoff := '';
+		while $oldison2 <> '' do
+			begin
+				$name := strtoken($oldison2);
+				if strpos(strupper($name),strupper($newison3)) = 0 then
+					begin
+						$signoff := $signoff+$name+' ';
+					end;
+			end;
+		$userlist := $signon;
+		$oldison := $newison;
+		$newison := '';
+		usercount := 0;
+		usercount2 := 0;
+		if $userlist <> '' then
+			begin
+				while $userlist <> '' do
+					begin
+						usercount := usercount + 1;
+						command('/verbose userhost ',strtoken($userlist));
+					end;
+			end
+		else
+			command('/runscript [notify] notify2');
+	end
+else if $cmd = 'notify2' then
+	begin
+		while $signon <> '' AND $signon <> ' ' do
+			begin
+				$usertemp := strtoken($wuserhost);
+				index := strpos('=',$usertemp);
+				strdel($usertemp,1,index+1);
+{				writeln(\7,'Signon by ',strtoken($signon),' (',$usertemp,') detected.');}
+				command('/display > ',$activewin,' ',\7,'Signon by ',strtoken($signon),' (',$usertemp,') detected.');
+			end;
+		while $signoff <> '' do
+			begin
+{				writeln(\7,'Signoff by ',strtoken($signoff),' detected.');}
+				command('/display > ',$activewin,' ',\7,'Signoff by ',strtoken($signoff),' detected.');
+			end;
+		$wuserhost := '';
+	end
+else
+	begin
+		$s := *1;
+		$serv := strtoken($s);
+		$cmd := strtoken($s);
+		if $cmd = '303' then
+			begin
+				$temp := strtoken($s);
+				strdel($s,1,1);
+				$newison := $s;
+				command('/runscript [notify] notify');
+			end
+		else if $cmd = '302' then
+			begin
+				$temp := strtoken($s);
+				strdel($s,1,1);
+				$wuserhost := $wuserhost + $s + ' ';
+				usercount2 := usercount2 + 1;
+				if usercount2 = usercount then
+					command('/runscript [notify] notify2');
+			end;
+	end;

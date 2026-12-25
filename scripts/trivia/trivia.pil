@@ -1,0 +1,221 @@
+{TRIVIA game v2.1 written by Macro 5 July 1998. 
+==========================================
+This PIL will randomly ask questions from a question list (triviaq.txt file).
+Players leaving the channel will be removed from the players list.
+A round is complete when any player reaches a score of 10.
+Thanks to Athena^ from #triviatime on the AustNet network for the question & prize files.
+NOTE:
+The 3 text files TSCORES.TXT, PRIZES.TXT and TRIVIAQ.TXT must be in your Pirch folder.
+The triviaq.txt file MUST in the format as follows:-
+(question number) question*answer 
+For an example of this look at the file triviaq.txt, you can add more questions if you like.
+The scores are kept in text file (tscores.txt) and are cleared at the end of the game.
+You will probably want to make a couple of aliases or popups to start & stop the game.
+To start the game you need the command /runscript [trivia] create
+To stop the game you need the command /runscript [trivia] stop
+You will also need the following commands in your EVENTS:-
+ON TEXT:!triv*:#:/runscript [trivia] play # $nick *2
+ON PART:#:/runscript [trivia] left $nick
+ON QUIT:/runscript [trivia] left $nick
+===================================================================}
+$path := $pirchpath;
+$params := *1;
+$cmd := strlower(strtoken($params));
+if $cmd = 'create' then
+begin
+	if fileread($path + 'triviaq.txt',L0,$n) then
+	$trivquest := '';
+	gameover := false;
+	$trivans := '';
+	$trivclue := '';
+	h := 0;
+	line := 0;
+	$ts := '';
+	pos := 0;
+	ansstart := 0;
+	lineend := 0;
+	$trivline := $n;
+	$trivline := strupper($trivline);
+	$qnumb := strtoken($trivline);
+	if strpos($qnumb, $qdone) <> 0 then 
+	begin
+		command('/runscript [trivia] create');
+	end
+	else
+	begin
+		qcount:=qcount+1;
+		$qdone := $qdone + $qnumb;
+		ansstart := strpos('*',$trivline);
+		$trivquest := strcopy($trivline,1,(ansstart - 1));
+		lineend := strlen($trivline);
+		$trivans := strcopy($trivline,(ansstart +1),lineend);
+		for a := ansstart +1  to strlen($trivline) do
+		begin
+			if strcopy($trivline,a,1) <> ' ' then
+			$trivclue := $trivclue + '?'
+		else
+			$trivclue := $trivclue + ' ';
+		end;
+		command('12',$trivquest);
+		command('4','CLUE: ',$trivclue,'','    Type ','4','!triv <answer in words>','',' to make a guess');
+		command('/display',' ',\9,'Answer is ',$trivans);
+		if gameover = false then
+		command('/timer hint 4 20',' /runscript [trivia] hint'); 
+	end;
+end
+else if $cmd = 'stop' then
+	begin
+		command('/msg ',$audience,' ','4','TRIVIA GAME HAS BEEN STOPPED! ');
+		$qdone := '';
+		command('/timer hint die'); 
+		command('/timer next die');
+		gameover := true;
+		$players := '';
+		command('/write -c ',$path + 'tscores.txt');
+		command('/write -r1 ',$path + 'tscores.txt [EOF]');
+		Halt;
+	end
+else if $cmd = 'hint' then
+	begin
+		h := h +1;
+		if h = 1 then
+		begin
+			$hint1 := strcopy($trivans,1,1);
+			strdel($trivclue,1,1);
+			strins($hint1,$trivclue,1);			
+			command('12',$trivquest);
+			command('4','HINT 1: ',$trivclue,'','    Type ','4','!triv <answer in words>','',' to make a guess');
+			command('/display',' ',\9,'Answer is ',$trivans);
+		end
+		else if h = 2 then
+		begin
+			$hint2 := strcopy($trivans,2,1);
+			strdel($trivclue,2,1);
+			strins($hint2,$trivclue,2);			
+			command('12',$trivquest);
+			command('4','HINT 2: ',$trivclue,'','    Type ','4','!triv <answer in words>','',' to make a guess');
+			command('/display',' ',\9,'Answer is ',$trivans);
+		end
+		else if h = 3 then
+		begin
+			$hint3 := strcopy($trivans,3,1);
+			strdel($trivclue,3,1);
+			strins($hint3,$trivclue,3);			
+			command('12',$trivquest);
+			command('4','HINT 3: ',$trivclue,'','    Type ','4','!triv <answer in words>','',' to make a guess');
+			command('/display',' ',\9,'Answer is ',$trivans);
+		end
+		else if h = 4 then
+		begin
+		command('/timer next 1 30 /runscript [trivia] create');
+		command('/timer hint die');
+		gameover := true;
+		command('4','Sorry, time is up! The answer was ','12',$trivans,'2','    On to the next question!');
+		end;
+	end
+else if $cmd = 'play' then
+begin
+	$chan := strtoken($params);
+	$nick := strtoken($params);
+	$guess := strupper($params);
+	if gameover = false then
+	if $guess = $trivans then
+		begin
+			gameover := true;
+			command('/runscript [trivia] addscore');
+			command('/timer next 1 20 /runscript [trivia] create');
+			command('/timer hint die'); 
+			command('Trivia question solved by ','4',$nick,'!   The answer was ','12',$trivans,'2','    On to the next question!');
+			command('/runscript [trivia] showscore');
+		end
+		else if $guess <> $trivans then
+		begin
+			command('/verbose notice ',$nick,' :',\5,' Sorry ',\2,$nick,\2,', ',\31,$guess,\31,' is not correct.',\5);
+		end;
+end
+else if $cmd = 'addscore' then
+begin
+	begin
+		if strpos($nick,$players) = 0 then
+		begin
+			if fileread($path + 'tscores.txt',1,$p) = 0 then command('/write -I1 ',$path + 'tscores.txt [EOF]');
+			$ps := '1';
+			command('/write -I1 '+$path+ 'tscores.txt ',$nick,' ','','= ' + $ps+' ');
+			$players := $players + $nick + ',';
+		end
+		else if strpos($nick,$players) <> 0 then 
+		begin	
+			line := line + 1;		
+			if fileread($path + 'tscores.txt',line,$p) then
+			if strtoken($p) = $nick then
+			begin
+				$junk:=strtoken($p);
+				ps := strtoint(strtoken($p)) + 1;
+				if ps = 10 then 
+				begin
+					$winner:=$nick;
+					roundwon:=1;
+				end;
+				$ps := inttostr(ps);
+				command('/write -R',line,' '+$path + 'tscores.txt ',$nick,' ','','= ' + $ps+' ');
+			end
+			else if strtoken($p) <> $nick then
+			begin
+				command('/runscript [trivia] addscore');
+			end;
+		end;
+	end;
+end
+else if $cmd = 'showscore' then
+begin
+	pos := pos + 1;
+	if fileread($path + 'tscores.txt',pos,$s) then
+	begin
+		if $s = '[EOF]' then 
+		begin
+			command('5','The current scores are ',$ts);
+			if roundwon = 1 then command('/runscript [trivia] endround');
+		end
+		else
+		begin
+			$ts := $ts + $s + ', ';
+			command('/runscript [trivia] showscore');
+		end;
+	end;
+end
+else if $cmd = 'endround' then
+begin
+	command('4','The winner of this round is ',$winner,'!! Congratulations!');
+	if fileread($path + 'prizes.txt',0,$prize) then
+	command('2',$winner,' wins ',$prize);
+{	command('9,1','Type !Trivia on to start the next round.');}
+	command('/timer next die');
+	command('/disable 870');
+	$players := '';
+	command('/write -c ',$path + 'tscores.txt');
+	command('/write -r1 ',$path + 'tscores.txt [EOF]');
+	roundwon:=0;
+end
+else if $cmd = 'left' then 
+begin
+	line:=0;
+	$remplayer := strtoken($params);
+	if strpos($remplayer+',',$players) <> 0 then
+	begin
+		rempos := strpos($remplayer,$players);
+		strdel($players,rempos,strlen($remplayer)+1);
+		command('/runscript [trivia] editfile');
+	end;
+end
+else if $cmd = 'editfile' then
+begin
+	line := line + 1;
+	$L:=inttostr(line);		
+	if fileread($path + 'tscores.txt',line,$p) then
+	if strtoken($p) = $remplayer then 
+	begin
+		command('/write -d' + $L,' ',$path + 'tscores.txt');
+	end
+	else
+	command('/runscript [trivia] editfile');
+end;

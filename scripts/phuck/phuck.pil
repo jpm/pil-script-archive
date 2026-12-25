@@ -1,0 +1,19 @@
+$channel := $1;
+$phucker := $2;
+$phucked := $3;
+Banmask := $4;
+$reason := *5;
+if isop($channel,$phucked) then
+begin 
+command('/display > Operator_Commands (A [phuck] was placed on ',$phucked,' an operator by ',$phucker,' )-( ',$date,' - ',$time,' )');
+command('/notice ',$phucked,' -={UTOPIA·43( ',$phucker,' Tired to [phuck] you on ',$date,' at ',$time,' (PST)');
+command('/notice ',$phucker,' ERROR: You cannot [phuck] an op. This action has been recorded and ',$phucked,' has been notified of the attempt.');
+end
+else
+begin
+command('/display > Operator_Commands (A [phuck] was placed on ',$phucked,' ( ',$time,' on ',$date,' ) ');
+command('/msg ',$channel,' -={UTOPIA·43(PHUCK REQ: ',$phucker,' on ',$phucked,' )}=- ');
+command('/ban ',$channel,' ',$phucked,' ',Banmask);
+command('/kick ',$channel,' ',$phucked,' -=(UTOPIA·43( ',*5,' )}=- ');
+command('/ingore ',$phucked,' 2');
+end;

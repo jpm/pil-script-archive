@@ -1,0 +1,122 @@
+
+	Ever used (or written) a PiL that didn't seem to do anything?
+Or maybe it worked, but not quite right? Or maybe you kept getting all
+these error messages?
+
+	I'm going to tell you about a technique called "error trapping".
+Error trapping involves anticipating user error and stopping it by
+halting the script, displaying a message or warning dialog box, or by
+some other means.
+
+	Look at this PiL...
+
+
+	{ Script [test1] }
+	$nick := $1;
+	if $nick = 'Jellowe' or $nick = 'CatNinja' then
+	writeln($nick);
+
+
+	If you were to type "/runscript [test1] Jellowe" you would see
+"Jellowe" displayed in the server window. Same thing happens using
+the name "CatNinja". But what if you were to give the command
+"/runscript [test1] Shelbee"?  Nothing happens.
+
+	In an earlier guide (If-Then-Else), we did a PiL very
+similar to this. You'll notice that there is no "Else" in the above PiL.
+In the earlier guide we used the "Else" to trap an error.
+
+
+	{ Script [test1] }
+	$nick := $1;
+	if $nick = 'Jellowe' or $nick = 'CatNinja' then
+	writeln($nick)
+	else
+	writeln('Error!');
+
+
+	Now the PiL works a little better, notifying us if the Nick
+doesn't match what is specified in the PiL.
+
+_________________________________________________________________________
+
+
+	For GUI scripting, you might want to create a popup dialog for
+errors. Pirch98 has a nifty little "MsgBox" function that really makes
+this a lot easier. If you use Pirch98 you may want to scroll down to
+the next section. This section is for 0.92.
+
+
+
+     { Script: [script] }
+     if strlower($1) = 'create' then
+     begin
+     	ErrorWin:=CreateWindow('Error!',171,198,272,164);
+     	Label1:=CreateGadget(ErrorWin,1,78,38,143,13);
+     	SetWindowText(Label1,'There was an error! Continue?');
+     	Image1:=CreateGadget(ErrorWin,14,19,16,41,41);
+     	SetWindowAttr(Image1,14,1);
+	if loadfromfile(Image1,$pirchpath+'error.ico') then;
+     	ButtonYes:=CreateGadget(ErrorWin,4,46,79,75,25);
+     	SetWindowText(ButtonYes,'Yes');
+     	SetEvent(ButtonYes,1,'/runscript [script] yes');
+     	ButtonNo:=CreateGadget(ErrorWin,4,140,79,75,25);
+     	SetWindowText(ButtonNo,'No');
+     	SetEvent(ButtonNo,1,'/runscript [script] no');
+     end;
+     if $1 = 'yes' then destroywindow(ErrorWin);
+     if $1 = 'no' then
+     begin
+	writeln(\15,'User clicked No');
+	destroywindow(ErrorWin);
+     end;
+
+
+	This PiL creates a popup dialog like you would see in any
+Windows application. You can place an 'error.ico' icon file in your
+Pirch directory and it will be displayed on the main window. When you
+click "Yes", the window simply closes. Clicking "No" will write the
+message in the server window and also close the window. Add your own
+code. Feel free to be more specific when you add this code to your
+script. Tell the user what they did wrong.
+
+Note*** To use images : Create a gadget # 14. To load the image into
+	the gadget, use "LoadFromFile()" as you would a listbox or memo.
+	If you don't know what that is, read the GUI tutorials.
+
+
+	Another way to trap potential errors in a GUI environment is to
+disable the offending gadget (usually a button, like if it's only
+supposed to be pressed once). Use "SetWindowAttr(gadget,6,0)".
+
+
+	Yet another way is to use "Halt".
+
+	if $1 = 'create' then
+	begin
+	{insert code here}
+	end
+	else halt;
+
+_________________________________________________________________________
+
+
+	Ok, now for the simple Pirch98 way. There is a great new addition
+to PiL. The "MessageBox()" function. It is actually a Win32 API call.
+Syntax is as follows...
+
+     Click := messagebox('You did something wrong!','Error!',4);
+
+	Read the helpfile for specifics on what the "4" means. You also
+have to check the value of "clicked". Read the helpfile for that info.
+Same place. F1+Find+"MessageBox".
+
+
+
+I know this was a bit vague, but if you're already this far into
+scripting (i.e. you've read all the other tutorials) then you can 
+probably do just fine. I have faith in you, my dear reader.
+
+
+</Jellowe>
+11/25/98

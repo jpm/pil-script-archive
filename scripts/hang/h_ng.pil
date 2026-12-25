@@ -1,0 +1,690 @@
+{Getaround's hangman pil.........
+thanx whizzbangerfor your ideas from superhangman from wbanger script!
+Set an alias like this:
+H@ng: /runscript [h@ng] start
+Create an event level called 070-get's-hagman dont enable it, but make sure the *!*@* is on the users list. 
+Then place these lines in there:
+ON TEXT:j@in:*:/RUNSCRIPT [h@ng] join $NICK
+ON TEXT:h@ng*:*:/msg # sorry $nick but you haven't signed up for this game of hangman
+Create another level like 402-hang (if you have this level already, you can change it, but change the variable down there). 
+Dont enable it and dont put the *!*@* on the users list either. Then add this line:
+ON TEXT:h@ng*:#:/runscript [h@ng] play $nick *2}
+{==========================================}
+$level := '402';
+{==========================================}
+x :=75;
+y :=25;
+w :=300;
+h :=100;
+$tmp := *1;
+$cmd := strtoken($tmp);
+{$chan := $audience;}
+{$chan := strtoken($tmp);}
+{$chan := $activewin;}
+$playertemp := ' ';
+begin
+if $cmd = 'start' then
+	begin
+		$chan := $activewin;
+		testwin :=createwindow('Hangman...Getaround',x,y,w,h);
+		setevent(testwin,1,'/runscript [h@ng] close');
+		panel := creategadget(testwin,10,0,0,w-6,h-22);
+		setwindowattr(panel,1,6826000);
+		setwindowattr(panel,2,198900);
+		edlabel :=creategadget(panel,1,0,25,30,20);
+		setwindowtext(edlabel ,'Enter the Word--->');
+		edfield :=creategadget(panel,2,100,25,100,20);
+		sendbut :=creategadget(panel,4,215,25,60,20);
+		setevent(sendbut,1,'/runscript [h@ng] getword');
+		setwindowtext(sendbut,'SEND');
+		getbut :=creategadget(panel,4,0,0,80,20);
+		setevent(getbut,1,'/runscript [h@ng] getplay');
+		setwindowtext(getbut,'Get Players');
+		playerbox :=creategadget(panel,8,100,0,100,20);
+		killbut :=creategadget(panel,4,215,0,60,20);
+		setevent(killbut,1,'/runscript [h@ng] kill');
+		setwindowtext(killbut,'Kill Player');
+		resetbut :=creategadget(panel,4,0,50,288,20);
+		setevent(resetbut,1,'/runscript [h@ng] reset');
+		setwindowtext(resetbut,'       RESET');
+	end
+else if $cmd = 'getplay' then begin
+command('/enable 070');
+		command('/msg ',$chan,' ',\2,'  Please type j@in to sign up for hangman now!!! ',\2);
+		end
+else if $cmd = 'join' then
+	begin
+	$player := strtoken($tmp);
+	$mplayer := $player;
+	if strpos($mplayer,$players) <> 0 then
+	{if strmatch($mplayer,$players) then }
+	begin
+	               command('/msg ',$chan,' ',\2,'  You have allready been included in the game ',$player,' ',\2);
+	halt;		
+	end else
+	begin
+		$players := $players+$player;
+		$check := ' ';
+		command('/msg ',$chan,' ',\22,' ','You have been added to the hangman game ',$player,' !',\22);
+		command('/adduser ',$level,' ',$player,' 3');
+		command('/enable ',$level);
+		xx :=listappend(playerbox,$player);
+		if $players = $player then
+			begin
+			$player1 := $player;
+			$curplayer := $player;
+			$player2 := ' ';
+			$player3 := ' ';
+			$player4 := ' ';
+			$player5 := ' ';
+			$player6 := ' ';
+			$player7 := ' ';
+			$player8 := ' ';
+			$player9 := ' ';
+			$player10 := ' ';
+			end
+			
+		else if $player2 = ' ' then
+				begin
+				$player2 := $player;
+				end
+		else if $player3 = ' ' then
+				begin
+				$player3 := $player;
+				end
+		else if $player4 = ' ' then
+				begin
+				$player4 := $player;
+				end
+		else if $player5 = ' ' then
+				begin
+				$player5 := $player;
+				end
+		else if $player6 = ' ' then
+				begin	
+				$player6 := $player;
+				end
+		else if $player7 = ' ' then
+				begin
+				$player7 := $player;
+				end
+		else if $player8 = ' ' then
+				begin
+				$player8 := $player;
+				end
+		else if $player9 = ' ' then
+				begin
+				$player9 := $player;
+				end
+		else if $player10 = ' ' then
+				begin
+				command('/msg ',$chan,' ',\3,' Sorry ',$player,', this hangman game is full! ',\3);
+				end
+			else 
+			end
+	end
+else if $cmd = 'getword' then
+	begin
+	$h := getwindowtext(edfield);
+	$hmword := $h;
+	$hmword := strlower($hmword);
+	$hangword := $hmword;
+		$hmsolved := '';
+	for i := 1 to strlen($hmword) do
+	begin
+		if strcopy($hmword,i,1) <> ' ' then
+			$hmsolved := $hmsolved + '-'
+		else
+			$hmsolved := $hmsolved + ' ';
+	end;
+	$hangsolved := $hmsolved;
+	misses := 0;
+command('/disable 070');
+	command('/msg ',$chan,' ',\2,' This game of hangman is now underway, ',$curplayer,' type h@ng <letter> to make a guess ',\2);
+	command('/msg ',$chan,' ',\3,' Hangman: ',$hmsolved,\3);
+	end
+else if $cmd = 'reset' then
+	 begin
+		$hangsolved := '';
+		$hangword := '';
+		misses := 0;
+		$players := '';
+		$player := ' ';
+		$player1 := ' ';
+		$player2 := ' ';
+		$player3 := ' ';
+		$player4 := ' ';
+		$player5 := ' ';
+		$player6 := ' ';
+		$player7 := ' ';
+		$player8 := ' ';
+		$player9 := ' ';
+		$player10 := ' ';
+		$u := ' ';
+		command('/msg ',$chan,' ',\2,' This game of hangman has been reset.....GAME OVER!! ',\2);
+		command('/disable ',$level);
+		{yy :=} listclear(playerbox);
+		end
+else if $cmd = 'kill' then
+	begin
+	$pka := getwindowtext(playerbox);
+	$kill := $pka;
+	writeln(\1,'killed player = ',$kill);
+	command('/msg ',$chan,' ',\2,' ',$kill,':',' has been removed from the game! ',\2);
+	if $kill = $player1 then
+		begin
+		
+		$player1 := $player2;
+		$player2 := $player3;
+		$player3 := $player4;
+		$player4 := $player5;
+		$player5 := $player6;
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player2 then
+	
+		if $player3 <> ' ' then
+		begin
+		$player2 := $player3;
+		$player3 := $player4;
+		$player4 := $player5;
+		$player5 := $player6;
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player3;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player2 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player3 then
+	
+		if $player4 <> ' ' then
+		begin
+		$player3 := $player4;
+		$player4 := $player5;
+		$player5 := $player6;
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player3;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player3 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player4 then
+	
+		if $player5 <> ' ' then
+		begin
+		$player4 := $player5;
+		$player5 := $player6;
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player4;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player4 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player5 then
+	
+		if $player6 <> ' ' then
+		begin
+		$player5 := $player6;
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player5;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player5 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player6 then
+	
+		if $player7 <> ' ' then
+		begin
+		$player6 := $player7;
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player6;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player6 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player7 then
+		
+		if $player8 <> ' ' then
+		begin
+		$player7 := $player8;
+		$player8 := $player9;
+		$curplayer := $player7;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player7 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+	else if $kill = $player8 then
+		if $player9 <> ' ' then
+		begin
+		$player8 := $player9;
+		$curplayer := $player8;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		begin
+		$player8 := ' ';
+		$curplayer := $player1;
+		command('/msg ',$chan,' ',\2,' It is now your turn..',$curplayer,'! ',\2);
+		end
+		else
+		halt;
+end	
+else if $cmd = 'close' then
+	 begin
+		$hangsolved := '';
+		$hangword := '';
+		misses := 0;
+		$players := '';
+		$player := ' ';
+		$player1 := ' ';
+		$player2 := ' ';
+		$player3 := ' ';
+		$player4 := ' ';
+		$player5 := ' ';
+		$player6 := ' ';
+		$player7 := ' ';
+		$player8 := ' ';
+		$player9 := ' ';
+		$player10 := ' ';
+		$u := ' ';
+		$curplayer := ' ';
+		command('/disable ',$level);
+		command('/disable 070');
+	end
+else if $cmd = 'play' then
+	begin
+	{$chan := strtoken($tmp);}
+	$nick := strtoken($tmp);
+	$answer := strupper($tmp);
+	$hangman := 'o>--<';
+	$word := strupper($hangword);
+	if $curplayer <> $nick then
+		begin
+		command('/msg ',$chan,' ',\2,' Hold on there ',$nick,'... it is ',$curplayer,'s turn!! ',\2);
+		halt;
+		end
+	else if $word = '' then
+		begin
+		halt;
+		end;
+	$solved := $hangsolved;
+	if $answer = '' then Halt;
+	$c := strupper(strcopy($answer,1,1));
+	gameover := false;
+	continue := true;
+	found := false;
+	{ is user guessing a word or a letter? }
+	if strlen($answer) > 1 then
+	begin
+		if $answer = $word then
+		begin
+			$solved := $answer;
+			command('/msg ',$chan,' ',\22,'Hangman: ',$solved, ' solved by ',$nick,\22);
+			command('/msg ',$chan,' ',\2,' GAME OVER - Looks like Hangman lives to see another day!!',\2);
+			$u := ' ';
+			GameOver := true;
+		end
+		else
+		begin
+			misses := misses + 1;
+			command('/msg ',$chan,' ',\5,' Sorry, but you are wrong ',$nick,'     ',strcopy($hangman,1,misses),\5);
+					
+			if $nick = $player1 then
+				begin
+					if $player2 <> ' ' then
+					begin
+						$curplayer := $player2;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player2 then
+				begin
+					if $player3 <> ' ' then
+					begin	
+						$curplayer := $player3;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player3 then
+				begin
+					if $player4 <> ' ' then
+					begin	
+						$curplayer := $player4;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player4 then
+				begin
+					if $player5 <> ' ' then
+					begin	
+						$curplayer := $player5;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player5 then
+				begin
+					if $player6 <> ' ' then
+					begin	
+						$curplayer := $player6;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player6 then
+				begin
+					if $player7 <> ' ' then
+					begin	
+						$curplayer := $player7;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player7 then
+				begin
+					if $player8 <> ' ' then
+					begin	
+						$curplayer := $player8;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player8 then
+				begin
+					if $player9 <> ' ' then
+					begin	
+						$curplayer := $player9;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player9 then
+				begin
+					$curplayer := $player1;
+				end
+			else
+				begin
+				writeln(\1,'[HANGMAN] AN ERROR HAS OCCURED');
+				end;
+			command('/msg ',$chan,' ',\2,' It is your turn ',$curplayer,'!');
+			command('/msg ',$chan,' ',\2,'Hangman: ',$solved,\2);		
+			if misses = strlen($hangman) then
+			begin
+				command('/msg ',$chan,' ',\22,'Hangman: ',$word, ' (GAME OVER) - Hangman dies a horrible death!',\22);
+				$u := ' ';
+				gameover := true;
+			end;
+		end;
+	end
+	else
+	begin
+		for i := 1 to strlen($solved) do
+		begin
+			if strcopy($solved,i,1) = strupper($c) then
+			begin
+				continue := false;
+			end;
+		end;
+		if continue then
+		begin
+			for i := 1 to strlen($word) do
+			begin
+				if $c = strcopy($word,i,1) then
+				begin
+					found := true;
+					strdel($solved,i,1);
+					strins($c,$solved,i);
+				end;
+			end;
+			if found then
+			begin
+				$hangsolved := $solved;
+				command('/msg ',$chan,' ',\2,$curplayer,' has matched the letter:',\22,$c,\22,'             ',strcopy($hangman,1,misses),\2);
+				if $nick = $player1 then		
+					begin
+						$curplayer := $player1;
+					end
+					else
+				if $nick =$player2 then
+					begin
+						$curplayer := $player2;
+					end
+					else
+				if $nick = $player3 then
+					begin
+						$curplayer := $player3;
+					end
+					else
+				if $nick = $player4 then
+					begin
+						$curplayer := $player4;
+					end
+					else
+				if $nick = $player5 then
+					begin
+						$curplayer := $player5;
+					end
+					else
+				if $nick = $player6 then
+					begin
+						$curplayer := $player6;
+					end
+					else
+				if $nick = $player7 then
+					begin
+						$curplayer := $player7;
+					end
+					else
+				if $nick = $player8 then
+					begin
+						$curplayer := $player8;
+					end
+					else
+				if $nick = $player9 then
+					begin
+						$curplayer := $player9;
+					end
+			else
+				begin
+				writeln(\1,'[HANGMAN] AN ERROR HAS OCCURED');
+				end;
+				command('/msg ',$chan,' ',\2,' It is your turn ',$curplayer,'! ',\2);	
+				command('/msg ',$chan,' ',\3,' Used letter board: ',$u);
+				command('/msg ',$chan,' ',\3,'Hangman: ',$solved,\3);
+				if strpos('-',$solved) = 0 then
+				begin
+					command('/msg ',$chan,' ',\2,'Hangman: ',$solved, ' (GAME OVER) - Hangman lives!',\2);
+					GameOver := true;
+				end;
+				
+			end
+			else
+			begin
+				misses := misses + 1;
+				$u := $u + $c;
+				command('/msg ',$chan,' ',\3,'Nope..... no match for the letter:',\2,$u,\2,'     ',strcopy($hangman,1,misses),\3);
+				command('/msg ',$chan,' ',\3,' Used letter board: ',$u);
+					if $nick = $player1 then
+				begin
+					if $player2 <> ' ' then
+					begin
+						$curplayer := $player2;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+				
+			else if $nick = $player2 then
+				begin
+					if $player3 <> ' ' then
+					begin	
+						$curplayer := $player3;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player3 then
+				begin
+					if $player4 <> ' ' then
+					begin	
+						$curplayer := $player4;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player4 then
+				begin
+					if $player5 <> ' ' then
+					begin	
+						$curplayer := $player5;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player5 then
+				begin
+					if $player6 <> ' ' then
+					begin	
+						$curplayer := $player6;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player6 then
+				begin
+					if $player7 <> ' ' then
+					begin	
+						$curplayer := $player7;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player7 then
+				begin
+					if $player8 <> ' ' then
+					begin	
+						$curplayer := $player8;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player8 then
+				begin
+					if $player9 <> ' ' then
+					begin	
+						$curplayer := $player9;
+					end
+					else
+					begin
+						$curplayer := $player1;
+					end;
+				end
+			else if $nick = $player9 then
+				begin
+					$curplayer := $player1;
+				end
+			else
+				begin
+				$curplayer := $player1;
+				end;				
+			
+				
+					
+				begin
+				command('/msg ',$chan,' ',\2,' Now it is your turn ',$curplayer,' ',\2);
+				command('/msg ',$chan,' ',\3,'Hangman: ',$solved,\3);
+				if misses = strlen($hangman) then
+				begin
+					command('/msg ',$chan,' ',\2,' The word was, ',$word, ' (GAME OVER) - Hangman is dead!',\2);
+					$u := ' ';
+					gameover := true;
+				end;
+			end;
+		end;
+	end;
+	if GameOver then
+	begin
+		$hangsolved := '';
+		$hangword := '';
+		misses := 0;
+		$players := '';
+		$player := '';
+	end
+else
+		
+	{writeln(\1,'[HANGMAN] Unknown command: ', *1);}
+	halt;
+end;
+end;
+end
+	

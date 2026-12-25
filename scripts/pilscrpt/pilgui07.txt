@@ -1,0 +1,115 @@
+    This is a "Tip of the Day" PiL. With the advent of Pirch98, a PiL
+such as this is not needed, because Pirch98 itself has a Tip of the
+Day feature. The tips are stored in a file named "tips.bin". You can 
+add your own custom tips to this file.
+
+    So this is for all the script0urz who still use Pirch 0.92, or for
+those people who just need some ideas for GUI PiL scripts. This PiL
+shows a few different scripting techniques, including writing to an ini
+file to check if the user wants the tips to run at startup.
+
+    For this example you will need 2 files, <a href="pils/tips.ico">tips.ico</a> and <a href="pils/tips.txt">tips.txt</a>.
+Save this PiL as [TIPS] then type "/runscript [tips] create". The icon
+and the tips.txt need to be in your pirch directory.
+
+
+
+
+	{
+	÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷
+	;
+		Tip of the Day pil
+		    by Jellowe
+	;
+	÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷÷
+	}
+	$configfile:=$pirchpath+'config.ini';
+	$tipfile:=$pirchpath+'tips.txt';
+	$cmd:=$1;
+	if StrUpper($1)='CREATE' then
+	begin
+		Tips:=CreateWindow('Tip of the Day',210,178,394,267);
+		SetWindowAttr(Tips,12,1);
+		Memo1:=CreateGadget(Tips,13,60,79,267,74);
+		z:=fileread($tipfile,0,$tip);
+		z:=listappend(memo1,$tip);
+		TipPanel1:=CreateGadget(Tips,10,32,33,323,49);
+		SetWindowAttr(TipPanel1,1,16777215);
+		SetWindowAttr(TipPanel1,2,00000);
+		SetWindowAttr(TipPanel1,5,0);
+		setwindowtext(TipPanel1,'Did you know...');
+		line1:=creategadget(tippanel1,10,70,41,180,1);
+		setwindowattr(line1,1,0);
+		TipImage1:=CreateGadget(TipPanel1,14,9,8,40,40);
+		setwindowtext(tipimage1,'Missing Image');
+		SetWindowAttr(TipImage1,13,1);
+		SetWindowAttr(TipImage1,14,1);
+		if LoadFromFile(TipImage1,$pirchpath+'tips.ico') then;
+		TipPanel2:=CreateGadget(Tips,10,32,81,31,93);
+		SetWindowAttr(TipPanel2,1,16777215);
+		SetWindowAttr(TipPanel2,2,16777215);
+		SetWindowAttr(TipPanel2,5,0);
+		TipPanel3:=CreateGadget(Tips,10,325,82,30,92);
+		SetWindowAttr(TipPanel3,1,16777215);
+		SetWindowAttr(TipPanel3,2,16777215);
+		SetWindowAttr(TipPanel3,5,0);
+		TipPanel4:=CreateGadget(Tips,10,61,150,268,24);
+		SetWindowAttr(TipPanel4,1,16777215);
+		SetWindowAttr(TipPanel4,2,16777215);
+		SetWindowAttr(TipPanel4,5,0);
+		TipCheckBox1:=CreateGadget(Tips,5,17,204,100,17);
+		SetWindowText(TipCheckBox1,'Show at startup');
+		if iniread($configfile,'Startup','Tip of the Day','no')='yes' then
+		SetWindowAttr(TipCheckBox1,8,1);
+		Next:=CreateGadget(Tips,4,151,197,85,30);
+		SetWindowText(Next,'&Next');
+		SetEvent(Next,1,'/runscript [tips] next');
+		Done:=CreateGadget(Tips,4,269,197,85,30);
+		SetWindowText(Done,'&Done');
+		SetEvent(Done,1,'/runscript [tips] done');
+	end;
+	if $cmd='next' then
+	begin
+		listclear(memo1);
+		z:=fileread($tipfile,0,$tip);
+		z:=listappend(memo1,$tip);
+	end;
+	if $cmd='done' then
+	begin
+		if getwindowattr(tipcheckbox1,8)=1 then
+		iniwrite($configfile,'Startup','Tip of the Day','yes')
+		else
+		iniwrite($configfile,'Startup','Tip of the Day','no');
+		destroywindow(tips);
+	end;
+
+
+
+
+    You can create a "[STARTUP]" PiL and install it in autoexec to run
+this PiL at startup.
+
+
+[STARTUP]
+
+	begin
+		if iniread($pirchpath+'config.ini','Tip of the Day','no')='yes' then
+		command('/runscript [tips] create');
+	end;
+
+
+
+   Use FileRead to get random tips. Use SetEvent on the "Next" button
+to use FileRead again, to get another tip. Use GetWindowAttr to write
+to the ini file whether or not the user wants the tips to run at
+startup. I use a textscroller to display the tips, and to give the 
+appearance of no borders on the textscroller, i use panels to just
+barely cover the edges of the textscroller window, the use SetWindowAttr
+to make the panels have no borders, then use SetWindowAttr again to 
+make the panels have white backgrounds, blending in with the color of
+the textscroller.
+
+
+
+jellowe@usa.net
+09/13/98

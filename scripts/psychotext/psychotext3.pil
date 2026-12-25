@@ -1,0 +1,79 @@
+{                          
+PsychoPuppy 11/6/99                                  
+	       Questions, comments, whatever        psychopuppy@mail.com              
+	 to use, throw this in an aliase       /runscript [PSYCHOTEXT3] $?="Message"      and use /AliaseName after youve saved it 
+one final note, i have added little pictures made from text for the following keyboard symbols          @   <   >   ~  ^  &  /                                       
+}
+$newtext := ' ';
+$origtext := *1;
+for i := 1 to strlen($origtext) do
+begin
+	$chartemp:=strcopy($origtext,i,1);
+	if $chartemp='a' then $chartemp:='å';
+	if $chartemp='A' then $chartemp:='Â';
+	if $chartemp='b' then $chartemp:='b';
+	if $chartemp='B' then $chartemp:='ß';
+	if $chartemp='c' then $chartemp:='ç';
+	if $chartemp='C' then $chartemp:='Ç';
+	if $chartemp='d' then $chartemp:='Ð';
+	if $chartemp='D' then $chartemp:='Ð';
+	if $chartemp='e' then $chartemp:='é';
+	if $chartemp='E' then $chartemp:='Ê';
+	if $chartemp='f' then $chartemp:='ƒ';
+	if $chartemp='F' then $chartemp:='F';
+	if $chartemp='g' then $chartemp:='g';
+	if $chartemp='G' then $chartemp:='G';
+	if $chartemp='h' then $chartemp:='h';
+	if $chartemp='H' then $chartemp:='H';
+	if $chartemp='i' then $chartemp:='ï';
+	if $chartemp='I' then $chartemp:='Ï';
+	if $chartemp='j' then $chartemp:='¡';
+	if $chartemp='J' then $chartemp:='J';
+	if $chartemp='k' then $chartemp:='k';
+	if $chartemp='K' then $chartemp:='K';
+	if $chartemp='l' then $chartemp:='l';
+	if $chartemp='L' then $chartemp:='£';
+	if $chartemp='m' then $chartemp:='m';
+	if $chartemp='M' then $chartemp:='M';
+	if $chartemp='n' then $chartemp:='ñ';
+	if $chartemp='N' then $chartemp:='Ñ';
+	if $chartemp='o' then $chartemp:='ö';
+	if $chartemp='O' then $chartemp:='Ö';
+	if $chartemp='p' then $chartemp:='Þ';
+	if $chartemp='P' then $chartemp:='þ';
+	if $chartemp='q' then $chartemp:='q';
+	if $chartemp='Q' then $chartemp:='Q';
+	if $chartemp='r' then $chartemp:='r';
+	if $chartemp='R' then $chartemp:='R';
+	if $chartemp='s' then $chartemp:='š';
+	if $chartemp='S' then $chartemp:='§';
+	if $chartemp='t' then $chartemp:='t';
+	if $chartemp='T' then $chartemp:='†';
+	if $chartemp='u' then $chartemp:='ü';
+	if $chartemp='U' then $chartemp:='Ü';
+	if $chartemp='v' then $chartemp:='v';
+	if $chartemp='V' then $chartemp:='V';
+	if $chartemp='w' then $chartemp:='w';
+	if $chartemp='W' then $chartemp:='W';
+	if $chartemp='x' then $chartemp:='×';
+	if $chartemp='X' then $chartemp:='X';
+	if $chartemp='y' then $chartemp:='Ÿ';
+	if $chartemp='Y' then $chartemp:='¥';
+	if $chartemp='z' then $chartemp:='z';
+	if $chartemp='Z' then $chartemp:='Z';
+	if $chartemp='*' then $chartemp:='*';
+	if $chartemp='(' then $chartemp:='(';
+	if $chartemp=')' then $chartemp:=')';
+	if $chartemp='+' then $chartemp:='+';
+	if $chartemp='@' then $chartemp:='°º¿º°';
+	if $chartemp='<' then $chartemp:='=^..^=';
+	if $chartemp='>' then $chartemp:='>: )';
+	if $chartemp='~' then $chartemp:='ø(ô¿ô)ø ';
+	if $chartemp='^' then $chartemp:=':)';
+	if $chartemp='&' then $chartemp:=':þ';
+	if $chartemp='[' then $chartemp:='>: (';
+	if $chartemp='.' then $chartemp:='.';
+	if $chartemp='/' then $chartemp:=' 1111{(º11.11_11.11º)}';
+	$newtext:=$newtext+'11,1'+$chartemp;
+end;
+command('/msg ',$audience,' ',$newtext);

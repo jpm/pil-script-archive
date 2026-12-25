@@ -1,0 +1,115 @@
+{           *NetSplit Detector* (GUI) PIL ver 0.3 by:  Joey (aka LuvPuppy)
+	            (Special Thanks to my friends on #Pirchpil)
+	              (Chook, Secret, bbb, MtnMan, and bind)
+	                         Installation & Instructions
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Note:  any bugs, comments, suggestions, or need help.... just email me Joey@mainz.netsurf.de 
+or contact me on-line as Joey or LuvPuppy on #CAFE1, #Pirch, or #Pirchpil on undernet.org
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Make a SWITCH In your POPUPS(Channel Main Panel):  Add this line...
+Net Split Detector: /runscript [Netsplit] create                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+In your EVENTS:  Make a new level called:  Netsplit                        (place *!*@* in level user list)
+and Add these 2 following lines in the Event Box...
+ON SNOTICE:*Net break*:/runscript [NetSplit] Split $7
+ON SNOTICE:*Net Junction*:/runscript [NetSplit] Merge $7
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+Add the 3 wavs that came with this PIL to your Pirch sound directory
+After you have done ALL the above....you are all set.   You Don't have to do nothing below this line.
+----------------------------------------------------------------------------------------------------------------------------------------------------------}
+if StrUpper($1)='CREATE' then
+begin
+	Command('/mode ',$me,' +s');
+	Command('/playmedia attack.wav');
+	Command('/enable Netsplit');
+	Command('/display > ',$activewin,' 4 [Net Split Detector]:  12ON');
+	$title:='Net Split Detector              by: Joey';
+	Winid:=CreateWindow($title,333,1,253,66);
+	SetWindowAttr(Winid,12,1);
+	SetEvent(Winid,1,'/runscript [NetSplit] close');
+	Panel1:=CreateGadget(Winid,10,2,2,61,18);
+	SetWindowText(Panel1,'Net Split');
+	SetWindowAttr(Panel1,1,0);
+	SetWindowAttr(Panel1,2,255);
+	SetWindowAttr(Panel1,6,0);
+	Panel2:=CreateGadget(Winid,10,2,22,61,18);
+	SetWindowText(Panel2,'Net Merge');
+	SetWindowAttr(Panel2,1,0);
+	SetWindowAttr(Panel2,2,65280);
+	SetWindowAttr(Panel2,6,0);
+	Panel3:=CreateGadget(Winid,10,66,2,180,18);
+	SetWindowText(Panel3,'Scanning .....');
+	SetWindowAttr(Panel3,1,0);
+	SetWindowAttr(Panel3,2,65535);
+	SetWindowAttr(Panel3,6,0);
+	Panel4:=CreateGadget(Winid,10,66,22,180,18);
+	SetWindowText(Panel4,'Scanning .....');
+	SetWindowAttr(Panel4,1,0);
+	SetWindowAttr(Panel4,2,65535);
+	SetWindowAttr(Panel4,6,0);
+end;
+if StrUpper($1)='SPLIT' then
+begin
+	SetWindowText(Panel3,$2);
+	Command('/playmedia alert.wav');
+	Command('/timer flash1 -1 .15 /runscript [netsplit] flasher1');
+	Command('/timer flashy1 1 10 /runscript [netsplit] die1');
+end;
+if strupper($1)='FLASHER1' then 
+begin
+	abc:=abc+1;
+	if abc=1 then
+begin
+	SetWindowAttr(Panel1,2,0);
+end;
+if abc=2 then
+begin
+	Setwindowattr(Panel1,2,255);
+end;
+	if abc=3 then
+begin
+	SetWindowAttr(Panel1,2,65535);
+	abc:=0;
+end;
+end;
+if StrUpper($1)='DIE1' then
+begin
+	Command('/timer flash1 die');
+	Setwindowattr(Panel1,2,255);
+end;
+if StrUpper($1)='MERGE' then
+begin
+	SetWindowText(Panel4,$2);
+	Command('/playmedia ateam.wav');
+	Command('/timer flash2 -1 .15 /runscript [netsplit] flasher2');
+	Command('/timer flashy2 1 10 /runscript [netsplit] die2');
+end;
+if strupper($1)='FLASHER2' then 
+begin
+	abc:=abc+1;
+	if abc=1 then
+begin
+	SetWindowAttr(Panel2,2,0);
+end;
+if abc=2 then
+begin
+	Setwindowattr(Panel2,2,65280);
+end;
+	if abc=3 then
+begin
+	SetWindowAttr(Panel2,2,255);
+	abc:=0;
+end;
+end;
+if StrUpper($1)='DIE2' then
+begin
+	Command('/timer flash2 die');
+	Setwindowattr(Panel2,2,65280);
+end;
+if StrUpper($1)='CLOSE' then
+begin
+	Command('/mode ',$me,' -s');
+	Command('/disable Netsplit');
+	Command('/display > ',$activewin,' 4 [Net Split Detector]:  1OFF');
+	{Command('/timer flash die');}
+end;

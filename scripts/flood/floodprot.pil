@@ -1,0 +1,241 @@
+{
+			Flood Protection v1.0
+			     by Kryptic
+-
+-
+Add the following events:
+ON NOTICE:*:*:/runscript [flood] notice $nick $address *1:-
+ON TEXT:*:#:/runscript [flood] channel $nick $address # *1
+ON ACTION:*:#:/runscript [flood] channel $nick $address # * $+ $nick *1
+ON PART:#:/runscript [flood] part $nick $address #
+ON QUIT:/runscript [flood] quit $nick $address #
+ON JOIN:#:/runscript [flood] join $nick $address #
+ON NICK:#:/runscript [flood] nick $newnick $address #
+-
+Script Commands:
+exempt <#chan> <*user@port.domain.com*>
+	<#chan> - Channel user is to be exempt from flood checks. (Required)
+	<user@port.domain.com> - Mask for user. May use wildcards. (Required)
+-
+Change the following to suit your system: 
+/-------------------------------------------------\}
+$homedir := 'c:\internet\pirch\'
+{\------------------------------------------------/
+-
+Other PIL scripts by Kryptic:  XDCC.PIL (XDCC File Offering System for Pirch)
+}
+$params := *1;
+$cmd := strtoken($params);
+begin {Exempt Check}
+	{writeln('-exempt check-');}
+	$excmd := $params;
+	$nick := strtoken($excmd);
+	$address := strtoken($excmd);
+	$chan := strtoken($excmd);
+	$floodini := $homedir + $chan + '.ini';
+	if $cmd = 'notice' then $floodini := $homedir + 'flood.ini';
+	$excount := iniread($floodini, 'Exempt', 'Count', 'notfound');
+	if $excount = 'notfound'  then begin
+		iniwrite($floodini, 'Exempt', 'Count', '0');
+	end
+	else if $excount <> '0' then begin
+		excount := strtoint($excount);
+		for i := 1 to excount do begin
+			$exmask := iniread($floodini, 'Exempt', inttostr(i), 'notfound');
+			if strmatch($exmask,$address) then exempt := true;
+		end;
+	end;
+	if isop($chan, $nick) then exempt := true;
+end;
+if $cmd = 'exempt' then begin
+	{writeln('-exempt cmd-');}
+	excount := excount + 1;
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$exmask := strtoken($params);
+	iniwrite($floodini, 'Exempt', inttostr(excount), $exmask);
+	iniwrite($floodini, 'Exempt', 'Count', inttostr(excount));
+	writeln('Usermask:', \2, $exmask,\2,' exempt in: ',\2,$chan);
+	halt;
+end;
+if $cmd = 'notice' and not exempt then begin
+	{writeln('-notice cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$ntime := inttostr(unixtime);
+	$notice := $params;
+	$floodini := $homedir + 'flood.ini';
+	$nltime := iniread($floodini, $address, 'NoticeTime', 'notfound');
+	if $nltime = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'Notice', $notice);
+		iniwrite($floodini, $address, 'NoticeTime', $ntime);
+		iniwrite($floodini, $address, 'NoticeCount', '1');
+		iniwrite($floodini, $address, 'NIgnore', 'False');
+		command('/display (->)', $nick ,': ', $notice);
+		halt;
+	end;
+	$ncount := iniread($floodini, $address, 'NoticeCount', 'notfound');
+	ncount := strtoint($ncount);
+	nltime := strtoint($nltime);
+	ntime := strtoint($ntime);
+	ndiff := ntime - nltime;
+	$ignore := iniread($floodini, $address, 'NIgnore', 'notfound');
+	if (ndiff <= 30) and (ncount > 4) then begin
+		{flood protection}
+		if $ignore = 'False' then begin
+			writeln('-- ',\2,'Notice Flood Protection',\2,' --');
+			writeln('Flooder Nick: ', $nick);
+			writeln('Flooder Address: ', $address);
+			writeln('Flood: ', $ncount, ' notices within 30 seconds');	
+			writeln('');
+			iniwrite($floodini, $address, 'NIgnore', 'True');
+			halt;
+		end
+		else halt;
+		
+	end;
+	if (ndiff > 30) and (ncount > 4) then begin
+		iniwrite($floodini, $address, 'NoticeCount', '1');
+	end;
+	iniwrite($floodini, $address, 'Nick', $nick);
+	iniwrite($floodini, $address, 'Notice', $notice);
+	iniwrite($floodini, $address, 'NoticeTime', $ntime);
+	iniwrite($floodini, $address, 'NoticeCount', inttostr(ncount + 1));
+	command('/display test ->',$nick,': ', $notice);
+end;
+{
+}
+if $cmd = 'channel' and not exempt then begin
+	{writeln('-channel cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$chtime := inttostr(unixtime);
+	$chtext := $params;
+	$chltime := iniread($floodini, $address, 'ChlTime', 'notfound');
+	if $chltime = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'ChanText', $chtext);
+		iniwrite($floodini, $address, 'ChlTime', $chtime);
+		iniwrite($floodini, $address, 'ChCount', '1');
+		halt;
+	end;
+	$chcount := iniread($floodini, $address, 'ChCount', 'notfound');
+	chcount := strtoint($chcount);
+	chltime := strtoint($chltime);
+	chtime := strtoint($chtime);
+	chdiff := chtime - chltime;
+	iniwrite($floodini, $address, 'Nick', $nick);
+	$chltext := iniread($floodini, $address, 'ChanText', 'notfound');
+	iniwrite($floodini, $address, 'ChanText', $chtext);
+	if (chdiff <= 10) and (chcount = 5) then begin
+		{flood protection}
+		writeln('-- ',\2,'Channel Flood Protection',\2,' --');
+		writeln('Flooder Nick: ', $nick);
+		writeln('Flooder Address: ', $address);
+		writeln('Flood: ', $chcount, ' channel messages to ',$chan,' within 10 seconds');	
+		writeln('');
+		if isop($chan, $me) and not isop($chan, $nick) then begin
+			command('/kick ', $chan,' ', $nick,' ',\2, 'Channel Flood', \2, ') (5 
+messages within 10 seconds');
+		end;
+		iniwrite($floodini, $address, 'ChCount', '0');
+		halt;
+		end;
+	if $chltext = $chtext and (isop($chan, $me) and not isop($chan, $nick)) then begin
+		$repeat := iniread($floodini, $address, 'Repeat', 'notfound');
+		if $repeat = 'notfound' then iniwrite($floodini, $address, 'Repeat', '1')
+		else begin
+			repeat := strtoint($repeat);
+			repeat := repeat + 1;
+			if (repeat >= 2) then begin
+				command('/kick ', $chan,' ', $nick,' ',\2, 'Repeating Sucks', \2, ') 
+(',$chtext);
+				iniwrite($floodini, $address, 'ChCount', '0');
+				iniwrite($floodini, $address, 'Repeat', '0');
+				halt;
+			end;
+			iniwrite($floodini, $address, 'Repeat', inttostr(repeat))
+		end;
+	end;
+	if (chdiff > 10) then begin
+		iniwrite($floodini, $address, 'ChCount', '1');
+		iniwrite($floodini, $address, 'ChlTime', $chtime);
+		halt;
+	end;
+	iniwrite($floodini, $address, 'ChCount', inttostr(chcount + 1));
+end;
+{
+}
+if $cmd = 'nick' and not exempt then begin
+	{writeln('-nick cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$nktime := inttostr(unixtime);
+	$nkltime := iniread($floodini, $address, 'NickTime', 'notfound');
+	$nkcount := iniread($floodini, $address, 'NickCount', 'notfound');
+	if $nkcount = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		halt;
+	end;
+	nkcount := strtoint($nkcount);
+	nktime := strtoint($nktime);
+	nkltime := strtoint($nkltime);
+	nkdiff := nktime - nkltime;
+	if (nkdiff <= 3) and (nkcount >= 2) then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		command('/kick ',$chan,' ',$nick,' ',\2,'Nick Flood',\2,') (2 nick changes within 3 
+seconds)');
+		halt;
+	end;
+	if (nkdiff > 3) then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		halt;
+	end;
+end;
+{
+}
+if $cmd = 'part' then begin
+	{writeln('-part cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$ptime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'PTime', $ptime);
+end;
+{
+}
+if $cmd = 'quit' then begin
+	{writeln('-quit cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$qtime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'QTime', $qtime);
+end;
+{
+}
+if $cmd = 'join' then begin
+	{writeln('-join cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$jtime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'JTime', $jtime);
+end;

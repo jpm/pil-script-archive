@@ -1,0 +1,377 @@
+{SunScript LuserCallback©  Version 1.0}
+{Created by Dot and bbb}
+{/runscript [luser] start}
+{This script was released on 12/05/96...
+You may modify but please don't change the comment brackets... if you need a more
+detailed help.. look in our help file..if you did not get a help file you can get one at
+http://www.adorable.com/sunscript}
+$bring:=$1; 
+$luserlado:=*2;
+$luserlado2:=strtoken($luserlado); 
+$luserlado3:=*4;
+if $luserlado2 = '251' then
+begin
+$add:=strtoken($luserlado3);
+$add2:=strtoken($luserlado3);
+$add3:=strtoken($luserlado3);
+$add4:=strtoken($luserlado3);
+$add5:=strtoken($luserlado3);
+$add6:=strtoken($luserlado3);
+$add7:=strtoken($luserlado3);
+$add8:=strtoken($luserlado3);
+$add9:=strtoken($luserlado3);
+command('/runscript [luser] works');
+command('/callback -d 251');
+end;
+if $luserlado2 = '252' then
+begin
+$thanksgiving:=strtoken($luserlado3);
+command('/callback -d 252');
+command('/runscript [luser] works2');
+end;
+if $luserlado2 = '254' then
+begin
+$turkeyday:=strtoken($luserlado3);
+command('/callback -d 254');
+command('/runscript [luser] works3');
+end;
+if $luserlado2 = '255' then
+begin
+$minus:=strtoken($luserlado3);
+$minus2:=strtoken($luserlado3);
+$minus3:=strtoken($luserlado3);
+$minus4:=strtoken($luserlado3);
+$minus5:=strtoken($luserlado3);
+$minus6:=strtoken($luserlado3);
+command('/callback -d 255');
+command('/runscript [luser] works4');
+end;
+if strupper($bring)='START' then
+begin
+destroywindow(iton);
+iton:=createwindow('SunScript LuserCallback',0,50,150,315);
+prayer:=creategadget(iton,1,1,3,50,20);
+setwindowtext(prayer,'Users Online');
+forthe:=creategadget(iton,2,95,1,37,20);
+setwindowattr(forthe,1,0);
+setwindowattr(forthe,2,16711935);
+dying:=creategadget(iton,1,1,25,50,20);
+setwindowtext(dying,'Invisible');
+dreaming:=creategadget(iton,2,95,23,37,20);
+setwindowattr(dreaming,1,0);
+setwindowattr(dreaming,2,16711935);
+inmetaphors:=creategadget(iton,1,1,47,50,20);
+setwindowtext(inmetaphors,'Combined Users');
+dontcry:=creategadget(iton,2,95,45,37,20);
+setwindowattr(dontcry,1,0);
+setwindowattr(dontcry,2,16711935);
+fastchanges:=creategadget(iton,1,1,69,50,20);
+setwindowtext(fastchanges,'Servers Connected');
+kissfrom:=creategadget(iton,2,95,67,37,20);
+setwindowattr(kissfrom,1,0);
+setwindowattr(kissfrom,2,16711935);
+arose:=creategadget(iton,1,1,91,50,20);
+setwindowtext(arose,'IRCOPs Online');
+people:=creategadget(iton,2,95,89,37,20);
+setwindowattr(people,1,0);
+setwindowattr(people,2,16711935);
+askingwhy:=creategadget(iton,1,1,113,50,20);
+setwindowtext(askingwhy,'Channels Formed');
+newborn:=creategadget(iton,2,95,111,37,20);
+setwindowattr(newborn,1,0);
+setwindowattr(newborn,2,16711935);
+friend:=creategadget(iton,1,1,135,50,20);
+setwindowtext(friend,'Clients');
+ificould:=creategadget(iton,2,95,133,37,20);
+setwindowattr(ificould,1,0);
+setwindowattr(ificould,2,16711935);
+nosong:=creategadget(iton,1,1,157,50,20);
+setwindowtext(nosong,'Servers');
+nosong2:=creategadget(iton,2,95,155,37,20);
+setwindowattr(nosong2,1,0);
+setwindowattr(nosong2,2,16711935);
+imalive:=creategadget(iton,4,7,220,60,20);
+setwindowtext(imalive,'  Check  ');
+setevent(imalive,1,'/runscript [luser] glasses');
+clubfx:=creategadget(iton,4,70,220,60,20);
+setwindowtext(clubfx,'Continuous');
+setevent(clubfx,1,'/runscript [luser] glassesgirl');
+inheaven:=creategadget(iton,1,1,190,50,20);
+setwindowtext(inheaven,'Timer in seconds');
+discskip:=creategadget(iton,2,95,187,37,20);
+setwindowattr(discskip,1,0);
+setwindowattr(discskip,2,16711935);
+setwindowtext(discskip,'60');
+setevent(iton,1,'/runscript [luser] bybyall');
+heyyoulil:=creategadget(iton,4,70,243,60,20);
+heyyouabout:=creategadget(iton,4,7,243,60,20);
+hidemenow:=creategadget(iton,4,37,265,60,20);
+setwindowtext(heyyoulil,'Minimize');
+setwindowtext(heyyouabout,'About');
+setwindowtext(hidemenow,'Hide');
+setevent(heyyouabout,1,'/runscript [luser] about'); 
+setevent(heyyoulil,1,'/runscript [luser] LIL');
+setevent(hidemenow,1,'/runscript [luser] shrinking');
+end;
+if $bring='glasses' then
+begin
+command('/callback 251 [luser]');
+command('/callback 254 [luser]');
+command('/callback 252 [luser]');
+command('/callback 255 [luser]');
+command('/lusers');
+end;
+if $bring='works' then
+begin
+comb3:=0;
+combe:=strtoint($add3);
+combe2:=strtoint($add6);
+combe3:= combe + combe2;
+$comb4 := inttostr(combe3);
+setwindowtext(forthe,$add3);
+setwindowtext(dreaming,$add6);
+setwindowtext(dontcry,$comb4);
+setwindowtext(kissfrom,$add9);
+command('/runscript [luser] addclear');
+end;
+if $bring='addclear' then
+begin
+comb3:=0;
+combe:=0;
+combe2:=0;
+end;
+if $bring='works2' then
+begin
+setwindowtext(people,$thanksgiving);
+end;
+if $bring='works3' then
+begin
+setwindowtext(newborn,$turkeyday);
+end;
+if $bring='works4' then
+begin
+setwindowtext(ificould,$minus3);
+setwindowtext(nosong2,$minus6);
+end;
+if $bring='glassesgirl' then
+begin
+$wowluser:=getwindowtext(discskip);
+setwindowtext(clubfx,'    Stop    ');
+setevent(clubfx,1,'/runscript [luser] okaystop');
+command('/timer lusertim -1 ',$wowluser,' ','/runscript [luser] excluded');
+end;
+if $bring='excluded' then
+begin
+command('/callback 251 [luser]');
+command('/callback 254 [luser]');
+command('/callback 252 [luser]');
+command('/callback 255 [luser]');
+command('/lusers');
+end;
+if $bring='okaystop' then
+begin
+command('/timer lusertim die');
+setwindowtext(clubfx,'Restart');
+setevent(clubfx,1,'/runscript [luser] glassesgirl');
+end;
+if $bring='bybyall' then
+begin
+command('/timer lusertim die');
+command('/callback -d 251');
+command('/callback -d 252');
+command('/callback -d 254');
+command('/callback -d 255');
+end;
+if strupper($bring)='LIL' then
+begin
+destroywindow(iton);
+iton:=createwindow('SunScript Luser',0,50,50,363);
+forthe:=creategadget(iton,2,5,1,37,20);
+setwindowattr(forthe,1,0);
+setwindowattr(forthe,2,16711935);
+dreaming:=creategadget(iton,2,5,23,37,20);
+setwindowattr(dreaming,1,0);
+setwindowattr(dreaming,2,16711935);
+dontcry:=creategadget(iton,2,5,45,37,20);
+setwindowattr(dontcry,1,0);
+setwindowattr(dontcry,2,16711935);
+kissfrom:=creategadget(iton,2,5,67,37,20);
+setwindowattr(kissfrom,1,0);
+setwindowattr(kissfrom,2,16711935);
+people:=creategadget(iton,2,5,89,37,20);
+setwindowattr(people,1,0);
+setwindowattr(people,2,16711935);
+newborn:=creategadget(iton,2,5,111,37,20);
+setwindowattr(newborn,1,0);
+setwindowattr(newborn,2,16711935);
+ificould:=creategadget(iton,2,5,133,37,20);
+setwindowattr(ificould,1,0);
+setwindowattr(ificould,2,16711935);
+nosong2:=creategadget(iton,2,5,155,37,20);
+setwindowattr(nosong2,1,0);
+setwindowattr(nosong2,2,16711935);
+imalive:=creategadget(iton,4,3,232,42,20);
+setwindowtext(imalive,'  Check  ');
+setevent(imalive,1,'/runscript [luser] glasses');
+clubfx:=creategadget(iton,4,3,254,42,20);
+setwindowtext(clubfx,'Cont');
+setevent(clubfx,1,'/runscript [luser] glassesgirl');
+inheaven:=creategadget(iton,1,7,209,45,20);
+setwindowtext(inheaven,'Timer');
+discskip:=creategadget(iton,2,5,187,37,20);
+setwindowattr(discskip,1,0);
+setwindowattr(discskip,2,16711935);
+setwindowtext(discskip,'60');
+setevent(iton,1,'/runscript [luser] bybyall');
+heyyoubig:=creategadget(iton,4,3,276,42,20);
+heyyouhide:=creategadget(iton,4,3,298,42,20);
+heyyouabout:=creategadget(iton,4,3,320,42,20);
+setwindowtext(heyyoubig,'Max');
+setwindowtext(heyyouhide,'Hide');
+setwindowtext(heyyouabout,'About');
+setevent(heyyouhide,1,'/runscript [luser] shrinking'); 
+setevent(heyyoubig,1,'/runscript [luser] start'); 
+setevent(heyyouabout,1,'/runscript [luser] about'); 
+end;
+if strupper($bring)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+aboutthansk:=creategadget(sunscript,2,62,10,135,20);
+setwindowtext(aboutthansk,'SunScript Luser Callback'); 
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(aboutthansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+aboutyounme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutyounme,1,0);
+aboutsonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(aboutsonyspeakers,2,16711935);
+setwindowattr(aboutsonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer lusersmile -1 .07 /runscript [luser] woowoo');
+command('/timer luserabout23 -1 .07 /runscript [luser] ewww');
+end;
+if strupper($bring)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+end;
+if abc=2 then
+begin
+setwindowattr(aboutthansk,2,255);
+setwindowattr(anotherlabel,2,255);
+end;
+if abc=3 then
+begin
+setwindowattr(aboutthansk,2,16711680);
+setwindowattr(anotherlabel,2,16711680);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [luser] aboutstop');
+if strupper($bring)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(aboutyounme,'         Version          ');
+setwindowtext(aboutsonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(aboutyounme,'                                   1.0 ');
+setwindowtext(aboutsonyspeakers,'                              12/05/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$aboutfeedme:=getwindowtext(aboutlovers);
+strdel($aboutfeedme,1,1);
+setwindowtext(aboutlovers,$aboutfeedme);
+$felllikethis:=getwindowtext(aboutyounme);
+strdel($felllikethis,1,1);
+setwindowtext(aboutyounme,$felllikethis);
+$aboutnec:=getwindowtext(aboutsonyspeakers);
+strdel($aboutnec,1,1);
+setwindowtext(aboutsonyspeakers,$aboutnec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$aboutfeedme3:=getwindowtext(aboutlovers);
+strdel($aboutfeedme3,1,1);
+setwindowtext(aboutlovers,$aboutfeedme3);
+$aboutbemyfault:=getwindowtext(aboutyounme);
+strdel($aboutbemyfault,1,1);
+setwindowtext(aboutyounme,$aboutbemyfault);
+$aboutneatoca:=getwindowtext(aboutsonyspeakers);
+strdel($aboutneatoca,1,1);
+setwindowtext(aboutsonyspeakers,$aboutneatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($bring)='ABOUTSTOP' then 
+begin
+command('/timer lusersmile die');
+command('/timer luserabout23 die');
+end;
+if $bring = 'shrinking' then
+begin
+destroywindow(iton);
+iton:=createwindow('Hide',0,0,45,43);
+opennow:=creategadget(iton,4,0,0,40,20);
+setwindowtext(opennow,'Open');
+setevent(opennow,1,'/runscript [luser] openopen');
+end;
+if $bring = 'openopen' then
+begin
+destroywindow(iton);
+command('/runscript [luser] start');
+end;

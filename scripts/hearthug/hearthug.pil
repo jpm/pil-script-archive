@@ -1,0 +1,14 @@
+{
+===========hearthug.pil 1.0 === written by MtnMan === 12/29/96======
+Usage: /runscript [hearthug] <heart color> <nick color> <nick>
+Create an alias HH:/runscript [hearthug] *1
+Examples:  /hh 12 4 MtnMan
+}
+$hugnick := *3;
+$target := '';
+for i := 1 to strlen($hugnick) do
+begin
+	$target := $target+\18+\3+$1+' © '+\3+\18+\2+\3+$2+strcopy($hugnick,i,1)+\3+\2;
+end;
+$target := $target+\18+\3+$1+' © '+\3+\18;
+command('/msg ',$audience,' ',$target);

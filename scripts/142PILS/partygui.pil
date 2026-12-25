@@ -1,0 +1,72 @@
+{
+MyFault Partyline GUI -  Written by GTi
+Email me at gti@i-2000.com
+for instructions on use, read the included partydoc.txt file.
+Edit the pfile,relay and oplist paths below to where you want your files to be
+}
+$cmd := $1;
+$pfile := $pirchpath + 'extras\pline.ini';
+$relay := $pirchpath + 'extras\relay.ini';
+$oplist := $pirchpath + 'extras\ops.ini';
+if strupper($cmd)='START' then
+			begin;
+				partyline := createwindow('MyFault 1.4 Partyline',300,0,425,48);
+				sendbutton := creategadget(partyline,4,2,25,393,20);
+				setwindowattr(sendbutton,9,1);
+				setwindowtext(sendbutton,'Press Enter To Send');
+				textbox := creategadget(partyline,2,2,5,415,20);
+				setwindowattr(textbox,2,5000); 
+				setevent(sendbutton,1,'/runscript [partygui] PMSG');
+				end;
+if strupper($cmd)='DIE' then
+			begin
+				command('/close Partyline');
+				destroywindow(partyline);
+			end;
+if strupper($cmd)='PMSG' then
+					begin
+					$pmsg:=getwindowtext(textbox);
+					$mecheck := strcopy($pmsg,1,3);
+					$wallcheck := strcopy($pmsg,1,5);
+	if $pmsg = '.who' then
+			begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			command('/display > Partyline ',\4,'4Partyline Members');
+			command('/display > Partyline ',\4,'4------------------------------');
+			command('/display > Partyline ',\4,'3@',$me);
+			for i := 1 to pnum do
+					begin
+						$found := 'No';
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> 'Quit' then 
+								begin
+										$onum := iniread($oplist,'Ops','Num','Not Found');
+										onum := strtoint($num);
+										for i := 1 to onum do
+												begin
+													$curp := inttostr(i);
+													$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+													if strupper($ouser) = strupper($puser) then $found := 'Yes';
+												end;
+										if $found = 'Yes' then command('/display > Partyline ',\4,'3@',$puser)
+										else command('/display > Partyline ',\4,'3',$puser);
+								end;	
+					end;
+			command('/display > Partyline ',\4,'4------------------------------');
+			end
+else if $mecheck = '.me' then
+			begin
+			$waste := strtoken($pmsg);
+			command('/runscript [partyline] me ',$me,' ',$pmsg);
+			end
+else if $wallcheck = '.wall' then
+			begin
+			$waste := strtoken($pmsg);
+			command('/runscript [partyline] wall ',$me,' ',$pmsg);
+			end
+else			
+			command('/runscript [partyline] msg ',$me,' ',$pmsg);
+			setwindowtext(textbox,'');
+			end;

@@ -1,0 +1,18 @@
+{
+RAINHART.PIL  == written by MtnMan == 1/14/96
+Useage: /runscript [rainhart] <text/Nickname>
+Example: create an alias or popup ==  RH:/runscript [rainhart] $1
+}
+$newtext:='';
+$a := *1;
+for i := 1 to strlen($a) do
+begin
+	$chartemp:=strcopy($a,i,1);
+	randcolor:=random(14)+1;
+	if randcolor=8 then randcolor:=6;
+	if randcolor=9 then randcolor:=3;
+	if randcolor=11 then randcolor:=12;
+	$randcolor:=inttostr(randcolor);
+	$newtext:=$newtext+''+$randcolor+$chartemp;
+end;
+command('4© 8© 9© 11© 12© 13© ',$newtext,' 4© 8© 9© 11© 12© 13©');

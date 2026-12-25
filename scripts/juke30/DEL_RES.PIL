@@ -1,0 +1,66 @@
+{Delete or Resume wavs and midis PIL written by Gigetto
+last edited 7/6/1997
+you need the following event:
+ON DCCFAIL:*.mid;*.wav:/runscript [del_res] $nick $filename}
+$cmd:=$1;
+if $cmd='del' then 
+begin
+command('/NOTICE ',$nick,' [Automated msg] 0,4 ',$filename, ' failed.. 0,10  dont resend please.. I am going to delete it!');
+command('/filedel ', $filename);
+DestroyWindow(delres);
+halt;
+end;
+
+if $cmd='res1' then 
+begin
+command('/NOTICE ',$nick,' [Automated msg] 0,4 ',$filename, ' failed.. 0,10  asking automatically to resend, thanx');
+command('/notice ',$nick,' !DCCSEND ',$filename);
+DestroyWindow(delres);
+halt;
+end;
+
+if $cmd='res2' then 
+begin
+command('/NOTICE ',$nick,' [Automated msg] 0,4 ',$filename, ' failed.. 0,10  asking automatically to resend, thanx');
+command('/notice ',$nick,' !DCCSEND ',$filename, ' !TSEND');
+DestroyWindow(delres);
+halt;
+end;
+
+if $cmd='res3' then 
+begin
+command('/NOTICE ',$nick,' [Automated msg] 0,4 ',$filename, ' failed.. 0,10  asking automatically to resend, thanx');
+command('/msg ',$nick,' !',$nick,' ',$filename);
+DestroyWindow(delres);
+halt;
+end;
+
+$nick:=$1;
+$filename:=$2;
+delres:=CreateWindow('Make your choice:',528,144,222,144);
+SetWindowAttr(DelRes,12,3);
+Group1:=CreateGadget(DelRes,9,13,30,185,81);
+SetWindowText(Group1,'Resume');
+Res1:=CreateGadget(Group1,4,11,17,75,25);
+SetWindowText(Res1,'DCC Resume');
+Res2:=CreateGadget(Group1,4,98,17,75,25);
+SetWindowText(Res2,'TDCC Resume');
+Res3:=CreateGadget(Group1,4,55,50,75,25);
+SetWindowText(Res3,'mIRC Resume');
+Del:=CreateGadget(DelRes,4,72,5,75,25);
+SetWindowText(Del,'Delete');
+
+{Design:=CreateWindow('Make your choice',480,144,192,75);
+SetWindowAttr(Design,12,3);
+Del:=CreateGadget(Design,4,0,5,90,20);
+SetWindowText(Del,'Delete');
+Res1:=CreateGadget(Design,4,92,5,90,20);
+SetWindowText(Res1,'DCC Resume');
+Res2:=CreateGadget(Design,4,0,25,90,20);
+SetWindowText(Res2,'TDCC Resume');
+Res3:=CreateGadget(Design,4,92,25,90,20);
+SetWindowText(Res3,'mIRC Resume');}
+SetEvent(Del,1,'/runscript [del_res] '+$chan+' del ');
+SetEvent(res1,1,'/runscript [del_res] '+$chan+' res1 '+$nick+' '+$filename);
+SetEvent(res2,1,'/runscript [del_res] '+$chan+' res2 '+$nick+' '+$filename);
+SetEvent(res3,1,'/runscript [del_res] '+$chan+' res3 '+$nick+' '+$filename);

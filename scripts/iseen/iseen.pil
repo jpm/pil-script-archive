@@ -1,0 +1,469 @@
+{
+PIL		- Iseen.pil
+			
+---------------------------------------------------
+Version	- 1.2
+Author	- BillG
+Date	- 7 September 1997
+Purpose	- Well, so much for the 1.4 bugfix ! Those that have either [ or
+			] ANYWHERE in their nick seem to stuff the ini files. This
+			alteration puts a ( and ) instead of [ and ]. Neither ()
+			seem to be valid characters in nicks.
+			
+---------------------------------------------------
+Version	- 1.3
+Author	- BillG
+Date	- 24 August 1997
+Purpose	- Workaround for people who use [] around their nickname - it
+			causes problems with INI files. Nicks will be stored with '*'
+			on each end.
+			
+---------------------------------------------------
+Version	- 1.2
+Author	- BillG
+Date	- 14 August 1997
+Purpose	- Enable ON JOINED event
+		- added KILL and GLINE to the events
+		- tidied up this documentation
+		
+---------------------------------------------------
+Version	- 1.1
+Author	- BillG
+Date	- 11 August 1997
+Purpose	- Bugfix in the response to people
+---------------------------------------------------
+Version	- 1.0
+Author	- BillG
+Email	- j.davies@xtra.co.nz
+Date	- 27 June 1997
+Purpose	- Track nicknames, the date / time seen, reason seen and server
+---------------------------------------------------
+Events required :
+	Data Capture
+		ON JOIN:#:/runscript [iseen] WRITE $nick # 1
+		ON QUIT:/runscript [iseen] WRITE $nick a 2
+		ON KICK:*:#:/runscript [iseen] WRITE $nick # 3
+		4 is reserved for when joining the server
+		5 is reserved for when joining a channel
+		ON JOINED:#:/runscript [iseen] MassUpdate #
+		ON PART:#:/runscript [iseen] WRITE $nick # 6
+		ON SNOTICE:*** Notice -- Client connecting*:/runscript [iseen] WRITE $nick a 11
+		ON SNOTICE:*** Notice -- Client exiting*:/runscript [iseen] WRITE $nick a 12
+		ON SNOTICE:*** Notice -- Received KILL message for *:/runscript [iseen] WRITE $8 a 13
+		ON SNOTICE:*** Notice -- G-line active for*:/runscript [iseen] WRITE $7 a 14
+	Data retrieval
+		ON TEXT:!seen *:*:/runscript [iseen] READ $2 $nick #
+	As part of your login PIL/Alias ...
+	/runscript [iseen] MassUpdate *
+	WARNING -	If you are on an extremely large server, or on a network, this is likely to
+				cause you quite a bit of grief - it will do ... /who *
+				Use it at your own risk
+				FYI, on a server with 180 connections, it lags me up to 1 minute while the PIL
+				is processing
+Parameters received :
+	$1 : WRITE / READ / DELETE / *Callback code* / MassUpdate
+=======================================================================================
+Variables listed below here can be altered.
+Please note : 
+1. do not alter anything on the left hand side of the :=
+2. do not remove the ;
+}
+{path that the seen files are to be held in. The path MUST exist before running this script}
+$SeenDir := $pirchpath + 'ISeen\' ;
+{main file name for the master indexes}
+$MasterMask := 'Master'  ;
+{mask for the data files}
+$DataMask := 'isaw' ;
+{
+DO NOT alter anything from here onwards. No support will be offered if it is
+=======================================================================================
+retrieve the line sent to the PIL
+}
+$FullLine := *1 ;
+{find out what to do}
+$DoWhat := STRTOKEN($FullLine) ;
+{
+run the next section if data is being stored
+}
+IF $DoWhat = 'READ' OR $DoWhat = 'WRITE' THEN BEGIN
+	{strip out the nickname of the person that the files are being queried about}
+	$NickIn := STRTOKEN($FullLine) ;
+	IF $DoWhat = 'WRITE' THEN BEGIN
+		IF $4 = '13' THEN BEGIN
+			$NickIn := STRCOPY($NickIn, 1, STRLEN($NickIn) - 1) ;
+		END
+		ELSE IF $4 = '14' THEN BEGIN
+			$NickIn := STRCOPY($NickIn, 1, STRPOS('[', $NickIn) - 1) ;
+		END ;
+	END ;
+	{remove square brackets from the nickname}
+	WHILE STRPOS($NickIn, '[') > 0 DO BEGIN
+		Squares := STRPOS($NickIn, '[') ;
+		IF Squares < STRLEN($NickIn) THEN BEGIN
+			$NickIn := STRCOPY($NickIn, 1, Squares - 1) + '(' + STRCOPY($NickIn,
+					Squares + 1, STRLEN($NickIn));
+		END
+		ELSE BEGIN
+			$NickIn := STRCOPY($NickIn, 1, Squares - 1) + '(';
+		END ;
+	END ;
+	WHILE STRPOS($NickIn, ']') > 0 DO BEGIN
+		Squares := STRPOS($NickIn, ']') ;
+		IF Squares < STRLEN($NickIn) THEN BEGIN
+			$NickIn := STRCOPY($NickIn, 1, Squares - 1) + ')' + STRCOPY($NickIn,
+					Squares + 1, STRLEN($NickIn));
+		END
+		ELSE BEGIN
+			$NickIn := STRCOPY($NickIn, 1, Squares - 1) + ')';
+		END ;
+	END ;
+	{create the default index file number}
+	$IndxSrch := '1' ;
+	IndxIn := 0 ;
+	{look for the nickname in the index files}
+	WHILE FILEEXISTS($SeenDir + $MasterMask + $IndxSrch + '.ini') AND IndxIn = 0 DO BEGIN
+		{make the file name}
+		$IndxFile := $SeenDir + $MasterMask + $IndxSrch + '.ini' ;
+		{look for the person}
+		IndxIn := STRTOINT(INIREAD($IndxFile, 'AllPeople', $NickIn, '0')) ;
+		{increment the loop variable}
+		$IndxSrch := INTTOSTR(STRTOINT($IndxSrch) + 1) ;
+	END ;
+	{
+	at this point, the nickname has either been found and
+	the value of IndxIn will be greater than 0
+	the value of $IndxFile will be the index file
+	or the nick hasn't been found, and
+	the value of IndxIn will be 0
+	the value of $IndxFile will be the last index file
+	}
+	IF $DoWhat = 'WRITE' THEN BEGIN
+		$TheChan := STRTOKEN($FullLine) ;
+		$TheReas := STRTOKEN($FullLine) ;
+		{if the person doesn't exist, look for the first
+		index file with enough space to hold new data }
+		IF IndxIn = 0 THEN BEGIN
+			$InHere := '1' ;
+			$IndxSrch := '-'    ;
+			WHILE FILEEXISTS($SeenDir + $MasterMask + $InHere + '.ini')
+					AND $IndxSrch = '-' DO BEGIN
+				{make the file name}
+				$IndxFile := $SeenDir + $MasterMask + $InHere + '.ini' ;
+				{check the file size}
+				IF FILESIZE($IndxFile) < 60000 THEN BEGIN
+					$IndxSrch := $InHere     ;
+				END
+				ELSE BEGIN
+					{increment the loop counter}
+					$InHere := INTTOSTR(STRTOINT($InHere) + 1) ;
+				END ;
+			END ;
+			{check to see if a file could be found}
+			IF $IndxSrch = '-' THEN BEGIN
+				$IndxFile := $SeenDir + $MasterMask + $InHere + '.ini' ;
+				{a new index file needs to be made}
+				COMMAND('/write -C ' + $IndxFile) ;
+				$IndxSrch := $InHere ;
+			END ;
+			{
+			at this point, the index file for the person has either
+			been found or created. the value of $IndxFile holds the
+			name of the ini file for the index, and $IndxSrch is the
+			actual number of the index file
+			}
+			{now look for a suitable data file}
+			$InHere := '1' ;
+			$DataSrch := '-'    ;
+			WHILE FILEEXISTS($SeenDir + $DataMask + $InHere + '.ini')
+					AND $DataSrch = '-' DO BEGIN
+				{make the file name}
+				$DataFile := $SeenDir + $DataMask + $InHere + '.ini' ;
+				{check the file size}
+				IF FILESIZE($DataFile) < 60000 THEN BEGIN
+					$DataSrch := $InHere     ;
+				END
+				ELSE BEGIN
+					{increment the loop counter}
+					$InHere := INTTOSTR(STRTOINT($InHere) + 1) ;
+				END ;
+			END ;
+			{check to see if a file could be found}
+			IF $DataSrch = '-' THEN BEGIN
+				$DataFile := $SeenDir + $DataMask + $InHere + '.ini' ;
+				{a new data file needs to be made}
+				COMMAND('/write -C ' + $DataFile) ;
+				$DataSrch := $InHere     ;
+			END ;
+			{
+			at this point, the value of $DataFile is the name of the
+			file that data is to be written to. The value in $DataSrch
+			is the actual number of the file to be written to
+			create the relevant entries, they are done here to minimise
+			the number of disk writes required. this is very important 
+			when the PIL is being sent server joins and parts
+			}
+			INIWRITE($IndxFile,'AllPeople', $NickIn, $DataSrch) ;
+			COMMAND('/flushini ' + $IndxFile) ;
+			{work out what the new record number is in the data file}
+			LastRec := STRTOINT(INIREAD($DataFile, 'Admin', 'LastRec', '0')) + 1 ;
+			$NewRec := INTTOSTR(LastRec) ;
+			INIWRITE($DataFile, 'Admin', 'LastRec', $NewRec) ;
+			INIWRITE($DataFile, 'Admin', 'Cleaned', INTTOSTR(UNIXTIME)) ;
+			INIWRITE($DataFile, 'RecordHeader', 'Record' + $NewRec, $NickIn) ;
+			COMMAND('/flushini ' + $DataFile) ;
+			INIWRITE($DataFile, $NickIn, 'Record', $NewRec) ;
+			{set the value of the index flag to show the correct index file}
+			IndxIn := STRTOINT($IndxIn)
+			{
+			at this point, any new index file has been made, and any new data
+			file has also been made
+			}
+		END
+		ELSE BEGIN
+			$DataFile := $SeenDir + $DataMask + INTTOSTR(IndxIn) + '.ini' ;
+		END ; {end of IndxIn = 0}
+		
+		WriteIt := 1 ;
+		$LastReas := INIREAD($DataFile, $NickIn, 'ReasSeen', '0') ;
+		{if the last reason for the user being on the file is a gline or kill
+		 and the reason for this entry is "exiting the server"}
+		IF ($LastReas = '13' OR $TheReas = '14') AND $TheReas = '12' THEN BEGIN
+			{find out when the user was glined or klined}
+			PrevTime := STRTOINT(INIREAD($DataFile, $NickIn, 'UnixSeen', '0')) ;
+			IF UNIXTIME - PrevTime < 5 THEN BEGIN
+				{set the flag to false if the user departed within 5 seconds previously}
+				WriteIt := 0 ;
+			END ;
+		END ;
+		{now write the data to the file}
+		IF WriteIt = 1 THEN BEGIN
+			INIWRITE($DataFile, $NickIn, 'ChanSeen', $TheChan) ;
+			INIWRITE($DataFile, $NickIn, 'ReasSeen', $TheReas) ;
+			INIWRITE($DataFile, $NickIn, 'UnixSeen', INTTOSTR(UNIXTIME)) ;
+			INIWRITE($DataFile, $NickIn, 'ServerSeen', $SERVER) ;
+		END ;
+		$DoWhat := 'Nothing now' ;
+	END { end of $DoWhat = 'WRITE'}
+	ELSE BEGIN
+		{start of $DoWhat = 'READ'}
+		{find out who is asking}
+		$NickOut := STRTOKEN($FullLine) ;
+		{find out if they are asking from a channel}
+		$ChanFrom := STRTOKEN($FullLine) ;
+		{create a reply message}
+		$RetMsg := '-' ;
+		{test to see if the person asking is playing silly buggers}
+		IF STRUPPER($NickIn) = STRUPPER($NickOut) THEN BEGIN
+			$RetMsg := 'That is you, try looking in a mirror';
+		END
+		ELSE IF STRUPPER($NickIn) = STRUPPER($me) THEN BEGIN
+			$RetMsg := 'Open your eyes, ' + $NickIn + ' is me !!!!!' ;
+		END
+		ELSE IF IndxIn = 0 THEN BEGIN
+			$RetMsg := 'Sorry, I havent got ' + $NickIn + ' in my files';
+		END
+		ELSE IF $ChanFrom <> '0' THEN BEGIN
+			{look through the list of people in the channel}
+			HowMany := STRTOINT($MEMBERS) ;
+			{define a counter}
+			lCounter := 1 ;
+			WHILE lCounter <= HowMany and $RetMsg = '-' DO BEGIN
+				IF STRUPPER($NickIn) = STRUPPER(NICKLIST($AUDIENCE, lCounter)) THEN BEGIN
+					$RetMsg := $NickIn + ' is in ' + $ChanFrom + ' with you !!!!' ;
+				END ;
+				lCounter := lCounter + 1 ;
+			END ;
+		END ;
+		IF $RetMsg = '-' THEN BEGIN
+			{get the data for the person from the file, and format it for output}
+			$DataFile := $SeenDir + $DataMask + INTTOSTR(IndxIn) + '.ini' ;
+			LastTime := STRTOINT(INIREAD($DataFile, $NickIn, 'UnixSeen', '0')) ;
+			$ChanSeen := INIREAD($DataFile, $NickIn, 'ChanSeen', 'no channel') ;
+			ReasSeen := STRTOINT(INIREAD($DataFile, $NickIn, 'ReasSeen', '0')) ;
+			IF $ChanSeen = '*' THEN BEGIN
+				$ChanSeen := 'no channel' ;
+			END ;
+			IF ReasSeen < 10 THEN BEGIN
+				IF ReasSeen = 1 THEN BEGIN
+					$RetMsg := 'joining ' + $ChanSeen ;
+				END
+				ELSE IF ReasSeen = 2 THEN BEGIN
+					$RetMsg := 'quitting the server' ;
+{					$RetMsg := 'quitting the server from in ' + $ChanSeen ;}
+				END
+				ELSE IF ReasSeen = 3 THEN BEGIN
+					$RetMsg := 'being booted from ' + $ChanSeen ;
+				END
+				ELSE IF ReasSeen = 4 THEN BEGIN
+					$RetMsg := 'was in ' + $ChanSeen + ' when I joined the server'
+				END
+				ELSE IF ReasSeen = 5 THEN BEGIN
+					$RetMsg := 'was already in ' + $ChanSeen + ' when I joined it' ;
+				END
+				ELSE IF ReasSeen = 6 THEN BEGIN
+					$RetMsg := 'leaving ' + $ChanSeen ;
+				END ;
+			END
+			ELSE BEGIN
+				$ServSeen := INIREAD($DataFile, $NickIn, 'ServerSeen', 'unknown server') ;
+				IF ReasSeen = 11 THEN BEGIN
+					$RetMsg := 'joining ' + $ServSeen ;
+				END
+				ELSE IF ReasSeen = 12 THEN BEGIN
+					$RetMsg := 'leaving ' + $ServSeen ;
+				END
+				ELSE IF ReasSeen = 13 THEN BEGIN
+					$RetMsg := 'killed off ' + $ServSeen ;
+				END
+				ELSE IF ReasSeen = 14 THEN BEGIN
+					$RetMsg := 'g:Lined from ' + $ServSeen ;
+				END ;
+			END ;
+			IF $RetMsg  = '-' THEN BEGIN
+				$RetMsg := 'for an undocumented reason' ;
+			END ;
+			$SayNick := $NickIn ;
+		{remove square brackets from the nickname}
+		WHILE STRPOS($SayNick, '(') > 0 DO BEGIN
+			Squares := STRPOS($SayNick, '(') ;
+			IF Squares < STRLEN($SayNick) THEN BEGIN
+				$SayNick := STRCOPY($SayNick, 1, Squares - 1) + '[' + STRCOPY($SayNick,
+						Squares + 1, STRLEN($SayNick));
+			END
+			ELSE BEGIN
+				$SayNick := STRCOPY($SayNick, 1, Squares - 1) + '[';
+			END ;
+		END ;
+		WHILE STRPOS($SayNick, ')') > 0 DO BEGIN
+			Squares := STRPOS($SayNick, ')') ;
+			IF Squares < STRLEN($SayNick) THEN BEGIN
+				$SayNick := STRCOPY($NickIn, 1, SayNick - 1) + ']' + STRCOPY($SayNick,
+						Squares + 1, STRLEN($SayNick));
+			END
+			ELSE BEGIN
+				$SayNick := STRCOPY($NickIn, 1, Squares - 1) + ']';
+			END ;
+		END ;
+			$RetMsg := 'I saw ' + $SayNick + ' ' + $RetMsg + ' on ';
+			$RetMsg := $RetMsg + UNIXTIMETOSTR('dddd d mmm yy', LastTime) + ' at ';
+			$RetMsg := $RetMsg + UNIXTIMETOSTR('h:nn am/pm', LastTime);
+		END ;
+		COMMAND('/msg ' + $NickOut + ' ' + $RetMsg, \2,' © BillG') ;
+	END ;
+END
+ELSE IF $DoWhat = 'DELETE' THEN BEGIN
+	{ cleanup the files in this section
+	get the last date a clean was done, and the history to be kept }
+	$HistoryFile := $SeenDir + 'Master.ini' ;
+	HoldFor := STRTOINT(INIREAD($HistoryFile, 'Clean', 'History', '0')) ;
+	LastDone := STRTOINT(INIREAD($HistoryFile, 'Clean', 'DateCleaned', '0')) ;
+	{ make sure a cleanup is due }
+	DueOn := STRTOINT(INIREAD($HistoryFile, 'Clean','Every', '1')) * 86400 ;
+	MaxAge := UNIXTIME - (STRTOINT(INIREAD($HistoryFile, 'Clean','Every', '1')) * 86400) ;
+	IF LastDone < MaxAge THEN BEGIN
+		{ get the number of the last file done }
+		LastDone := STRTOINT(INIREAD($HistoryFile, 'Clean', 'LastFile', '0')) ;
+		NextFile := INTTOSTR(LastDone + 1) ;
+		$DoFile := '-' ;
+		WHILE $DoFile = '-' DO BEGIN
+			DoneOn := STRTOINT(INIREAD($SeenDir + $DataMask + $DataNumb + '.ini', 'Admin', 'Cleaned', '0')) ;
+			IF DoneOn = 0 OR DoneOn > MaxAge THEN BEGIN
+				$DoFile := $SeenDir + $DataMask + $DataNumb + '.ini' ;
+			END
+			ELSE IF STRTOINT($DataNumb) = LastDone THEN BEGIN
+				$DoFile := '+' ;
+			END
+			ELSE IF NOT FILEEXISTS($SeenDir + $DataMask + $DataNumb + '.ini') THEN BEGIN
+				$DoFile := '1' ;
+			END
+			ELSE BEGIN
+				$DataNumb := INTTOSTR(STRTOINT($DataNumb) + 1) ;
+			END ;
+		END ;
+		{ see if a file was found }
+		IF $DoFile <> '+' THEN BEGIN
+			LastRec := STRTOINT(INIREAD($DoFile, 'Admin', 'LastRec', '0')) ;
+			ThisRec := 1 ;
+			{ run down through the file until the record processed was the last record in the file }
+			WHILE ThisRec <= LastRev DO BEGIN
+				{ find out the nick at the current row }
+				$StrNick := INTTOSTR(ThisRec) ;
+				$ThisNick := INIREAD($DoFile, 'RecordHeader', 'Record' + $StrNick, '.') ;
+				{ check to see if a person exists for the record number }
+				IF $ThisNick <> '.' THEN BEGIN
+					{ check to see if the record is older than the history period }
+					LastSeen := STRTOINT(INIREAD($DoFile, $ThisNick, 'UnixSeen', '0')) ;
+					IF LastSeen > MaxAge THEN BEGIN
+						{ remove the person from the main data }
+						COMMAND('/remini ' + $DoFile + ' ' + $ThisNick) ;
+						$ThisNick := '.' ;
+					END ;
+				END ;
+				{ alter the record pointer for the last record to be the current one }
+				IF $ThisNick = '.' THEN BEGIN
+					{ get the nick of the last person }
+					$StrLastNick := INTTOSTR(LastRec) ;
+					$LastNick := INIREAD($DoFile, 'RecordHeader', 'Record' + $StrLastNick, '.') ;
+					{ make sure the last nickname is actually there }
+					IF $LastNick <> '.' THEN BEGIN
+						INIWRITE($DoFile, 'LastNick', 'Record', $StrNick) ;
+						INIWRITE($DoFile, 'RecordHeader', 'Record' + $StrNick, $LastNick) ;
+						COMMAND('/remini ' + $DoFile + ' RecordHeader Record' + $StrLastNick) ;
+						{ make sure the newly positioned record gets examined }
+						ThisRec := ThisRec - 1 ;
+					END ;
+					LastRec := LastRec - 1 ;
+				END ;
+				{ increment the record counter }
+				ThisRec := ThisRec + 1 ;
+			END ;
+			{ now do the houskeeping }
+			INIWRITE($DoFile, 'Admin', 'LastRec', INTTOSTR(LastRec)) ;
+			INIWRITE($DoFile, 'Admin', 'Cleaned', INTTOSTR(UNIXTIME)) ;
+		END ; { $DoFile <> '+' }
+	END ; {LastDone > MaxAge }
+END
+ELSE IF $DoWhat = 'MassUpdate' THEN BEGIN
+	$UpdateWhat := STRTOKEN($FullLine) ;
+	IF $UpdateWhat = '*' THEN BEGIN
+		$MassReas := '4' ;
+	END
+	ELSE BEGIN
+		$MassReas := '5' ;
+	END ;
+	COMMAND('/define gSeen=' + $MassReas) ;
+	IF NOT FILEEXISTS($SeenDir + $MasterMask + '1.ini') THEN BEGIN
+		COMMAND('/write -C ' + $SeenDir + $MasterMask + '1.ini') ;
+	END ;
+	COMMAND('/callback 315 [iseen]') ;
+	COMMAND('/callback 352 [iseen]') ;
+	INIWRITE($SeenDir + $MasterMask + '1.ini', 'Temp', 'MassReas', $MassReas) ;
+	COMMAND('/timer chanupdate 1 5 /who ' + $UpdateWhat) ;
+	
+END
+ELSE IF $DoWhat = $server THEN BEGIN
+	$WhatCode := STRTOKEN($FullLine) ;
+	IF $WhatCode = '352' THEN BEGIN
+		LFull := 1 ;
+		WHILE LFull < 3 DO BEGIN
+			$MassPlac := STRTOKEN($FullLine) ;
+			LFull := LFull + 1 ;
+		END ;
+		WHILE LFull < 7 DO BEGIN
+			$StripNick := STRTOKEN($FullLine) ;
+			LFull := LFull + 1 ;
+		END ;
+{
+$reasVal := $gSeen ;
+writeln('$gSeen = ' + $reasVal) ;
+		COMMAND('/runscript [iseen] WRITE ' + $StripNick + ' ' + $MassPlac + ' ' + $reasVal);
+}
+		COMMAND('/runscript [iseen] WRITE ' + $StripNick + ' ' + $MassPlac +
+			' ' + INIREAD($SeenDir + $MasterMask + '1.ini', 'Temp', 'MassReas', '0'));
+	END
+	ELSE IF $WhatCode = '315' THEN BEGIN
+		COMMAND('/callback -d 315') ;
+		COMMAND('/callback -d 352') ;
+{		COMMAND('/undefine gSeen') ;}
+	END ;
+END ;

@@ -1,0 +1,16 @@
+{-------------------------------------------------------------------------
+
+Add this to events (unknown class) :
+
+ON TEXT:*:*:/runscript [SENDSOUND] $1 $2 $nick
+-------------------------------------------------------------------------}
+
+$name := $1;
+$filets := $2;
+$requester := $3;
+$mycurrentnick := '!' + $me;
+{}
+If (($name = $mycurrentnick) or $name = strlower($mycurrentnick)) then
+begin
+    command('/dcc send ', $requester,' ', $soundpath, $filets);
+end

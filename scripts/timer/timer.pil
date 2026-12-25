@@ -1,0 +1,54 @@
+{ [GrAviTY] Online Timer - brough to you by grav [09.01.96] }
+{ usage: add the following alias: called lagmeter
+-------------------------------
+/define timer=0
+/define timerstatus=0
+/runscript [timer] create
+-------------------------------
+then just type /timer to open it
+}
+if *1 = 'create' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'[ ',char(31),'Timer',char(31),' ] window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow('Timer',25,90,80,45); 
+	timepanel := creategadget(winid,10,2,2,76,22);
+	setevent(winid,1,'/runscript [timer] close');
+	setwindowattr(timepanel,3,5);
+	setwindowattr(timepanel,1,rgb(0,0,0));
+	mytimer := creategadget(timepanel,1,2,2,76,20);
+	setwindowattr(mytimer,2,rgb(255,0,0));
+	command('/timer onlinetime -1 1 /runscript [timer] eval ');
+end
+else if *1 = 'close' then
+begin
+	winid := 0;
+	command('/timer onlinetime die');
+end
+else if ($1 = 'eval') then
+begin
+	mytimeval := strtoint($timer);
+	mytimeval := mytimeval +1;
+	command('/define timer=',mytimeval);
+	myhours := mytimeval / 3600;
+	mymins := mytimeval / 60 - (myhours * 60);
+	mysecs := mytimeval mod 60;
+	$mytimestr := inttostr(mysecs);
+	if mysecs < 10 then strins('0',$mytimestr,1);
+	strins(':',$mytimestr,1);
+	strins(inttostr(mymins),$mytimestr,1);
+	if mymins < 10 then strins('0',$mytimestr,1);
+	strins(':',$mytimestr,1);
+	strins(inttostr(myhours),$mytimestr,1);
+	if myhours < 10 then strins('0',$mytimestr,1);
+	if myhours > 99 then $mytimestr := 'maxtime';
+	if mymins < 30 then setwindowattr(mytimer,2,rgb(0,255,0))
+	else if myhours > 0 then setwindowattr(mytimer,2,rgb(255,255,0))
+	else setwindowattr(mytimer,2,rgb(255,0,0));
+	setwindowtext(mytimer,$mytimestr);
+	scriptresult := 0;
+end;

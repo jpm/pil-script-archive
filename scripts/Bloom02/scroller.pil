@@ -1,0 +1,51 @@
+{Scroller Tutorial by: eLiXiR (Wed Sept 4,1996 [07:35:56])}
+{Simple Scroller tutorial for pil.. 
+-Use: hmm.. it would look neat on some pils although it is a bit slow.. 
+-USAGE: /runscript [scroller] start
+-NOTE: you can speed it up by grabbing more than 1 char at a time.. try 2 any more than that and is looks wierd
+-----------------------------------------------------------------------------------
+-Well.. Yes it's another scroller. I took this code from a text scroller I did about a year ago in C for DOS.. 
+-Essentialy all you do is set a string buffer of a certian length Why a certian lenght? well you need a text window to place the 
+-text in. If the text window is al long as the text then you need a String buffer as long as the text to make it wrap. this is a good idea
+-if you want people to see the whole Text string at some point..  
+-after you've set the string buffer up you rrun through the Text character by character.
+-First you delete the first char in the the string buffer and the place a space in the end of the string buffer to keep the right length.
+-then you take the next character in the Text and place it at the end of the string buffer.. 
+-then you place the text in the window.. 
+-Check the Length and make sure it isn't at the end od the Text.. if it is reset the string buffer and the Length counter.
+-Viola a text scroller.. 
+}
+$cmd := $1;
+if strupper($cmd) = 'START' then
+begin
+$Scroll := 'This is a small scroller made in pil to test just what it can do, if this works it would be realy neat.. wouldn`t it? ';
+$TScroll := '                                                    '; {-Set up the string buffer-}
+$Scroll := $Scroll + $TScroll; {-Add the string buffer to the end of the users string-}
+Length := 0; {-Define the Length counter-}
+Tlength := strlen($Tscroll); {-Define the String buffers length(needed to determine the last char in the buffer)-}
+{-Scroller Window-}
+Scroller := createwindow('Scroller',100,100,170,45);
+	setevent(Scroller,1,'/timer Scrolltimer die');
+{-Test Window-}
+Win := creategadget(Scroller,2,1,1,164,27);
+	setwindowattr(Win,1,0);
+	setwindowattr(Win,2,255);
+	setwindowtext(Win,$TScroll);
+{-Timer Command-}
+command('/timer Scrolltimer -1 1 /runscript [scroller] scroll'); {try .1 for the timer..experiment}
+end;
+{-Scroll code block-}
+if strupper($cmd) = 'SCROLL' then
+begin
+	Length := Length + 1; {-advance to the next char in $Scroll-}
+	strdel($TScroll,1,1); {-Delete the first char in $TScroll-}    
+	$TScroll := $TScroll + ' '; {-Add a space to to $TScroll to make it the corect length-}
+	strins(strcopy($Scroll,Length,1),$TScroll,Tlength -1); {-Insert the next char in $Scroll into the last position in $TScroll-}
+setwindowtext(Win,$TScroll); {-Put the text in the window-}
+{-Check the stuff and reset the variables if the end of $Scroll has been reached-}
+if Length = strlen($Scroll) then
+begin
+	$TScroll :=  '                                                    '; 
+	Length := 0;
+end	
+end;

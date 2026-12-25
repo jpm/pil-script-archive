@@ -1,0 +1,36 @@
+{Morse Code, By EthanHunt}{Modified KP1 Pil from Sepulcrum}
+$targetstring := ''; 
+$kstr := *1; $f := '';
+$kstr := strupper($kstr);
+for i := 1 to strlen($kstr) do
+begin
+	$x:=strcopy($kstr,i,1);
+	if $x='A' then $x:='.- ';
+	if $x='B' then $x:='-... ';
+	if $x='C' then $x:='-.-. ';
+	if $x='D' then $x:='-.. ';
+	if $x='E' then $x:='. ';
+	if $x='F' then $x:='..-. ';
+	if $x='G' then $x:='--. ';
+	if $x='H' then $x:='.... ';
+	if $x='I' then $x:='.. ';
+	if $x='J' then $x:='.--- ';
+	if $x='K' then $x:='-.- ';
+	if $x='L' then $x:='.-.. ';
+	if $x='M' then $x:='-- ';
+	if $x='N' then $x:='-. ';
+	if $x='O' then $x:='--- ';
+	if $x='P' then $x:='.--. ';
+	if $x='Q' then $x:='--.- ';
+	if $x='R' then $x:='-.- ';
+	if $x='S' then $x:='... ';
+	if $x='T' then $x:='- ';
+	if $x='U' then $x:='..- ';
+	if $x='V' then $x:='...- ';
+	if $x='W' then $x:='.-- ';
+	if $x='X' then $x:='-..- ';
+	if $x='Y' then $x:='-..- ';
+	if $x='Z' then $x:='--.. ';
+	$f:=$f+$x;
+end;
+command('/msg ',$audience,' m@rse code: ',$f);

@@ -1,0 +1,111 @@
+{Meter Lab v1.0 by Rogue2
+--------------------------------------------
+Creates a cool-looking meter using
+the information you specify through
+a GUI interface.
+ 
+To run this script type:
+/runscript [meterlab] start <channel/nick>
+ 
+The second parameter can be either
+the name of a channel you're on (i.e. #pirch)
+or someone's nickname.
+}
+$cmd := $1;
+$ver := 'v1.0';
+if $cmd = 'start' then begin
+	$sendto := $2;
+	main:=CreateWindow('Meter Lab ' + $ver + ' by Rogue2',281,158,255,173);
+	Group1:=CreateGadget(main,9,5,2,236,138);
+	Label1:=CreateGadget(Group1,1,12,16,31,13);
+		SetWindowText(Label1,'Name:');
+	Edit1:=CreateGadget(Group1,2,47,13,154,21);
+		setwindowtext(edit1,'Nothing-O-Meter');
+	Label2:=CreateGadget(Group1,1,12,42,79,13);
+		SetWindowText(Label2,'Reading (1 - 15):');
+	Edit2:=CreateGadget(Group1,2,95,39,22,21);
+	Label3:=CreateGadget(Group1,1,13,68,56,13);
+		SetWindowText(Label3,'Description:');
+	Edit3:=CreateGadget(Group1,2,73,65,147,21);
+	Button1:=CreateGadget(Group1,4,39,101,75,23);
+		SetWindowText(Button1,'Create Meter');
+		setevent(button1,1,'/runscript [meterlab] create');
+	Button2:=CreateGadget(Group1,4,117,101,75,23);
+		SetWindowText(Button2,'About');
+		setevent(button2,1,'/runscript [meterlab] about');
+end;
+if $cmd = 'about' then begin
+	about:=CreateWindow('About This PIL',326,200,199,128);
+	Memo1:=CreateGadget(about,3,3,5,185,89);
+		SetWindowText(Memo1,'Meter Lab                                 Copyright (c) 1997 by Rogue2                                                                       You may modify this PIL and redistribute it, but please leave this window here.');
+		SetWindowAttr(Memo1,1,0);
+		SetWindowAttr(Memo1,2,65280);
+end;
+if $cmd = 'create' then begin
+	$name := getwindowtext(edit1);
+	$reading := getwindowtext(edit2);
+	reading := strtoint($reading);
+	$desc := getwindowtext(edit3);
+		if reading = 1 then begin
+			$marks := char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 2 then begin
+			$marks := char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 3 then begin
+			$marks := char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 4 then begin
+			$marks := char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 5 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 6 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 7 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 8 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 9 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 10 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 11 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124) + char(124);
+		end;
+		if reading = 12 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124) + char(124);
+		end;
+		if reading = 13 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124) + char(124);
+		end;
+		if reading = 14 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := char(124);
+		end;
+		if reading = 15 then begin
+			$marks := char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124) + char(124);
+			$left := '';
+		end;
+	command('/msg ',$sendto,' 0,2',$name,': 14,14 9,1',$marks,'10,1',$left,'14,14 4,2<0,2',$desc,'4,2>');
+	command('/display > ',$sendto,' <',$me,'> 0,2',$name,': 14,14 9,1',$marks,'10,1',$left,'14,14 4,2<0,2',$desc,'4,2>');
+end;

@@ -1,0 +1,74 @@
+
+
+   This PiL is an example of monitoring a checkbox, and when it is checked,
+carrying out a specific operation.
+
+   Copy this and save as [CHECKBOX]
+_____________________________________________________________________________
+
+$cmd:=$1;
+if StrUpper($cmd)='CREATE' then
+begin
+	Design:=CreateWindow('Design',171,231,182,123);
+	SetEvent(Design,1,'/runscript [checkbox] halt');
+	CheckBox1:=CreateGadget(Design,5,52,16,62,17);
+	SetWindowText(CheckBox1,'Enabled');
+	Button1:=CreateGadget(Design,4,48,52,75,25);
+	SetWindowText(Button1,'Disabled');
+	SetWindowAttr(Button1,6,0);
+end;
+if $cmd='checked' then
+begin
+	if (getwindowattr(checkbox1,8)=1) then
+	begin
+		setwindowattr(button1,6,1);
+		setwindowtext(button1,'Enabled');
+	end
+	else 
+	begin
+		setwindowattr(button1,6,0);
+		setwindowtext(button1,'Disabled');
+	end;
+end;
+if $cmd='halt' then
+	halt;
+if StrUpper($cmd)='CREATE' or $cmd='checked' then
+begin
+	pass1:=getwindowattr(checkbox1,8);
+	pass2:=getwindowattr(checkbox1,8);
+	while pass1 = pass2 do
+	begin
+		pass1:=getwindowattr(checkbox1,8);
+		breathe;
+	end;
+	command('/runscript [checkbox] checked');
+end;
+_____________________________________________________________________________
+
+   First we create a window with a checkbox and a button. Use SetWindowAttr
+to disable the button. It is VERY important to use SetEvent on the main 
+window. We'll get to that later.
+
+
+   In the next section, we tell the script what to do when the box is checked.
+
+
+   In the next section we tell the script to halt when the window is closed.
+Try commenting out the last section and run the script. When you close the
+window you get an error message because the loop is still trying to read the
+attribute of the checkbox that is not there anymore.
+
+
+   Last section... We set up a loop that constantly checks the attribute of
+the checkbox (checks to see whether it is checked or not). When you check
+the box, currentstatus no longer equals newstatus, so it skips the while-do
+loop, breaking it, causing the 'command' part of code to finally be executed.
+After the 'command' part executes, the loop starts again, this time waiting
+for you to un-check the checkbox. It is VERY important that you put the loop
+at the END of ALL CODE. The reason is because no code below the loop is 
+carried out until the loop is broken.
+
+
+
+jellowe@usa.net
+09/07/98

@@ -1,0 +1,353 @@
+{LetterCounter from SunScript Created by bbb and Dot on 10/27/96}
+{http://www.adorable.com/sunscript}
+{/runscript [letter] start}
+$cmd := $1;
+if strupper($cmd) = 'START' then
+begin
+sunflour := createwindow('SunScript LetterCounter',2,102,410,180);
+textbox := creategadget(sunflour,2,2,110,400,20);
+setwindowattr(textbox,2,14000380);
+setwindowattr(textbox,1,0);
+send := creategadget(sunflour,4,2,135,400,20);
+setwindowtext(send,'send text');
+yikes := creategadget(sunflour,2,2,2,30,20);
+hehe := creategadget(sunflour,2,33,2,30,20);
+hmm := creategadget(sunflour,2,64,2,30,20);
+bbb9 := creategadget(sunflour,2,95,2,30,20);
+dot := creategadget(sunflour,2,126,2,30,20);
+adorable := creategadget(sunflour,2,157,2,30,20);
+raiders := creategadget(sunflour,2,188,2,30,20);
+precious := creategadget(sunflour,2,219,2,30,20);
+shadow := creategadget(sunflour,2,250,2,30,20);
+california := creategadget(sunflour,2,281,2,30,20);
+wellspring := creategadget(sunflour,2,312,2,30,20);
+snuggle9 := creategadget(sunflour,2,343,2,30,20);
+ladoda := creategadget(sunflour,2,374,2,30,20);
+test := creategadget(sunflour,2,2,42,30,20);
+testa := creategadget(sunflour,2,33,42,30,20);
+testb := creategadget(sunflour,2,64,42,30,20);
+testc := creategadget(sunflour,2,95,42,30,20);
+testd := creategadget(sunflour,2,126,42,30,20);
+teste := creategadget(sunflour,2,157,42,30,20);
+testf := creategadget(sunflour,2,188,42,30,20);
+testg := creategadget(sunflour,2,219,42,30,20);
+testh := creategadget(sunflour,2,250,42,30,20);
+testi := creategadget(sunflour,2,281,42,30,20);
+testj := creategadget(sunflour,2,312,42,30,20);
+testk := creategadget(sunflour,2,343,42,30,20);
+testl := creategadget(sunflour,2,374,42,30,20);
+yikes1 := creategadget(sunflour,1,11,23,8,8);
+setwindowtext(yikes1,' A');
+hehe1 := creategadget(sunflour,1,42,23,8,8);
+setwindowtext(hehe1,' B');
+hmm1 := creategadget(sunflour,1,73,23,8,8);
+setwindowtext(hmm1,' C');
+bbb91 := creategadget(sunflour,1,104,23,8,8);
+setwindowtext(bbb91,' D');
+dot1 := creategadget(sunflour,1,135,23,8,8);
+setwindowtext(dot1,'E');
+adorable1 := creategadget(sunflour,1,166,23,8,8);
+setwindowtext(adorable1,'F');
+raiders1 := creategadget(sunflour,1,197,23,8,8);
+setwindowtext(raiders1,'G');
+precious1 := creategadget(sunflour,1,228,23,8,8);
+setwindowtext(precious1,'H');
+shadow1 := creategadget(sunflour,1,259,23,8,8);
+setwindowtext(shadow1,'I');
+california1 := creategadget(sunflour,1,290,23,8,8);
+setwindowtext(california1,'J');
+wellspring1 := creategadget(sunflour,1,321,23,8,8);
+setwindowtext(wellspring1,'K');
+snuggle91 := creategadget(sunflour,1,352,23,8,8);
+setwindowtext(snuggle91,'L');
+ladoda1 := creategadget(sunflour,1,383,23,8,8);
+setwindowtext(ladoda1,'M');
+testa1 := creategadget(sunflour,1,11,63,8,8);
+setwindowtext(testa1,'N');
+testb1 := creategadget(sunflour,1,42,63,8,8);
+setwindowtext(testb1,'O');
+testc1 := creategadget(sunflour,1,73,63,8,8);
+setwindowtext(testc1,'P');
+testd1 := creategadget(sunflour,1,104,63,8,8);
+setwindowtext(testd1,'Q');
+teste1 := creategadget(sunflour,1,135,63,8,8);
+setwindowtext(teste1,'R');
+testf1 := creategadget(sunflour,1,166,63,8,8);
+setwindowtext(testf1,'S');
+testg1 := creategadget(sunflour,1,197,63,8,8);
+setwindowtext(testg1,'T');
+testh1 := creategadget(sunflour,1,228,63,8,8);
+setwindowtext(testh1,'U');
+testi1 := creategadget(sunflour,1,259,63,8,8);
+setwindowtext(testi1,'V');
+testj1 := creategadget(sunflour,1,290,63,8,8);
+setwindowtext(testj1,'W');
+testk1 := creategadget(sunflour,1,321,63,8,8);
+setwindowtext(testk1,'X');
+testl1 := creategadget(sunflour,1,352,63,8,8);
+setwindowtext(testl1,'Y');
+testm1 := creategadget(sunflour,1,383,63,8,8);
+setwindowtext(testm1,'Z');
+testtest := creategadget(sunflour,2,340,82,64,20);
+nono := creategadget(sunflour,1,285,86,8,8);
+setwindowtext(nono,'total letters');
+setwindowattr(testtest,2,14000380);
+setwindowattr(testtest,1,0);
+setwindowattr(yikes,2,14000380);
+setwindowattr(yikes,1,0);
+setwindowattr(hehe,2,14000380);
+setwindowattr(hehe,1,0);
+setwindowattr(hmm,2,14000380);
+setwindowattr(hmm,1,0);
+setwindowattr(bbb9,2,14000380);
+setwindowattr(bbb9,1,0);
+setwindowattr(dot,2,14000380);
+setwindowattr(dot,1,0);
+setwindowattr(adorable,2,14000380);
+setwindowattr(adorable,1,0);
+setwindowattr(raiders,2,14000380);
+setwindowattr(raiders,1,0);
+setwindowattr(precious,2,14000380);
+setwindowattr(precious,1,0);
+setwindowattr(shadow,2,14000380);
+setwindowattr(shadow,1,0);
+setwindowattr(california,2,14000380);
+setwindowattr(california,1,0);
+setwindowattr(wellspring,2,14000380);
+setwindowattr(wellspring,1,0);
+setwindowattr(snuggle9,2,14000380);
+setwindowattr(snuggle9,1,0);
+setwindowattr(ladoda,2,14000380);
+setwindowattr(ladoda,1,0);
+setwindowattr(test,2,14000380);
+setwindowattr(test,1,0);
+setwindowattr(testa,2,14000380);
+setwindowattr(testa,1,0);
+setwindowattr(testb,2,14000380);
+setwindowattr(testb,1,0);
+setwindowattr(testc,2,14000380);
+setwindowattr(testc,1,0);
+setwindowattr(testd,2,14000380);
+setwindowattr(testd,1,0);
+setwindowattr(teste,2,14000380);
+setwindowattr(teste,1,0);
+setwindowattr(testf,2,14000380);
+setwindowattr(testf,1,0);
+setwindowattr(testg,2,14000380);
+setwindowattr(testg,1,0);
+setwindowattr(testh,2,14000380);
+setwindowattr(testh,1,0);
+setwindowattr(testi,2,14000380);
+setwindowattr(testi,1,0);
+setwindowattr(testj,2,14000380);
+setwindowattr(testj,1,0);
+setwindowattr(testk,2,14000380);
+setwindowattr(testk,1,0);
+setwindowattr(testl,2,14000380);
+setwindowattr(testl,1,0);
+setwindowtext(yikes,'0');
+setwindowtext(hehe,'0');
+setwindowtext(hmm,'0');
+setwindowtext(bbb9,'0');
+setwindowtext(dot,'0');
+setwindowtext(adorable,'0');
+setwindowtext(raiders,'0');
+setwindowtext(precious,'0');
+setwindowtext(shadow,'0');
+setwindowtext(california,'0');
+setwindowtext(wellspring,'0');
+setwindowtext(snuggle9,'0');
+setwindowtext(ladoda,'0');
+setwindowtext(test,'0');
+setwindowtext(testa,'0');
+setwindowtext(testb,'0');
+setwindowtext(testc,'0');
+setwindowtext(testd,'0');
+setwindowtext(teste,'0');
+setwindowtext(testf,'0');
+setwindowtext(testg,'0');
+setwindowtext(testh,'0');
+setwindowtext(testi,'0');
+setwindowtext(testj,'0');
+setwindowtext(testk,'0');
+setwindowtext(testl,'0');
+setwindowtext(testtest,'0');
+setevent(send,1,'/runscript [letter] update');
+end;
+if strupper($cmd) = 'UPDATE' then
+begin
+$snuggle := getwindowtext(textbox);
+bbb:=1;
+$lado := '';
+begin
+while bbb<(strlen($snuggle)+1) do
+begin
+	$lado:= strcopy ($snuggle,bbb,1);
+	bbb:= bbb+1;
+	if strupper($lado) ='a' then 
+		a:= a + 1;
+	if strlower($lado) ='a' then 
+		a:= a + 1;
+	if strupper($lado) ='b' then 
+		b:= b+1;
+	if strlower($lado) ='b' then 
+		b:= b+1;
+	if strupper($lado) ='c' then 
+		c:= c+1;
+	if strlower($lado) ='c' then 
+		c:= c+1;
+	if strupper($lado) ='d' then 
+		d:= d+1;
+	if strlower($lado) ='d' then 
+		d:= d+1;
+	if strupper($lado) ='e' then 
+		e:= e+1;
+	if strlower($lado) ='e' then 
+		e:= e+1;
+	if strupper($lado) ='f' then 
+		f:= f+1;
+	if strlower($lado) ='f' then 
+		f:= f+1;
+	if strupper($lado) ='g' then 
+		g:= g+1;
+	if strlower($lado) ='g' then 
+		g:= g+1;
+	if strupper($lado) ='h' then 
+		h:= h+1;
+	if strlower($lado) ='h' then 
+		h:= h+1;
+	if strupper($lado) ='i' then 
+		i:= i+1;
+	if strlower($lado) ='i' then 
+		i:= i+1;
+	if strupper($lado) ='j' then 
+		j:= j+1;
+	if strlower($lado) ='j' then 
+		j:= j+1;
+	if strupper($lado) ='k' then 
+		k:= k+1;
+	if strlower($lado) ='k' then 
+		k:= k+1;
+	if strupper($lado) ='l' then 
+		l:= l+1;
+	if strlower($lado) ='l' then 
+		l:= l+1;
+	if strupper($lado) ='m' then 
+		m:= m+1;
+	if strlower($lado) ='m' then 
+		m:= m+1;
+	if strupper($lado) ='n' then 
+		n:= n+1;
+	if strlower($lado) ='n' then 
+		n:= n+1;
+	if strupper($lado) ='o' then 
+		o:= o+1;
+	if strlower($lado) ='o' then 
+		o:= o+1;
+	if strupper($lado) ='p' then 
+		p:= p+1;
+	if strlower($lado) ='p' then 
+		p:= p+1;
+	if strupper($lado) ='q' then 
+		q:= q+1;
+	if strlower($lado) ='q' then 
+		q:= q+1;
+	if strupper($lado) ='r' then 
+		r:= r+1;
+	if strlower($lado) ='r' then 
+		r:= r+1;
+	if strupper($lado) ='s' then 
+		s:= s+1;
+	if strlower($lado) ='s' then 
+		s:= s+1;
+	if strupper($lado) ='t' then 
+		t:= t+1;
+	if strlower($lado) ='t' then 
+		t:= t+1;
+	if strupper($lado) ='u' then 
+		u:= u+1;
+	if strlower($lado) ='u' then 
+		u:= u+1;
+	if strupper($lado) ='v' then 
+		v:= v+1;
+	if strlower($lado) ='v' then 
+		v:= v+1;
+	if strupper($lado) ='w' then 
+		w:= w+1;
+	if strlower($lado) ='w' then 
+		w:= w+1;
+	if strupper($lado) ='x' then 
+		x:= x+1;
+	if strlower($lado) ='x' then 
+		x:= x+1;
+	if strupper($lado) ='y' then 
+		y:= y+1;
+	if strlower($lado) ='y' then 
+		y:= y+1;
+	if strupper($lado) ='z' then 
+		z:= z+1;
+	if strlower($lado) ='z' then 
+		z:= z+1;
+	end;
+tot:=a+b+c+d+e+f+g+h+i+j+k+l+m+n+n+o+p+q+r+s+t+u+v+w+x+y+z;
+$tot:=inttostr(tot);
+$a:= inttostr(a);
+$b:= inttostr(b);
+$c:= inttostr(c);
+$d:= inttostr(d);
+$e:= inttostr(e);
+$f:= inttostr(f);
+$g:= inttostr(g);
+$h:= inttostr(h);
+$i:= inttostr(i);
+$j:= inttostr(j);
+$k:= inttostr(k);
+$l:= inttostr(l);
+$m:= inttostr(m);
+$n:= inttostr(n);
+$o:= inttostr(o);
+$p:= inttostr(p);
+$q:= inttostr(q);
+$r:= inttostr(r);
+$s:= inttostr(s);
+$t:= inttostr(t);
+$u:= inttostr(u);
+$v:= inttostr(v);
+$w:= inttostr(w);
+$x:= inttostr(x);
+$y:= inttostr(y);
+$z:= inttostr(z);
+setwindowtext(testtest,$tot);
+setwindowtext(yikes,$a);
+setwindowtext(hehe,$b);
+setwindowtext(hmm,$c);
+setwindowtext(bbb9,$d);
+setwindowtext(dot,$e);
+setwindowtext(adorable,$f);
+setwindowtext(raiders,$g);
+setwindowtext(precious,$h);
+setwindowtext(shadow,$i);
+setwindowtext(california,$j);
+setwindowtext(wellspring,$k);
+setwindowtext(snuggle9,$l);
+setwindowtext(ladoda,$m);
+setwindowtext(test,$n);
+setwindowtext(testa,$o);
+setwindowtext(testb,$p);
+setwindowtext(testc,$q);
+setwindowtext(testd,$r);
+setwindowtext(teste,$s);
+setwindowtext(testf,$t);
+setwindowtext(testg,$u);
+setwindowtext(testh,$v);
+setwindowtext(testi,$w);
+setwindowtext(testj,$x);
+setwindowtext(testk,$y);
+setwindowtext(testl,$z);
+command('/msg ',$activewin,' ',$snuggle);
+command('/display > ',$activewin,' ','<',$me,'>',' ',$snuggle);
+command('/runscript [letter] CLEAR')
+end;
+if strupper($cmd) = 'CLEAR' then
+setwindowtext(textbox,'');
+end;

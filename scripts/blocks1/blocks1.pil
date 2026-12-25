@@ -1,0 +1,186 @@
+{
+this is Budman and Aixa's  Blocks1 pil
+******************************************
+useage 
+*********      
+popup      blocks1:/runscript [blocks1]  $?="text or nick 9 characters maximum"
+alias         blocks1   and insert into alias blocks1  /runscript [blocks1] *1
+******************************************************************************
+need help find me here
+#popups_for_fun             neato.org:6667
+#pirch / #chatcircuit        irc.mscomm.com:6667
+********************************************************
+budman   
+}
+$target :='';
+$targeta :='';
+$targetb :='';
+$targetc :='';
+$targetd :='';
+$targete :='';
+$target2 :='';
+$target2a :='';
+$target2b :='';
+$target2c :='';
+$target2d :='';
+$target2e :='';
+$target3 :='';
+$target3a :='';
+$target3b :='';
+$target3c :='';
+$target3d :='';
+$target3e :='';
+$target4 :='';
+$target4a :='';
+$target4b :='';
+$target4c :='';
+$target4d :='';
+$target4e :='';
+$target5 :='';
+$target5a :='';
+$target5b :='';
+$target5c :='';
+$target5d :='';
+$target5e :='';
+$target6 :='';
+$target6a :='';
+$target6b :='';
+$target6c:='';
+$target6d :='';
+$target6e :='';
+$target7 :='';
+$target7a :='';
+$target7b :='';
+$target7c :='';
+$target7d :='';
+$target7e :='';
+$target8 :='';
+$target8a :='';
+$target8b :='';
+$target8c :='';
+$target8d :='';
+$target8e :='';
+$target9 :='';
+$target9a :='';
+$target9b :='';
+$target9c :='';
+$target9d :='';
+$target9e :='';
+$a :='1,1¶1';
+$b :='1,1¶0';
+$c :='1,1¶0';
+$d :='1,1¶0';
+$e :='1,1¶0';
+$f :='1,1¶1';
+$source := $1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	if i<(strlen($source)+1) then
+	begin
+		$target := $target + '1,1¶1@1¶:Ş1@';
+		$targeta := $targeta + '1,1¶4,4xxxxx3';
+		$targetb := $targetb + '1,1¶4,4x1,0 ' + StrCopy($source,i,1) + ' 4,4x';
+		$targetc := $targetc + '1,1¶4,4xxxxx3';
+		$targetd := $targetd + '1,1¶15,15\["]/15';
+		$targete := $targete + '1,1¶1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target2 := $target2 + '1@1¶:Ş1@';
+		$target2a := $target2a + '15,15\["]/15';
+		$target2b := $target2b + '5,5xxxxx3';
+		$target2c := $target2c + '5,5x1,0 ' + StrCopy($source,i,1) + ' 5,5x';
+		$target2d := $target2d + '5,5xxxxx3';
+		$target2e := $target2e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target3 := $target3 + '1@1¶:Ş1@';
+		$target3a := $target3a + '6,6Xxxxx3';
+		$target3b := $target3b + '6,6X1,0 ' + StrCopy($source,i,1) + ' 6,6X';
+		$target3c := $target3c + '6,6Xxxxx3';
+		$target3d := $target3d + '15,15\["]/15';
+		$target3e := $target3e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target4 := $target4 + '1@1¶:Ş1@';
+		$target4a := $target4a + '15,15\["]/15';
+		$target4b := $target4b + '7,7xxxxx3';
+		$target4c := $target4c + '7,7x1,0 ' + StrCopy($source,i,1) + ' 7,7x';
+		$target4d := $target4d + '7,7xxxxx3';
+		$target4e := $target4e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target5 := $target5 + '1@1¶:Ş1@';
+		$target5a := $target5a + '8,8xxxxx3';
+		$target5b := $target5b + '8,8x1,0 ' + StrCopy($source,i,1) + ' 8,8x';
+		$target5c := $target5c + '8,8xxxxx3';
+		$target5d := $target5d + '15,15\["]/3';
+		$target5e := $target5e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target6 := $target6 + '1@1¶:Ş1@';
+		$target6a := $target6a + '15,15\["]/15';
+		$target6b := $target6b + '9,9xxxxx3';
+		$target6c := $target6c + '9,9x1,0 ' + StrCopy($source,i,1) + ' 9,9x';
+		$target6d := $target6d + '9,9xxxxx3';
+		$target6e := $target6e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target7 := $target7 + '1@1¶:Ş1@';
+		$target7a := $target7a + '10,10xxxxx3';
+		$target7b := $target7b + '10,10x1,0 ' + StrCopy($source,i,1) + ' 10,10x';
+		$target7c := $target7c + '10,10xxxxx3';
+		$target7d := $target7d + '15,15\["]/15';
+		$target7e := $target7e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target8 := $target8 + '1@1¶:Ş1@';
+		$target8a := $target8a + '15,15\["]/15';
+		$target8b := $target8b + '11,11xxxxx3';
+		$target8c := $target8c + '11,11x1,0 ' + StrCopy($source,i,1) + ' 11,11x';
+		$target8d := $target8d + '11,11xxxxx3';
+		$target8e := $target8e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+		$target9 := $target9 + '1@1¶:Ş1@';
+		$target9a := $target9a + '12,12xxxxx3';
+		$target9b := $target9b + '12,12x1,0 ' + StrCopy($source,i,1) + ' 12,12x';
+		$target9c := $target9c + '12,12xxxxx3';
+		$target9d := $target9d + '15,15\["]/15';
+		$target9e := $target9e + '1@1¶:Ş1@';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+writeln('invalid length 9 characters maximum');
+halt;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target+$target2+$target3+$target4+$target5+$target6+$target7+$target8+$target9+$a);
+command('/verbose PRIVMSG ',$activewin,' :',$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a+$target9a+$b);
+command('/verbose PRIVMSG ',$activewin,' :',$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b+$target9b+$c);
+command('/verbose PRIVMSG ',$activewin,' :',$targetc+$target2c+$target3c+$target4c+$target5c+$target6c+$target7c+$target8c+$target9c+$d);
+command('/verbose PRIVMSG ',$activewin,' :',$targetd+$target2d+$target3d+$target4d+$target5d+$target6d+$target7d+$target8d+$target9d+$e);
+command('/verbose PRIVMSG ',$activewin,' :',$targete+$target2e+$target3e+$target4e+$target5e+$target6e+$target7e+$target8e+$target9e+$f);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$target+$target2+$target3+$target4+$target5+$target6+$target7+$target8+$target9+$a);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a+$target9a+$b);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b+$target9b+$c);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$targetc+$target2c+$target3c+$target4c+$target5c+$target6c+$target7c+$target8c+$target9c+$d);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$targetd+$target2d+$target3d+$target4d+$target5d+$target6d+$target7d+$target8d+$target9d+$e);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$targete+$target2e+$target3e+$target4e+$target5e+$target6e+$target7e+$target8e+$target9e+$f);
+end

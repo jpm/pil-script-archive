@@ -1,0 +1,34 @@
+{When a channel becomes empty you will automatically part and join and set modes to +smtin  - Script courtesy of GTi
+----------------------------------------------------------------
+Add the following level to your events file
+045-Wait for ops
+Users = *!*@*
+ON PART:#:/runscript [wait4ops] #
+----------------------------------------------------------
+Add this to your Main Channel Popups
+.Wait4Ops
+..On:/enable -q 045 
+/display Wait For Ops \-2 enabled \-2 
+/runscript [wait4ops] #
+..Off:/disable -q 045 
+/display Wait For Ops \-2 disabled \-2 
+/disable -q 046 
+/display Normal Channel protection \-2 disabled \-2
+Note: Level 46 is my Channel Protection Level, suck as server ops, channel floods, edit it to your level or delete the line.
+-----------------------------------------------------------------
+}
+$ch := '';
+$ch := $1;
+if nickcount($ch) = 1 then
+if isop($ch, $me) then
+halt
+else
+begin
+command('/part ',$ch);
+command('/join ',$ch);
+command('/mode ',$ch,' ','+smtin');
+command('/topic ',$ch,' ','Ops provided by (--MyFault v1.0--) - for Pirch .85 32 bit -- ©1996 The Oswalds'); 
+command('/enable -q 046');
+command('/display > MyFaultStats Ops gained in  ',$ch,' Channel mode set to +smtin');
+command('/display > MyFaultStats Normal Channel Protection enabled');
+end;

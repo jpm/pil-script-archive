@@ -1,0 +1,266 @@
+{Version -1 (Second Version) by ZoneM (x OpenCore)
+hehehe, like my little Devilish Away GUI?  Haven't tried it yet!?!  Here it is.
+All Needed Events/Popups/Aliases are in Away.txt
+-
+And to show you that I'm decent, here is what future versions will contain:
+Ability to toggle all features from the command line
+Logging of messages, and playback  (I added this option for Whisper Users)
+Addons from VB (when the Pirch DDE comes out of it's shit phase)
+Whatever you want.  Find me on Undernet #Pirch/#PirchPIL
+-
+Extra from the prompt commands for your scripting pleasure:
+runscript [away] pages Turns the ability of people to page you on and off
+runscript [away] messages Turns the ability of sending private messages to your away GUI window on and off
+runscript [away] nc Does the same as the Initial Nick Change in Create except you Pick the Last four letters of your away nick yourself
+------------------------------For Example: /runscript [away] nc BBL and if your nick is JajaLover then it will be JajaBBL when you're away.
+You can see the rest yourself
+----More to Come soon-----
+-
+My Awesome Previous Scripts (GUI)
+JaJa: Open/Save and Edit Text in a Pirch GUI Window
+Updated Uwho:  added some nice features
+SIO:  Adds a little Ops Graphic before an op says text or /me in a Channel Window
+}
+$all := '';
+$all := *2;
+$cmd := '';
+$cmd := $1;
+if $cmd = 'create' then
+begin
+	pages := 1;
+	messages := 1;
+	away := 0;
+	win1d := createwindow('Away',20,20,85,40);
+	   setevent(win1d,1,'/runscript [away] max');
+	   setwindowattr(win1d,7,0);
+	   max := creategadget(win1d,4,0,0,80,19);
+	   setwindowtext(max,'Restore');
+	   setevent(max,1,'/runscript [Away] max');
+	winid := createwindow('                       CTCP Pages                                             Away Center v-.666                                           Messages',80,70,650,220);
+{	   SetWindowAttr(winid,11,1);}
+	   SetEvent(winid,1,'/runscript [away] premat');
+	pwin := creategadget(winid,13,1,25,320,145);
+	mwin := creategadget(winid,13,323,25,320,145);
+	pgzzz := creategadget(winid,4,180,173,80,20);
+	   setwindowtext(pgzzz,'ON');
+	   setevent(pgzzz,1,'/runscript [away] pages');
+	msgzzz := creategadget(winid,4,386,173,80,20);
+	   setwindowtext(msgzzz,'ON');
+	   setevent(msgzzz,1,'/runscript [away] messages');
+	backnick := creategadget(winid,2,54,173,117,20);
+	    setwindowtext(backnick,$me);
+	    setwindowattr(backnick,6,0);
+	backmsg := creategadget(winid,2,469,173,117,20);
+	   setwindowtext(backmsg,'Did ya miss me?');
+	   setwindowattr(backmsg,6,0);
+	toggle := creategadget(winid,4,263,173,120,20);
+	   setwindowtext(toggle,'Away');
+	   setevent(toggle,1,'/runscript [away] toggle '+$me);
+	rl := creategadget(winid,1,3,3,80,20);
+	   SetWindowText(rl,'Away Message:');
+	reason := creategadget(winid,2,93,3,260,20);
+	  $rason := *2;
+	  SetWindowText(reason,$rason);
+	wnl := creategadget(winid,1,406,3,100,20);
+	  SetWindowText(wnl,'New Nickname:');
+	  $cp := strcopy($me,1,4);
+	  $cp := $cp+'Away';
+	wn := creategadget(winid,2,509,3,100,20);
+	  SetWindowText(wn,$cp);
+	minit := creategadget(winid,4,618,3,24,16);
+	  SetWindowText(minit,'Min');
+	  SetEvent(minit,1,'/runscript [away] min');
+	cpager := creategadget(winid,4,1,173,50,20);
+	   setwindowtext(cpager,'Clear');
+	   setevent(cpager,1,'/runscript [away] cpager');
+	cmsg := creategadget(winid,4,590,173,50,20);
+	   setwindowtext(cmsg,'Clear');
+	   setevent(cmsg,1,'/runscript [away] cmsg');
+end
+if $cmd = 'pages' then
+begin
+	jaja := pages;
+	if jaja = 1 then
+	begin
+		pages := 0;
+		SetWindowText(pgzzz,'OFF');
+	end;
+	if jaja = 0 then
+	begin
+		pages := 1;
+		SetWindowText(pgzzz,'ON');
+	end;
+end
+if $cmd = 'messages' then
+begin
+	aaa := messages;
+	if aaa = 1 then
+	begin
+		messages := 0;
+		SetWindowText(msgzzz,'OFF');
+	end;
+	if aaa = 0 then
+	begin
+		messages := 1;
+		SetWindowText(msgzzz,'ON');
+	end;
+end
+if $cmd = 'cpager' then ListClear(pwin)
+if $cmd = 'cmsg' then ListClear(mwin)
+if winid <> 0 and $cmd = 'dpage' then index := ListAppend(pwin,'--> '+\5+'Page: '+\5+$all)
+if win1d <> 0 and $cmd = 'dpage' then WriteLN('--> '+\5+'Page: '+\5+$all)
+if winid <> 0 and $cmd = 'dmsg' then index := ListAppend(mwin,'--> '+\5+'Message: '+\5+$all)
+if win1d <> 0 and $cmd = 'dpage' then WriteLN('--> '+\5+'Message: '+\5+$all)
+if $cmd = 'toggle' then
+begin
+	bbb := away;
+	if bbb = 0 then
+	begin
+		away := 1;
+		$savenick := $me;
+		Command('/Define savnick=',$savenick);
+		$awaynick := GetWindowText(wn);
+		SetWindowText(toggle,'Back');
+		SetWindowAttr(reason,6,0);
+		SetWindowAttr(wn,6,0);
+		setwindowattr(backmsg,6,1);
+		setwindowattr(backnick,6,1);
+		scnd := 0;
+		command('/playmedia EFC.mid');
+		if pages = 1and messages = 0 then
+		begin
+			Command('/aserv /nick ',$awaynick);
+			Command('/achan /me is Away 41',GetWindowText(reason),'410 Pager 9[12On9]10 REC 9[12Off9]10 type /ctcp ',$awaynick,' Page (REASON) to page me!! [',$time,']');
+			Command('/aserv /away 1-:[6',$Savenick,':Away1]:- ',GetWindowText(reason),' - (REC:oFF PAGE:oN)');
+			Command('/enable 003');
+		end;
+		if pages = 1 and messages = 1 then
+		begin
+			Command('/aserv /nick ',$awaynick);
+			Command('/achan /me is Away 41',GetWindowText(reason),'410 Pager 9[12On9]10 REC 9[12On9]10 type /ctcp ',$awaynick,' Page (REASON) to page me!! [',$time,']');
+			Command('/aserv /away 1-:[6',$Savenick,':Away1]:- ',GetWindowText(reason),' - (REC:oN PAGE:oN)');
+			Command('/enable 003');
+			Command('/enable 004');
+		end;
+		if pages = 0 and messages = 1 then
+		begin
+			Command('/aserv /nick ',$awaynick);
+			Command('/achan /me is Away 41',GetWindowText(reason),'410 Pager 9[12Off9]10 REC 9[12On9]10 [',$time,']');
+			Command('/aserv /away 1-:[6',$Savenick,':Away1]:- ',GetWindowText(reason),' - (REC:oN PAGE:oFF)');
+			Command('/enable 004');
+		end;
+		if pages = 0 and messages = 0 then
+		begin
+			Command('/aserv /nick ',$awaynick);
+			Command('/achan /me is Away 41',GetWindowText(reason),'410 Pager 9[12Off9]10 REC 9[12Off9]10 [',$time,']');
+			Command('/aserv /away 1-:[6',$Savenick,':Away1]:- ',GetWindowText(reason),' - (REC:oFF PAGE:oFF)');
+		end;
+	end;
+	if bbb = 1 then
+	begin
+		away := 0;
+		$savit := $2;
+		command('/aserv /nick ',getwindowtext(backnick));
+		command('/aserv /away');
+		command('/disable 003');
+		command('/disable 004');
+		command('/achan /me (',getwindowtext(backnick),') is Back 4 ',GetWindowText(backmsg),' 4');
+		setwindowtext(toggle,'Away');
+		setwindowattr(backmsg,6,0);
+		SetWindowAttr(reason,6,1);
+		SetWindowAttr(wn,6,1);
+		Command('/Undefine Savnick');
+		setwindowattr(backnick,6,0);
+		scnd := unixtime;
+	end;
+end
+if $cmd = 'back' and away = 0 then begin
+	{Thanx to Sepulcrum's GUI PIL Creator for this Window}
+	SePGuiWiNT3:=createwindow('Are You Away?',43, 114, 194, 88);
+	labelT31:=creategadget(SePGuiWiNT3,1,8,7,159,17);
+	setwindowtext(labelT31,'Are You sure youve been set Away?');
+	setwindowattr(labelT31,2,-2147483640);
+	setwindowattr(labelT31,1,12632256);
+	buttonT31:=creategadget(SePGuiWiNT3,4,32,32,40,24);
+	setwindowtext(buttonT31,'Yes');
+	setevent(buttonT31,1,'/runscript [away] rback '+$savenick);
+	buttonT32:=creategadget(SePGuiWiNT3,4,104,32,40,24);
+	setwindowtext(buttonT32,'No');
+	setevent(buttonT32,1,'/runscript [away] killback');
+end;
+if $cmd = 'back' and away = 1 then begin
+	away := 0;
+	$savit := $2;
+	command('/aserv /nick ',$savit);
+	command('/aserv /away');
+	command('/disable 003');
+	command('/disable 004');
+	if $3 = '' then command('/achan /me (',$savit,') is Back 4 Did I Miss Anything? 4') else command('/achan /me (',$savit,') is Back 4 ',*3,' 4');
+	command('/undefine Savnick');
+	scnd := unixtime;
+	if winid <> 0 then SetWindowText(toggle,'Away');
+end;
+{Extra Option to change the Last Four Letters of your Nick.  It copies the first Four}
+if $cmd = 'nc' then
+begin
+	$newnik := $2;
+	$prenewnick := strcopy($me,1,4);
+	$newnick := $Prenewnick+$newnik;
+	SetWindowText(wn,$newnick);
+end
+if $cmd = 'min' then begin
+	if win1d <> 0 then setwindowattr(winid,7,0);
+	if win1d <> 0 then setwindowattr(win1d,7,1);
+end;
+if $cmd = 'max' then begin
+	if winid <> 0 then setwindowattr(winid,7,1);
+	if winid <> 0 then setwindowattr(win1d,7,0);
+end;
+if $cmd = 'killback' then destroywindow(SePGuIWinT3);
+if $cmd = 'rback' then begin
+	away := 0;
+	$savit := $2;
+	command('/aserv /nick ',$savit);
+	command('/aserv /away');
+	command('/disable 003');
+	command('/disable 004');
+	$elsecndst := $3;
+	if $elsecndst = '' then command('/achan /me (',$savit,') is Back 4 Did I Miss Anything? 4') else command('/achan /me (',$savit,') is Back 4 ',*3,' 4');
+	command('/undefine Savnick');
+	if winid <> 0 then SetWindowText(toggle,'Away');
+	scnd := unixtime;
+	if sepguiwint3 <> 0 then destroywindow(sepguiwint3);
+end;	
+if $cmd = 'premat' then winid := 0;
+if $cmd = 'premat' and away = 1 then begin
+	{Thanx to Sepulcrum's GUI PIL Creator for this Window}
+	SePGuiWiND7:=createwindow('Premature Closing',124, 74, 376, 109);
+	labelD71:=creategadget(SePGuiWiND7,1,32,8,200,30);
+	setwindowtext(labelD71,'You closed the Away PIL Before you had a chance to Return');
+	setwindowattr(labelD71,2,-2147483640);
+	setwindowattr(labelD71,1,12632256);
+	buttonD71:=creategadget(SePGuiWiND7,4,153,38,66,34);
+	setwindowtext(buttonD71,'Back');
+	setevent(buttonD71,1,'/runscript [away] rbackt '+$savenick);
+end;
+if $cmd = 'rbackt' then begin
+	away := 0;
+	$savit := $2;
+	command('/aserv /nick ',$savit);
+	command('/aserv /away');
+	command('/disable 003');
+	command('/disable 004');
+	$elsecndst := $3;
+	if $elsecndst = '' then command('/achan /me (',$savit,') is Back 4 Did I Miss Anything? 4') else command('/achan /me (',$savit,') is Back 4 ',*3,' 4');
+	command('/undefine Savnick');
+	scnd := unixtime;
+	if sepguiwind7 <> 0 then destroywindow(sepguiwind7);
+end;	
+if $cmd = 'bit' then scnd := unixtime;
+if $cmd = 'lasttime' and away = 0 then scnd := unixtime;
+if $cmd = 'sendone' then begin
+	if unixtime - scnd = 300 then begin
+		command('/Gone Idle 5 Minutes');
+		scnd := 0;
+	end;
+end;

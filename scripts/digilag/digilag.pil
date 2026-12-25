@@ -1,0 +1,69 @@
+{ DIGILAG v1.0 written by Macro 11/12/96
+This script is the LAGMETER script supplied with Pirch 0.85 modified
+to show a digital display instead of the "bars"
+usage: add the following alias: called DIGILAG
+-------------------------------
+/define lagmeter=0
+/define lagstatus=0
+/runscript [digilag] create
+-------------------------------
+then just type /digilag to open it
+}
+pingdelay := 2;  {<=== Enter number of seconds between pings here}
+pingwait := pingdelay - (pingdelay * 2);
+if *1 = 'create' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'LAGMETER window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow(StrLower($netid),300,16,80,45); 
+	lagpanel := creategadget(winid,10,2,2,76,22);
+	setevent(winid,1,'/runscript [digilag] close');
+	setwindowattr(lagpanel,3,5);
+	setwindowattr(lagpanel,1,rgb(0,0,0));
+	lagmeter := creategadget(lagpanel,1,2,2,76,20);
+	setwindowattr(lagmeter,2,rgb(255,0,0));
+	command('/callback PONG [digilag]');
+	command('/timer lagtimer -1 1 /runscript [digilag] ping');
+end
+else if *1 = 'close' then
+begin
+	winid := 0;
+	loopcount:=0;
+	seconds:=pingwait;
+	command('/timer lagtimer die');
+end
+else if (*1 = 'ping') then
+begin
+if loopcount = pingdelay then
+	begin
+		if lagstatus = 0 then
+		begin
+			lagstatus := 1;
+			command('/verbose PING '+inttostr(unixtime));
+		end;
+	end;
+if seconds > 0 then 
+	begin
+		if seconds < 10 then setwindowattr(lagmeter,2,rgb(0,255,0))
+		else if seconds < 20 then setwindowattr(lagmeter,2,rgb(255,255,0))
+		else setwindowattr(lagmeter,2,rgb(255,0,0));
+		$newlabel := '';
+		if seconds = 1 then
+		$newlabel := inttostr(seconds) + ' second'
+		else $newlabel := inttostr(seconds) + ' seconds';
+		setwindowtext(lagmeter,$newlabel);
+	end;
+seconds:=seconds+1;
+loopcount:=loopcount+1;
+end
+else
+begin
+	lagstatus := 0;
+	scriptresult := 0;
+	seconds:= pingwait;
+	loopcount:=0;
+end;

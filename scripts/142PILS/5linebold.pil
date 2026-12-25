@@ -1,0 +1,40 @@
+{
+-------------------------------------------------------------------------------------
+5 line bold pil written by D Stevens (samis) on 14-10-96
+-------------------------------------------------------------------------------------
+5 line bold is a small script i wrote to do large text greetings......
+it is at the moment limited to 10 characters (change it if you want)
+it displays five lines with the characters made up of letters
+you need the alpha.ini file which you can put anywhere as long
+as the ($inifile := 'd:\internet\pirch\alpha.ini';) line points to it.
+a standard alias is required with
+/runscript [5LINEBOLD] *1
+in it.}
+$fix := '';
+rnd := random(13)+1;
+$inifile := $pirchpath + 'alpha.ini';
+$s := '  ';
+$word := *1;
+length := strlen($word);
+if length > 15 then
+begin
+	command('words under 15 characters please');
+	halt;
+end;
+	$upper := strupper($word);
+for x := 1 to 5 do
+begin
+for y := 1 to length do
+begin	
+	$char := strcopy($upper,y,1);
+	$x := inttostr(x);
+	$bold := iniread($inifile,$char,$x,'not found');
+	if $bold = 'not found' then
+		begin
+		$bold := '  ';
+		end;
+	$text := $text + $s + $bold;
+end;
+command('','',rnd,$text);
+$text := '';
+end;

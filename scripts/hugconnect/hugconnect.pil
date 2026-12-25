@@ -1,0 +1,10 @@
+$target := '';
+$source := *1 ;
+for i := 1 to (strlen($source)-1) do
+	begin
+		$letter:=strcopy($source,i,1);
+		$target := $target+$letter+'-';
+	end;
+$letter:=strcopy($source,(strlen($source)),1);
+$target := $target+$letter;
+command('/msg ',$audience,' ',\2,$me,' plays connect the character with ',$source,' ',$target,'',\2);

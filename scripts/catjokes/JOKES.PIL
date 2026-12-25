@@ -1,0 +1,346 @@
+{Jokes pil by CatNinja 1/17/98 - Made for CatNinja Script - Release date Feb. 1998
+Be sure to extract all text files, jokes.pil, and cnjokes.bmp to your jokes directory in pirch.
+Example:  c:\pirch32\jokes\ 
+Popup ---> Jokes GUI:/runscript [jokes] create
+}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Pick-N-Click',487,85,191,319);
+	SetWindowAttr(Design,12,1);
+	Image1:=CreateGadget(Design,14,-2,0,187,41);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1, $pirchpath + 'jokes\cnjokes.bmp') then;
+	Panel1:=CreateGadget(Design,10,0,43,185,222);
+	SetWindowText(Panel1,'Panel1');
+	SetWindowAttr(Panel1,1,0);
+	SetWindowAttr(Panel1,2,8388608);
+	Panel2:=CreateGadget(Design,10,0,266,185,28);
+	SetWindowText(Panel2,'Panel2');
+	SetWindowAttr(Panel2,1,4194304);
+	Button1:=CreateGadget(Panel2,4,3,4,85,15);
+	SetWindowText(Button1,'Minimize');
+	SetEvent(Button1,1,'/runscript [jokes] MINI');
+	Button2:=CreateGadget(Panel2,4,92,4,85,15);
+	SetWindowText(Button2,'Close');
+	SetEvent(Button2,1,'/runscript [jokes] CLOSE');
+	Button3:=CreateGadget(Panel1,4,3,164,85,15);
+	SetWindowText(Button3,'IRC Addict');
+	SetEvent(Button3,1,'/runscript [jokes] ircaddict');
+	Button4:=CreateGadget(Panel1,4,3,2,85,15);
+	SetWindowText(Button4,'AOL Disks');
+	SetEvent(Button4,1,'/runscript [jokes] aoldisks');
+	Button5:=CreateGadget(Panel1,4,3,20,85,15);
+	SetWindowText(Button5,'Bad Day');
+	SetEvent(Button5,1,'/runscript [jokes] badday');
+	Button6:=CreateGadget(Panel1,4,3,38,85,15);
+	SetWindowText(Button6,'Beer');
+	SetEvent(Button6,1,'/runscript [jokes] beer');
+	Button7:=CreateGadget(Panel1,4,3,56,85,15);
+	SetWindowText(Button7,'Blind Date');
+	SetEvent(Button7,1,'/runscript [jokes] blinddate');
+	Button8:=CreateGadget(Panel1,4,3,74,85,15);
+	SetWindowText(Button8,'Blondes');
+	SetEvent(Button8,1,'/runscript [jokes] blondes');
+	Button9:=CreateGadget(Panel1,4,3,110,85,15);
+	SetWindowText(Button9,'Elevator');
+	SetEvent(Button9,1,'/runscript [jokes] elevator');
+	Button10:=CreateGadget(Panel1,4,3,128,85,15);
+	SetWindowText(Button10,'Excuses');
+	SetEvent(Button10,1,'/runscript [jokes] excuses');
+	Button11:=CreateGadget(Panel1,4,92,182,85,15);
+	SetWindowText(Button11,'Stupid Men');
+	SetEvent(Button11,1,'/runscript [jokes] stupidmen');
+	Button12:=CreateGadget(Panel1,4,3,146,85,15);
+	SetWindowText(Button12,'Insurance');
+	SetEvent(Button12,1,'/runscript [jokes] insurance');
+	Button13:=CreateGadget(Panel1,4,3,182,85,15);
+	SetWindowText(Button13,'IRC Hooked');
+	SetEvent(Button13,1,'/runscript [jokes] hooked');
+	Button14:=CreateGadget(Panel1,4,3,200,85,15);
+	SetWindowText(Button14,'IRC Netaholic');
+	SetEvent(Button14,1,'/runscript [jokes] netaholic');
+	Button15:=CreateGadget(Panel1,4,3,92,85,15);
+	SetWindowText(Button15,'Cucumbers');
+	SetEvent(Button15,1,'/runscript [jokes] cucumbers');
+	Button16:=CreateGadget(Panel1,4,92,38,85,15);
+	SetWindowText(Button16,'Pizza');
+	SetEvent(Button16,1,'/runscript [jokes] pizza');
+	Button17:=CreateGadget(Panel1,4,92,20,85,15);
+	SetWindowText(Button17,'Parents');
+	SetEvent(Button17,1,'/runscript [jokes] parents');
+	Button18:=CreateGadget(Panel1,4,92,56,85,15);
+	SetWindowText(Button18,'Ponders');
+	SetEvent(Button18,1,'/runscript [jokes] ponders');
+	Button19:=CreateGadget(Panel1,4,92,74,85,15);
+	SetWindowText(Button19,'Professor');
+	SetEvent(Button19,1,'/runscript [jokes] professor');
+	Button20:=CreateGadget(Panel1,4,92,2,85,15);
+	SetWindowText(Button20,'One Liners');
+	SetEvent(Button20,1,'/runscript [jokes] oneliners');
+	Button21:=CreateGadget(Panel1,4,92,92,85,15);
+	SetWindowText(Button21,'Quotes');
+	SetEvent(Button21,1,'/runscript [jokes] quotes');
+	Button22:=CreateGadget(Panel1,4,92,110,85,15);
+	SetWindowText(Button22,'Redneck');
+	SetEvent(Button22,1,'/runscript [jokes] redneck');
+	Button23:=CreateGadget(Panel1,4,92,128,85,15);
+	SetWindowText(Button23,'Room Mates');
+	SetEvent(Button23,1,'/runscript [jokes] roommate');
+	Button24:=CreateGadget(Panel1,4,92,200,85,15);
+	SetWindowText(Button24,'Z-Assorted');
+	SetEvent(Button24,1,'/runscript [jokes] assorted');
+	Button25:=CreateGadget(Panel1,4,92,146,85,15);
+	SetWindowText(Button25,'Romance');
+	SetEvent(Button25,1,'/runscript [jokes] romance');
+	Button26:=CreateGadget(Panel1,4,92,164,85,15);
+	SetWindowText(Button26,'Stress');
+	SetEvent(Button26,1,'/runscript [jokes] stress');
+end;
+if StrUpper($1)='MINI' then
+begin
+	setwindowattr(Design,7,0);
+	jokemin:=CreateWindow('JoKeS',3,7,85,44);
+	SetWindowAttr(jokemin,12,5);
+	Button1:=CreateGadget(jokemin,4,1,0,74,19);
+	SetWindowText(Button1,'Maximize');
+	SetEvent(Button1,1,'/runscript [jokes] MAX');
+end;
+if StrUpper($1)='MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(jokemin);
+end ;
+if StrUpper($1)='CLOSE' then
+begin
+destroywindow(Design);
+end;
+$chan:=$activewin;
+$cmd:=$1;
+if $cmd = 'blondes' then
+begin
+$filename := $pirchpath + 'jokes\blonde.txt';
+{$filename := 'c:\pirch32\jokes\blonde.txt';}
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,'               8(8((3¨8)) 8)');
+Command('/msg ',$chan,'            8æ     8øè     8ö');
+Command('/msg ',$chan,'         0. 8èø 12@13„12@ 8èø');
+Command('/msg ',$chan,'         0.. 3d13è 4©13 ø3d 0,0...1,8 Blondes Jokes ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'>               8(8((3¨8)) 8)');
+Command('/display > ',$chan,' <',$me,'>            8æ     8øè     8ö');
+Command('/display > ',$chan,' <',$me,'>         0. 8èø 12@13„12@ 8èø');
+Command('/display > ',$chan,' <',$me,'>         0.. 3d13è 4©13 ø3d 0,0...1,8 Blondes Jokes ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'ircaddict' then
+begin
+$filename := $pirchpath + 'jokes\addict.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 2¸.·´¯`·   2¥øü 6må¥ 13ßë 12åÑ 4¡®Ç 5ÂĞĞ¡ç†2 ·´¯`·.¸');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 2¸.·´¯`·   2¥øü 6må¥ 13ßë 12åÑ 4¡®Ç 5ÂĞĞ¡ç†2 ·´¯`·.¸');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'elevator' then
+begin
+$filename := $pirchpath + 'jokes\elevator.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 1 ‡ 1,8(°o°)1,0 ‡  --[ 2Things to do in an Elevator1 ]--  ‡ 1,8(°o°)1,0 ‡');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 1 ‡ 1,8(°o°)1,0 ‡  --[ 2Things to do in an Elevator1 ]--  ‡ 1,8(°o°)1,0 ‡');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'aoldisks' then
+begin
+$filename := $pirchpath + 'jokes\aoldisk.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 2 101 UsEs 14FoR 2AOL DiSkeTTeS 2.¸.·´¯`·.¸.->  0,2 Q ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 2 101 UsEs 14FoR 2AOL DiSkeTTeS 2.¸.·´¯`·.¸.->  0,2 Q ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'badday' then
+begin
+$filename := $pirchpath + 'jokes\badday.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 4/\/\/\4,1 RED 4/\/\/\ 4[1Signs you are having a bad day4] /\/\/\4,1 ALERT 4/\/\/\');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 4/\/\/\4,1 RED 4/\/\/\ 4[1Signs you are having a bad day4] /\/\/\4,1 ALERT 4/\/\/\');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'excuses' then
+begin
+$filename := $pirchpath + 'jokes\excuses.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 6 ~Ô^Ô~ 13 E6x13C6u13S6e13S 2- -> 2That people make2 <- - 13 E6x13C6u13S6e13S 2 6 ~Ô^Ô~ ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 6 ~Ô^Ô~ 13 E6x13C6u13S6e13S 2- -> 2That people make2 <- - 13 E6x13C6u13S6e13S 2 6 ~Ô^Ô~ ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'beer' then
+begin
+$filename := $pirchpath + 'jokes\beer.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 5,8 [ll]1,0D0,0..2Good Things about Beer0,0..5,8[ll]1,0D');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 5,8 [ll]1,0D0,0..2Good Things about Beer0,0..5,8[ll]1,0D');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'blinddate' then
+begin
+$filename := $pirchpath + 'jokes\blnddate.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 13,1 ~Ô^Ô~ 0Things15 to 14do 0on 15a 14Blind 0Date11,1 ~Ô^Ô~ ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 13,1 ~Ô^Ô~ 0Things15 to 14do 0on 15a 14Blind 0Date11,1 ~Ô^Ô~ ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'stupidmen' then
+begin
+$filename := $pirchpath + 'jokes\stupid.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,'                       IIIIIIII');
+Command('/msg ',$chan,'                      ( 12o o5 ) ');
+Command('/msg ',$chan,'             --ooO--(_)--Ooo--');
+Command('/msg ',$chan,' 0,0........0,2 S0,2t0,2o0,2o0,2p0,2i0,2d0,2 0,2M0,2e0,2n0,2 0,2J0,2o0,2k0,2e0,2s ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'>                       IIIIIIII');
+Command('/display > ',$chan,' <',$me,'>                      ( 12o o5 ) ');
+Command('/display > ',$chan,' <',$me,'>             --ooO--(_)--Ooo--');
+Command('/display > ',$chan,' <',$me,'> 0,0........0,2 S0,2t0,2o0,2o0,2p0,2i0,2d0,2 0,2M0,2e0,2n0,2 0,2J0,2o0,2k0,2e0,2s ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'insurance' then
+begin
+$filename := $pirchpath + 'jokes\insure.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 6ø¤°`°¤ø 2 Actual Statements found on Auto Insurance Accident Forms 6ø¤°`°¤ø');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 6ø¤°`°¤ø 2 Actual Statements found on Auto Insurance Accident Forms 6ø¤°`°¤ø');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'hooked' then
+begin
+$filename := $pirchpath + 'jokes\netadd.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 1ÒÓ 6You know14 you are 6really hooked14 on the6 Internet1 ÒÓ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 1ÒÓ 6You know14 you are 6really hooked14 on the6 Internet1 ÒÓ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'netaholic' then
+begin
+$filename := $pirchpath + 'jokes\netahol.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 13Y 2Consider starting2 your own local chapter of 13Netaholics Anonymous13 Y');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 13Y 2Consider starting2 your own local chapter of 13Netaholics Anonymous13 Y');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'cucumbers' then
+begin
+$filename := $pirchpath + 'jokes\cucumber.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 1,0 °·´¯`·°  9,3(  CuCuMbErS ArE GooD FoR YoU )1,0  °·´¯`·°');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 1,0 °·´¯`·°  9,3(  CuCuMbErS ArE GooD FoR YoU )1,0  °·´¯`·°');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'pizza' then
+begin
+$filename := $pirchpath + 'jokes\pizza.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 10 98 4WaCkY WaYs10 to order at 3,3l0,0l0,4 Pizza Hut 0,0l3,3l1,0 ™');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 10 98 4WaCkY WaYs10 to order at 3,3l0,0l0,4 Pizza Hut 0,0l3,3l1,0 ™');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'parents' then
+begin
+$filename := $pirchpath + 'jokes\parents.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 2¸¸.·´¯`·. 4AcTuaL 12ExCuSe 13NoTeS 3FrOm 6PaRenTs2 .·´¯`·.¸¸');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 2¸¸.·´¯`·. 4AcTuaL 12ExCuSe 13NoTeS 3FrOm 6PaRenTs2 .·´¯`·.¸¸');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'ponders' then
+begin
+$filename := $pirchpath + 'jokes\ponder.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 3Hmm 9,1 ÒÓ 1,0 Things to ponder upon 9,1 ÒÓ 3,0 mmH');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 3Hmm 9,1 ÒÓ 1,0 Things to ponder upon 9,1 ÒÓ 3,0 mmH');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'professor' then
+begin
+$filename := $pirchpath + 'jokes\prof.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 2~*¤§§¤*~ 6Fun things for professors to do on first day of class 2~*¤§§¤*~');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 2~*¤§§¤*~ 6Fun things for professors to do on first day of class 2~*¤§§¤*~');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'oneliners' then
+begin
+$filename := $pirchpath + 'jokes\oneline.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 0,12 .¸.·´¯`·.¸.·´¯`°`°One Liners ');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 0,12 .¸.·´¯`·.¸.·´¯`°`°One Liners ');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'quotes' then
+begin
+$filename := $pirchpath + 'jokes\quotes1.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 2ô.ô  13Quotes 12They 2Wish 6We Would 13Forget2  ô.ô');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 2ô.ô  13Quotes 12They 2Wish 6We Would 13Forget2  ô.ô');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'redneck' then
+begin
+$filename := $pirchpath + 'jokes\redneck.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 4¸¸.·´¯`·.·~° [1  ¥øÜ å®ë å 4RëdÑëçK1 ¡F 4 ] °~ ·.·´¯`·.¸¸');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 4¸¸.·´¯`·.·~° [1  ¥øÜ å®ë å 4RëdÑëçK1 ¡F 4 ] °~ ·.·´¯`·.¸¸');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'roommate' then
+begin
+$filename := $pirchpath + 'jokes\roommate.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 1,8 :o)0,0...2WaYs 13To 4DRiVe 12YoUr 3RooMmaTe 10C13R2a4Z10Y0,0...1,8 (o:');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 1,8 :o)0,0...2WaYs 13To 4DRiVe 12YoUr 3RooMmaTe 10C13R2a4Z10Y0,0...1,8 (o:');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'assorted' then
+begin
+$filename := $pirchpath + 'jokes\random.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'romance' then
+begin
+$filename := $pirchpath + 'jokes\loveair.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 6 ^Å^  4,0© 4Romantic Thoughts14 from the 4heart4,0 ©6 ^Å^');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 6 ^Å^  4,0© 4Romantic Thoughts14 from the 4heart4,0 ©6 ^Å^');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end;
+if $cmd = 'stress' then
+begin
+$filename := $pirchpath + 'jokes\stress.txt';
+if fileread($filename,-1,$s) then
+Command('/msg ',$chan,' 4.¸.·´¯`·.¸. Wå¥s †ø çøşë w¡†h S†®ëss .¸.·´¯`·.¸.');
+Command('/msg ',$chan,'  ',$s);
+Command('/display > ',$chan,' <',$me,'> 4.¸.·´¯`·.¸. Wå¥s †ø çøşë w¡†h S†®ëss .¸.·´¯`·.¸.');
+Command('/display > ',$chan,' <',$me,'>  ',$s);
+end

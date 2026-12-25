@@ -1,0 +1,11 @@
+$target := ' ';
+$source := *1 ;
+for i := 1 to strlen($source) do
+begin
+	$letter:=strcopy($source,i,1);
+	if strpos(strupper($letter),'AEIOU') = 0 then
+		$target := $target+$letter
+	{else
+		$target := $target+' '};
+end;
+command('/msg ',$audience,' ',\2,$me,' hugs ',$source,' so tight,he squeezes the Vowels out of12  (((',$target,' )))',\2);

@@ -1,0 +1,105 @@
+
+if StrUpper($1)='CREATE' then
+begin
+$chan:=$activewin;
+	huggsnsuch:=CreateWindow('huggsnsuch',438,94,209,284);
+	SetWindowAttr(huggsnsuch,12,1);
+	Panel1:=CreateGadget(huggsnsuch,10,0,0,203,229);
+	SetWindowText(Panel1,'');
+	SetWindowAttr(Panel1,1,8385766);
+	Panel2:=CreateGadget(huggsnsuch,10,0,231,203,28);
+	SetWindowText(Panel2,'Panel2');
+	SetWindowAttr(Panel2,1,16711435);
+	SetWindowAttr(Panel2,2,83884696);
+	Panel3:=CreateGadget(Panel2,10,57,0,92,24);
+	SetWindowText(Panel3,'huggsnsuchgui');
+	SetWindowAttr(Panel3,1,0);
+	SetWindowAttr(Panel3,2,16711835);
+	Button1:=CreateGadget(Panel1,4,5,4,91,18);
+	SetWindowText(Button1,'palhug1');
+	SetEvent(Button1,1,'/runscript [palhug] ' +$chan);
+	Button2:=CreateGadget(Panel1,4,5,26,91,18);
+	SetWindowText(Button2,'palhug2');
+	SetEvent(Button2,1,'/runscript [palhug2] ' +$chan);
+	Button3:=CreateGadget(Panel1,4,5,48,91,18);
+	SetWindowText(Button3,'redandblack');
+	SetEvent(Button3,1,'/runscript [redandblack] ' +$chan);
+	Button4:=CreateGadget(Panel1,4,5,70,91,18);
+	SetWindowText(Button4,'blueandgreen');
+	SetEvent(Button4,1,'/runscript [blueandgreen] ' +$chan);
+	Button5:=CreateGadget(Panel1,4,5,92,91,18);
+	SetWindowText(Button5,'grghost');
+	SetEvent(Button5,1,'/runscript [gghost] ' +$chan);
+	Button6:=CreateGadget(Panel1,4,5,114,91,18);
+	SetWindowText(Button6,'rdghost');
+	SetEvent(Button6,1,'/runscript [rghost] ' +$chan);
+	Button7:=CreateGadget(Panel1,4,5,136,91,18);
+	SetWindowText(Button7,'redroses');
+	SetEvent(Button7,1,'/runscript [redroses] ' +$chan);
+	Button8:=CreateGadget(Panel1,4,5,158,91,18);
+	SetWindowText(Button8,'yellowroses');
+	SetEvent(Button8,1,'/runscript [yroses] ' +$chan);
+	Button9:=CreateGadget(Panel1,4,5,180,91,18);
+	SetWindowText(Button9,'lollipop1');
+	SetEvent(Button9,1,'/runscript [lollipop1] ' +$chan);
+	Button10:=CreateGadget(Panel1,4,5,202,91,18);
+	SetWindowText(Button10,'lollipop2');
+	SetEvent(Button10,1,'/runscript [lollipop2] ' +$chan);
+	Button11:=CreateGadget(Panel1,4,102,4,91,18);
+	SetWindowText(Button11,'heartsnhugs');
+	SetEvent(Button11,1,'/runscript [heartsnhugs] ' +$chan);
+	Button12:=CreateGadget(Panel1,4,102,26,91,18);
+	SetWindowText(Button12,'hugsnhuggs');
+	SetEvent(Button12,1,'/runscript [hugsnhuggs] ' +$chan);
+	Button13:=CreateGadget(Panel1,4,102,48,91,18);
+	SetWindowText(Button13,'doublerose');
+	SetEvent(Button13,1,'/runscript [doublerose] ' +$chan);
+	Button14:=CreateGadget(Panel1,4,102,70,91,18);
+	SetWindowText(Button14,'huggsnkisses');
+	SetEvent(Button14,1,'/runscript [huggsnkisses] '+$chan);
+	Button15:=CreateGadget(Panel1,4,102,92,91,18);
+	SetWindowText(Button15,'froghug');
+	SetEvent(Button15,1,'/runscript [froghug] ' +$chan);
+	Button16:=CreateGadget(Panel1,4,102,114,91,18);
+	SetWindowText(Button16,'pirchfish');
+	SetEvent(Button16,1,'/runscript [pirchfish] ' +$chan);
+	Button17:=CreateGadget(Panel1,4,102,136,91,18);
+	SetWindowText(Button17,'smileyface');
+	SetEvent(Button17,1,'/runscript [smileyface] ' +$chan);
+	Button18:=CreateGadget(Panel1,4,102,158,91,18);
+	SetWindowText(Button18,'rosebud');
+	SetEvent(Button18,1,'/runscript [rosebud] '+$chan);
+	Button19:=CreateGadget(Panel1,4,102,180,91,18);
+	SetWindowText(Button19,'wink');
+	SetEvent(Button19,1,'/runscript [wink] ' +$chan);
+	Button20:=CreateGadget(Panel1,4,102,202,91,18);
+	SetWindowText(Button20,'razzberries');
+	SetEvent(Button20,1,'/runscript [razzberries] ' +$chan);
+Button21:=CreateGadget(Panel2,4,5,2,47,20);
+	SetWindowText(Button21,'Minimize');
+	SetEvent(Button21,1,'/runscript [huggsnsuch] MINI');
+	Button22:=CreateGadget(Panel2,4,154,2,40,20);
+	SetWindowText(Button22,'Close');
+	SetEvent(Button22,1,'/runscript [huggsnsuch] CLOSE');
+end;
+if StrUpper($1)='MINI' then
+begin
+	setwindowattr(huggsnsuch,7,0);
+	popmin:=CreateWindow('huggsnsuch',3,7,85,44);
+	SetWindowAttr(popmin,12,5);
+	Button1:=CreateGadget(popmin,4,1,0,74,19);
+	SetWindowText(Button1,'Maximize');
+	SetEvent(Button1,1,'/runscript [huggsnsuch] MAX');
+end;
+if StrUpper($1)='MAX' then
+begin
+	setwindowattr(huggsnsuch,7,1);
+	destroywindow(popmin);
+end ;
+if StrUpper($1)='CLOSE' then
+begin
+destroywindow(huggsnsuch);
+palidin :=createwindow('Huggsnsuch Gui',291,210,157,164); setwindowattr(palidin,11,0); setwindowattr(palidin,12,1); 
+nidilap :=creategadget(palidin,14,1,1,156,163);
+strobos :=loadfromfile(nidilap,'' + $pirchpath + 'Palidin.BMP');
+end;

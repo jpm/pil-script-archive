@@ -1,0 +1,122 @@
+{
+PirchMail 2.0 By Order (order@gothitica.com)
+------------------------------------------------
+Based off of PIRCH MAILER 1.4 BY BIND (wolff@j51.com)
+------------------------------------------------
+GUI Builder v.1 by eLiXiR aided in the making of this PIL.
+------------------------------------------------
+Updates:
+* Rewrote the whole script. I am now using my own  code rufly based of Bind's code.   * Replaced the Long IP converter script with the  iptolongip function now built into pirch.
+* New User Interface.
+* Drop Down Menu for SMTP's.
+* Added variables for Defualt SMTP and Defualt  Return Email address at begining of script.
+* Got Signature to work.
+* Cleaned up the timers to improve speed.
+------------------------------------------------
+Things to Come:
+* Add 'Insert Text File' button.
+* Add built in configuration.
+* Editable Server list.
+* I may add in the ability to read email at some point.
+------------------------------------------------
+If you have any sugestions email me at order@gothitica.com
+------------------------------------------------
+-Order
+Installation:
+First make sure that Auto Except DCC Chat  is selecting in your Pref windows. then use this line to start Pirch Mail 2.0:
+------------------------------------------------
+/runscript [pmail20] start
+------------------------------------------------
+}
+$defualtsmtp := '0.0.0.0';
+$returnemailaddress := 'you@your.net';
+$sigfile := 'c:\pirch32\sig.txt';
+{-!Do not edit below this line!-}
+$ver := $version;
+$cmd := $1;
+$moi := $me;
+$ctime := $time;
+$cdate := $date; begin if $cmd ='start' then  begin
+MainWin := createwindow('Pirch Mail v2.0 By Order',200,200,600,400);
+SMTPLabel := creategadget(MainWin,1,10,7,5,5); setwindowtext(SMTPLabel,'SMTP IP:');
+{------------------------------------------------------------------}
+SMTPCombo := creategadget(MainWin,8,60,7,200,60); setwindowtext(SMTPCombo,$defualtsmtp);
+{------------------------------------------------------------------}
+FromLabel := creategadget(MainWin,1,10,32,295,20); setwindowtext(FromLabel,'From:');
+{------------------------------------------------------------------}
+FromEdit := creategadget(MainWin,2,60,32,295,20); setwindowtext(FromEdit,$returnemailaddress);
+{------------------------------------------------------------------}
+ToLabel := creategadget(MainWin,1,10,57,295,20); setwindowtext(ToLabel,'To:');
+{------------------------------------------------------------------}
+ToEdit := creategadget(MainWin,2,60,57,295,20); setwindowtext(ToEdit,'Enter Email Address for Recipient');
+{------------------------------------------------------------------}
+SubjectLabel := creategadget(MainWin,1,10,82,295,20); setwindowtext(SubjectLabel,'Subject:');
+{------------------------------------------------------------------}
+SubjectEdit := creategadget(MainWin,2,60,82,295,20); setwindowtext(SubjectEdit,'Enter Your Subject Here');
+{------------------------------------------------------------------}
+SendButton := creategadget(MainWin,4,10,107,97,20); setwindowtext(SendButton,'Send'); setevent(SendButton,1,'/runscript [pmail20] normsend');
+{------------------------------------------------------------------}
+AnonSendButton := creategadget(MainWin,4,112,107,97,20); setwindowtext(AnonSendButton,'Anon Send'); setevent(AnonSendButton,1,'/runscript [pmail20] anonsend');
+{------------------------------------------------------------------}
+AboutButton := creategadget(MainWin,4,214,107,97,20); setwindowtext(AboutButton,'About'); setevent(AboutButton,1,'/runscript [pmail20] about');
+{------------------------------------------------------------------}
+MessageEdit := creategadget(MainWin,3,10,132,575,235); setwindowtext(MessageEdit,$sig);
+{------------------------------------------------------------------} end; if $cmd = 'normsend' then  begin
+        $ipto:=getwindowtext(SMTPCombo);
+        $longip:=iptolongip($ipto);
+        $from:=getwindowtext(FromEdit);
+        $to:=getwindowtext(ToEdit);
+        $subject:=getwindowtext(SubjectEdit);
+        $message:=getwindowtext(MessageEdit);
+        destroywindow(MainWin);
+        mailsend := createwindow('sending mail...',90,100,210,90);
+        Label99 := creategadget(mailsend,1,10,19,80,20);
+        setwindowtext(Label99,'sending mail..... . ..');
+        command('/ctcp ',$moi,' DCC CHAT chat ',$longip,' 25');
+        command('/timer mintimer 1 5 /min DCC-',$moi,'');
+        command('/timer timermail1 1 10 /dccmsg ',$moi,' helo ',$$ipto,' ');
+        command('/timer timermail2 1 11 /dccmsg ',$moi,' MAIL from:',$from,' ');
+        command('/timer timermail3 1 12 /dccmsg ',$moi,' RCPT to: ',$to,' ');
+        command('/timer timermail4 1 13 /dccmsg ',$moi,' DATA');
+        command('/timer timermail5 1 13 /dccmsg ',$moi,' Subject: ',$subject,' ');
+        command('/timer timermail61 1 15 /dccmsg ',$moi,' X-Mailer: Pirch Mail v.2.0 By Order ');
+        command('/timer timermail7 1 17 /dccmsg ',$moi,' X-irc-nick: ',$moi,' ');
+        command('/timer timermail11 1 19 /dccmsg ',$moi,' X-Pirch-Version: ',$ver,' ');
+        command('/timer timermail26 1 21 /dccmsg ',$moi,' Content-Type: text/plain; charset="us-ascii"');
+        command('/timer timermail8 1 23 /dccmsg ',$moi,' ',$message,' ');
+        command('/timer timermail12 1 27 /runscript [pmail20] playsig');
+        command('/timer timermail9 1 29 /dccmsg ',$moi,' .');
+        command('/timer timermail10 1 31 /dccmsg ',$moi,' QUIT');
+        command('/timer timermail25 1 35 /close DCC-',$moi,' ');
+        command('/timer timerwin26 1 37 /runscript [pmail20] shutdown'); end; if $cmd = 'anonsend' then  begin
+        $ipto:=getwindowtext(SMTPCombo);
+        $longip:=iptolongip($ipto);
+        $from:=getwindowtext(FromEdit);
+        $to:=getwindowtext(ToEdit);
+        $subject:=getwindowtext(SubjectEdit);
+        $message:=getwindowtext(MessageEdit);
+        destroywindow(MainWin);
+        mailsend := createwindow('sending mail...',90,100,210,90);
+        Label99 := creategadget(mailsend,1,10,19,80,20);
+        setwindowtext(Label99,'sending mail..... . ..');
+        command('/ctcp ',$moi,' DCC CHAT chat ',$longip,' 25');
+        command('/timer mintimer 1 5 /min DCC-',$moi,'');
+        command('/timer timermail2 1 10 /dccmsg ',$moi,' MAIL from:',$from,' ');
+        command('/timer timermail3 1 11 /dccmsg ',$moi,' RCPT to: ',$to,' ');
+        command('/timer timermail4 1 12 /dccmsg ',$moi,' DATA');
+        command('/timer timermail5 1 13 /dccmsg ',$moi,' Subject: ',$subject,' ');
+        command('/timer timermail8 1 15 /dccmsg ',$moi,' ',$message,' ');
+        command('/timer timermail9 1 17 /dccmsg ',$moi,' .');
+        command('/timer timermail10 1 20 /dccmsg ',$moi,' QUIT');
+        command('/timer timermail25 1 25 /close DCC-',$moi,' ');
+        command('/timer timerwin1 1 26 /runscript [pmail20] shutdown'); end; if $cmd = 'playsig' then begin
+        command('/playfile DCC-',$moi,' ',$sigfile); end; if $cmd = 'about' then  begin
+        AboutWin := createwindow('About: Pirch Mail v.2.0',1,1,300,125);
+        AboutBox := creategadget(AboutWin,13,1,1,290,100);
+        result := listappend(AboutBox,'PIL: Pirch Mail v.2.0');
+        result := listappend(AboutBox,'Code: Order');
+        result := listappend(AboutBox,'Type: Mail Utility');
+        result := listappend(AboutBox,'For: Pirch32 .92');
+        result := listappend(AboutBox,'Date/Time: Jan 12, 1997');
+        result := listappend(AboutBox,'Contact: order@gothitica.com'); end; if $cmd = 'shutdown' then begin
+        destroywindow(mailsend); end; end;

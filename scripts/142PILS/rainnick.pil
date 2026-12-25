@@ -1,0 +1,33 @@
+{
+RainNick.pil v 1.0 === written by MtnMan 1/29/97 ====
+Usage: For addressing your message to someone in a public
+channel and preface the message with a rainbow colored nick
+surrounded in brackets.
+=
+Execution:   Highlight the nick you want and type: /runscript [rainnick] <text to follow>
+You can also create an alias called RN: /runscript [rainnick] *1
+then just select a nick and type /RN <your message to follow>
+=IMPORTANT NOTE: there can be problems with this when using % or $ vars or $1 in your text
+eg.  %1 %2 $1 $2 .... try it.. you'll see what I mean.  :)
+}
+$newtext:='';
+$msg := *1;
+usercount := snickcount($audience);
+$usr := '';
+if usercount <> 0 then
+begin
+	$a := snicklist($audience,usercount);
+	for i := 1 to strlen($a) do
+	begin
+		$chartemp:=strcopy($a,i,1);
+		randcolor:=random(14)+1;
+		if randcolor=8 then randcolor:=6;
+		if randcolor=9 then randcolor:=3;
+		if randcolor=11 then randcolor:=12;
+		$randcolor:=inttostr(randcolor);
+		$newtext:=$newtext+''+$randcolor+$chartemp;
+	end;
+	command('/msg ',$audience,' 12[1',$newtext,'12]:1 ',*1);
+end
+else
+	writeln(char(15),'No nick selected');

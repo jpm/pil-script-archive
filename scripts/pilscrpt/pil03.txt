@@ -1,0 +1,116 @@
+
+	ok, in the first text i explained COMMAND and its usage. Now
+let's try incorporating something else. 
+	
+	IF-THEN statements. IF-THEN statements are pretty easy too.
+"IF this equals that THEN do something". Take a look at this pil.
+
+
+Example3 -
+[LOOK]
+
+	$person:=$1
+	begin
+		if $person='Jellowe' then
+		command('/msg ',$person,' Hey ',$person,' look at me!');
+	end;
+
+
+Now if you were to type "/runscript [look] Jellowe", I would get a 
+message - "Hey Jellowe look at me!".
+But if you were to type "/runscript [look] Billy", no message would be
+sent, because the IF statement was not satisfied. $person was not
+equal to 'Jellowe'. Notice there is no colon in "$person='Jellowe'", 
+as there is in the first line. When declaring a variable, use the 
+colon. When checking to see if the variable equals a string, don't
+use the colon. Also notice that there is no semicolon after "THEN".
+
+
+
+	Now let's try IF-THEN-ELSE. Basically the same, but "IF this 
+equals that THEN do something, ELSE do something different." Next Pil.
+
+
+Example4 -
+[LOOK]
+
+	$person:=$1
+	begin
+		if $person='Jellowe' then
+		   command('/msg ',$person,' Hey Jellowe!')
+		else
+		   command('/msg ',$person,' You are not Jellowe!');
+	end;
+
+
+If you type "/runscript [look] Jellowe", I would get a msg that says
+"Hey Jellowe!", but if you type "/runscript [look] any-other-nick", the
+person would get a msg saying "You are not Jellowe!". Since "$person" did
+not equal "Jellowe", satisfying the IF, the first COMMAND statement 
+was skipped, and since "$person" equalled anything BUT "Jellowe", 
+satisfying the ELSE, the second COMMAND was carried out. 
+Notice that there are no semicolons after "THEN" and after the
+first COMMAND statement. If you were to put a semicolon after the first
+COMMAND statement, the ELSE statement wouldn't be read correctly. The 
+semicolon kinda says "Hey, this is the end of this function", 
+that's why there should be no semicolon after "THEN" either.
+
+
+	You can also use multiple ELSE IF's. Look at this pil:
+
+
+Example5 -
+[LOOK]
+
+	$person:=$1
+	begin
+		if $person='Jellowe' then
+		   command('/msg ',$person,' Hey Jellowe!')
+		else if $person='Billy' then
+		   command('/msg ',$person,' Hey Billy!')
+		else
+		   command('/msg ',$person,' Do I know you?');
+	end;
+
+
+You guessed it! if you type "/runscript [look]" with any other nick
+besides "Jellowe" or "Billy", the person will get a message saying
+"Do I know you?". The IF was not satisfied, so the first COMMAND was
+skipped. The ELSE IF was not satisfied either, so the second COMMAND
+was skipped. Finally, ELSE was satisfied by being niether "Jellowe"
+nor "Billy", so the last COMMAND was executed. Notice there are no
+semicolons until the very last COMMAND statement.
+
+
+
+EXTRA NOTE ***
+
+
+	Actually there is a better way of doing this. Using boolean
+expressions. Boolean expressions are like "and, not, or", etc. Instead
+of having multiple ELSE IF's, you could...
+
+Example6 -
+[LOOK]
+
+	$person:=$1
+	begin
+		if $person='Jellowe' or $person='Billy' then
+		   command('/msg ',$person,' Hey ',$person,' !')
+		else 
+		   command('/msg ',$person,' Do I know you?');
+	end;
+
+
+Instead of using an ELSE IF, i used "or". You would get the same results 
+as Example5. Whether you use "Billy" or "Jellowe", the IF statement is
+satisfied. More on boolean expressions later, just wanted to show
+an example of ELSE IF.
+
+
+
+	
+On to the next text!
+
+jellowe@usa.net
+2/13/98

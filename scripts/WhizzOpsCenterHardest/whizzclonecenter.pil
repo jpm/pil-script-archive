@@ -1,0 +1,14 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$qq:='WhizzOptsCenter';
+$wFC:='WhizzFloodCenter';
+$off:='(Off)';
+$on:='(On)';
+dBtnH:=21;
+dBtnW:=40;
+dBtnHS:=2;
+dBtnVS:=2;
+dEdtH:=16;

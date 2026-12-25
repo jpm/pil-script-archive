@@ -1,0 +1,30 @@
+{
+INIT by SpunOne (spunone@dal.net)
+This script will get your *real* user mode, and set it in the title along with your login time/date
+---alias 1 (logon) ---
+/define logintime=[ $+ $time $+ ] [ $+ $date $+ ]
+----------------------------
+---alias 2 (init) ---
+/runscript [init]
+---------------------------
+usage:
+Put /logon & /init in your autoexec commands.
+If your client mode changes after you log on (like after you /oper)
+then type: /init and it will be updated. (your login time should remain unchanged)
+I know it would be nice if this updated on it's own, but this would require 
+1) an open callback (which breaks pirch)
+2) a timer (which clutters up your server/status window
+Enjoy!
+}
+command('/callback 221 [init]');
+command('/mode ',$me,'');
+$rawumode :=*3;
+$msg := *2;
+$rplcode := strtoken($msg);
+code := strtoint($rplcode);
+	if code = 221 then begin
+		strdel($rawumode,strpos($me,$rawumode),strlen($me)+1);
+		command('/set title login time: ',$logintime,' client mode: [',$rawumode,']');
+		command('/define rumode=',$rawumode,'');
+		command('/callback -d 221');
+	end;

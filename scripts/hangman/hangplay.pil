@@ -1,0 +1,93 @@
+{
+This is the game play script that processes a user's letter guess
+Required event: 
+ON TEXT:!hangman*:#hangman:/runscript [hangplay] # $nick *2
+}
+$hangman := 'o>--<';
+$word := strupper($hangword);
+if $word = '' then
+	halt;
+$solved := $hangsolved;
+$chan := $1;
+$nick := $2;
+$answer := strupper(*3);
+if $answer = '' then Halt;
+$c := strupper(strcopy($answer,1,1));
+gameover := false;
+misses := strtoint($hangmissed);
+continue := true;
+found := false;
+{ is user guessing a word or a letter? }
+if strlen($answer) > 1 then
+begin
+	if $answer = $word then
+	begin
+		$solved := $answer;
+		command('/msg ',$chan,' ',\3,'Hangman: ',$solved, ' by ',$nick,\3);
+		command('/msg ',$chan,' ',\2,'Hangman: ',' (GAME OVER) - Hangman lives!',\2);
+		GameOver := true;
+	end
+	else
+	begin
+		misses := misses + 1;
+		command('/define hangmissed=',misses);
+		command('/msg ',$chan,' ',\5,'Wrong solution ',$nick,'     ',strcopy($hangman,1,misses),\5);
+		command('/msg ',$chan,' ',\3,'Hangman: ',$solved,\3);
+		if misses = strlen($hangman) then
+		begin
+			command('/msg ',$chan,' ',\2,'Hangman: ',$word, ' (GAME OVER) - Hangman is dead!',\2);
+			gameover := true;
+		end;
+	end;
+end
+else
+begin
+	for i := 1 to strlen($solved) do
+	begin
+		if strcopy($solved,i,1) = strupper($c) then
+		begin
+			continue := false;
+		end;
+	end;
+	if continue then
+	begin
+		for i := 1 to strlen($word) do
+		begin
+			if $c = strcopy($word,i,1) then
+			begin
+				found := true;
+				strdel($solved,i,1);
+				strins($c,$solved,i);
+			end;
+		end;
+		if found then
+		begin
+			command('/define hangsolved=',$solved);
+			command('/msg ',$chan,' ',\3,$nick,' has matched the letter:',\2,$c,\2,'     ',strcopy($hangman,1,misses),\3);
+			command('/msg ',$chan,' ',\3,'Hangman: ',$solved,\3);
+			if strpos('-',$solved) = 0 then
+			begin
+				command('/msg ',$chan,' ',\2,'Hangman: ',$solved, ' (GAME OVER) - Hangman lives!',\2);
+				GameOver := true;
+			end;
+		end
+		else
+		begin
+			misses := misses + 1;
+			command('/define hangmissed=',misses);
+			command('/msg ',$chan,' ',\3,'No match for the letter:',\2,$c,\2,'     ',strcopy($hangman,1,misses),\3);
+			command('/msg ',$chan,' ',\3,'Hangman: ',$solved,\3);
+			if misses = strlen($hangman) then
+			begin
+				command('/msg ',$chan,' ',\2,' Hangman: ',$word, ' (GAME OVER) - Hangman is dead!',\2);
+				gameover := true;
+			end;
+		end;
+	end;
+end;
+if GameOver then
+begin
+	command('/undefine hangsolved');
+	command('/undefine hangword');
+	command('/undefine hangmissed');
+end;

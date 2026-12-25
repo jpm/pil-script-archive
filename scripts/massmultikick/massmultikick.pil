@@ -1,0 +1,38 @@
+{-[MASSMULTIKICK] was written by WhizzBang at Whizz Bang Productions, 8/21/96.
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put MassMultiKick in the subject before e-mailing, thanks.
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-
+-Usage - /runscript [massmultikick] # <number of kicks> <reason> - Kicks every nick in the channel repeatedly, except you. Gotta have ops!
+}
+$chan := $1;
+$ktimes := $2;
+$reason := *3;
+$s := '';
+$k :='';
+opsonly := true;
+for i := 1 to strtoint($members) do begin
+	$thisnick :=  nicklist($audience,i); 
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+		if strlen($thisnick) > 0 then begin
+			$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + $reason;
+		end;
+		if strlen($thisnick) > 0 then begin
+			for y := 1 to strtoint($ktimes) do begin
+				command($k);
+				z := 0;
+				for z := 1 to 30000 do
+					z := z + 1;
+				z := 0;
+				for z := 1 to 30000 do
+					z := z + 1;
+				z := 0;
+				for z := 1 to 30000 do
+					z := z + 1;
+				z := 0;
+				for z := 1 to 30000 do
+					z := z + 1;
+			end;
+		end;
+	end;
+end;

@@ -1,0 +1,28 @@
+{====================================
+colorz by HowBizarr 
+run with /runscript [colorz] $?=message
+====================================}
+$oldtext := strupper(*1)+' ';
+$newtext := '';
+a:=1;
+b:=strlen($oldtext);
+begin
+while a<(b +1) do   {+1 coz it has to loop another time when `i` reaches msg count}
+	begin
+		if i<b then $newtext := $newtext+'6,6-0,6'+ strcopy($oldtext,a,1) +'6,6-';
+		a:=a+1;
+		if a<b then $newtext := $newtext+'4,4-0,4'+strcopy($oldtext,a,1)+'4,4-';
+		a:=a+1;
+		if a<b then $newtext := $newtext+'8,8-1,8'+strcopy($oldtext,a,1)+'8,8-';
+		a:=a+1;
+		if a<b then $newtext := $newtext+'9,9-1,9'+strcopy($oldtext,a,1)+'9,9-';
+		a:=a+1;
+		if a<b then $newtext := $newtext+'3,3-0,3'+strcopy($oldtext,a,1)+'3,3-';
+		a:=a+1;
+		if a<b then $newtext := $newtext+'12,12-0,12'+strcopy($oldtext,a,1)+'12,12-';
+		a:=a+1;
+	end;
+end;
+command('/msg ',$activewin,' ',$newtext);
+
+

@@ -1,0 +1,171 @@
+{Vote v.1 by:eLiXiR (Thur Sept 5, 1996[08:03:45 AM]}
+{USAGE: /runscript [vote] setup
+Add these aliases.. 
+Noresult: /msg $1 Well I guess that topic wasn't very popular... =)
+	/display > $1 Well I guess that topic wasn't very popular... =)
+Yesresult: /msg $1 Well I guess I piked a geed topic.. 
+	/display > $1 Well I guess I piked a geed topic.. 
+Tieresult: /me $1 It's a tie.. wow.. should I reset the vote?
+	/display > $1 It's a tie.. wow.. should I reset the vote?
+NoVotes: /msg $1 Hmm.. no Votes.. I guess this Channel doesn't like these Pils.. 
+	/display > $1 Hmm.. no Votes.. I guess this Channel doesn't like these Pils.. 
+-------------------------------------------------
+Add these popups (replace the level with your own)
+Vote v.1
+.VoteON:/enable 100 
+/runscript [vote] setup
+.VoteOFF:/disable 100
+-------------------------------------------------
+Add these aliases in the event level that is enabled by the popup above
+ON TEXT:yes*:#:/runscript [vote] yesvote
+ON TEXT:no*:#:/runscript [vote] novote
+-------------------------------------------------
+USE:
+-StartButton: Starts the vote with the topic you typed in the topic box and the channel you typed in the channel box.
+-before you start it you must enter a time in the timer.. this is the format Hours : Minutes : Seconds.
+-StopButton: Stops the vote. and displays the numer voted. 
+-Yes/No Boxes: these boxes diplay the current vote count for that topic. 
+Use Aliases: You can customize these to your liking.. Send files.. sounds.. ect.. 
+------------eLiXiR--aka--Utopia43---------------}
+$cmd := $1;
+{----Start the Vote---}
+if strupper($cmd) = 'SETUP' then
+begin 
+$channel := '';
+YesV := 0;
+NoV := 0;
+HoursV := 0;
+MinutesV := 0;
+SesondsV  := 0;
+$STimeV := '--:--:-- --';
+$VTbarV := '';
+{--VoteWin--}
+	VoteWin := createwindow('Vote v.1 by: eLiXiR ',200,200,350,90); {200,200,350,90}
+	setevent(VoteWin,1,'/runscript [vote] end');
+{-VoteText-}
+	VoteText := creategadget(VoteWin,2,1,1,343,17);
+	setwindowattr(VoteText,1,0); 
+	setwindowattr(VoteText,2,65280);
+	setwindowtext(VoteText,'Vote topic goes in here');
+{-Yes-}
+	YesLabel := creategadget(VoteWin,1,1,29,30,17); 
+	setwindowtext(YesLabel,'Yes:');
+	YesBox := creategadget(VoteWin,2,25,25,25,17);  	
+	setwindowattr(YesBox,1,0); 
+	setwindowattr(YesBox,2,255);
+	setwindowtext(YesBox,inttostr(YesV));
+{-No-}
+	NoLabel := creategadget(VoteWin,1,1,49,30,17); 
+	setwindowtext(NoLabel,'No:');
+	NoBox := creategadget(VoteWin,2,25,45,25,17);  	
+	setwindowattr(NoBox,1,0); 
+	setwindowattr(NoBox,2,255);
+	setwindowtext(NoBox,inttostr(NoV));
+{-thingy-}
+	Thingy := creategadget(VoteWin,10,50,21,4,48);
+{-Hours-}  
+	Thours := creategadget(VoteWin,2,56,25,20,17); setwindowattr(Thours,1,0); setwindowattr(Thours,2,65280); 
+	setwindowtext(Thours,'0' + inttostr(HoursV));
+Sep1 := creategadget(VoteWin,1,79,25,3,17); setwindowtext(Sep1,':');	
+	Tminutes := creategadget(VoteWin,2,85,25,20,17); setwindowattr(Tminutes,1,0); setwindowattr(Tminutes,2,65280); 
+	setwindowtext(Tminutes,'0' + inttostr(MinutesV));
+Sep2 := creategadget(VoteWin,1,106,25,3,17); setwindowtext(Sep2,':');	
+	Tseconds := creategadget(VoteWin,2,113,25,20,17); setwindowattr(Tseconds,1,0); setwindowattr(Tseconds,2,65280); 
+	setwindowtext(Tseconds,'0' + inttostr(SecondsV));
+{-StartButton-} 
+	StartButton := creategadget(VoteWin,4,56,47,35,15); setwindowtext(StartButton,'Start');
+	setevent(StartButton,1,'/runscript [vote] start');
+{-StopButton-} 
+	StopButton := creategadget(VoteWin,4,98,47,35,15); setwindowtext(StopButton,'Stop');
+	setevent(StopButton,1,'/runscript [vote] end');
+{-thingy2-}
+	Thingy2 := creategadget(VoteWin,10,137,21,4,48);
+{-CounterBar-}
+	CounterBar := creategadget(VoteWin,10,142,25,202,17); setwindowattr(CounterBar,1,0); 
+	ColorBar := creategadget(CounterBar,1,0,0,197,12); setwindowattr(ColorBar,1,65280); setwindowtext(ColorBar,'');
+{-ChannelBar-}
+	ChanLabel := creategadget(VoteWin,1,142,49,30,15); setwindowtext(ChanLabel,'Channel');
+	ChannelBar := creategadget(VoteWin,2,185,45,158,20); setwindowattr(ChannelBar,1,0); setwindowattr(ChannelBar,2,65280);  
+end;
+{-Start-}
+if strupper($cmd) = 'START' then
+begin
+YesV := 0;
+NoV := 0;
+setwindowtext(NoBox,inttostr(NoV));
+setwindowtext(YesBox,inttostr(YesV));
+{-Grab the values in the time boxes-}
+	HoursV := strtoint(getwindowtext(Thours));
+	MinutesV := strtoint(getwindowtext(Tminutes));
+	SecondsV := strtoint(getwindowtext(Tseconds));
+	$channel := getwindowtext(ChannelBar);
+{-Grab the Vote Text-}
+	$Vote := getwindowtext(VoteText);
+{-Tell the channel about the vote-}
+	command('/msg ',$channel,' A vote has started ',\3,'TOPIC: ',\3,\22,$Vote,\22,' Type ',\31,'yes',\31,' or ',\31,' no ',\31,' to vote on the Vote Topic');
+	command('/msg ',$channel,' You have ',\22,HoursV,\22,' Hours ',\22,MinutesV,\22,' Minutes and ',\22,SecondsV,\22,' to vote');
+	command('/display > ',$channel,' A vote has started ',\3,'TOPIC: ',\3,\22,$Vote,\22,' Type ',\31,'yes',\31,' or ',\31,' no ',\31,' to vote on the Vote Topic');
+	command('/display > ',$channel,' You have ',\22,HoursV,\22,' Hours ',\22,MinutesV,\22,' Minutes and ',\22,SecondsV,\22,' Seconds to vote');
+{-Run the timer-}
+	command('/timer VoteTimer -1 1 /runscript [vote] timer');
+end;
+{-Take the votes-}
+{-YesVote-}
+if strupper($cmd) = 'YESVOTE' then
+begin
+YesV := YesV + 1;
+	setwindowtext(YesBox,inttostr(YesV));
+end;
+{-NoVote-}
+if strupper($cmd) = 'NOVOTE' then
+begin
+NoV := NoV + 1;
+	setwindowtext(NoBox,inttostr(NoV));
+end;
+{-Resident timer routine-}
+if strupper($cmd) = 'TIMER' then
+begin
+if SecondsV > 0 then SecondsV := SecondsV - 1;
+{---}
+if (SecondsV = 0) AND (MinutesV > 0) then 
+begin
+		MinutesV := MinutesV - 1;
+		SecondsV := 59;
+end;
+if (MinutesV = 0) AND (HoursV > 0) then 
+begin
+		HoursV := HoursV - 1;
+		MinutesV := 59;
+end;
+{---}
+$vsecs := inttostr(SecondsV);
+$vmin := inttostr(MinutesV);
+$vhour := inttostr(HoursV);
+if SecondsV < 10 then $vsecs := '0' + $vsecs;
+if MinutesV < 10 then $vmin := '0' + $vmin;
+if HoursV < 10 then $vhour := '0' + $vhour;
+{-Put it the boxes-}
+	if HoursV > 0 then setwindowtext(Thours,$vhour);
+	if MinutesV > 0 then setwindowtext(Tminutes,$vmin);
+setwindowtext(Tseconds,$vsecs);
+{-Check the time-}
+if (HoursV = 0) and (SecondsV = 0) and (SecondsV = 0) then
+begin 
+command('/runscript [vote] end');
+halt;
+end;
+end;
+{-End of Voting-}
+if strupper($cmd) = 'END' then 
+begin 
+command('/timer VoteTimer die');
+$channel := getwindowtext(ChannelBar);
+YN := YesV + NoV;
+command('/timer VoteTimer die');
+command('/msg ',$channel,'  ',\3,YN,\3,' People voted on ',\22,$Vote,\22,' YES[',\3,YesV,\3,'] NO[',\3,NoV,\3,']');
+command('/display > ',$channel,'  ',\3,YN,\3,' People voted on ',\22,$Vote,\22,' YES[',\3,YesV,\3,'] NO[',\3,NoV,\3,']');
+if YesV > NoV then command('/yesresult ',$channel);
+if YesV < NoV then command('/noresult ',$channel);
+if (YesV = NoV) and (YesV <> 0) then command('/tieresult ',$channel);
+if (YesV = 0) and (NoV = 0) then command('/novotes ',$channel);
+end;

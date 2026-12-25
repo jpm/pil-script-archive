@@ -1,0 +1,154 @@
+{
+this is my PWBBLOX2 PIL
+based of my blox pil
+05/27/98
+*************************************************************
+POPUP LINE
+PWBBLOX2:/runscript [PWBBLOX2] $?="message"
+alias         PWBBLOX2:/runscript [PWBBLOX2] *1
+*************************************************************
+need help find me here
+Rockhill.sc.us.undernet.org:6667   #pirch-popups
+irc.msn.com:6667               #Koachsworksop
+irc.chatcircuit.com                           #chatcircuit
+**************************************************************
+WEBPAGE
+http://www.chatcircuit.com/pirchpopups/
+E-Mail budman@chatcircuit.com
+**************************************************************
+budman
+}
+$source1 := strupper ($1) ;$source2:= strupper ($2) ;$source3 := strupper ($3);$source4 := strupper ($4) ;$source5 := strupper ($5) ;$source6 := strupper ($6) ;$source7 := strupper ($7) ;$source8 := strupper ($8) ;$source9 := strupper ($9) ;$source10 := strupper ($10) ;$source10 := strupper ($11) ;
+$start1:='1,1.';$display :='';$display2 :='';
+$targeta:='0,12 '+$source1+' 1,1.';
+$targetb:='1,1 '+$source1+' 1,1.';
+$target2a:='12,0 '+$source2+' 1,1.';
+$target2b:='1,1 '+$source2+' 1,1.';
+$target3a:='0,13 '+$source3+' 1,1.';
+$target3b:='1,1 '+$source3+' 1,1.';
+$target4a:='13,0 '+$source4+' 1,1.';
+$target4b:='1,1 '+$source4+' 1,1.';
+$target5a:='0,12 '+$source5+' 1,1.';
+$target5b:='1,1 '+$source5+' 1,1.';
+$target6a:='12,0 '+$source6+' 1,1.';
+$target6b:='1,1 '+$source6+' 1,1.';
+$target7a:='0,13 '+$source7+' 1,1.';
+$target7b:='1,1 '+$source7+' 1,1.';
+$target8a:='13,0 '+$source8+' 1,1.';
+$target8b:='1,1 '+$source8+' 1,1.';
+$target9a:='0,12 '+$source9+' 1,1.';
+$target9b:='1,1 '+$source9+' 1,1.';
+$target10a:='12,0 '+$source10+' 1,1.';
+$target10b:='1,1 '+$source10+' 1,1.';
+if $source1 = '' then begin
+halt;
+end
+if $source2 = '' then begin
+$display :=$start1+$targeta;
+$display2 :=$start1+$targetb;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source3 = '' then begin
+$display :=$start1+$targeta+$target2a;
+$display2 :=$start1+$targetb+$target2b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source4 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a;
+$display2 :=$start1+$targetb+$target2b+$target3b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source5 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source6 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source7 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source8 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source9 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source10 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a+$target9a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b+$target9b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end else
+if $source11 = '' then begin
+$display :=$start1+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a+$target9a+$target10a;
+$display2 :=$start1+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b+$target9b+$target10b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+end 
+$target1a :='';$target2a :='';$target3a :='';$target4a :='';$target5a :='';$target6a :='';$target7a :='';$target8a :='';$target9a :='';$target10a :='';
+$target1b :='';$target2b :='';$target3b:='';$target4b :='';$target5b :='';$target6b :='';$target7b :='';$target8b :='';$target9b :='';$target10b :='';
+$source1:='';$source2 :='';$source3 :='';$source4 :='';$source5 :='';$source6 :='';$source7 :='';$source8 :='';$source9 :='';$source10 :='';
+$source11 :='';
+{
+© Copyright 1998 By Budman . All rights reserved.
+No part may be reproduced without the Authors permission
+budman aka steve farrington
+}

@@ -1,0 +1,31 @@
+{Slobokan's speaker.pil version 1.5
+For use with Pirch 0.92. Enables omission of color codes in text to speech translations
+Usage: ON TEXT:*:#:/runscript [speaker] $nick *1				     }
+$person:= $1;
+$text:= *2;
+text:=strlen($text);
+$speech:='';
+v:=0;
+if strcopy($text,1,1) = '!' then $text:='';
+if strcopy($text,1,1) = '=' then $text:='';
+for i:= 1 to text do
+begin
+	$temp:=strcopy($text,i,1);
+	if $temp='' then
+	begin
+		$temp:='';
+		v:=1;
+	end;
+	if $temp='0' and v=1 then $temp:='';
+	if $temp='1' and v=1 then $temp:='';
+	if $temp='2' and v=1 then $temp:='';
+	if $temp='3' and v=1 then $temp:='';
+	if $temp='4' and v=1 then $temp:='';
+	if $temp='5' and v=1 then $temp:='';
+	if $temp='6' and v=1 then $temp:='';
+	if $temp='7' and v=1 then $temp:='';
+	if $temp='8' and v=1 then $temp:='';
+	if $temp='9' and v=1 then $temp:='';
+	$speech:=$speech+$temp;
+end;
+command('/speak ',$speech);

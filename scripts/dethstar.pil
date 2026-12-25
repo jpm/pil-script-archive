@@ -1,0 +1,798 @@
+{DeathStar v2.0 written by Macro 
+NOT compatible with version 1.0
+A game similar to "battleship" to be played against another IRC user.
+See "DETHSTAR.HLP" file for setup & playing instructions.
+=========================================================================}
+$com:=$1;
+$mess:=*2;
+if strlower($com) = 'active' then active:=1
+else if strlower($com) = 'open' then
+begin
+	if NickWin>0 then DestroyWindow(NickWin);
+	NickWin:=CreateWindow('Your Ðeath§tar Opponent?',25,100,200,100);
+	SetWindowAttr(NickWin,12,1);
+	SetEvent(NickWin,1,'/runscript [dethstar] close');
+	NickBack:=CreateGadget(NickWin,10,0,0,194,75);
+	SetWindowAttr(NickBack,1,rgb(0,0,0));
+	NickBox:=CreateGadget(NickBack,2,20,20,150,20);
+	SetWindowAttr(NickBox,2,rgb(255,0,0));
+	NickText:=CreateGadget(NickBack,1,25,0,150,20);
+	SetWindowAttr(NickText,2,rgb(255,255,0));
+	SetWindowText(NickText,'Type in your opponent'+char(39)+'s nick');
+	OKNick:=CreateGadget(NickBack,4,70,45,50,20);
+	SetWindowText(OKNick,'OK');
+	SetWindowAttr(OKNick,9,1);
+	command('/enable !Deathstar');
+	SetEvent(OKNick,1,'/runscript [dethstar] start');
+end
+else if strlower($com) = 'start' then
+begin
+	$opponent:=GetWindowText(NickBox);
+	if $opponent > '' then begin
+	if Nickwin > 0 then SetWindowAttr(NickWin,7,0);
+	DSWin:=CreateWindow('Macro'+char(39)+'s Ðeath§tar v2.0          Playing against '+$opponent,0,61,490,275);
+	SetWindowAttr(DSWin,12,1);
+	SetEvent(DSWin,1,'/runscript [dethstar] close');
+	SetWindowAttr(DSWin,7,0);
+	Back:=CreateGadget(DSWin,10,0,0,484,250);
+	SetWindowAttr(Back,1,8421376);
+	Skull:=CreateGadget(Back,14,215,15,32,32);
+	SetWindowAttr(Skull,14,1);
+	if LoadFromFile(Skull,$pirchpath+'dethstar\skull.BMP') then;
+	Clear:=CreateGadget(Back,4,200,92,80,20);
+	SetWindowText(Clear,'&Clear Grid');
+	SetEvent(Clear,1,'/runscript [dethstar] clear');
+	RandomSet:=CreateGadget(Back,4,200,72,80,20);
+	SetWindowText(RandomSet,'&Random Set');
+	SetEvent(RandomSet,1,'/runscript [dethstar] setrandom');
+	Help:=CreateGadget(Back,4,200,132,80,20);
+	SetWindowText(Help,'&Help');
+	SetEvent(Help,1,'/runscript [dethstar] help');
+	Mini:=CreateGadget(Back,4,200,152,80,20);
+	SetWindowText(Mini,'Minimi&ze');
+	SetEvent(Mini,1,'/runscript [dethstar] mini');
+	Sound:=CreateGadget(Back,4,200,172,80,20);
+	SetWindowText(Sound,'&Sound Off');
+	SetEvent(Sound,1,'/runscript [dethstar] sound');
+	Replay:=CreateGadget(Back,4,200,112,80,20);
+	SetWindowText(Replay,'&Play Again');
+	SetEvent(Replay,1,'/runscript [dethstar] replay');
+	SetWindowAttr(Replay,6,0);
+	StatPanel:=CreateGadget(Back,10,0,207,480,20);
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,'Message box: White text = message from opponent  Yellow text = message from game');
+	Msgbox:=CreateGadget(Back,2,0,227,420,20);
+	MsgSend:=CreateGadget(Back,4,420,227,60,20);
+	SetWindowText(MsgSend,'Send &Msg');
+	SetWindowAttr(MsgSend,9,1);
+	SetEvent(MsgSend,1,'/runscript [dethstar] sendmsg');
+	YourGrid:=CreateGadget(Back,1,58,191,100,10);
+	SetWindowAttr(YourGrid,1,8421376);
+	SetWindowAttr(YourGrid,2,rgb(255,255,255));
+	SetWindowText(YourGrid,'YOUR GRID');
+	OppGrid:=CreateGadget(Back,1,345,191,100,10);
+	SetWindowAttr(OppGrid,1,8421376);
+	SetWindowAttr(OppGrid,2,rgb(255,255,255));
+	SetWindowText(OppGrid,'OPPONENT GRID');
+	T1:=12;
+	T2:=12;
+	$topgrid := 'A B C D E F G H I A B C D E F G H I';
+	$sound:='on';
+for y1:= 1 to 9 do
+begin
+	L1:= 0;
+for x1 := 1 to 9 do
+begin
+	if y1=1 then begin 
+	Label:=CreateGadget(Back,1,(L1+6),0,20,12);
+	SetWindowText(Label,strtoken($topgrid));
+	SetWindowAttr(Label,1,8421376);
+	SetWindowAttr(Label,2,65535);
+	end;
+	$side := inttostr(y1);
+	Panel1:=CreateGadget(Back,10,L1,T1,20,20);
+	SetWindowAttr(Panel1,1,0);
+	SetWindowAttr(Panel1,2,8421504);
+	Image1:=CreateGadget(Panel1,14,0,0,20,20);
+	SetWindowAttr(Image1,14,1);
+	Button1:=CreateGadget(Panel1,4,0,0,16,16);
+	L1 := L1 + 20;
+	if y1=1 and x1=1 then myA1:=Image1
+	else if y1=1 and x1=2 then myB1:=Image1
+	else if y1=1 and x1=3 then myC1:=Image1
+	else if y1=1 and x1=4 then myD1:=Image1
+	else if y1=1 and x1=5 then myE1:=Image1
+	else if y1=1 and x1=6 then myF1:=Image1
+	else if y1=1 and x1=7 then myG1:=Image1
+	else if y1=1 and x1=8 then myH1:=Image1
+	else if y1=1 and x1=9 then myI1:=Image1
+	else if y1=2 and x1=1 then myA2:=Image1
+	else if y1=2 and x1=2 then myB2:=Image1
+	else if y1=2 and x1=3 then myC2:=Image1
+	else if y1=2 and x1=4 then myD2:=Image1
+	else if y1=2 and x1=5 then myE2:=Image1
+	else if y1=2 and x1=6 then myF2:=Image1
+	else if y1=2 and x1=7 then myG2:=Image1
+	else if y1=2 and x1=8 then myH2:=Image1
+	else if y1=2 and x1=9 then myI2:=Image1
+	else if y1=3 and x1=1 then myA3:=Image1
+	else if y1=3 and x1=2 then myB3:=Image1
+	else if y1=3 and x1=3 then myC3:=Image1
+	else if y1=3 and x1=4 then myD3:=Image1
+	else if y1=3 and x1=5 then myE3:=Image1
+	else if y1=3 and x1=6 then myF3:=Image1
+	else if y1=3 and x1=7 then myG3:=Image1
+	else if y1=3 and x1=8 then myH3:=Image1
+	else if y1=3 and x1=9 then myI3:=Image1
+	else if y1=4 and x1=1 then myA4:=Image1
+	else if y1=4 and x1=2 then myB4:=Image1
+	else if y1=4 and x1=3 then myC4:=Image1
+	else if y1=4 and x1=4 then myD4:=Image1
+	else if y1=4 and x1=5 then myE4:=Image1
+	else if y1=4 and x1=6 then myF4:=Image1
+	else if y1=4 and x1=7 then myG4:=Image1
+	else if y1=4 and x1=8 then myH4:=Image1
+	else if y1=4 and x1=9 then myI4:=Image1
+	else if y1=5 and x1=1 then myA5:=Image1
+	else if y1=5 and x1=2 then myB5:=Image1
+	else if y1=5 and x1=3 then myC5:=Image1
+	else if y1=5 and x1=4 then myD5:=Image1
+	else if y1=5 and x1=5 then myE5:=Image1
+	else if y1=5 and x1=6 then myF5:=Image1
+	else if y1=5 and x1=7 then myG5:=Image1
+	else if y1=5 and x1=8 then myH5:=Image1
+	else if y1=5 and x1=9 then myI5:=Image1
+	else if y1=6 and x1=1 then myA6:=Image1
+	else if y1=6 and x1=2 then myB6:=Image1
+	else if y1=6 and x1=3 then myC6:=Image1
+	else if y1=6 and x1=4 then myD6:=Image1
+	else if y1=6 and x1=5 then myE6:=Image1
+	else if y1=6 and x1=6 then myF6:=Image1
+	else if y1=6 and x1=7 then myG6:=Image1
+	else if y1=6 and x1=8 then myH6:=Image1
+	else if y1=6 and x1=9 then myI6:=Image1
+	else if y1=7 and x1=1 then myA7:=Image1
+	else if y1=7 and x1=2 then myB7:=Image1
+	else if y1=7 and x1=3 then myC7:=Image1
+	else if y1=7 and x1=4 then myD7:=Image1
+	else if y1=7 and x1=5 then myE7:=Image1
+	else if y1=7 and x1=6 then myF7:=Image1
+	else if y1=7 and x1=7 then myG7:=Image1
+	else if y1=7 and x1=8 then myH7:=Image1
+	else if y1=7 and x1=9 then myI7:=Image1
+	else if y1=8 and x1=1 then myA8:=Image1
+	else if y1=8 and x1=2 then myB8:=Image1
+	else if y1=8 and x1=3 then myC8:=Image1
+	else if y1=8 and x1=4 then myD8:=Image1
+	else if y1=8 and x1=5 then myE8:=Image1
+	else if y1=8 and x1=6 then myF8:=Image1
+	else if y1=8 and x1=7 then myG8:=Image1
+	else if y1=8 and x1=8 then myH8:=Image1
+	else if y1=8 and x1=9 then myI8:=Image1
+	else if y1=9 and x1=1 then myA9:=Image1
+	else if y1=9 and x1=2 then myB9:=Image1
+	else if y1=9 and x1=3 then myC9:=Image1
+	else if y1=9 and x1=4 then myD9:=Image1
+	else if y1=9 and x1=5 then myE9:=Image1
+	else if y1=9 and x1=6 then myF9:=Image1
+	else if y1=9 and x1=7 then myG9:=Image1
+	else if y1=9 and x1=8 then myH9:=Image1
+	else if y1=9 and x1=9 then myI9:=Image1;
+	if x1 = 1 then $by:='A';
+	if x1 = 2 then $by:='B';
+	if x1 = 3 then $by:='C';
+	if x1 = 4 then $by:='D';
+	if x1 = 5 then $by:='E';
+	if x1 = 6 then $by:='F';
+	if x1 = 7 then $by:='G';
+	if x1 = 8 then $by:='H';
+	if x1 = 9 then $by:='I';
+	$button := $by+inttostr(y1);
+	SetEvent(Button1,1,'/runscript [dethstar] setcell '+inttostr(Button1)+' '+$button);
+$allbuttons:=$allbuttons+' '+inttostr(Button1);
+end;
+	Label:=CreateGadget(Back,1,L1+3,T1+3,10,10);
+	SetWindowText(Label,$side);
+	SetWindowAttr(Label,1,8421376);
+	SetWindowAttr(Label,2,65535);
+	T1 := T1 +20;
+end;
+for y2:= 1 to 9 do
+begin
+	L2:= 300;
+for x2 := 1 to 9 do
+begin
+	if y2=1 then begin 
+	Label:=CreateGadget(Back,1,L2+6,0,20,12);
+	SetWindowText(Label,strtoken($topgrid));
+	SetWindowAttr(Label,1,8421376);
+	SetWindowAttr(Label,2,65535);
+	end;
+	$side := inttostr(y2);
+	Panel2:=CreateGadget(Back,10,L2,T2,20,20);
+	SetWindowAttr(Panel2,1,0);
+	SetWindowAttr(Panel2,2,8421504);
+	Image1:=CreateGadget(Panel2,14,0,0,20,20);
+	SetWindowAttr(Image1,14,1);
+	Button1:=CreateGadget(Panel2,4,0,0,16,16);
+	SetWindowAttr(Button1,6,0);
+	L2 := L2 + 20;
+	if y2=1 and x2=1 then oppA1:=Image1
+	else if y2=1 and x2=2 then oppB1:=Image1
+	else if y2=1 and x2=3 then oppC1:=Image1
+	else if y2=1 and x2=4 then oppD1:=Image1
+	else if y2=1 and x2=5 then oppE1:=Image1
+	else if y2=1 and x2=6 then oppF1:=Image1
+	else if y2=1 and x2=7 then oppG1:=Image1
+	else if y2=1 and x2=8 then oppH1:=Image1
+	else if y2=1 and x2=9 then oppI1:=Image1
+	else if y2=2 and x2=1 then oppA2:=Image1
+	else if y2=2 and x2=2 then oppB2:=Image1
+	else if y2=2 and x2=3 then oppC2:=Image1
+	else if y2=2 and x2=4 then oppD2:=Image1
+	else if y2=2 and x2=5 then oppE2:=Image1
+	else if y2=2 and x2=6 then oppF2:=Image1
+	else if y2=2 and x2=7 then oppG2:=Image1
+	else if y2=2 and x2=8 then oppH2:=Image1
+	else if y2=2 and x2=9 then oppI2:=Image1
+	else if y2=3 and x2=1 then oppA3:=Image1
+	else if y2=3 and x2=2 then oppB3:=Image1
+	else if y2=3 and x2=3 then oppC3:=Image1
+	else if y2=3 and x2=4 then oppD3:=Image1
+	else if y2=3 and x2=5 then oppE3:=Image1
+	else if y2=3 and x2=6 then oppF3:=Image1
+	else if y2=3 and x2=7 then oppG3:=Image1
+	else if y2=3 and x2=8 then oppH3:=Image1
+	else if y2=3 and x2=9 then oppI3:=Image1
+	else if y2=4 and x2=1 then oppA4:=Image1
+	else if y2=4 and x2=2 then oppB4:=Image1
+	else if y2=4 and x2=3 then oppC4:=Image1
+	else if y2=4 and x2=4 then oppD4:=Image1
+	else if y2=4 and x2=5 then oppE4:=Image1
+	else if y2=4 and x2=6 then oppF4:=Image1
+	else if y2=4 and x2=7 then oppG4:=Image1
+	else if y2=4 and x2=8 then oppH4:=Image1
+	else if y2=4 and x2=9 then oppI4:=Image1
+	else if y2=5 and x2=1 then oppA5:=Image1
+	else if y2=5 and x2=2 then oppB5:=Image1
+	else if y2=5 and x2=3 then oppC5:=Image1
+	else if y2=5 and x2=4 then oppD5:=Image1
+	else if y2=5 and x2=5 then oppE5:=Image1
+	else if y2=5 and x2=6 then oppF5:=Image1
+	else if y2=5 and x2=7 then oppG5:=Image1
+	else if y2=5 and x2=8 then oppH5:=Image1
+	else if y2=5 and x2=9 then oppI5:=Image1
+	else if y2=6 and x2=1 then oppA6:=Image1
+	else if y2=6 and x2=2 then oppB6:=Image1
+	else if y2=6 and x2=3 then oppC6:=Image1
+	else if y2=6 and x2=4 then oppD6:=Image1
+	else if y2=6 and x2=5 then oppE6:=Image1
+	else if y2=6 and x2=6 then oppF6:=Image1
+	else if y2=6 and x2=7 then oppG6:=Image1
+	else if y2=6 and x2=8 then oppH6:=Image1
+	else if y2=6 and x2=9 then oppI6:=Image1
+	else if y2=7 and x2=1 then oppA7:=Image1
+	else if y2=7 and x2=2 then oppB7:=Image1
+	else if y2=7 and x2=3 then oppC7:=Image1
+	else if y2=7 and x2=4 then oppD7:=Image1
+	else if y2=7 and x2=5 then oppE7:=Image1
+	else if y2=7 and x2=6 then oppF7:=Image1
+	else if y2=7 and x2=7 then oppG7:=Image1
+	else if y2=7 and x2=8 then oppH7:=Image1
+	else if y2=7 and x2=9 then oppI7:=Image1
+	else if y2=8 and x2=1 then oppA8:=Image1
+	else if y2=8 and x2=2 then oppB8:=Image1
+	else if y2=8 and x2=3 then oppC8:=Image1
+	else if y2=8 and x2=4 then oppD8:=Image1
+	else if y2=8 and x2=5 then oppE8:=Image1
+	else if y2=8 and x2=6 then oppF8:=Image1
+	else if y2=8 and x2=7 then oppG8:=Image1
+	else if y2=8 and x2=8 then oppH8:=Image1
+	else if y2=8 and x2=9 then oppI8:=Image1
+	else if y2=9 and x2=1 then oppA9:=Image1
+	else if y2=9 and x2=2 then oppB9:=Image1
+	else if y2=9 and x2=3 then oppC9:=Image1
+	else if y2=9 and x2=4 then oppD9:=Image1
+	else if y2=9 and x2=5 then oppE9:=Image1
+	else if y2=9 and x2=6 then oppF9:=Image1
+	else if y2=9 and x2=7 then oppG9:=Image1
+	else if y2=9 and x2=8 then oppH9:=Image1
+	else if y2=9 and x2=9 then oppI9:=Image1;
+	if x2 = 1 then $oby:='A';
+	if x2 = 2 then $oby:='B';
+	if x2 = 3 then $oby:='C';
+	if x2 = 4 then $oby:='D';
+	if x2 = 5 then $oby:='E';
+	if x2 = 6 then $oby:='F';
+	if x2 = 7 then $oby:='G';
+	if x2 = 8 then $oby:='H';
+	if x2 = 9 then $oby:='I';
+	$opbutton := $oby+inttostr(y2);
+	SetEvent(Button1,1,'/runscript [dethstar] fire '+inttostr(Button1)+' '+$opbutton);
+	SetWindowText(Button1,'·');
+$allopbuttons:=$allopbuttons+' '+inttostr(Button1);
+end;
+	Label:=CreateGadget(Back,1,290,T2+3,10,10);
+	SetWindowText(Label,$side);
+	SetWindowAttr(Label,1,8421376);
+	SetWindowAttr(Label,2,65535);
+	T2 := T2 +20;
+end;
+	SetWindowAttr(DSWin,7,1);
+	if active <> 1 then command('/dcc chat '+$opponent);
+end;
+end
+else if strlower($com) = 'mini' then
+begin
+	SetWindowAttr(DSWin,7,0);
+	DSmini:=CreateWindow('Ðeath§tar',0,61,80,38);
+	SetEvent(DSmini,1,'/runscript [dethstar] close');
+	RestoreButton := creategadget(DSmini,4,0,0,74,16);
+	setwindowtext(RestoreButton,'Restore');
+	setevent(RestoreButton,1,'/runscript [dethstar] restore');
+end
+else if strlower($com) = 'restore' then
+begin
+	SetWindowAttr(DSmini,7,0);
+	SetWindowAttr(DSWin,7,1);
+end
+else if strlower($com)='getmycell' then
+begin
+	$mycell:=strupper(strtoken($mess));
+	if $mycell='A1' then mycell:=myA1
+	else if $mycell='A2' then mycell:=myA2
+	else if $mycell='A3' then mycell:=myA3
+	else if $mycell='A4' then mycell:=myA4
+	else if $mycell='A5' then mycell:=myA5
+	else if $mycell='A6' then mycell:=myA6
+	else if $mycell='A7' then mycell:=myA7
+	else if $mycell='A8' then mycell:=myA8
+	else if $mycell='A9' then mycell:=myA9
+	else if $mycell='B1' then mycell:=myB1
+	else if $mycell='B2' then mycell:=myB2
+	else if $mycell='B3' then mycell:=myB3
+	else if $mycell='B4' then mycell:=myB4
+	else if $mycell='B5' then mycell:=myB5
+	else if $mycell='B6' then mycell:=myB6
+	else if $mycell='B7' then mycell:=myB7
+	else if $mycell='B8' then mycell:=myB8
+	else if $mycell='B9' then mycell:=myB9
+	else if $mycell='C1' then mycell:=myC1
+	else if $mycell='C2' then mycell:=myC2
+	else if $mycell='C3' then mycell:=myC3
+	else if $mycell='C4' then mycell:=myC4
+	else if $mycell='C5' then mycell:=myC5
+	else if $mycell='C6' then mycell:=myC6
+	else if $mycell='C7' then mycell:=myC7
+	else if $mycell='C8' then mycell:=myC8
+	else if $mycell='C9' then mycell:=myC9
+	else if $mycell='D1' then mycell:=myD1
+	else if $mycell='D2' then mycell:=myD2
+	else if $mycell='D3' then mycell:=myD3
+	else if $mycell='D4' then mycell:=myD4
+	else if $mycell='D5' then mycell:=myD5
+	else if $mycell='D6' then mycell:=myD6
+	else if $mycell='D7' then mycell:=myD7
+	else if $mycell='D8' then mycell:=myD8
+	else if $mycell='D9' then mycell:=myD9
+	else if $mycell='E1' then mycell:=myE1
+	else if $mycell='E2' then mycell:=myE2
+	else if $mycell='E3' then mycell:=myE3
+	else if $mycell='E4' then mycell:=myE4
+	else if $mycell='E5' then mycell:=myE5
+	else if $mycell='E6' then mycell:=myE6
+	else if $mycell='E7' then mycell:=myE7
+	else if $mycell='E8' then mycell:=myE8
+	else if $mycell='E9' then mycell:=myE9
+	else if $mycell='F1' then mycell:=myF1
+	else if $mycell='F2' then mycell:=myF2
+	else if $mycell='F3' then mycell:=myF3
+	else if $mycell='F4' then mycell:=myF4
+	else if $mycell='F5' then mycell:=myF5
+	else if $mycell='F6' then mycell:=myF6
+	else if $mycell='F7' then mycell:=myF7
+	else if $mycell='F8' then mycell:=myF8
+	else if $mycell='F9' then mycell:=myF9
+	else if $mycell='G1' then mycell:=myG1
+	else if $mycell='G2' then mycell:=myG2
+	else if $mycell='G3' then mycell:=myG3
+	else if $mycell='G4' then mycell:=myG4
+	else if $mycell='G5' then mycell:=myG5
+	else if $mycell='G6' then mycell:=myG6
+	else if $mycell='G7' then mycell:=myG7
+	else if $mycell='G8' then mycell:=myG8
+	else if $mycell='G9' then mycell:=myG9
+	else if $mycell='H1' then mycell:=myH1
+	else if $mycell='H2' then mycell:=myH2
+	else if $mycell='H3' then mycell:=myH3
+	else if $mycell='H4' then mycell:=myH4
+	else if $mycell='H5' then mycell:=myH5
+	else if $mycell='H6' then mycell:=myH6
+	else if $mycell='H7' then mycell:=myH7
+	else if $mycell='H8' then mycell:=myH8
+	else if $mycell='H9' then mycell:=myH9
+	else if $mycell='I1' then mycell:=myI1
+	else if $mycell='I2' then mycell:=myI2
+	else if $mycell='I3' then mycell:=myI3
+	else if $mycell='I4' then mycell:=myI4
+	else if $mycell='I5' then mycell:=myI5
+	else if $mycell='I6' then mycell:=myI6
+	else if $mycell='I7' then mycell:=myI7
+	else if $mycell='I8' then mycell:=myI8
+	else if $mycell='I9' then mycell:=myI9;
+end
+else if strlower($com)='getoppcell' then
+begin
+	$oppcell:=strupper(strtoken($mess));
+	if $oppcell='A1' then oppcell:=oppA1
+	else if $oppcell='A2' then oppcell:=oppA2
+	else if $oppcell='A3' then oppcell:=oppA3
+	else if $oppcell='A4' then oppcell:=oppA4
+	else if $oppcell='A5' then oppcell:=oppA5
+	else if $oppcell='A6' then oppcell:=oppA6
+	else if $oppcell='A7' then oppcell:=oppA7
+	else if $oppcell='A8' then oppcell:=oppA8
+	else if $oppcell='A9' then oppcell:=oppA9
+	else if $oppcell='B1' then oppcell:=oppB1
+	else if $oppcell='B2' then oppcell:=oppB2
+	else if $oppcell='B3' then oppcell:=oppB3
+	else if $oppcell='B4' then oppcell:=oppB4
+	else if $oppcell='B5' then oppcell:=oppB5
+	else if $oppcell='B6' then oppcell:=oppB6
+	else if $oppcell='B7' then oppcell:=oppB7
+	else if $oppcell='B8' then oppcell:=oppB8
+	else if $oppcell='B9' then oppcell:=oppB9
+	else if $oppcell='C1' then oppcell:=oppC1
+	else if $oppcell='C2' then oppcell:=oppC2
+	else if $oppcell='C3' then oppcell:=oppC3
+	else if $oppcell='C4' then oppcell:=oppC4
+	else if $oppcell='C5' then oppcell:=oppC5
+	else if $oppcell='C6' then oppcell:=oppC6
+	else if $oppcell='C7' then oppcell:=oppC7
+	else if $oppcell='C8' then oppcell:=oppC8
+	else if $oppcell='C9' then oppcell:=oppC9
+	else if $oppcell='D1' then oppcell:=oppD1
+	else if $oppcell='D2' then oppcell:=oppD2
+	else if $oppcell='D3' then oppcell:=oppD3
+	else if $oppcell='D4' then oppcell:=oppD4
+	else if $oppcell='D5' then oppcell:=oppD5
+	else if $oppcell='D6' then oppcell:=oppD6
+	else if $oppcell='D7' then oppcell:=oppD7
+	else if $oppcell='D8' then oppcell:=oppD8
+	else if $oppcell='D9' then oppcell:=oppD9
+	else if $oppcell='E1' then oppcell:=oppE1
+	else if $oppcell='E2' then oppcell:=oppE2
+	else if $oppcell='E3' then oppcell:=oppE3
+	else if $oppcell='E4' then oppcell:=oppE4
+	else if $oppcell='E5' then oppcell:=oppE5
+	else if $oppcell='E6' then oppcell:=oppE6
+	else if $oppcell='E7' then oppcell:=oppE7
+	else if $oppcell='E8' then oppcell:=oppE8
+	else if $oppcell='E9' then oppcell:=oppE9
+	else if $oppcell='F1' then oppcell:=oppF1
+	else if $oppcell='F2' then oppcell:=oppF2
+	else if $oppcell='F3' then oppcell:=oppF3
+	else if $oppcell='F4' then oppcell:=oppF4
+	else if $oppcell='F5' then oppcell:=oppF5
+	else if $oppcell='F6' then oppcell:=oppF6
+	else if $oppcell='F7' then oppcell:=oppF7
+	else if $oppcell='F8' then oppcell:=oppF8
+	else if $oppcell='F9' then oppcell:=oppF9
+	else if $oppcell='G1' then oppcell:=oppG1
+	else if $oppcell='G2' then oppcell:=oppG2
+	else if $oppcell='G3' then oppcell:=oppG3
+	else if $oppcell='G4' then oppcell:=oppG4
+	else if $oppcell='G5' then oppcell:=oppG5
+	else if $oppcell='G6' then oppcell:=oppG6
+	else if $oppcell='G7' then oppcell:=oppG7
+	else if $oppcell='G8' then oppcell:=oppG8
+	else if $oppcell='G9' then oppcell:=oppG9
+	else if $oppcell='H1' then oppcell:=oppH1
+	else if $oppcell='H2' then oppcell:=oppH2
+	else if $oppcell='H3' then oppcell:=oppH3
+	else if $oppcell='H4' then oppcell:=oppH4
+	else if $oppcell='H5' then oppcell:=oppH5
+	else if $oppcell='H6' then oppcell:=oppH6
+	else if $oppcell='H7' then oppcell:=oppH7
+	else if $oppcell='H8' then oppcell:=oppH8
+	else if $oppcell='H9' then oppcell:=oppH9
+	else if $oppcell='I1' then oppcell:=oppI1
+	else if $oppcell='I2' then oppcell:=oppI2
+	else if $oppcell='I3' then oppcell:=oppI3
+	else if $oppcell='I4' then oppcell:=oppI4
+	else if $oppcell='I5' then oppcell:=oppI5
+	else if $oppcell='I6' then oppcell:=oppI6
+	else if $oppcell='I7' then oppcell:=oppI7
+	else if $oppcell='I8' then oppcell:=oppI8
+	else if $oppcell='I9' then oppcell:=oppI9;
+end
+else if strlower($com) = 'ready' then
+begin
+	if DSWin > 0 then
+	begin
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,$opponent+' is ready to play.');
+	if planetcount=6 then
+	begin
+		$opbuttons:=$allopbuttons;
+		while $opbuttons >' ' do begin
+			thisopbutton:=strtoint(strtoken($opbuttons));
+			if thisopbutton > 0 then setwindowattr(thisopbutton,6,1);
+		end;
+		SetWindowAttr(StatPanel,1,rgb(0,0,0));
+		SetWindowAttr(StatPanel,2,rgb(255,255,0));
+		SetWindowText(StatPanel,'Fire at will!');
+		if oppready <> 1 then command('/dccmsg '+$opponent+' -DS- ready');
+	end;
+	oppready := 1;
+	end;
+end
+else if strlower($com)='setcell' then
+begin
+	if strtoint(strcopy($mess,1,8))>0 then
+	begin
+		button:=strtoint(strtoken($mess));
+		setwindowattr(button,7,0);
+	end;
+	$planets:= $planets+' '+strupper(strcopy($mess,1,2));
+	planetcount:=planetcount+1;
+	if planetcount=6 then
+	begin
+		SetWindowAttr(Clear,6,0);
+		$buttons:=$allbuttons;
+		while $buttons >' ' do 
+		begin
+			thisbutton:=strtoint(strtoken($buttons));
+			if thisbutton > 0 then setwindowattr(thisbutton,7,0);
+		end;
+		command('/dccmsg '+$opponent+' -DS- ready');
+		if oppready <>1 then
+		begin
+			SetWindowAttr(StatPanel,1,rgb(0,0,0));
+			SetWindowAttr(StatPanel,2,rgb(255,255,0));
+			SetWindowText(StatPanel,'Waiting for '+$opponent+' to set up planets.');
+		end
+		else if oppready = 1 then
+		begin
+			$opbuttons:=$allopbuttons;
+			while $opbuttons >' ' do begin
+			thisopbutton:=strtoint(strtoken($opbuttons));
+			if thisopbutton > 0 then setwindowattr(thisopbutton,6,1);
+		end;
+		SetWindowAttr(StatPanel,1,rgb(0,0,0));
+			SetWindowAttr(StatPanel,2,rgb(255,255,0));
+			SetWindowText(StatPanel,'Fire at will!');
+		end;			
+	end;
+	SetWindowAttr(RandomSet,6,0);
+	command('/runscript [dethstar] getmycell ',$mess);
+	if LoadFromFile(mycell,$pirchpath+'dethstar\planet.BMP') then;
+end
+else if strlower($com)='hitmycell' then
+begin
+	command('/runscript [dethstar] getmycell ',$mess);
+	if $sound = 'on' then command('/playmedia '+$pirchpath+'dethstar\hit.wav');
+	if LoadFromFile(mycell,$pirchpath+'dethstar\hit.BMP') then;
+end
+else if strlower($com)='missmycell' then
+begin
+	command('/runscript [dethstar] getmycell ',$mess);
+	if LoadFromFile(mycell,$pirchpath+'dethstar\missed.BMP') then;
+end
+else if strlower($com)='clear' then
+begin while $planets > '' and planetcount < 6 do
+	begin
+		$mess:=strtoken($planets);
+		command('/runscript [dethstar] getmycell ',$mess);
+		if LoadFromFile(mycell,$pirchpath+'dethstar\black.BMP') then;
+	end;
+$buttons:=$allbuttons;
+while $buttons >' ' do begin
+	thisbutton:=strtoint(strtoken($buttons));
+	if thisbutton > 0 then setwindowattr(thisbutton,7,1);
+end;
+planetcount := 0;
+SetWindowAttr(RandomSet,6,1);
+$planets:='';
+r:=0;
+end
+else if strlower($com)='replay' then
+begin
+	$allgrid := 'A B C D E F G H I';
+	while $allgrid >'' do begin
+		$grid:= strtoken($allgrid);
+		for c := 1 to 9 do
+		begin
+		$mymess:=$grid+inttostr(c);
+		$oppmess:=$mymess;
+		begin
+			command('/runscript [dethstar] getmycell ',$mymess);
+			if LoadFromFile(mycell,$pirchpath+'dethstar\black.BMP') then;
+			command('/runscript [dethstar] getoppcell ',$oppmess);
+			if LoadFromFile(oppcell,$pirchpath+'dethstar\black.BMP') then;
+		end;
+		end;
+	end;
+$buttons:=$allbuttons;
+while $buttons >' ' do begin
+	thisbutton:=strtoint(strtoken($buttons));
+	if thisbutton > 0 then setwindowattr(thisbutton,6,1);
+end;
+$buttons:=$allbuttons;
+while $buttons >' ' do begin
+	thisbutton:=strtoint(strtoken($buttons));
+	if thisbutton > 0 then setwindowattr(thisbutton,7,1);
+end;
+$opbuttons:=$allopbuttons;
+while $opbuttons >' ' do begin
+	thisopbutton:=strtoint(strtoken($opbuttons));
+	if thisopbutton > 0 then setwindowattr(thisopbutton,7,1);
+end;
+$opbuttons:=$allopbuttons;
+while $opbuttons >' ' do begin
+	thisbutton:=strtoint(strtoken($opbuttons));
+	if thisopbutton > 0 then setwindowattr(thisopbutton,6,0);
+end;
+r:=0;
+gone:=0;
+oppready := 0;
+planethit:=0;
+hitopp:=0;
+SetWindowAttr(RandomSet,6,1);
+SetWindowAttr(Replay,6,0);
+SetWindowAttr(StatPanel,1,rgb(0,0,0));
+SetWindowAttr(StatPanel,2,rgb(255,255,0));
+SetWindowText(StatPanel,'Choose your planet locations.');
+end		
+else if strlower($com)='hitoppcell' then
+begin
+	command('/runscript [dethstar] getoppcell ',$mess);
+	if LoadFromFile(oppcell,$pirchpath+'dethstar\hit.BMP') then;
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,'You just destroyed '+$opponent+char(39)+'s planet at sector '+$oppcell+'!!');
+	if $sound = 'on' then command('/playmedia '+$pirchpath+'dethstar\hit.wav');
+	hitopp:=hitopp+1;
+	$opphits:= $opphits+' '+$oppcell;
+	if hitopp=6 then
+	begin
+		SetWindowAttr(StatPanel,1,rgb(0,255,0));
+		SetWindowAttr(StatPanel,2,rgb(0,0,0));
+		SetWindowText(StatPanel,'YOU JUST DESTROYED '+strupper($opponent)+char(39)+'S LAST PLANET!  YOU WIN!!');
+		SetWindowAttr(Replay,6,1);
+		$planets:='';
+		planetcount:=0;
+	end;
+end
+else if strlower($com)='missoppcell' then
+begin
+	command('/runscript [dethstar] getoppcell ',$mess);
+	if LoadFromFile(oppcell,$pirchpath+'dethstar\missed.BMP') then;
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,'You did not hit any of '+$opponent+char(39)+'s planets by firing at sector '+$oppcell+'!');
+end
+else if strlower($com)='oppfire' then
+begin
+	$opbuttons:=$allopbuttons;
+		while $opbuttons >' ' do begin
+		thisopbutton:=strtoint(strtoken($opbuttons));
+		if thisopbutton > 0 then setwindowattr(thisopbutton,6,1);
+	end;
+	if strpos(strupper($mess),$planets)>0 then
+	begin
+		command('/runscript [dethstar] hitmycell ',$mess);
+		SetWindowAttr(StatPanel,1,rgb(0,0,0));
+		SetWindowAttr(StatPanel,2,rgb(255,255,0));
+		SetWindowText(StatPanel,$opponent+' just destroyed your planet at sector '+$mycell+'!!');
+		command('/dccmsg '+$opponent+' -DS- hitoppcell '+$mycell);
+		planethit:=planethit+1;
+		if planethit=6 then
+		begin
+			SetWindowAttr(StatPanel,1,rgb(255,0,0));
+			SetWindowAttr(StatPanel,2,rgb(255,255,255));
+			SetWindowText(StatPanel,'YOU JUST LOST YOUR LAST PLANET!  YOU FAILED YOUR MISSION!!');
+			$opbuttons:=$allopbuttons;
+			while $opbuttons >' ' do begin
+				thisopbutton:=strtoint(strtoken($opbuttons));
+				if thisopbutton > 0 then setwindowattr(thisopbutton,6,0);
+			end;
+			SetWindowAttr(Replay,6,1);
+			$planets:='';
+			planetcount:=0;
+		end;
+	end
+	else
+	begin
+		command('/runscript [dethstar] missmycell ',$mess);
+		SetWindowAttr(StatPanel,1,rgb(0,0,0));
+		SetWindowAttr(StatPanel,2,rgb(255,255,0));
+		SetWindowText(StatPanel,$opponent+' just fired and missed at sector '+$mycell+'!');
+		command('/dccmsg '+$opponent+' -DS- missoppcell '+$mycell);
+	end;
+end
+else if strlower($com) = 'msgin' then
+begin
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,255));
+	SetWindowText(StatPanel,$mess);
+end
+else if strlower($com) = 'setrandom' and planetcount = 0 then begin
+	while r < 6 do begin
+	Rand1 := random(8)+1;
+	Rand2 := random(8)+1;
+	if Rand1 = 1 then $r1:='A'
+	else if Rand1 = 2 then $r1:='B'
+	else if Rand1 = 3 then $r1:='C'
+	else if Rand1 = 4 then $r1:='D'
+	else if Rand1 = 5 then $r1:='E'
+	else if Rand1 = 6 then $r1:='F'
+	else if Rand1 = 7 then $r1:='G'
+	else if Rand1 = 8 then $r1:='H'
+	else if Rand1 = 9 then $r1:='I';
+	$random:=$r1+inttostr(Rand2);
+	if strpos($random,$planets)=0 then 
+		begin
+			command('/runscript [dethstar] setcell ',$random);
+			r:=r+1;
+		end;
+	end;
+	SetWindowAttr(RandomSet,6,0);
+	SetWindowAttr(Clear,6,0);
+end
+else if strlower($com) = 'sendmsg' then
+begin
+	$message:=GetWindowText(Msgbox);
+	command('/dccmsg '+$opponent+' -DS- msgin '+$message);
+	SetWindowText(Msgbox,'');
+end
+else if strlower($com) = 'fire' then
+begin
+	button:=strtoint(strtoken($mess));
+	setwindowattr(button,7,0);
+	$sector:=$mess;
+	if $sound = 'on' then command('/playmedia '+$pirchpath+'dethstar\fire.wav');
+	$opbuttons:=$allopbuttons;
+	while $opbuttons >' ' do begin
+		thisopbutton:=strtoint(strtoken($opbuttons));
+		if thisopbutton > 0 then setwindowattr(thisopbutton,6,0);
+	end;
+	command('/dccmsg '+$opponent+' -DS- oppfire '+$sector);
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,'Waiting for reply and '+$opponent+' to fire');
+end
+else if strlower($com) = 'sound' then
+begin
+	if $sound = 'on' then
+	begin
+		$sound:='off';
+		SetWindowText(Sound,'&Sound On');
+	end
+	else
+	begin
+		$sound:='on';
+		SetWindowText(Sound,'&Sound Off');
+	end;
+end
+else if strlower($com) = 'help' then 
+begin
+	command('/execute '+$pirchpath+'dethstar\dethstar.hlp');
+end
+else if strlower($com) = 'gone' and DSWin > 0 then
+begin
+	SetWindowAttr(StatPanel,1,rgb(0,0,0));
+	SetWindowAttr(StatPanel,2,rgb(255,255,0));
+	SetWindowText(StatPanel,$opponent+' has just left the game!');
+	command('/disable !Deathstar');
+	gone:=1;
+end
+else if strlower($com) = 'close' then
+begin
+	if gone <> 1 then command('/dccmsg '+$opponent+' -DS- gone');
+	command('/close DCC-'+$opponent);
+	command('/disable !Deathstar');
+	command('/clearcache [dethstar]');
+end;

@@ -1,0 +1,16 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$cmd:=$1;
+$nick:=$2;
+if $cmd='hearts' then begin
+	Command('/notice ',$nick,' 4(¯`·.¸(¯`·.¸12 ',$nick,' 4 ¸.·´¯)¸.·´¯)');
+	Command('/notice ',$nick,' 4(_¸.·´(_¸.·´12 ',$nick,' 4 `·.¸_)`·.¸_)');
+end else if $cmd='vibrant' then begin
+	Command('/notice ',$nick,' 6* * * * * * * * *12(¯`·.¸13(¯`·.¸¸.·´¯)12¸.·´¯)6* * * * * * * * *');
+	Command('/notice ',$nick,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('/notice ',$nick,' 6(((12 ¥¥¥¥ 6((( 12¥¥¥ 6(((4¤3 ',$nick,' 4¤6)))12¥¥¥6 )))12 ¥¥¥¥6 )))');
+	Command('/notice ',$nick,' 6* * * * * * * * *12(_¸.·´13(_¸.·´`·.¸_)12`·.¸_)6* * * * * * * * *');
+end else if $cmd='cool' then begin
+	Command('12_¸,.»¬=æ¤º²°`11,12 ',$nick,' 12,16`°²º¤æ=¬«.,¸_');
+end;

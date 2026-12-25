@@ -1,0 +1,24 @@
+{Timer Conversion PIL v1.0 by Rogue2
+-------------------------------------------------------------
+This PIL makes it easy for you to create 
+timers by specifying MINUTES rather than
+having to go by seconds. Very useful if you
+want to create a timer for a long period of
+time and you don't feel like figuring how many
+millions of seconds it's equal to. ;-)
+
+To use the script type:
+/runscript [timer] <timer name> <iterations> <minutes>
+
+For example:
+/runscript [timer] MyTimer 25 10
+}
+begin
+$name := $1;
+$iterations := $2;
+$minutes := $3;
+minutes := strtoint($minutes);
+	total := (minutes * 60);
+	$total := inttostr(total);
+	command('/timer ',$name,' ',$iterations,' ',$total);
+end;

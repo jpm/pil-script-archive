@@ -1,0 +1,14 @@
+{By OpenCore}
+{usage: /runscript [EBanner] <message>}
+$target := '';
+$ts := *1
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '1,8' + strlower(strcopy($source,i,1));
+		$target := $target + '8,1' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+command('/msg ',$audience,' ',$target);

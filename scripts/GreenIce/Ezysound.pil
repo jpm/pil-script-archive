@@ -1,0 +1,69 @@
+{EZYSOUND.PIL v1.1 written by Macro 28 June 1997 (bharvey@crafti.com.au)
+This pil will handle almost any sound get or send.
+File requests in the following format are catered for...
+ON NOTICE: !dccsend, !tsend or !yournick (regardless of what your current nick is)
+ON TEXT: !yournick (regardless of what your current nick is)
+Will output send requests in both Pirch & Mirc formats as selected by the user.
+You can store your sound files in different sub-directories of your main sound
+directory and the pil will search the sub-directories to find them.
+************ TO INSTALL **************
+BE SURE TO DISABLE/REMOVE ALL OTHER SOUND RELATED EVENTS.
+To stop the new events conflicting with other ON TEXT & ON NOTICE lines
+make a NEW level called !EZYSOUND (note no level number)
+Make sure you have *!*@* in the user list for this level & the level is enabled.
+Add the following 3 events in the !EZYSOUND level
+ON NOTICE:!*:*:/runscript [ezysound] send $nick *1
+ON TEXT:!*:*:/runscript [ezysound] send $nick *1
+ON NOSOUND:*.*:*:/runscript [ezysound] get $nick $filename #
+Make 2 new aliases (F3 and F4)
+F3: /runscript [ezysound] askm
+F4: /runscript [ezysound] askp
+========================================================}
+$comm := strupper($1);
+$tag := '    0,10=[8,10EzySounD0,10]= 10,0Universal sound transfer system.';
+if strupper($comm) = 'GET' then
+begin
+	$whoget := $2;
+	$whatget := $3;
+	$whereget := $4;
+	command('/display > ',$activewin,' ',\11,\22,\3,4,' ',$whoget,\3,12,' just played ',\3,4,$whatget,\3,12,' on ',\3,4,$whereget,\3,12,' if you want it press ',\3,4,'F3',\3,12,'(Mirc) or ',\3,4,'F4',\3,12,'(Pirch).');
+end
+else if $comm = 'ASKM' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/msg ',$whereget,' ','!',$whoget,' ',$whatget);
+	end;
+end
+else if $comm = 'ASKP' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/notice ',$whoget,' !DCCSEND ',$whatget,' !TSEND ',$tag);
+	end;
+end
+else if $comm = 'SEND' then
+begin
+	$whosend := $2;
+	$line := *3;
+	$word1 := strtoken($line);
+	$word2 := strtoken($line);
+	$whatsend := whereis($word2,$soundpath);
+	if $whatsend > '' then
+	if strpos('!TSEND',strupper(*3)) > 0 then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),' ',\2,'is on the way! ',$tag);
+		command('/dcc tsend ',$whosend,' ',$whatsend);
+		halt;
+	end
+	else if strupper($word1) = '!DCCSEND' then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' is on the way!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end
+	else if strupper($word1) = '!' + strupper($me) then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' is on the way!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end;
+end;

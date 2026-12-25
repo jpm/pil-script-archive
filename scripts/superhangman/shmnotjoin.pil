@@ -1,0 +1,14 @@
+{-SuperHangMan was written by WhizzBang at Whizz Bang Productions.
+-
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put SuperHangman in the subject before e-mailing, thanks.
+-
+-Super Hangman is a multi-script game, see [SHMRULES] for detailed information on all the scripts.
+-
+----------SuperHangmanNotJoin----------
+-Usage - No usage. Used to tell game players that game is not accepting new players at this time.
+}
+$chan := $1;
+$nick := $2;
+command('/notice ',$nick,' ',\3,'Sorry, not accepting new players.',\3);
+command('/notice ',$nick,' ',\3,'If you would like to play, ask the Super Hangman Controller to add you to the game.',\3);

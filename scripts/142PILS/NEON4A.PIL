@@ -1,0 +1,13 @@
+{Neon4 cpw}
+{Based on Neon.pil - now you can write words in tricolour :) }
+{usage: /runscript [NEON4] <message>}
+$target := '';
+$source := *1 ;
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+'4'+'['+'12'+strcopy($source,i,1)+'4'+']';
+	i:=i+1;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);

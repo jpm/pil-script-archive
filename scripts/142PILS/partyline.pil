@@ -1,0 +1,447 @@
+{
+MyFault Partyline  -  Written by GTi
+Email me at gti@i-2000.com
+for instructions on use, read the included partydoc.txt file.
+Edit the pfile,relay and oplist paths below to where you want your files to be
+}
+$cmd := $1;
+$partynick := $2;
+$partymsg := *3;
+$privfor := $3;
+$privmsg := *4;
+$found := 'No';
+$qadd := 'No';
+$isop := 'No';
+$oktoadd := 'No';
+qpnum := 0;
+pnum := 0;
+$pfile := $pirchpath + 'extras\pline.ini';
+$relay := $pirchpath + 'extras\relay.ini';
+$oplist := $pirchpath + 'extras\ops.ini';
+if $cmd = 'create' then
+			begin
+				iniwrite($pfile, 'Partyline', 'Num', '0');
+				iniwrite($relay, 'Relay', 'Num', '0');
+				iniwrite($oplist, 'Ops', 'Num', '0');
+				command('/newwindow Partyline');
+				command('/tile');
+				command('/runscript [partygui] START');
+			end;
+if $cmd = 'add' then		
+		begin
+			$num := iniread($pfile, 'Partyline','Num', 'Not Found');
+			pnum := strtoint($num);
+			if strtoint($num) <> 0 then
+					begin
+						for i := 1 to strtoint($num) do
+								begin
+								$curp := inttostr(i);	
+								$quser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+								if strupper($quser) = strupper($partynick) then halt;									
+								end
+					end;
+			if strtoint($num) <> 0 then 
+					begin
+						for i := 1 to strtoint($num) do
+								begin
+								$curp := inttostr(i);	
+								$quser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+								if $quser = 'Quit' then 
+										begin
+										$qadd := 'Yes';
+										qpnum := i;
+										end
+								end
+					end;
+		 	if $qadd = 'Yes' then $qnum := inttostr(qpnum)
+			else
+			if $qadd = 'No' then 
+					begin
+					pnum := pnum +1;
+					$num := inttostr(pnum);
+					$qnum := inttostr(pnum);
+					end;
+			iniwrite($pfile, 'Partyline', 'Num', $num);
+			iniwrite($pfile, 'Partyline', 'User'+$qnum, $partynick);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> $partynick and $puser <> 'Quit' then command('/dccmsg ',$puser,' 12',$partynick,'2 is joining the partyline!');
+					end;
+			command('/dccmsg ',$partynick,' 12Welcome to the 2MyFault12 Partyline');
+			command('/dccmsg ',$partynick,' 12================================');	
+			command('/dccmsg ',$partynick,' 4.help12 for menu, 4.relay12 for the relay.');
+			command('/display > Partyline ',\2,' 12',$partynick,'2 is joining the partyline!');
+		end;
+if $cmd = 'msg' then
+		begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> $partynick and $puser <> 'Quit' and $puser <> 'Not Found' then command('/dccmsg ',$puser,' 4<5',$partynick,'4>2 ',$partymsg);
+					end;
+			command('/display > Partyline ',\9,'4<5',$partynick,'4>2 ',$partymsg)
+		end;
+if $cmd = 'quit' then
+		begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> $partynick and $puser <> 'Quit' then command('/dccmsg ',$puser,' 12',$partynick,'2 has left the partyline!');
+					end;
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser = $partynick then
+									begin
+										iniwrite($pfile,'Partyline','User'+$curp,'Quit');
+									end;
+					end;
+			$num := iniread($relay,'Relay','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($relay,'Relay','User'+$curp,'Not Found');
+						if $ruser = $partynick then
+									begin
+										iniwrite($relay,'Relay','User'+$curp,'Quit');
+									end;
+					end;
+			$num := iniread($oplist,'Ops','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ruser) = strupper($partynick) then
+									begin
+										iniwrite($oplist,'Ops','User'+$curp,'Quit');
+									end;
+					end;
+			command('/display > Partyline ',\3,'12',$partynick,'2 has left the partyline!');
+		end;
+if $cmd = 'who' then
+		begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			command('/dccmsg ',$partynick,' 4Partyline Members');
+			command('/dccmsg ',$partynick,' 4------------------------------');
+			command('/dccmsg ',$partynick,' 3@',$me);
+			for i := 1 to pnum do
+					begin
+						$found := 'No';
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> 'Quit' then 
+								begin
+										$onum := iniread($oplist,'Ops','Num','Not Found');
+										onum := strtoint($num);
+										for i := 1 to onum do
+												begin
+													$curp := inttostr(i);
+													$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+													if strupper($ouser) = strupper($puser) then $found := 'Yes';
+												end;
+										if $found = 'Yes' then command('/dccmsg ',$partynick,' 3@',$puser)
+										else command('/dccmsg ',$partynick,' 3',$puser);
+								end;	
+					end;
+			command('/dccmsg ',$partynick,' 4------------------------------');
+		end;
+if $cmd = 'help' then
+		begin
+			command('/dccmsg ',$partynick,' 12MyFault2 Partyline Help Menu');
+			command('/dccmsg ',$partynick,' 2---------------------------------------------');
+			command('/dccmsg ',$partynick,' 4.who3 - List who is on the partyline');
+			command('/dccmsg ',$partynick,' 4.relay3 - Activate the Offer-Relay');
+			command('/dccmsg ',$partynick,' 4.party3 - Deactivate the Offer-Relay');
+			command('/dccmsg ',$partynick,' 4.me3 - Perform an action.');
+			command('/dccmsg ',$partynick,' 4.msg3 - Send a private msg to someone.');
+			command('/dccmsg ',$partynick,' 4.quit3 - Leave the partyline');
+			command('/dccmsg ',$partynick,' 4.help3 - This help menu');
+			$num := iniread($oplist,'Ops','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ruser) = strupper($partynick) then
+										begin
+											command('/dccmsg ',$partynick,' 4.kick3 - Kick/Remove someone from the partyline.');
+											command('/dccmsg ',$partynick,' 4.addop3 - Op a user on the partyline.');
+											command('/dccmsg ',$partynick,' 4.deop3 - Deop a user on the partyline.');
+											command('/dccmsg ',$partynick,' 4.wall3 - Send a msg to the other operators.');
+										end;	
+					end;
+			command('/dccmsg ',$partynick,' 2---------------------------------------------');
+		end;
+if $cmd = 'me' then
+		begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if $puser <> 'Quit' then command('/dccmsg ',$puser,' 12,0 ',$partynick,'10 ',$partymsg);
+					end;
+			command('/display > Partyline ',\14,'12,0 ',$partynick,'10 ',$partymsg);
+		end;
+if $cmd = 'cquit' then
+		begin
+			command('/close DCC-',$partynick);
+		end;
+if $cmd = 'pmsg' then
+		begin
+			if strupper($privfor) = strupper($me) then begin
+								command('/display > Partyline ',\4,'5<2Private from 4',$partynick,'5>12 ',$privmsg);
+								command('/dccmsg ',$partynick,' 5<2Message sent to 4',$privfor,'5>12 ');
+							end
+			else begin
+			$num := iniread($pfile,'Partyline','Num','Not Found');
+			pnum := strtoint($num);
+			if strupper($partynick) = strupper($privfor) then
+								begin
+									command('/dccmsg ',$privfor,' 8,4NOTE:2,0 You cannot msg yourself!');
+									$found := 'Yes';
+								end
+		else 
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+						if strupper($ruser) = strupper($privfor) and $ruser <> 'Quit' and $ruser <> 'Not Found' then 
+															begin	
+															command('/dccmsg ',$privfor,' 5<2Private from 4',$partynick,'5>12 ',$privmsg);
+															command('/dccmsg ',$partynick,' 5<2Message sent to 4',$privfor,'5>12 ');
+															$found := 'Yes';
+															end
+					end;
+			if $found = 'No' then command('/dccmsg ',$partynick,' 8,4NOTE:12,0 ',$privfor,' 2is not on the partyline!');
+			     end;
+	  	end;
+if $cmd = 'kick' then
+		begin
+			$onum := iniread($oplist,'Ops','Num','Not Found');
+			onum := strtoint($num);
+			for i := 1 to onum do
+					begin
+						$curp := inttostr(i);
+						$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ouser) = strupper($partynick) or $me = $partynick then
+										begin
+											$num := iniread($pfile,'Partyline','Num','Not Found');
+											pnum := strtoint($num);
+											for i := 1 to pnum do
+													begin
+													$curp := inttostr(i);
+													$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+													if strupper($puser) = strupper($partymsg) and $puser <> 'Quit' then 
+																				begin
+																				command('/close DCC-',$puser);
+																				command('/dccmsg ',$partynick,' 8,4NOTE12,0 Kicked ',$puser,' from the partyline!');
+																				end
+													end;
+										end;
+					end;
+		end;
+if $cmd = 'wall' then
+		begin
+			$onum := iniread($oplist,'Ops','Num','Not Found');
+			onum := strtoint($num);
+			for i := 1 to onum do
+					begin
+						$curp := inttostr(i);
+						$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ouser) = strupper($partynick) or strupper($partynick) = strupper($me) then
+										begin
+											$onum := iniread($oplist,'Ops','Num','Not Found');
+											onum := strtoint($num);
+										 	for i := 1 to onum do
+													begin
+													$curp := inttostr(i);
+													$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+													if $ouser <> 'Quit' then command('/dccmsg ',$ouser,' 4<12WallOp\5',$partynick,'4>2 ',$partymsg);
+													end;
+										end;
+					end;
+			command('/display > Partyline ',\10,'4<12WallOp\5',$partynick,'4>2 ',$partymsg);
+		end;
+if $cmd = 'addop' then
+		begin
+			$onum := iniread($oplist,'Ops','Num','Not Found');
+			onum := strtoint($num);
+			for i := 1 to onum do
+					begin
+						$curp := inttostr(i);
+						$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ouser) = strupper($partynick) or $me = $partynick then
+											begin
+												$onum := iniread($oplist,'Ops','Num','Not Found');
+												onum := strtoint($num);
+												$isop := 'Yes';
+												for i := 1 to onum do
+														begin
+															$curp := inttostr(i);
+															$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+															if strupper($ouser) = strupper($partymsg) then $found := 'Yes';
+														end;
+												if $found = 'Yes' then command('/dccmsg ',$partynick,' 8,4NOTE12,0 ',$partymsg,' already has ops!');
+											end;
+					end;
+			if $isop = 'Yes' and $found = 'No' then
+							begin
+								$num := iniread($pfile,'Partyline','Num','Not Found');
+								pnum := strtoint($num);
+								for i := 1 to pnum do
+										begin
+											$curp := inttostr(i);
+											$puser := iniread($pfile,'Partyline','User'+$curp,'Not Found');
+											if strupper($puser) = strupper($partymsg) then $oktoadd := 'Yes';
+										end;
+							if $oktoadd = 'No' then command('/dccmsg ',$partynick,' 8,4NOTE12,0 ',$partymsg,' is not on the partyline.')
+							else
+								begin
+									$num := iniread($oplist, 'Ops','Num', 'Not Found');
+									pnum := strtoint($num);
+									if strtoint($num) <> 0 then 
+												begin
+													for i := 1 to strtoint($num) do
+																begin
+																	$curp := inttostr(i);	
+																	$quser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+																	if $quser = 'Quit' then 
+																			begin
+																				$qadd := 'Yes';
+																				qpnum := i;
+																			end
+																end
+												end;
+		 						if $qadd = 'Yes' then $qnum := inttostr(qpnum)
+								else
+								if $qadd = 'No' then 
+										begin
+											pnum := pnum +1;
+											$num := inttostr(pnum);
+											$qnum := inttostr(pnum);
+										end;
+										iniwrite($oplist, 'Ops', 'Num', $num);
+										iniwrite($oplist, 'Ops', 'User'+$qnum, $partymsg);
+										command('/dccmsg ',$partynick,' 8,4NOTE12,0 Gave ops to ',$partymsg,'.');
+										command('/dccmsg ',$partymsg,' 8,4NOTE12,0 ',$partynick,' just opped you.');
+									end;
+						end;
+		end;
+if $cmd = 'deop' then
+		begin
+			$onum := iniread($oplist,'Ops','Num','Not Found');
+			onum := strtoint($num);
+			for i := 1 to onum do
+					begin
+						$curp := inttostr(i);
+						$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+						if strupper($ouser) = strupper($partynick) then
+											begin
+												$onum := iniread($oplist,'Ops','Num','Not Found');
+												onum := strtoint($num);
+												for i := 1 to onum do
+														begin
+															$curp := inttostr(i);
+															$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+															if strupper($ouser) = strupper($partymsg) then $found := 'Yes';
+														end;
+												if $found = 'Yes' then 
+														begin
+																for i := 1 to onum do
+																		begin
+																			$curp := inttostr(i);
+																			$ouser := iniread($oplist,'Ops','User'+$curp,'Not Found');
+																			if strupper($ouser) = strupper($partymsg) then
+																						begin
+																							iniwrite($oplist,'Ops','User'+$curp,'Quit');
+																							command('/dccmsg ',$partymsg,' 8,4NOTE12,0 ',$partynick,' just deopped you.');
+																							command('/dccmsg ',$partynick,' 8,4NOTE12,0 Deopped ',$partynick,'.');
+																						end;
+																		end;
+	
+														end;
+											end;	
+					end;
+		end;
+if $cmd = 'radd' then		
+		begin
+			$num := iniread($relay, 'Relay','Num', 'Not Found');
+			pnum := strtoint($num);
+			if strtoint($num) <> 0 then 
+					begin
+						for i := 1 to strtoint($num) do
+								begin
+								$curp := inttostr(i);	
+								$quser := iniread($relay,'Relay','User'+$curp,'Not Found');
+								if strupper($quser) = strupper($partynick) then halt;										
+								end
+					end;
+			if strtoint($num) <> 0 then 
+					begin
+						for i := 1 to strtoint($num) do
+								begin
+								$curp := inttostr(i);	
+								$quser := iniread($relay,'Relay','User'+$curp,'Not Found');
+								if $quser = 'Quit' then 
+										begin
+										$qadd := 'Yes';
+										qpnum := i;
+										end
+								end
+					end;
+		 	if $qadd = 'Yes' then $qnum := inttostr(qpnum)
+			else
+			if $qadd = 'No' then 
+					begin
+					pnum := pnum +1;
+					$num := inttostr(pnum);
+					$qnum := inttostr(pnum);
+					end;
+			iniwrite($relay, 'Relay', 'Num', $num);
+			iniwrite($relay, 'Relay', 'User'+$qnum, $partynick);
+			command('/dccmsg ',$partynick,' 8,4NOTE12,0 Offer-Relay activated!');
+		end;
+if $cmd = 'rquit' then
+		begin
+			$num := iniread($relay,'Relay','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($relay,'Relay','User'+$curp,'Not Found');
+						if $ruser = $partynick then
+									begin
+										iniwrite($relay,'Relay','User'+$curp,'Quit');
+									end;
+					end;
+					command('/dccmsg ',$partynick,' 8,4NOTE12,0 Offer-Relay deactivated!');
+				
+			
+			
+		end;
+if $cmd = 'rmsg' then
+		begin
+			$num := iniread($relay,'Relay','Num','Not Found');
+			pnum := strtoint($num);
+			for i := 1 to pnum do
+					begin
+						$curp := inttostr(i);
+						$ruser := iniread($relay,'Relay','User'+$curp,'Not Found');
+						if $ruser <> $partynick and $ruser <> 'Quit' and $ruser <> 'Not Found' then command('/dccmsg ',$ruser,' 5<4',$partynick,'5>12 ',$partymsg);
+					end;
+		end;
+	

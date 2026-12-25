@@ -1,0 +1,668 @@
+{WATCH v1.1 written by Sandaran (sandaran@psynet.net), created on 16th February 1998.
+This PIL script is designed to work with DALnet's new /watch system (which *enhances*
+notify). See the readme.txt and watch.txt files for setup and usage (if you don't have these files
+you can download them from http://homepages.enterprise.net/raktajino/pirch/pils/. All comments,
+bug reports and ideas for new features are very welcome :)
+Hi and thanks to Kilauea for testing this script!}
+$pirchfile := 'pirch.ini'; {<---- NOTE: If you're using a settings file other than pirch32.ini (32 bit) or pirch.in (16 bit) then please enter it between the two apostrophies (replace the text - pirch.ini). If you're not, or don't know then don't change this setting.}
+$cmd := $1;
+begin
+	$msg := *2;
+	$rplcode := strtoken($msg);
+	rpl := strtoint($rplcode);
+	$code := strtoken($msg);
+	if dreamforge = 0 then
+	begin
+	    command('/callback 351 [watch]');
+	    command('/version');
+	    dreamforge := 1;
+	end;
+	if rpl = 351 then {RPL_VERSION}
+{Checks version reply to see if the server is running the Watch system - currently only checks for DALnet's ircd}
+	begin
+	    $dalwatch := strtoken($msg);
+	     if (strmatch('dal4.5*',$dalwatch)) OR (strmatch('dal4.6*',$dalwatch)) then
+	    begin
+		command('/set notify off');
+		command('/save');
+		command('/display ',\1,' This server supports the new Watch system',char(44),' /notify has been disabled. You can re-enable it by typing /set notify on');
+		command('/callback -d 351 [watch]');
+		command('/callback 600 [watch]');
+		command('/callback 601 [watch]');
+		command('/callback 602 [watch]');
+		command('/callback 603 [watch]');
+		command('/callback 604 [watch]');
+		command('/callback 605 [watch]');
+		command('/callback 606 [watch]');
+		command('/callback 607 [watch]');
+	        end else
+	        begin
+		command('/set notify on');
+		command('/save');
+		command('/display ',\4,' This server does not supports the new Watch system',char(44),' using old /notify system.');
+		command('/callback -d 351 [watch]');
+		halt;
+	        end;
+	end;
+{Checks settings and sets up necessary bits}
+	if strmatch('*PIRCH32*',$version) then
+	$pirchfile := 'pirch32.ini' else
+	if strmatch('*PIRCH16*',$version) then
+	$pirchfile := 'pirch.ini';
+	if fileexists($pirchpath+'watch.ini') then
+	begin
+		if iniread($pirchpath+'watch.ini','windowloc','server','Error') = '1' then
+		winlocserver := 1 else
+		winlocserver := 0;
+		if iniread($pirchpath+'watch.ini','windowloc','current','Error') = '1' then
+		winloccurrent := 1 else
+		winloccurrent := 0;
+		if iniread($pirchpath+'watch.ini','windowloc','watch','Error') = '1' then
+		winlocwatch := 1 else
+		winlocwatch := 0;
+		if iniread($pirchpath+'watch.ini','windowloc','other','Error') = '1' then
+		winlocother := 1 else
+		winlocother := 0;
+		$winloc := iniread($pirchpath+'watch.ini','windowloc','otherloc','Error');
+		if $winloc = 'Error' then
+		command('/display ',\15,'Error reading window location from settings file - '+$pirchpath+'watch.ini');
+		if iniread($pirchpath+'watch.ini','settings','pirchnotify','Error') = '1' then
+		pirchnotifyon := 1 else
+		pirchnotifyon := 0;
+		if iniread($pirchpath+'watch.ini','settings','lostartup','Error') = '1' then
+		lostartup := 1 else
+		lostartup := 0;
+	    end else
+	begin
+	    command('/display ',\15,' Unable to find settings file - ',$pirchpath,'watch.ini. Creating a new one...');
+	    $inifile := 'watch.ini';
+	    if filewrite($pirchpath+$inifile,0,'[windowloc]') then
+	    begin
+		one := filewrite($pirchpath+$inifile,0,'server=0');
+		one := filewrite($pirchpath+$inifile,0,'current=0');
+		one := filewrite($pirchpath+$inifile,0,'wathc=0');
+		one := filewrite($pirchpath+$inifile,0,'other-0');
+		one := filewrite($pirchpath+$inifile,0,'otherloc=');
+		one := filewrite($pirchpath+$inifile,0,'');
+		one := filewrite($pirchpath+$inifile,0,'[settings]');
+		one := filewrite($pirchpath+$inifile,0,'pirchnotify=0');
+		one := filewrite($pirchpath+$inifile,0,'lostartup=0');
+	    end else
+	    command('/display ',\15,'Unable to create file ',$pirchpath,$inifile,' for some strange reason.');
+	end;
+{Loads notify list if specified}
+	if firstload = 1 then
+	if $cmd = 'LOAD' then
+	begin
+	    if pirchnotifyon = 1 then
+	    begin
+	    	notifysent := 0;
+	    	setwindowtext(statuswin,'Please wait reloading watch list');
+	    end else
+	    command('/display ',\7,'Unable to load Pirch'+char(39)+'s notify list into your watch list as the function "Use Pirch'+char(39)+'s notify list" has not been enabled under Settings');
+	end;
+	if notifysent = 0 then
+	if lostartup = 1 then
+	if ($cmd = 'create') OR ($cmd = 'SETTINGS') OR ($cmd = 'GLITCH' ) OR ($cmd = 'SETGLITCH') then
+	donothing := 0 else
+{Loads Pirch's notify list, adding each nick to a long string - 450 max chars and then /watch'es it}
+	begin
+	    $notifyonoff := iniread($pirchpath+'watch.ini','settings','pirchnotify','Error');
+	    if $notifyonoff = '1' then
+	    begin
+	    	if fileexists($pirchpath+$pirchfile) then
+		begin
+		    listnumb := 0;
+		    $notifyenabled := iniread($pirchpath+$pirchfile,'notify','nocount','Error');
+		    if $notifyenabled <> '0' then
+		    begin
+			notifyenabled := strtoint($notifyenabled);
+			notifynum := 0;
+			$notifynick2 := '';
+			for i := 1 to notifyenabled do
+			begin
+			    notifynum :=  notifynum+1;
+			    $notifynum := inttostr(notifynum);
+			    $notifynick := iniread($pirchpath+$pirchfile,'notify','no'+$notifynum,'Error');
+			    if strpos('?',$notifynick) <> 0 then
+			    strdel($notifynick,1,1);
+			    strins('+',$notifynick,1);
+			    $notifynick2 := $notifynick+' '+$notifynick2;
+			end;
+{If length of string is longer than 450 chars, it's cut up and sent in 450 char block to avoid being penalised by DALnet's anti-mass messaging system}
+			nickslen := strlen($notifynick2);
+			if nickslen > 450 then
+			begin
+			    sendnickwin := createwindow('',1,1,1,1);
+			    setwindowattr(sendnickwin,7,0);
+			    sendnicklist := creategadget(sendnickwin,7,1,1,1,1);
+			    setwindowattr(sendnicklist,7,0);
+			    $notifynick3 := strcopy($notifynick2,1,nickslen);
+			    numbspaces := 0;
+			    while spacecheck <> 1 do
+			    begin
+				numbspaces := numbspaces+1;
+				holdnumb := spaceloc;
+				spaceloc := strpos(' ',$notifynick3);
+				if spaceloc+numbspaces >= 450 then
+				begin
+				    snipnickslen := nickslen-holdnumb;
+				    $notifynick4 := strcopy($notifynick2,(holdnumb-1)+numbspaces,snipnickslen);
+				    strdel($notifynick2,(holdnumb-1)+numbspaces,snipnickslen);
+				    holdnicks := listappend(sendnicklist,$notifynick2);
+				    $notifynick3 := $notifynick4;
+				    $notifynick2 := $notifynick4;
+				    $notifynick4 := '';
+				    nickslen := strlen($notifynick2);
+				    if nickslen > 450 then
+				    begin
+					numbspaces := 0;
+					holdnumb := 0;
+					spaceloc := -1;
+				    end else
+				    begin
+					holdnicks := listappend(sendnicklist,$notifynick2);
+					spacecheck := 1;
+				    end;
+				end;
+				strdel($notifynick3,spaceloc,1);
+				if spaceloc = 0 then
+				spacecheck := 1;
+			    end;
+			end else
+			smallnicks := 1;
+			if smallnicks = 0 then
+			begin
+			    nicksinlist := listcount(sendnicklist);
+			    for listnumb := 1 to nicksinlist do
+			    begin
+				$grabnicks := listget(sendnicklist,listnumb);
+				command('/watch ',$grabnicks);
+			    end;
+			end else
+			begin
+			    command('/watch ',$notifynick2);
+			end;
+			notifysent := 1;
+			firstload := 1;
+			lostartup :=1;
+			if sendnickwin <> 0 then
+			destroywindow(sendnickwin);
+		    end;
+		end;
+	    end else
+	    if $notifyonoff = 'Error' then
+	    command('/display ',\15,'Error reading whether to use Pirch'+char(39)+'s notify list or not from settings file - '+$pirchpath+'watch.ini');
+	end;
+{Sets up the window and gadgets}
+	if $cmd = 'create' then
+	if minon = 0 then
+	begin
+	if mainwin = 0 then
+	begin
+		    addnick := 0;
+		    remnick := 0;
+		    remheader := 0;
+		    addheader := 0;
+		    onheader := 0;
+		    offheader := 0;
+		    maxwin := 0;
+		    mainwin := createwindow('Watch System v1.0',1,1,490,351);
+		    setevent(mainwin,1,'/runscript [watch] GLITCH');
+		    nickinfo := creategadget(mainwin,1,5,9,40,10);
+		    setwindowtext(nickinfo,'Nick(s):');
+		    nickinput := creategadget(mainwin,2,45,5,270,22);
+		    statuswin := creategadget(mainwin,1,45,31,10,100);
+		    setwindowattr(statuswin,2,16000000);
+		    watchboxon := creategadget(mainwin,13,2,50,400,137);
+		    watchboxoff := creategadget(mainwin,13,2,189,400,137);
+		    buttonsinfo := creategadget(mainwin,9,410,45,72,228);
+		    setwindowtext(buttonsinfo,'Controls');
+		    addnick := creategadget(buttonsinfo,4,7,15,58,22);
+		    setwindowtext(addnick,'Add');
+		    setevent(addnick,1,'/runscript [watch] ADDNICK');
+		    remnick := creategadget(buttonsinfo,4,7,37,58,22);
+		    setwindowtext(remnick,'Remove');
+		    setevent(remnick,1,'/runscript [watch] REMNICK');
+		    status := creategadget(buttonsinfo,4,7,59,58,22);
+		    setwindowtext(status,'Status');
+		    setevent(status,1,'/runscript [watch] STATUS');
+		    liston := creategadget(buttonsinfo,4,7,81,58,22);
+		    setwindowtext(liston,'List Online');
+		    setevent(liston,1,'/runscript [watch] LISTON');
+		    listonandoff := creategadget(buttonsinfo,4,7,103,58,22);
+		    setwindowtext(listonandoff,'List All');
+		    setevent(listonandoff,1,'/runscript [watch] LISTONANDOFF');
+		    clearlist := creategadget(buttonsinfo,4,7,125,58,22);
+		    setwindowtext(clearlist,'Clear List');
+		    setevent(clearlist,1,'/runscript [watch] CLEARLIST');
+		    reload := creategadget(buttonsinfo,4,7,157,58,22);
+		    setwindowtext(reload,'Reload');
+		    setevent(reload,1,'/runscript [watch] LOAD');
+		    minimise := creategadget(buttonsinfo,4,7,179,58,22);
+		    setwindowtext(minimise,'Minimise');
+		    setevent(minimise,1,'/runscript [watch] MINIMISE');
+		    settings := creategadget(buttonsinfo,4,7,201,58,22);
+		    setwindowtext(settings,'Settings');
+		    setevent(settings,1,'/runscript [watch] SETTINGS');
+		    clearwin := creategadget(mainwin,4,330,5,73,22);
+		    setwindowtext(clearwin,'Clear Window');
+		    setevent(clearwin,1,'/runscript [watch] CLEARWIN');
+		end else
+		command('/display ',\15,'Watch is already running');
+		end else
+		command('/display ',\15,'Watch is already running minimised');
+	if $cmd = 'SETTINGS' then
+	begin
+	    setwin := createwindow('Watch Settings',1,1,233,249);
+	    setevent(setwin,1,'/runscript [watch] SETGLITCH');
+	    destinfo := creategadget(setwin,9,1,1,225,107);
+	    setwindowtext(destinfo,'Notify Destination Window');
+	    destserver := creategadget(destinfo,6,10,20,100,10);
+	    setwindowtext(destserver,'Server Window');
+	    destcurrent := creategadget(destinfo,6,10,40,100,10);
+	    setwindowtext(destcurrent,'Current Window');
+	    destwatch := creategadget(destinfo,6,10,60,100,10);
+	    setwindowtext(destwatch,'Watch Window');
+	    destspecific := creategadget(destinfo,6,10,80,100,10);
+	    setwindowtext(destspecific,'Specific Window');
+	    setevent(destspecific,1,'/runscript [watch] WINDOWNAME');
+	    destspecinput := creategadget(destinfo,2,120,75,100,20);
+	    othersettingsinfo := creategadget(setwin,9,1,113,225,85);
+	    setwindowtext(othersettingsinfo,'Other Settings');
+	    pnotify := creategadget(othersettingsinfo,5,10,20,125,10);
+	    setwindowtext(pnotify,'Use Pirch'+char(39)+'s notify list');
+	    startup := creategadget(othersettingsinfo,5,10,40,145,10);
+	    setwindowtext(startup,'Load watch list on startup');
+	    commandmode := creategadget(othersettingsinfo,5,10,60,125,10);
+	    setwindowtext(commandmode,'Command Mode');
+	    setwindowattr(commandmode,6,0);
+	    setsave := creategadget(setwin,4,3,203,58,22);
+	    setwindowtext(setsave,'Save');
+	    setevent(setsave,1,'/runscript [watch] SETSAVE');
+	    setcancel := creategadget(setwin,4,61,203,58,22);
+	    setwindowtext(setcancel,'Cancel');
+	    setevent(setcancel,1,'/runscript [watch] SETCANCEL');
+	    if (winlocserver = 0) AND (winloccurrent = 0) AND (winlocwatch = 0) AND (winlocother = 0) AND then
+	    if fileexists($pirchpath+'watch.ini') then
+	    donothing := 0 else
+	    begin
+		nofile := 1;
+		command('/display ',\15,' Unable to find settings file - ',$pirchpath+$inifile,'. Click Save to create a new one');
+	    end;
+	    if winlocserver = 1 then
+	    setwindowattr(destserver,8,1);
+	    if winloccurrent = 1 then
+	    setwindowattr(destcurrent,8,1);
+	    if winlocwatch = 1 then
+	    setwindowattr(destwatch,8,1);
+	    if winlocother = 1 then
+	    setwindowattr(destspecific,8,1);
+	    setwindowtext(destspecinput,$winloc);
+	    if pirchnotifyon = 1 then
+	    setwindowattr(pnotify,8,1);
+	    if lostartup = 1 then
+	    setwindowattr(startup,8,1);
+	end;
+	if $cmd = 'ADDNICK' then
+	begin
+	    addnick := 1;
+	    watchclear := 0;
+	    $nickwin := getwindowtext(nickinput);
+	    if $nickwin <> '' then
+	    begin
+		setwindowtext(statuswin,'Please wait...');
+		while $nickwin <> '' do
+		begin
+		    $nickname := strtoken($nickwin);
+		    strins('+',$nickname,1);
+		    $nickname2 := $nickname+' '+$nickname2;
+		end;
+		command('/watch ',$nickname2);
+		$nickname2 := '';
+	    end else
+	    setwindowtext(statuswin,'Please enter a nick');
+	end;
+	if $cmd = 'REMNICK' then
+	begin
+	    remnick := 1;
+	    $nickwin3 := getwindowtext(nickinput);
+	    if $nickwin3 <> '' then
+	    begin
+		setwindowtext(statuswin,'Please wait...');
+		while $nickwin3 <> '' do
+		begin
+		    $nickname3 := strtoken($nickwin3);
+		    strins('+',$nickname3,1);
+		    $nickname4 := $nickname3+' '+$nickname4;
+		end;
+		command('/watch ',$nickname4);
+		$nickname4 := '';
+	    end else
+	    setwindowtext(statuswin,'Please enter a nick');
+	end;
+	if $cmd = 'STATUS' then
+	if watchclear = 0 then
+	begin
+	    command('/callback 603 [watch]');
+	    command('/watch s');
+	end else
+	setwindowtext(statuswin,'Your watch list is empty');
+	if $cmd = 'LISTON' then
+	if watchclear = 0 then
+	begin
+	    command('/callback 601 [watch]');
+	    command('/watch l');
+	end else
+	setwindowtext(statuswin,'Your watch list is empty');
+	if $cmd = 'LISTONANDOFF' then
+	if watchclear = 0 then
+	begin
+	    command('/callback 600 [watch]');
+	    command('/callback 601 [watch]');
+	    command('/watch L');
+	end else
+	setwindowtext(statuswin,'Your watch list is empty');
+	if $cmd = 'CLEARLIST' then
+	begin
+	    command('/watch c');
+	    watchclear := 1;
+	    setwindowtext(statuswin,'Your Watch list is now empty');
+	end;
+	if $cmd = 'CLEARWIN' then
+	begin
+	    listclear(watchboxon);
+	    listclear(watchboxoff);
+	    setwindowtext(statuswin,'');
+	    addnick := 0;
+	    remnick := 0;
+	    remheader := 0;
+	    addheader := 0;
+	    onheader := 0;
+	    offheader := 0;
+	end;
+	if $cmd = 'MINIMISE' then
+	if maxwin = 0 then
+	begin
+	    minon := 1;
+	    destroywindow(mainwin);
+	    mainwin := 0;
+	    maxwin := createwindow('',556,1,30,18);
+	    setwindowattr(maxwin,12,0);
+	    maxbutton := creategadget(maxwin,4,1,1,30,18);
+	    setwindowtext(maxbutton,'Max');
+	    setevent(maxbutton,1,'/runscript [watch] MAXIMISE');
+	end;
+	if $cmd = 'MAXIMISE' then
+	begin
+	    destroywindow(maxwin);
+	    minon := 0;
+	    command('/runscript [watch] create');
+	    if newinfo = 0 then
+	    begin
+		if watchclear = 0 then
+		begin
+		    command('/watch L');
+		    setwindowtext(statuswin,'Please wait scanning watch list...');
+		end else
+		setwindowtext(statuswin,'Your watch list is currently empty');
+	    end else
+	    newinfo := 0;
+	end;
+	if $cmd = 'GLITCH' then
+	begin
+	    mainwin := 0;
+	    if setwin <> 0 then
+	    begin
+		destroywindow(setwin);
+		setwin := 0;
+	    end;
+	end;
+	if $cmd = 'SETGLITCH' then
+	begin
+	    setwin := 0;
+	end;
+	if $cmd = 'SETSAVE' then
+	begin
+	    $inifile := 'watch.ini';
+	    if fileexists($pirchpath+$inifile) then
+	    begin
+		if getwindowattr(destserver,8) = 1 then
+		iniwrite($pirchpath+$inifile,'windowloc','server','1') else
+		iniwrite($pirchpath+$inifile,'windowloc','server','0');
+		if getwindowattr(destcurrent,8) = 1 then
+		iniwrite($pirchpath+$inifile,'windowloc','current','1') else
+		iniwrite($pirchpath+$inifile,'windowloc','current','0');
+		if getwindowattr(destwatch,8) = 1 then
+		iniwrite($pirchpath+$inifile,'windowloc','watch','1') else
+		iniwrite($pirchpath+$inifile,'windowloc','watch','0');
+		if getwindowattr(destspecific,8) = 1 then
+		iniwrite($pirchpath+$inifile,'windowloc','other','1') else
+		iniwrite($pirchpath+$inifile,'windowloc','other','0');
+		iniwrite($pirchpath+$inifile,'windowloc','otherloc',getwindowtext(destspecinput));
+		if getwindowattr(pnotify,8) = 1 then
+		iniwrite($pirchpath+$inifile,'settings','pirchnotify','1') else
+		iniwrite($pirchpath+$inifile,'settings','pirchnotify','0');
+		if getwindowattr(startup,8) = 1 then
+		iniwrite($pirchpath+$inifile,'settings','lostartup','1') else
+		iniwrite($pirchpath+$inifile,'settings','lostartup','0');
+		destroywindow(setwin);
+	    end;
+	end;
+	if $cmd = 'SETCANCEL' then
+	begin
+	    destroywindow(setwin);
+	end;
+{Watch Callbacks}
+	if rpl = 512 {ERR} then
+	begin
+	    watchfull := listappend(watchboxon,\15+'Your Watch list is full');
+	end;
+	if rpl = 600 then {RPL_LOGON}
+	begin
+	    $nick := strtoken($msg);
+	    $user := strtoken($msg);
+	    $hostname := strtoken($msg);
+	    $lastseen := strtoken($msg);
+	    lastseen := strtoint($lastseen);
+	    $remtext := strtoken($msg);
+	    $dateformat := 'dd/mmm/yy hh:nn:ss';
+	    $lastseen := unixtimetostr($dateformat,lastseen);
+	    $logoncolour := '3';
+	    if winlocserver = 1 then
+	    begin
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display ',\7,' ',$nick,' logged on') else
+		command('/display ',\7,' ',$nick,' logged on - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winloccurrent = 1 then
+	    begin
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display > ',$activewin,' ',\7,' ',$nick,' logged on') else
+		command('/display > ',$activewin,' ',\7,' ',$nick,' logged on - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winlocother = 1 then
+	    begin
+		command('/newwindow ',$winloc);
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display > ',$winloc,' ',\7,' ',$nick,' logged on') else
+		command('/display > ',$winloc,' ',\7,' ',$nick,' logged on - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winlocwatch = 1 then
+	    begin
+		$logoncolour := '12';
+		if minon = 1 then
+		begin
+		    newinfo := 1;
+		    command('/runscript [watch] MAXIMISE');
+		end;
+		if mainwin = 0 then
+		command('/runscript [watch] create');
+		if ($user = '*') AND ($hostname = '*') then
+		removenickinfo := listappend(watchboxon,' '+$logoncolour+$nick+' logged on') else
+		removenickinfo := listappend(watchboxon,' '+$logoncolour+$nick+' logged on ('+$user+'@'+$hostname+')'+' Last seen: '+$lastseen);
+	    end;
+	end;
+	if rpl = 601 then {RPL_LOGOFF}
+	begin
+	    $nick := strtoken($msg);
+	    $user := strtoken($msg);
+	    $hostname := strtoken($msg);
+	    $lastseen := strtoken($msg);
+	    lastseen := strtoint($lastseen);
+	    $remtext := strtoken($msg);
+	    $dateformat := 'dd/mmm/yy hh:nn:ss';
+	    $lastseen := unixtimetostr($dateformat,lastseen);
+	    $logoffcolour := '4';
+	    if winlocserver = 1 then
+	    begin
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display ',\7,' ',$nick,' logged off') else
+		command('/display ',\7,' ',$nick,' logged off - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winloccurrent = 1 then
+	    begin
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display > ',$activewin,' ',\7,' ',$nick,' logged off') else
+		command('/display > ',$activewin,' ',\7,' ',$nick,' logged off - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winlocother = 1 then
+	    begin
+		command('/newwindow ',$winloc);
+		if ($user = '*') AND ($hostname = '*') then
+		command('/display > ',$winloc,' ',\7,' ',$nick,' logged off') else
+		command('/display > ',$winloc,' ',\7,' ',$nick,' logged off - (',$user,'@',$hostname,') Last seen: ',$lastseen);
+	    end;
+	    if winlocwatch = 1 then
+	    begin
+		$logoffcolour := '12';
+		if minon = 1 then
+		begin
+		    newinfo := 1;
+		    command('/runscript [watch] MAXIMISE');
+		end;
+		if mainwin = 0 then
+		command('/runscript [watch] create');
+		if ($user = '*') AND ($hostname = '*') then
+		removenickinfo := listappend(watchboxoff,' '+$logoffcolour+$nick+' logged off') else
+		removenickinfo := listappend(watchboxoff,' '+$logoffcolour+$nick+' logged off ('+$user+'@'+$hostname+')'+' Last seen: '+$lastseen);
+	    end;
+	end;
+	if rpl = 602 then {RPL_WATCHOFF}
+	begin
+	    $nick := strtoken($msg);
+	    $user := strtoken($msg);
+	    $hostname := strtoken($msg);
+	    $lastseen := strtoken($msg);
+	    lastseen := strtoint($lastseen);
+	    $remtext := strtoken($msg);
+	    $dateformat := 'dd/mmm/yy hh:nn:ss';
+	    $lastseen := unixtimetostr($dateformat,lastseen);
+	    if minon = 1 then
+	    command('/runscript [watch] MAXIMISE') else
+	    if mainwin = 0 then
+	    command('/runscript [watch] create');
+	    if remnick = 1 then
+	    begin
+		setwindowtext(statuswin,'Removed user(s) from your Watch list');
+		remnick := 0;
+	    end;
+	    $removecolour := '4';
+	    if ($user = '*') AND ($hostname = '*') then
+	    removenickinfo1 := listappend(watchboxoff,' '+$removecolour+$nick) else
+	    removenickinfo2 := listappend(watchboxoff,' '+$removecolour+$nick+' ('+$user+'@'+$hostname+')'+' Last seen: '+$lastseen);
+	end;
+	if rpl = 603 {RPL_WATCHSTAT} then
+	begin
+	    $remtext1 := strtoken($msg);
+	    $remtext2 := strtoken($msg);
+	    $haveamount := strtoken($msg);
+	    $remtext3 := strtoken($msg);
+	    $remtext4 := strtoken($msg);
+	    $remtext5 := strtoken($msg);
+	    $onamount := strtoken($msg);
+	    if minon = 1 then
+	    begin
+		newinfo := 1;
+		command('/runscript [watch] MAXIMISE');
+	    end;
+	    if mainwin = 0 then
+	    command('/runscript [watch] create');
+	    watchentries := listappend(watchboxon,\16+'You have '+$haveamount+' Watch entries and are on '+$onamount+' Watch lists');
+	end;
+	if rpl = 604 {RPL_NOWON} then
+	begin
+	    $nick := strtoken($msg);
+	    $user := strtoken($msg);
+	    $hostname := strtoken($msg);
+	    $lastseen := strtoken($msg);
+	    lastseen := strtoint($lastseen);
+	    $remtext := strtoken($msg);
+	    $dateformat := 'dd/mmm/yy hh:nn:ss';
+	    $lastseen := unixtimetostr($dateformat,lastseen);
+	    if minon = 1 then
+	    begin
+		newinfo := 1;
+		command('/runscript [watch] MAXIMISE');
+	    end;
+	    if mainwin = 0 then
+	    command('/runscript [watch] create');
+	    if addnick = 1 then
+	    begin
+		setwindowtext(statuswin,'Added user(s) to your Watch list');
+		addnick := 0;
+	    end;
+	    $infocolour1 := '3';
+	    setwindowtext(statuswin,'');
+	    if onheader = 0 then
+	    begin
+		onlineheader := listappend(watchboxon,\7+' Users Online');
+		onheader := 1;
+	    end;
+	    addnickinfo2 := listappend(watchboxon,' '+$infocolour1+$nick+' ('+$user+'@'+$hostname+')'+' Last seen: '+$lastseen);
+	end;
+	if rpl = 605 {RPL_NOWOFF} then
+	begin
+	    $nick := strtoken($msg);
+	    $user := strtoken($msg);
+	    $hostname := strtoken($msg);
+	    $lastseen := strtoken($msg);
+	    $remtext := strtoken($msg);
+	    if minon = 1 then
+	    begin
+		newinfo := 1;
+		command('/runscript [watch] MAXIMISE');
+	    end;
+	    if mainwin = 0 then
+	    command('/runscript [watch] create');
+	    $infocolour2 := '4';
+	    setwindowtext(statuswin,'');
+	    if offheader = 0 then
+	    begin
+		offlineheader := listappend(watchboxoff,\7+' Users Offline');
+		offheader := 1;
+	    end;
+	    addnickinfo1 := listappend(watchboxoff,' '+$infocolour2+$nick);
+	end;
+	if rpl = 606 {RPL_WATCHLIST} then
+	begin
+	    $infocolour3 := '12';
+	    for coloncheck := 1 to 1 do
+	    begin
+		$firstnick := strtoken($msg);
+		strdel($firstnick,1,1);
+	    end;
+	    if minon = 1 then
+	    begin
+		newinfo := 1;
+		command('/runscript [watch] MAXIMISE');
+	    end;
+	    if mainwin = 0 then
+	    command('/runscript [watch] create');
+	    setwindowtext(statuswin,'');
+	    allnicks := listappend(watchboxon,' '+$infocolour3+$firstnick+' '+$msg);
+	end;
+	if rpl = 607 then {RPL_ENDOFWATCHLIST}
+	begin
+	end;
+end;

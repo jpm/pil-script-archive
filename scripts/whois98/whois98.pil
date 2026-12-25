@@ -1,0 +1,114 @@
+{
+This pil was originally written by Mark Van Camp
+and fixed for Pirch 98 by Lorimar
+extra instructions for use by StudNo1
+Create an alias with the following in it:
+/runscript [whois98] callback $1
+you may also run this for a popup in the message/dcc popup sections
+for a ON JOIN in events you would change the $1 to $nick
+and for a popup in the names window change the $1 to $snick
+
+}
+begin
+	$cmdline:=*1;
+	$cmd:=strlower(strtoken($cmdline));
+	;
+	if $cmd='callback' then
+	begin
+		command('/callback 301 [WHOIS98]');
+		command('/callback 307 [WHOIS98]');
+		command('/callback 308 [WHOIS98]');
+		command('/callback 309 [WHOIS98]');
+		command('/callback 310 [WHOIS98]');
+		command('/callback 311 [WHOIS98]');
+		command('/callback 312 [WHOIS98]');
+		command('/callback 313 [WHOIS98]');
+		command('/callback 317 [WHOIS98]');
+		command('/callback 318 [WHOIS98]');
+		command('/callback 319 [WHOIS98]');
+		command('/callback 401 [WHOIS98]');
+		command('/set debugwin '+$audience);
+		command('/whois '+$cmdline);
+	end
+	else
+	begin
+		$msg := *2;
+		$rplcode := strtoken($msg);
+		$x := strtoken($msg);
+		$nick := strtoken($msg);
+		code := strtoint($rplcode);
+		if code = 301 then
+		begin
+			writeln(\17,$nick,' ',$msg);
+		end
+		else
+		if code = 307 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+		end
+		else
+		if code = 308 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+		end
+		else
+		if code = 309 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+		end
+		else
+		if code = 310 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+		end
+		else if code = 311 then
+		begin
+			$id := strtoken($msg);
+			$ps := strtoken($msg);
+			$x := strtoken($msg);
+			$name := $msg;
+			writeln(\16,$nick,' ',$id,'@',$ps,' ',$name);
+		end
+		else if code = 312 then
+		begin
+			$serv := strtoken($msg);
+			$dns := strtoken($msg);
+			writeln(\16,$nick,' ',$serv,' ',$dns,' ',$msg);
+		end		
+		else if	code = 313 then
+		begin		
+			writeln(\18,$nick,' ',$msg);
+		end
+		else if code = 317 then
+		begin
+			$idl := strtoken($msg);
+			$tm := strtoken($msg);
+			writeln(\16,$nick,' ',$idl,' seconds idle');
+		end
+		else if code = 318 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+			command('/callback -d 301');
+			command('/callback -d 307');
+			command('/callback -d 308');
+			command('/callback -d 309');
+			command('/callback -d 311');
+			command('/callback -d 312');
+			command('/callback -d 313');
+			command('/callback -d 317');
+			command('/callback -d 318');
+			command('/callback -d 319');
+			command('/callback -d 401');
+			command('/set debugwin');
+			halt;
+		end
+		else if code = 319 then
+		begin
+			writeln(\16,$nick,' ',$msg);
+		end
+		else if code = 401 then
+		begin
+			writeln(\15,$nick,' ',$msg);
+		end;
+	end;
+end;

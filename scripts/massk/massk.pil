@@ -1,0 +1,19 @@
+{
+Mass channel killer by SpunOne. 
+note: this script will kill everybody in the channel it's run from (except for you)
+command:  /runscript [massk] #channelname killmessage
+-------optional alias-----------
+/runscript [massk] $1 *2
+--------------------------------------
+}
+usercount := strtoint($members);
+$channel := $1;
+$killmsg := *2;
+	for i := 1 to usercount do
+		begin
+			$target := nicklist($channel,i);
+			if $target <> $me then
+				begin
+					command('/kill ',$target,' ',$killmsg,'');
+				end;
+		end;

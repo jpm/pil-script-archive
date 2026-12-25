@@ -1,0 +1,291 @@
+{SoundR16.pil v1.0===== adapted by MtnMan === 4/06/97=========================
+This pil is still in development. If you have any comments, suggestions or questions
+you can find me on the Undernet in #pirchPIL or #pirch_help.  Be sure to check my web page
+http://www.colorado.net/~jwhitman/ for any updates.
+-=# YOU MUST MAKE SURE THAT YOU DON'T HAVE CONFLICTING ON NOSOUND EVENT LINES #=-
+-----------Required Alias and Events--------------------------------------------------
+Create an alias or popup called SON: /runscript [soundr16] create
+Create an alias or popup called SOFF: /runscript [soundr16] kill
+Required event: ON NOSOUND:*.*:#:/runscript [soundr16] add $filename $nick #
+Usage: to start the pil type /SON
+to close the pil type /SOFF
+================= Credits ===========================
+This script originally came with Pirch as the sounder.pil.
+======== DO NOT CHANGE ANYTHING BELOW THIS LINE ============================================}
+$cmd := $1;
+$params := *2;
+maxlistsize := 50;
+$ver:= '1.0';
+$defmsg := 'Enter in your own message here';
+$msg1 := \3+'6'+'That looks like a good one... hope ya don'+char(39)+'t mind';
+$msg2 := \3+'3'+'Thanks!! I'+char(39)+'ll take that one '+\3+'4'+':)';
+$msg3 := \3+'12'+'I don'+char(39)+'t have that sound but sure would like to hear it!';
+$soundrmsg := '  13S10ound13R10 for PIRCH';
+if $cmd = '' then 
+begin
+	writeln(char(15),'You must type /runscript [soundr16] create to start the SoundR pil');
+	writeln('-');
+	halt;
+end
+else
+if strupper($cmd) = 'CREATE' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'SoundR window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow('SoundR16 v'+$ver+' by MtnMan   '+'['+$server+']',20,20,350,200); 
+	setwindowattr(winid,12,2);
+	setevent(winid,1,'/runscript [soundr16] kill');
+	editline := creategadget(winid,2,1,1,332,19);
+	setwindowtext(editline,$defmsg);
+	setwindowattr(editline,2,16777215);
+	setwindowattr(editline,1,0);
+	setwindowattr(editline,3,1);
+	buttonpanel := creategadget(winid,10,265,20,89,162);
+	setwindowattr(buttonpanel,3,4);
+	Filelistbox := creategadget(winid,7,110,120,264,171);
+	setwindowattr(filelistbox,3,5);
+	control := creategadget(ButtonPanel,4,0,0,84,20);
+	setevent(control,1,'/runscript [soundr16] getn');
+	setwindowtext(control,'Get &Privately');
+	control := creategadget(ButtonPanel,4,0,20,84,20);
+	setevent(control,1,'/runscript [soundr16] getc');
+	setwindowtext(control,'Get in &Channel');
+	tgroup := creategadget(ButtonPanel,9,0,41,84,55);
+	setwindowtext(tgroup,'Msg Control');
+	tcontrol := creategadget(tgroup,8,2,14,81,20);
+	setwindowtext(tcontrol,'None');
+	t := listappend(tcontrol,'Manual');
+	t := listappend(tcontrol,'Looks Good');
+	t := listappend(tcontrol,'Thanks');
+	t := listappend(tcontrol,'Don'+char(39)+'t Have');
+{========== Color Buttons ==============================}
+	control := creategadget(tgroup,4,3,36,14,17);
+	setwindowtext(control,'&K');
+	setevent(control,1,'/runscript [soundr16] kcode');
+	control := creategadget(tgroup,4,19,36,14,17);
+	setwindowtext(control,'&B');
+	setevent(control,1,'/runscript [soundr16] bcode');
+	control := creategadget(tgroup,4,35,36,14,17);
+	setwindowtext(control,'&U');
+	setevent(control,1,'/runscript [soundr16] ucode');
+	control := creategadget(tgroup,4,51,36,14,17);
+	setwindowtext(control,'&I');
+	setevent(control,1,'/runscript [soundr16] icode');
+	control := creategadget(tgroup,4,67,36,14,17);
+	setwindowtext(control,'&F');
+	setevent(control,1,'/runscript [soundr16] fcode');
+{============== Other Buttons ============================}
+	control := creategadget(ButtonPanel,4,0,98,42,20);
+	setevent(control,1,'/runscript [soundr16] clear');
+	setwindowtext(control,'Clr &List');
+	control := creategadget(ButtonPanel,4,43,98,42,20);
+	setevent(control,1,'/runscript [soundr16] clearfile');
+	setwindowtext(control,'Clr Fil&e');
+	control := creategadget(ButtonPanel,4,0,119,42,20);
+	setevent(control,1,'/runscript [soundr16] min');
+	setwindowtext(control,'&Min');
+	control := creategadget(ButtonPanel,4,43,119,42,20);
+	setevent(control,1,'/runscript [soundr16] help');
+	setwindowtext(control,'&Help');
+end
+else if winid <> 0 then
+{============= Create Addl Message List ================}
+begin 
+	$tval := getwindowtext(tcontrol);
+	if $tval = 'None' then $tmsg := '';
+	if $tval = 'Manual' then
+	begin
+		$tmsg := getwindowtext(editline);
+		if $tmsg <> '' then $soundrmsg := '0,0  13S10ound13R10 for PIRCH';
+	end;
+	if $tval = 'Looks Good' then $tmsg := $msg1;
+	if $tval = 'Thanks' then $tmsg := $msg2;
+	if $tval = 'Don'+char(39)+'t Have' then $tmsg := $msg3;
+	if $tmsg = $defmsg then $tmsg := '';
+{======= Commands ========================================}
+	if strupper($cmd) = 'CLOSE' then
+	begin
+		winid := 0;
+		writeln(\1,'SoundR is shutdown');
+		writeln('-');
+		halt;
+	end;
+	if strupper($cmd) = 'ADD' then
+	begin
+		if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+		$add := strtoken($params)+' played by '+strtoken($params)+' in '+strtoken($params);
+		search := listsearch(filelistbox,$add);
+		if search = 0 then
+		begin
+			index := listinsert(filelistbox,1,$add);
+			halt;
+		end
+		else
+			writeln(\4,'Duplicate file: ',$add);
+	end;
+	if strupper($cmd) = 'KCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'BCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'UCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'ICODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'FCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+{============= Get File Commands ===================}
+	else if strupper($cmd) = 'GETC' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			command('/verbose PRIVMSG ',$chan,' :!',$nick,' ',$filename,' ',$tmsg,$soundrmsg);
+			command('/display > ',$chan,' ','<',$me,'> !',$nick,' ',$filename,' ',$tmsg,$soundrmsg);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'GETN' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			command('/notice ',$nick,' !DCCSEND ',$filename,' !TSEND ',$tmsg,$soundrmsg);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'CLEAR' then
+	begin
+		listclear(filelistbox);
+	end
+	else if strupper($cmd) = 'CLEARFILE' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'KILL' then
+	begin
+		setwindowattr(winid,7,0);
+		if win1id <> 0 then setwindowattr(win1id,7,0);
+		if helpid <> 0 then setwindowattr(helpid,7,0);
+		command('/runscript [soundr16] close');
+	end
+	else if strupper($cmd) = 'HELP' then
+{============ HELP ====================}
+	begin
+		if helpid <> 0 then 
+		begin
+			writeln(char(15),'SoundR Help window already open');
+			writeln('-');
+			halt;
+		end
+		else
+		begin
+			$getpriv := 'Get Privately - This button gets the selected file privately';
+			$getpriv1 := 'via /notice nick !DCCSEND filename !TSEND';
+			$getchan := 'Get in Channel - This button gets the selected file in channel';
+			$getchan1 := 'via !nick filename';
+			$msghelp := 'Addl Msg - Choose from additional preset messages to be sent';
+			$msghelp1 := 'along with the file request.  Choose Manual if you would like';
+			$msghelp2 := 'to send your own message.  You can use the Text Controls buttons';
+			$msghelp3 := 'to add text attributes to the Manual message.';
+			$attribhelp := 'K - color code (ctrl-k)   B - bold (ctrl-b)   U - underline (ctrl-u)';
+			$attribhelp1 := 'I - italic (ctrl-i)   F - fixed font (ctrl-f)';
+			$clrlisthelp := 'Clr List - Removes all files from the list';
+			$clrfilehelp := 'Clr File - Removes the selected file from the list';
+			$minhelp := 'Min - Minimizes the SoundR pil';
+			$help := 'Help - Duh!!!';
+			$resthelp := 'Restore - Restores the SoundR pil';
+			helpid := createwindow('SoundR16 v'+$ver+' Help',20,220,350,200);
+			setwindowattr(helpid,12,2);
+			setevent(helpid,1,'/runscript [soundr16] closehlp');
+			helpgad := creategadget(helpid,7,0,0,340,190);
+			setwindowattr(helpgad,3,5);
+			index := listinsert(helpgad,1,$getpriv);
+			index := listinsert(helpgad,2,$getpriv1);
+			index := listinsert(helpgad,3,'');
+			index := listinsert(helpgad,4,$getchan);
+			index := listinsert(helpgad,5,$getchan1);	
+			index := listinsert(helpgad,6,'');
+			index := listinsert(helpgad,7,$msghelp);
+			index := listinsert(helpgad,8,$msghelp1);
+			index := listinsert(helpgad,9,$msghelp2);
+			index := listinsert(helpgad,10,$msghelp3);
+			index := listinsert(helpgad,11,'');
+			index := listinsert(helpgad,12,$attribhelp);
+			index := listinsert(helpgad,13,$attribhelp1);
+			index := listinsert(helpgad,14,'');
+			index := listinsert(helpgad,15,$clrlisthelp);
+			index := listinsert(helpgad,16,$clrfilehelp);
+			index := listinsert(helpgad,17,'');
+			index := listinsert(helpgad,18,$minhelp);
+			index := listinsert(helpgad,19,$resthelp);
+			index := listinsert(helpgad,20,'');
+			index := listinsert(helpgad,21,$help);
+		end
+	end
+	else if strupper($cmd) = 'CLOSEHLP' then
+	begin
+		setwindowattr(helpid,7,0);
+		helpid := 0;
+	end
+	else if strupper($cmd) = 'MIN' then
+	begin
+		setwindowattr(winid,7,0);
+		if helpid <> 0 then setwindowattr(helpid,7,0);
+		win1id := createwindow('SoundR v'+$ver,20,20,85,40);
+		setevent(win1id,1,'/runscript [soundr16] kill');
+		setwindowattr(win1id,7,1);
+		restwin := creategadget(win1id,4,0,0,80,19);
+		setwindowtext(restwin,'&Restore');
+		setevent(restwin,1,'/runscript [soundr16] restore');
+	end
+	else
+	if strupper($cmd) = 'RESTORE' then
+	begin
+		if helpid <> 0 then setwindowattr(helpid,7,1);
+		setwindowattr(winid,7,1);
+		setwindowattr(win1id,7,0);
+	end
+end
+else 
+	writeln(char(15),'SoundR: Unknown command ('+$cmd+')');

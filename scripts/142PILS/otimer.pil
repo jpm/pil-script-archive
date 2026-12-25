@@ -1,0 +1,92 @@
+{Otimer v.1 by: eLiXiR}
+{!!This is a PIRCH32 .85 PIL and will not run on lower versions!!
+USAGE:
+	/runscript [otimer] start 
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+NOTE: The date does not wor corectly adn will be fixed in the next version.. (If you fix please tell me how you did it.)
+USE: the 'T' button brings up the Info window and displays the time the PIL started and teh curent time and an ERROR for the date..
+---------------
+If you have any problems with this, Come to #pil i am usually there
+eLiXiR
+}
+$cmd := $1;
+{---------Initialize the timer window----------}
+if strupper($cmd) = 'START' then
+begin 
+$ONtime := $time;
+OTime := 0;
+Secs := 0;
+Minutes := 0;
+Hours := 0;
+$Stime := '00:00:00';
+Ontime := unixtime;
+Otime := createwindow('OTimer v.1',10,10,80,45); 
+setevent(Otime,1,'/timer Otimer die');
+Timer := creategadget(Otime,2,2,2,50,20);
+setwindowattr(Timer,1,0);
+setwindowattr(Timer,2,64000);
+setwindowtext(Timer,$Stime);
+Time := creategadget(Otime,4,54,2,20,20);
+setwindowtext(Time,'T');
+setevent(Time,1,'/runscript [otimer] Info');
+command('/timer Otimer -1 1 /runscript [otimer] update');
+end;
+{--------Handle the updating-------}
+if strupper($cmd) = 'UPDATE' then
+begin
+$Stime := '';
+Secs := Secs +1;
+		if Secs = 60 then
+		begin
+		Minutes := Minutes + 1;
+		Secs := 0;
+		end;
+		if Minutes = 60 then 
+		begin
+		Hours := Hours + 1;
+		Minutes := 0;
+		end;
+if Hours < 10 then 
+$Stime := $Stime + '0' + inttostr(Hours) + ':'
+else
+$Stime := $Stime + inttostr(Hours) + ':';
+if Minutes < 10 then
+$Stime := $Stime + '0' + inttostr(Minutes) + ':'
+else 
+$Stime := $Stime + inttostr(Minutes) + ':';
+if Secs < 10 then
+$Stime := $Stime + '0' + inttostr(Secs)
+else
+$Stime := $Stime + inttostr(Secs);
+setwindowtext(Timer,$Stime);
+end;
+{---------Set up info window on the push of 'T'-----------}
+if strupper($cmd) = 'INFO' then
+begin
+Info := createwindow('Info (by: elixir)',90,10,222,60);
+setevent(Info,1,'/timer OInfo die');
+Label1 := creategadget(Info,1,2,24,40,20);
+setwindowtext(Label1,'  Sign on time');
+SignON := creategadget(Info,2,2,2,70,20);
+setwindowattr(SignON,1,0);
+setwindowattr(SignON,2,64000);
+setwindowtext(SignON,$ONtime);
+	Label2 := creategadget(Info,1,68,24,48,20);
+	setwindowtext(Label2,'   Current time');
+	Curent := creategadget(Info,2,73,2,70,20);
+	setwindowattr(Curent,1,0);
+	setwindowattr(Curent,2,64000);
+	setwindowtext(Curent,$time);
+Label3 := creategadget(Info,1,150,24,48,20);
+setwindowtext(Label3,'    Date');
+tDate := creategadget(Info,2,144,2,70,20);
+setwindowattr(tDate,1,0);
+setwindowattr(tDate,2,64000);
+setwindowtext(tDate,$time);
+command('/timer OInfo -1 1 /runscript [otimer] current');
+end;
+{-----------------}
+if strupper($cmd) = 'CURRENT' then
+begin 
+	setwindowtext(Curent,$time);
+end;

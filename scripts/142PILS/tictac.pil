@@ -1,0 +1,851 @@
+{You MUST copy these following lines into ur events and be sure to have them enabled,,
+======TICTAC====================== 
+ON NOTICE:play*:*:/runscript [tictac] play play *2
+}
+{If you need anymore help refer to the Help file that should have bee included}
+{This is Tic Tac Toe PIL Created by bbb and Dot on December 23,1996}
+{Come see all the wonderful PIL Scripts at http://www.adorable.com/sunscript}
+$ticyikes:=$1; 
+$yikes1:=*2;
+$lala1:=strtoken($yikes1);
+if strupper($ticyikes)='START' then
+begin;
+$ohh1:='';
+$ohh2:='';
+$ohh3:='';
+$ohh4:='';
+$ohh5:='';
+$ohh6:='';
+$ohh7:='';
+$ohh8:='';
+$ohh9:='';
+gameday:=createwindow('SunScript Super TicTacToe',40,40,200,243);
+tic1:=creategadget(gameday,2,65,8,20,20);
+tic2:=creategadget(gameday,2,86,8,20,20);
+tic3:=creategadget(gameday,2,107,8,20,20);
+tic4:=creategadget(gameday,2,65,29,20,20);
+tic5:=creategadget(gameday,2,86,29,20,20);
+tic6:=creategadget(gameday,2,107,29,20,20);
+tic7:=creategadget(gameday,2,65,50,20,20);
+tic8:=creategadget(gameday,2,86,50,20,20);
+tic9:=creategadget(gameday,2,107,50,20,20); 
+setwindowattr(tic1,2,16711935);
+setwindowattr(tic1,1,0); 
+setwindowattr(tic2,2,16711935);
+setwindowattr(tic2,1,0);
+setwindowattr(tic3,2,16711935);
+setwindowattr(tic3,1,0);
+setwindowattr(tic4,2,16711935);
+setwindowattr(tic4,1,0);
+setwindowattr(tic5,2,16711935);
+setwindowattr(tic5,1,0);
+setwindowattr(tic6,2,16711935);
+setwindowattr(tic6,1,0);
+setwindowattr(tic7,2,16711935);
+setwindowattr(tic7,1,0);
+setwindowattr(tic8,2,16711935);
+setwindowattr(tic8,1,0);
+setwindowattr(tic9,2,16711935);
+setwindowattr(tic9,1,0);
+gogogo:=creategadget(gameday,4,65,73,64,24); 
+setevent(gogogo,1,'/runscript [tictac] aiwa');
+setwindowtext(gogogo,'OK');
+guesswho:=creategadget(gameday,2,53,104,90,20);
+imsorry:=creategadget(gameday,1,33,126,100,20);
+setwindowtext(imsorry,'Your Opponents Nickname');
+setwindowattr(guesswho,2,16711935);
+setwindowattr(guesswho,1,0);
+waht:=creategadget(gameday,2,63,148,70,20);
+setwindowtext(waht,'X Goes First!');
+nodoubt:=creategadget(gameday,1,66,170,80,20);
+setwindowtext(nodoubt,'Game Status');
+setwindowattr(waht,2,16711935);
+setwindowattr(waht,1,0);
+micron:=creategadget(gameday,4,5,193,90,25);
+dell:=creategadget(gameday,4,99,193,90,25);
+setwindowtext(micron,'How To Play');
+setwindowtext(dell,'About This PIL'); 
+setevent(dell,1,'/runscript [tictac] about');
+setevent(micron,1,'/runscript [tictac] sometimes');
+end;
+if strupper($ticyikes)='SOMETIMES' then 
+begin
+doublemint:=createwindow('SunScript Super TicTacToe',170,100,262,185);
+double:=creategadget(doublemint,9,3,3,250,160);
+setwindowtext(double,'HOW TO PLAY');
+line2:=creategadget(double,1,5,25,235,20);
+setwindowtext(line2,'1. first of all find someone too play with');
+line3:=creategadget(double,1,5,40,235,20);
+setwindowtext(line3,'2. type their nickname in the nickname box');
+line4:=creategadget(double,1,5,55,235,20);
+setwindowtext(line4,'3. decide who wants to be X or O');
+line5:=creategadget(double,1,5,70,235,20);
+setwindowtext(line5,'4. X will always get to go first');
+line6:=creategadget(double,1,5,85,235,20);
+setwindowtext(line6,'5. player X types a X in the box and presses OK');
+line7:=creategadget(double,1,5,100,235,20);
+setwindowtext(line7,'6. player O then makes a O and presses OK');
+line8:=creategadget(double,1,5,115,235,20);
+setwindowtext(line8,'7. continuing taking turns til theres a winner or a tie');
+line9:=creategadget(double,1,5,130,235,20);
+setwindowtext(line9,'8. have lots of fun playing');
+end;
+if strupper($ticyikes)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+thansk:=creategadget(sunscript,2,73,10,120,20);
+setwindowtext(thansk,'    Super TicTacToe        '); 
+setwindowattr(thansk,2,16777215);
+setwindowattr(thansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+younme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(younme,2,16711935);
+setwindowattr(younme,1,0);
+sonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(sonyspeakers,2,16711935);
+setwindowattr(sonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer ticsmile -1 .07 /runscript [tictac] woowoo');
+command('/timer ticabout23 -1 .07 /runscript [tictac] ewww');
+end;
+if strupper($ticyikes)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(thansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+end;
+if abc=2 then
+begin
+setwindowattr(thansk,2,255);
+setwindowattr(anotherlabel,2,255);
+end;
+if abc=3 then
+begin
+setwindowattr(thansk,2,16711680);
+setwindowattr(anotherlabel,2,16711680);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [tictac] aboutstop');
+if strupper($ticyikes)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(younme,'         Version          ');
+setwindowtext(sonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(younme,'                                   1.0 ');
+setwindowtext(sonyspeakers,'                              12/23/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$feedme:=getwindowtext(aboutlovers);
+strdel($feedme,1,1);
+setwindowtext(aboutlovers,$feedme);
+$felllikethis:=getwindowtext(younme);
+strdel($felllikethis,1,1);
+setwindowtext(younme,$felllikethis);
+$nec:=getwindowtext(sonyspeakers);
+strdel($nec,1,1);
+setwindowtext(sonyspeakers,$nec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$feedme3:=getwindowtext(aboutlovers);
+strdel($feedme3,1,1);
+setwindowtext(aboutlovers,$feedme3);
+$bemyfault:=getwindowtext(younme);
+strdel($bemyfault,1,1);
+setwindowtext(younme,$bemyfault);
+$neatoca:=getwindowtext(sonyspeakers);
+strdel($neatoca,1,1);
+setwindowtext(sonyspeakers,$neatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($ticyikes)='ABOUTSTOP' then 
+begin
+command('/timer ticsmile die');
+command('/timer ticabout23 die');
+end; 
+if strupper($ticyikes)='XFILES' then 
+begin
+waht2:=creategadget(gameday,4,5,148,181,21);
+setwindowtext(waht2,'X wins! Now click here to play again!');
+setevent(waht2,1,'/runscript [tictac] newsgroups');
+end;
+if strupper($ticyikes)='OFILES' then 
+begin
+waht2:=creategadget(gameday,4,5,148,181,21);
+setwindowtext(waht2,'O wins! Now click here to play again!');
+setevent(waht2,1,'/runscript [tictac] newsgroups');
+end;
+if strupper($ticyikes)='NEWSGROUPS' then 
+begin
+destroywindow(gameday);
+command('/runscript [tictac] start');
+end;
+if strupper($ticyikes)='AIWA' then 
+begin
+$precious:='';
+$kinkos:='';
+$ohh1:='';
+$ohh2:='';
+$ohh3:='';
+$ohh4:='';
+$ohh5:='';
+$ohh6:='';
+$ohh7:='';
+$ohh8:='';
+$ohh9:='';
+$ohh01:='';
+$ohh02:='';
+$ohh03:='';
+$ohh04:='';
+$ohh05:='';
+$ohh06:='';
+$ohh07:='';
+$ohh08:='';
+$ohh09:='';
+$precious:=getwindowtext(guesswho);
+$ohh1:=getwindowtext(tic1);
+$ohh2:=getwindowtext(tic2);
+$ohh3:=getwindowtext(tic3);
+$ohh4:=getwindowtext(tic4);
+$ohh5:=getwindowtext(tic5);
+$ohh6:=getwindowtext(tic6);
+$ohh7:=getwindowtext(tic7);
+$ohh8:=getwindowtext(tic8);
+$ohh9:=getwindowtext(tic9);
+if strupper($ohh1)='X' then 
+begin
+$ohh01:='x';
+end;
+if strupper($ohh2)='X' then 
+begin
+$ohh02:='x';
+end;
+if strupper($ohh3)='X' then 
+begin
+$ohh03:='x';
+end;
+if strupper($ohh4)='X' then 
+begin
+$ohh04:='x';
+end;
+if strupper($ohh5)='X' then 
+begin
+$ohh05:='x';
+end;
+if strupper($ohh6)='X' then 
+begin
+$ohh06:='x';
+end;
+if strupper($ohh7)='X' then 
+begin
+$ohh07:='x';
+end;
+if strupper($ohh8)='X' then 
+begin
+$ohh08:='x';
+end;
+if strupper($ohh9)='X' then 
+begin
+$ohh09:='x';
+end;
+if strupper($ohh1)='O' then 
+begin
+$ohh01:='o';
+end;
+if strupper($ohh2)='O' then 
+begin
+$ohh02:='o';
+end;
+if strupper($ohh3)='O' then 
+begin
+$ohh03:='o';
+end;
+if strupper($ohh4)='O' then 
+begin
+$ohh04:='o';
+end;
+if strupper($ohh5)='O' then 
+begin
+$ohh05:='o';
+end;
+if strupper($ohh6)='O' then 
+begin
+$ohh06:='o';
+end;
+if strupper($ohh7)='O' then 
+begin
+$ohh07:='o';
+end;
+if strupper($ohh8)='O' then 
+begin
+$ohh08:='o';
+end;
+if strupper($ohh9)='O' then
+begin
+$ohh09:='o';
+end;
+if strupper($ohh1)='' then 
+begin
+$ohh01:='.';
+end;
+if strupper($ohh2)='' then 
+begin
+$ohh02:='.';
+end;
+if strupper($ohh3)='' then 
+begin
+$ohh03:='.';
+end;
+if strupper($ohh4)='' then 
+begin
+$ohh04:='.';
+end;
+if strupper($ohh5)='' then 
+begin
+$ohh05:='.';
+end;
+if strupper($ohh6)='' then 
+begin
+$ohh06:='.';
+end;
+if strupper($ohh7)='' then 
+begin
+$ohh07:='.';
+end;
+if strupper($ohh8)='' then 
+begin
+$ohh08:='.';
+end;
+if strupper($ohh9)='' then 
+begin
+$ohh09:='.';
+end;
+$kinkos:='play '+$ohh01+' '+$ohh02+' '+$ohh03+' '+$ohh04+' '+$ohh05+' '+$ohh06+' '+$ohh07+' '+$ohh08+' '+$ohh09;
+command('/notice ',$precious,' ',$kinkos);
+command('/runscript [tictac] lotus789');
+command('/runscript [tictac] lotus456');
+command('/runscript [tictac] lotus123');
+end;
+if strupper($ticyikes)='PLAY' then
+begin
+$lala1:=strtoken($yikes1);
+$lala2:=strtoken($yikes1);
+$lala3:=strtoken($yikes1);
+$lala4:=strtoken($yikes1);
+$lala5:=strtoken($yikes1);
+$lala6:=strtoken($yikes1);
+$lala7:=strtoken($yikes1);
+$lala8:=strtoken($yikes1);
+$lala9:=strtoken($yikes1);
+if strupper($lala1)='X' then
+begin
+setwindowtext(tic1,'X');
+end;
+if strupper($lala2)='X' then
+begin
+setwindowtext(tic2,'X');
+end;
+if strupper($lala3)='X' then
+begin
+setwindowtext(tic3,'X');
+end;
+if strupper($lala4)='X' then
+begin
+setwindowtext(tic4,'X');
+end;
+if strupper($lala5)='X' then
+begin
+setwindowtext(tic5,'X');
+end;
+if strupper($lala6)='X' then
+begin
+setwindowtext(tic6,'X');
+end;
+if strupper($lala7)='X' then
+begin
+setwindowtext(tic7,'X');
+end;
+if strupper($lala8)='X' then
+begin
+setwindowtext(tic8,'X');
+end;
+if strupper($lala9)='X' then
+begin
+setwindowtext(tic9,'X');
+end;
+if strupper($lala1)='O' then
+begin
+setwindowtext(tic1,'O');
+end;
+if strupper($lala2)='O' then
+begin
+setwindowtext(tic2,'O');
+end;
+if strupper($lala3)='O' then
+begin
+setwindowtext(tic3,'O');
+end;
+if strupper($lala4)='O' then
+begin
+setwindowtext(tic4,'O');
+end;
+if strupper($lala5)='O' then
+begin
+setwindowtext(tic5,'O');
+end;
+if strupper($lala6)='O' then
+begin
+setwindowtext(tic6,'O');
+end;
+if strupper($lala7)='O' then
+begin
+setwindowtext(tic7,'O');
+end;
+if strupper($lala8)='O' then
+begin
+setwindowtext(tic8,'O');
+end;
+if strupper($lala9)='O' then
+begin
+setwindowtext(tic9,'O');
+end;
+command('/runscript [tictac] lotus789');
+command('/runscript [tictac] lotus456');
+command('/runscript [tictac] lotus123');
+end;
+if strupper($ticyikes)='LOTUS123' then
+begin
+$ohh1:='';
+$ohh2:='';
+$ohh3:='';
+$ohh4:='';
+$ohh5:='';
+$ohh6:='';
+$ohh7:='';
+$ohh8:='';
+$ohh9:='';
+$ohh1:=getwindowtext(tic1);
+$ohh2:=getwindowtext(tic2);
+$ohh3:=getwindowtext(tic3);
+$ohh4:=getwindowtext(tic4);
+$ohh5:=getwindowtext(tic5);
+$ohh6:=getwindowtext(tic6);
+$ohh7:=getwindowtext(tic7);
+$ohh8:=getwindowtext(tic8);
+$ohh9:=getwindowtext(tic9);
+if strupper($ohh1)='X' then
+begin
+if strupper($ohh2)='X' then
+begin
+if strupper($ohh3)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh1)='X' then
+begin
+if strupper($ohh4)='X' then
+begin
+if strupper($ohh7)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh1)='X' then
+begin
+if strupper($ohh5)='X' then
+begin
+if strupper($ohh9)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh2)='X' then
+begin
+if strupper($ohh5)='X' then
+begin
+if strupper($ohh8)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh3)='X' then
+begin
+if strupper($ohh6)='X' then
+begin
+if strupper($ohh9)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh4)='X' then
+begin
+if strupper($ohh5)='X' then
+begin
+if strupper($ohh6)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh7)='X' then
+begin
+if strupper($ohh8)='X' then
+begin
+if strupper($ohh9)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh3)='X' then
+begin
+if strupper($ohh5)='X' then
+begin
+if strupper($ohh7)='X' then
+begin
+command('/runscript [tictac] xfiles');
+end;
+end;
+end;
+if strupper($ohh1)='O' then
+begin
+if strupper($ohh2)='O' then
+begin
+if strupper($ohh3)='O' then
+begin
+command('/runscript [tictac] ofiles');
+end;
+end;
+end;
+if strupper($ohh1)='O' then
+begin
+if strupper($ohh4)='O' then
+begin
+if strupper($ohh7)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh1)='O' then
+begin
+if strupper($ohh5)='O' then
+begin
+if strupper($ohh9)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh2)='O' then
+begin
+if strupper($ohh5)='O' then
+begin
+if strupper($ohh8)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh3)='O' then
+begin
+if strupper($ohh6)='O' then
+begin
+if strupper($ohh9)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh4)='O' then
+begin
+if strupper($ohh5)='O' then
+begin
+if strupper($ohh6)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh7)='O' then
+begin
+if strupper($ohh8)='O' then
+begin
+if strupper($ohh9)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+if strupper($ohh3)='O' then
+begin
+if strupper($ohh5)='O' then
+begin
+if strupper($ohh7)='O' then
+begin
+command('/runscript [tictac] Ofiles');
+end;
+end;
+end;
+end;
+if strupper($ticyikes)='LOTUS456' then
+begin
+$ohh1:='';
+$ohh2:='';
+$ohh3:='';
+$ohh4:='';
+$ohh5:='';
+$ohh6:='';
+$ohh7:='';
+$ohh8:='';
+$ohh9:='';
+$ohh1:=getwindowtext(tic1);
+$ohh2:=getwindowtext(tic2);
+$ohh3:=getwindowtext(tic3);
+$ohh4:=getwindowtext(tic4);
+$ohh5:=getwindowtext(tic5);
+$ohh6:=getwindowtext(tic6);
+$ohh7:=getwindowtext(tic7);
+$ohh8:=getwindowtext(tic8);
+$ohh9:=getwindowtext(tic9);
+turnturnx:=0;
+turnturno:=0;
+if strupper($ohh1)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh2)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh3)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh4)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh5)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh6)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh7)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh8)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh9)='O' then
+begin
+turnturno:=turnturno+1;
+end;
+if strupper($ohh1)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh2)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh3)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh4)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh5)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh6)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh7)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh8)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if strupper($ohh9)='X' then
+begin
+turnturnx:=turnturnx+1;
+end;
+if turnturnx = turnturno then
+begin
+setwindowtext(waht,'Xs turn!');
+end;
+if turnturnx > turnturno then
+begin
+setwindowtext(waht,'Os turn!');
+end;
+end;
+if strupper($ticyikes)='LOTUS789' then 
+begin
+$ohh1:='';
+$ohh2:='';
+$ohh3:='';
+$ohh4:='';
+$ohh5:='';
+$ohh6:='';
+$ohh7:='';
+$ohh8:='';
+$ohh9:='';
+$ohh1:=getwindowtext(tic1);
+$ohh2:=getwindowtext(tic2);
+$ohh3:=getwindowtext(tic3);
+$ohh4:=getwindowtext(tic4);
+$ohh5:=getwindowtext(tic5);
+$ohh6:=getwindowtext(tic6);
+$ohh7:=getwindowtext(tic7);
+$ohh8:=getwindowtext(tic8);
+$ohh9:=getwindowtext(tic9);
+mmm1:=23;
+mmm2:=23;
+mmm3:=23;
+mmm4:=23;
+mmm5:=23;
+mmm6:=23;
+mmm7:=23;
+mmm8:=23;
+mmm9:=23;
+if strupper($ohh1)='' then 
+begin
+mmm1:=18;
+end;
+if strupper($ohh2)='' then 
+begin
+mmm2:=18;
+end;
+if strupper($ohh3)='' then 
+begin
+mmm3:=18;
+end;
+if strupper($ohh4)='' then 
+begin
+mmm4:=18;
+end;
+if strupper($ohh5)='' then 
+begin
+mmm5:=18;
+end;
+if strupper($ohh6)='' then 
+begin
+mmm6:=18;
+end;
+if strupper($ohh7)='' then 
+begin
+mmm7:=18;
+end;
+if strupper($ohh8)='' then 
+begin
+mmm8:=18;
+end;
+if strupper($ohh9)='' then 
+begin
+mmm9:=18;
+end;
+if mmm1<>18 then
+begin
+if mmm2<>18 then
+begin
+if mmm3<>18 then
+begin
+if mmm4<>18 then
+begin
+if mmm5<>18 then
+begin
+if mmm6<>18 then
+begin
+if mmm7<>18 then
+begin
+if mmm8<>18 then
+begin
+if mmm9<>18 then
+begin
+waht2:=creategadget(gameday,4,5,148,181,21);
+setwindowtext(waht2,'Tie! Now click here to play again!');
+setevent(waht2,1,'/runscript [tictac] newsgroups');
+end;
+end;
+end;
+end;
+end;
+end;
+end;
+end;
+end;
+end;

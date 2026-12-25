@@ -1,0 +1,10 @@
+{
+thanks to our lovely irc2 protocol, I need to convert the ping replies in order for them to make sense
+add the event ON CTCPREPLY:*:/runscript [conv] $nick *1 to a level that is *!*@*
+}
+if $2 = 'PING' then begin
+command('/display > ', $activewin,' ', $1, ': PING reply ', unixtime-strtoint($3),' seconds.');
+end;
+if $2 <> 'PING' then begin
+command('/display > ', $activewin, ' ', $1, ': ', *2);
+end;

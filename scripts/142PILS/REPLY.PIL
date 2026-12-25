@@ -1,0 +1,29 @@
+{- NICK COMPLETER v1.0 by Dan Peterson (dtM)
+	This script takes the first part of a nick you give it
+	in a channel, completes the nick, and sends your message.
+	Pretty nifty :)
+USE: make an alias called R, and put the following line in it:
+/runscript [reply] *1
+}
+k := nickcount($audience);
+$tarnick := $1 + '*';
+$msg := *2;
+$goodnick := ' ';
+len := strlen($msg);
+begin
+if len < 1 then 
+begin
+command('/display > ',$activewin,' (!Ð!) You must enter the first part of a valid nick on the channel.');
+halt;
+end
+else
+begin
+	for i := 1 to k do
+		begin
+		$number := nicklist($audience,i);
+		if strmatch($tarnick,$number) then
+			$goodnick := nicklist($audience,i);
+		end;
+	command('/msg ',$audience,' ',$goodnick,': ',$msg);
+end;
+end

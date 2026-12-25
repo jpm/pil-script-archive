@@ -1,0 +1,48 @@
+{ Written by markv, modified by WhizzBang at Whizz Bang productions.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+Command('/callback 301 [whizzwhois]');
+Command('/callback 311 [whizzwhois]');
+Command('/callback 312 [whizzwhois]');
+Command('/callback 313 [whizzwhois]');
+Command('/callback 317 [whizzwhois]');
+Command('/callback 318 [whizzwhois]');
+Command('/callback 319 [whizzwhois]');
+Command('/callback 401 [whizzwhois]');
+Command('/whois ',$1);
+$msg := *2;
+$rplcode := strtoken($msg);
+$x := strtoken($msg);
+$nick := strtoken($msg);
+code := strtoint($rplcode);
+if code = 301 then command('/display > ',$activewin,' ',\17,$nick,' ',$msg);
+if code = 311 then begin
+	$id := strtoken($msg);
+	$ps := strtoken($msg);
+	$x := strtoken($msg);
+	command('/display > ',$activewin,' ',\16,$nick,' ',$id,'@',$ps,' ',$msg);
+end;
+if code = 312 then begin
+	$serv := strtoken($msg);
+	$dns := strtoken($msg);
+	command('/display > ',$activewin,' ',\16,$nick,' ',$serv,' ',$dns,' ',$msg);
+end;
+if code = 313 then command('/display > ',$activewin,' ',\18,$nick,' ',$msg);
+if code = 317 then begin
+	$idl := strtoken($msg);
+	$tm := strtoken($msg);
+	command('/display > ',$activewin,' ',\16,$nick,' ',$idl,' seconds idle');
+end;
+if code = 319 then command('/display > ',$activewin,' ',\16,$nick,' ',$msg);
+if code = 401 then command('/display > ',$activewin,' ',\15,$nick,' ',$msg);
+if code = 318 then begin
+	command('/display > ',$activewin,' ',\16,$nick,' ',$msg);
+	command('/callback -d 301');
+	command('/callback -d 311');
+	command('/callback -d 312');
+	command('/callback -d 313');
+	command('/callback -d 317');
+	command('/callback -d 318');
+	command('/callback -d 319');
+	command('/callback -d 401');
+end;

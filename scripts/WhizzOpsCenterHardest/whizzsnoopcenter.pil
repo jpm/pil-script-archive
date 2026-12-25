@@ -1,0 +1,588 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wNF:=$pirchPath+'Wopsctrlnicks.txt';
+$wTF:=$pirchPath+'Wtools.ini';
+$wTNF:=$pirchPath+'Wtempnick.txt';
+$wWF:=$pirchPath+'Wwarns.txt';
+$wKF:=$pirchPath+'Wkicks.txt';
+$wBOF:=$pirchPath+'Wbadones.txt';
+$q:='WhizzOpsControl';
+$z:='WhizzSnoopCenter';
+$wholeMsg:=*1;
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$nwNick:=$4;
+$whoismsg:=*1
+$servMsg:=*4;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=40;
+dBnHS:=2;
+dBnVS:=2;
+$floodL:='flood';
+$cBscL:='clonebasic';
+$cAdvL:='cloneadvanced';
+$cWBL:='clonewhizzbang';
+$lngML:='langmain';
+$lngPbL:='langpublic';
+$lngPvL:='langprivate';
+$lngKL:='langkick';
+$lngBTL:='langbantimed';
+$lngBML:='langbanmins';
+$lngBFL:='langbanforever';
+$nCkML:='nickcheckermain';
+$nCkPbL:='nickcheckerpublic';
+$nCkPvL:='nickcheckerprivate';
+$nCkKL:='nickcheckerkick';
+$nCkBTL:='nickcheckerbantimed';
+$nCkBML:='nickcheckerbanmins';
+$nCkBFL:='nickcheckerbanforever';
+$gML:='allgreetonoff';
+$g1L:='greet1onoff';
+$g2L:='greet2onoff';
+$g3L:='greet3onoff';
+$g4L:='greet4onoff';
+$g5L:='greet5onoff';
+$g6L:='greet6onoff';
+$g7L:='greet7onoff';
+$g8L:='greet8onoff';
+$g9L:='greet9onoff';
+$g10L:='greet10onoff';
+$flood:=IniRead($wTF,$q,$floodL,$off);
+$cBsc:=IniRead($wTF,$q,$cBscL,$off);
+$cAdv:=IniRead($wTF,$q,$cAdvL,$off);
+$cWB:=IniRead($wTF,$q,$cWBL,$off);
+$lngMn:=IniRead($wTF,$q,$lngML,$off);
+$lngPb:=IniRead($wTF,$q,$lngPbL,$off);
+$lngPv:=IniRead($wTF,$q,$lngPvL,$off);
+$lngK:=IniRead($wTF,$q,$lngKL,$off);
+$lngBT:=IniRead($wTF,$q,$lngBTL,$off);
+$lngBM:=IniRead($wTF,$q,$lngBML,'5');
+$lngBF:=IniRead($wTF,$q,$lngBFL,$off);
+$nCkMn:=IniRead($wTF,$q,$nCkML,$off);
+$nCkPb:=IniRead($wTF,$q,$nCkPbL,$off);
+$nCkPv:=IniRead($wTF,$q,$nCkPvL,$off);
+$nCkK:=IniRead($wTF,$q,$nCkKL,$off);
+$nCkBT:=IniRead($wTF,$q,$nCkBTL,$off);
+$nCkBM:=IniRead($wTF,$q,$nCkBML,'5');
+$nCkBF:=IniRead($wTF,$q,$nCkBFL,$off);
+$nCkBF:=IniRead($wTF,$q,$nCkBFL,$off);
+$gM:=IniRead($wTF,$q,$gML,$off);
+$g1:=IniRead($wTF,$q,$g1L,$off);
+$g2:=IniRead($wTF,$q,$g2L,$off);
+$g3:=IniRead($wTF,$q,$g3L,$off);
+$g4:=IniRead($wTF,$q,$g4L,$off);
+$g5:=IniRead($wTF,$q,$g5L,$off);
+$g6:=IniRead($wTF,$q,$g6L,$off);
+$g7:=IniRead($wTF,$q,$g7L,$off);
+$g8:=IniRead($wTF,$q,$g8L,$off);
+$g9:=IniRead($wTF,$q,$g9L,$off);
+$g10:=IniRead($wTF,$q,$g10L,$off);
+$aOn:=IniRead($wTF,$z,'alreadyon',$off);
+if $aOn=$off then begin
+	$aOn:=$on;
+	IniWrite($wTF,$z,'alreadyon',$on);
+	$cmd:='create';
+end;
+if $cmd = 'create' then begin {set everything up}
+	Command('/callback 301 [whizzsnoopcenter]');
+	Command('/callback 311 [whizzsnoopcenter]');
+	Command('/callback 312 [whizzsnoopcenter]');
+	Command('/callback 313 [whizzsnoopcenter]');
+	Command('/callback 317 [whizzsnoopcenter]');
+	Command('/callback 318 [whizzsnoopcenter]');
+	Command('/callback 319 [whizzsnoopcenter]');
+	Command('/callback 401 [whizzsnoopcenter]');
+	Command('/whois ',$nick);
+	snpWnL:=StrToInt(IniRead($wTF,$z,'snpWnL','0'));
+	snpWnT:=StrToInt(IniRead($wTF,$z,'snpWnT','52'));
+	snpWnW:=262;
+	snpWnH:=202;
+	snpWn:=CreateWindow('WhizzSnooper for '+$ch,snpWnL,snpWnT,snpWnW,snpWnH);
+	SetEvent(snpWn,1,'/runscript [whizzsnoopcenter] close '+$ch+' '+$nick);
+	SetWindowAttr(snpWn,7,0);
+	snpPn:=CreateGadget(snpWn,10,1,1,snpWnW-8,snpWnH-24);
+		{nickList}
+	snpNLsL:=dBnHS;
+	snpNLsT:=dBnVS;
+	snpNLsW:=120;
+	snpNLs:=CreateGadget(snpPn,8,snpNLsL,snpNLsT,snpNLsW,dBnH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wTNF,resNum,$s) then begin
+			resNum := resNum+1;
+			if $s<>'' then begin
+				index := ListAppend(snpNLs,$s);
+			end;
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(snpNLs,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(snpNLs,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(snpNLs,$nick);
+	IniWrite($wTF,'WhizzOpsControl','nick',GetWindowText(nLs));
+		{SnpBtn}
+	snpBnL:=snpNLsL+snpNLsW+dBnHS;
+	snpBnT:=dBnVS;
+	snpBn:=CreateGadget(snpPn,4,snpBnL,snpBnT,dBnW,dBnH);
+	SetWindowText(snpBn,'Snoop');
+	SetEvent(snpBn,1,'/runscript [whizzsnoopcenter] snoop '+$ch+' '+GetWindowText(snpNLs)) ;
+		{CntrlBn}
+	snpCtrlBnL:=snpBnL+dBnW+dBnHS;
+	snpCtrlBnT:=dBnVS;
+	snpCtrlBn:=CreateGadget(snpPn,4,snpCtrlBnL,snpCtrlBnT,dBnW,dBnH);
+	SetWindowText(snpCtrlBn,'Control');
+	SetEvent(snpCtrlBn,1,'/runscript [whizzkickcenter] unhide '+$ch+' '+$nick) ;
+		{JoinBn}
+	snpJBnL:=snpCtrlBnL+dBnW+dBnHS;
+	snpJBnT:=dBnVS;
+	snpJBn:=CreateGadget(snpPn,4,snpJBnL,snpJBnT,dBnW,dBnH);
+	SetWindowText(snpJBn,'Join');
+	SetEvent(snpJBn,1,'/runscript [whizzsnoopcenter] join '+$ch+' '+$nick) ;
+		{AddressList}
+	snpAddLsL:=dBnHS;
+	snpAddLsT:=snpNLsT+dBnH+dBnVS;
+	snpAddLsW:=246;
+	snpAddLsH:=20;
+	snpAddLs:=CreateGadget(snpPn,7,snpAddLsL,snpAddLsT,snpAddLsW,snpAddLsH);
+		{ServList}
+	snpSrvLsL:=dBnHS;
+	snpSrvLsT:=snpAddLsT+dBnH+dBnVS;
+	snpSrvLsW:=246;
+	snpSrvLsH:=20;
+	snpSrvLs:=CreateGadget(snpPn,7,snpSrvLsL,snpSrvLsT,snpSrvLsW,snpSrvLsH);
+		{ChanList}
+	snpChLsL:=dBnHS;
+	snpChLsT:=snpSrvLsT+dBnH+dBnVS;
+	snpChLsW:=200;
+	snpChLsH:=56;
+	snpChLs:=CreateGadget(snpPn,7,snpChLsL,snpChLsT,snpChLsW,snpChLsH);
+		{HideBtn}
+	snpHBnL:=snpChLsL+snpChLsW+dBnHS;
+	snpHBnT:=snpChLsT;
+	snpHBn:=CreateGadget(snpPn,4,snpHBnL,snpHBnT,dBnW,dBnH);
+	SetWindowText(snphBn,'Hide');
+	SetEvent(snpHBn,1,'/runscript [whizzsnoopcenter] hide '+$ch+' '+GetWindowText(snpNLs)) ;
+		{WarnBtn}
+	snpWrnBnL:=dBnHS;
+	snpWrnBnT:=snpChLsT+snpChLsH+dBnHS;
+	snpWrnBn:=CreateGadget(snpPn,4,snpWrnBnL,snpWrnBnT,dBnW,dBnH);
+	SetWindowText(snpWrnBn,'Warn');
+	SetEvent(snpWrnBn,1,'/runscript [whizzsnoopcenter] warn '+$ch+' '+GetWindowText(snpNLs)) ;
+		{WarnList}
+	snpWrnRnLsL:=snpWrnBnL+dBnW+dBnHS;
+	snpWrnRnLsT:=snpWrnBnT;
+	snpWrnRnLsW:=205;
+	snpWrnRnLsH:=dBnH;
+	snpWrnRnLs:=CreateGadget(snpPn,8,snpWrnRnLsL,snpWrnRnLsT,snpWrnRnLsW,snpWrnRnLsH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wWF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(snpWrnRnLs,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(snpWrnRnLs,IniRead($wTF,'WhizzSnoopCenter','warnreason','noreason'));
+		{KickBtn}
+	snpKBnL:=dBnHS;
+	snpKBnT:=snpWrnBnT+dBnH+dBnVS;
+	snpKBn:=CreateGadget(snpPn,4,snpKBnL,snpKBnT,dBnW,dBnH);
+	SetWindowText(snpKBn,'Kick');
+	SetEvent(snpKBn,1,'/runscript [whizzsnoopcenter] kick '+$ch+' '+GetWindowText(snpNLs)) ;
+		{KickList}
+	snpKRnLsL:=snpKBnL+dBnW+dBnHS;
+	snpKRnLsT:=snpKBnT;
+	snpKRnLsW:=205;
+	snpKRnLsH:=dBnH;
+	snpKRnLs:=CreateGadget(snpPn,8,snpKRnLsL,snpKRnLsT,snpKRnLsW,snpKRnLsH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wKF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(snpKRnLs,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(snpKRnLs,IniRead($wTF,'WhizzSnoopCenter','kickreason','noreason'));
+end else if $cmd='close' then begin
+	command('/callback -d 301');
+	command('/callback -d 311');
+	command('/callback -d 312');
+	command('/callback -d 313');
+	command('/callback -d 317');
+	command('/callback -d 318');
+	command('/callback -d 319');
+	command('/callback -d 401');
+	IniWrite($wTF,'WhizzSnoopCenter','warnreason',GetWindowText(snpWrnRnLs));
+	IniWrite($wTF,'WhizzSnoopCenter','kickreason',GetWindowText(snpKRnLs));
+	IniWrite($wTF,'WhizzSnoopCenter','alreadyon',$off);
+end else if $cmd='newernick' then begin
+	$x:=StrToken($wholeMsg);
+	$x:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nwNick:=StrToken($wholeMsg);
+	n:=ListSearch(snpNLs,$nick);
+	if n>0 then begin
+		i:=ListDelete(snpNLs,n);
+		i:=ListInsert(snpNLs,1,$nwNick);
+		SetWindowText(snpNLs,ListGet(snpNLs,1));
+		Command('/runscript [whizzsnoopcenter] updatechans ',$ch,' ',GetWindowText(snpNLs));
+	end;
+end else if $cmd='join' then begin
+	Command('/join ',ListGet(snpChLs,ListSelection(snpChLs)));
+end else if $cmd='onquit' then begin
+	$mainCH:=IniRead($wTF,$q,'mainchannel','nochannel');
+	if $mainCH=$ch then begin
+		n:=ListSearch(snpNLs,$nick);
+		i:=ListDelete(snpNLs,n);
+		SetWindowText(snpNLs,ListGet(snpNLs,1));
+		Command('/runscript [whizzsnoopcenter] updatechans ',$mainCH,' ',$nick);
+	end;
+end else if $cmd='hide' then begin
+	SetWindowAttr(snpWn,7,0);
+end else if $cmd='unhide' then begin
+	SetWindowAttr(snpWn,7,1);
+end else if $cmd='warn' then begin
+	Command('/notice ',GetWindowText(snpNLs),' ',GetWindowText(snpWrnRnLs));
+	{$nCkMn:=IniRead($wTF,$q,$nCkML,$off);
+	$nCkPb:=IniRead($wTF,$q,$nCkPbL,$off);
+	$nCkPv:=IniRead($wTF,$q,$nCkPvL,$off);
+	$nCkK:=IniRead($wTF,$q,$nCkKL,$off);
+	$nCkBF:=IniRead($wTF,$q,$nCkBFL,$off);
+	if $nCkMn=$on then begin
+		if $nCkPb=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$ch,' ',GetWindowText(snpNLs),', ',GetWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $nCkPv=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$nick,' ',GetWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $nCkK=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/mode ',$ch,' -o ',GetWindowText(snpNLs));
+				if $nCkBF=$on then begin
+					$s := GetWindowText(snpNLs);
+					Command('/ban ',$ch,' ',GetWindowText(snpNLs),' 2');
+				end else if $nCkBT=$on then begin
+				end;
+				Command('/kick ',$ch,' ',$nick,' ',GetWindowText(snpKRnLs));
+			end;
+		end;
+	end;}
+end else if $cmd='partwarn' then begin
+	n:=ListSearch(snpNLs,$nick);
+	i:=ListDelete(snpNLs,n);
+	SetWindowText(snpNLs,ListGet(snpNLs,1));
+	SetWindowText(snpNLs,ListGet(snpNLs,1));
+	ListClear(snpChLs);
+	Command('/callback 301 [whizzsnoopcenter]');
+	Command('/callback 311 [whizzsnoopcenter]');
+	Command('/callback 312 [whizzsnoopcenter]');
+	Command('/callback 313 [whizzsnoopcenter]');
+	Command('/callback 317 [whizzsnoopcenter]');
+	Command('/callback 318 [whizzsnoopcenter]');
+	Command('/callback 319 [whizzsnoopcenter]');
+	Command('/callback 401 [whizzsnoopcenter]');
+	Command('/whois ',GetWindowText(snpNLs));
+end else if $cmd='joinwarn' then begin
+	Command('/callback 301 [whizzsnoopcenter]');
+	Command('/callback 311 [whizzsnoopcenter]');
+	Command('/callback 312 [whizzsnoopcenter]');
+	Command('/callback 313 [whizzsnoopcenter]');
+	Command('/callback 317 [whizzsnoopcenter]');
+	Command('/callback 318 [whizzsnoopcenter]');
+	Command('/callback 319 [whizzsnoopcenter]');
+	Command('/callback 401 [whizzsnoopcenter]');
+	Command('/whois ',$nick);
+	if NOT ListSearch(snpNLs,$nick) then begin
+		i :=  ListInsert(snpNLs,1,$nick);
+		SetWindowText(snpNLs,$nick);
+	end;
+{
+	ListClear(snpNLs);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wTNF,resNum,$s) then begin
+			resNum := resNum+1;
+			if $s<>'' then begin
+				index := ListAppend(snpNLs,$s);
+			end;
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(snpNLs,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(snpNLs,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(snpNLs,$nick);
+}
+	if $gM=$on then begin
+		if $g1=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet1nicks.txt wgreet1.txt');
+		if $g2=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet2nicks.txt wgreet2.txt');
+		if $g3=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet3nicks.txt wgreet3.txt');
+		if $g4=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet4nicks.txt wgreet4.txt');
+		if $g5=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet5nicks.txt wgreet5.txt');
+		if $g6=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet6nicks.txt wgreet6.txt');
+		if $g7=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet7nicks.txt wgreet7.txt');
+		if $g8=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet8nicks.txt wgreet8.txt');
+		if $g9=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet9nicks.txt wgreet9.txt');
+		if $g10=$on then Command('/runscript [whizzsnoopcenter] dogreets ',$ch,' ',$nick,' wgreet10nicks.txt wgreet10.txt');
+	end;
+	if $nCkMn=$on then begin
+		if $nCkPb=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$ch,' ',GetWindowText(snpNLs),', ',GetWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $nCkPv=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$nick,' ',GetWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $nCkK=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s) do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$nick) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/mode ',$ch,' -o ',GetWindowText(snpNLs));
+				if $nCkBF=$on then begin
+					Command('/mode ',$ch,' +b ',GetWindowText(snpNLs),' ',2);
+				end else if $nCkBT=$on then begin
+					Command('/mode ',$ch,' +b ',GetWindowText(snpNLs),' ',2);
+					t:=StrToInt($nCkBM);
+					t:=t * 60;
+					$t:=IntToStr(t);
+					Command('/timer ',$nick,' 1 ',$t,' /mode ',$ch,' -b ',GetWindowText(snpNLs),' ',2);
+				end;
+				$nick:=GetWindowText(snpNLs);
+				Command('/kick ',$ch,' ',$nick,' ',GetWindowText(snpKRnLs));
+				n:=ListSearch(snpNLs,$nick);
+				i:=ListDelete(snpNLs,n);
+				SetWindowText(snpNLs,ListGet(snpNLs,1));
+				Command('/runscript [whizzopscenter] deletenick ',$ch,' ',$nick);
+				Command('/runscript [whizzsnoopcenter] updatechans ',$ch,' ',$nick);
+				Command('/runscript [whizzkickcenter] deletenick ',$ch,' ',$nick);
+			end;
+		end;
+	end;
+end else if $cmd='checklang' then begin
+	if $lngMn=$on then begin
+		$x:=StrToken($wholeMsg);
+		$x:=StrToken($wholeMsg);
+		$nick:=StrToken($wholeMsg);
+		if $lngPb=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$wholeMsg) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$ch,' ',$nick,', ',GetWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $lngPv=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s)=1 do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$wholemsg) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/notice ',$nick,' ',getWindowText(snpWrnRnLs));
+			end;
+		end;
+		if $lngK=$on then begin
+			resNum := 1;
+			z := false;
+			while FileRead($wBOF,resNum,$s) do begin
+				resNum := resNum+1;
+				if StrMatch('*'+$s+'*',$wholeMsg) then begin
+					z:=true;
+				end;
+			end;
+			if z then begin
+				Command('/mode ',$ch,' -o ',$nick);
+				if $lngBF=$on then begin
+					Command('/mode ',$ch,' +b ',$nick,' 3');
+				end else if $lngBT=$on then begin
+					Command('/mode ',$ch,' +b ',$nick,' 3');
+					t:=StrToInt($lngBM);
+					t:=t * 60;
+					$t:=IntToStr(t);
+					Command('/timer ',$nick,' 1 ',$t,' /mode ',$ch,' -b ',$nick,' 3');
+				end;
+				Command('/kick ',$ch,' ',$nick,' ',GetWindowText(snpKRnLs));
+				n:=ListSearch(snpNLs,$nick);
+				i:=ListDelete(snpNLs,n);
+				SetWindowText(snpNLs,ListGet(snpNLs,1));
+				Command('/runscript [whizzopscenter] deletenick ',$ch,' ',$nick);
+				Command('/runscript [whizzsnoopcenter] updatechans ',$ch,' ',$nick);
+				Command('/runscript [whizzkickcenter] deletenick ',$ch,' ',$nick);
+			end;
+		end;
+	end;
+end else if $cmd='dogreets' then begin
+	$x:=Strtoken($wholeMsg);
+	$x:=Strtoken($wholeMsg);
+	$x:=Strtoken($wholeMsg);
+	$greetNicks:=Strtoken($wholeMsg);
+	$greets:=Strtoken($wholeMsg);
+	if FileExists($pirchPath+$greetNicks) then begin
+		resNum := 1;
+		z := false;
+		while FileRead($pirchPath+$greetNicks,resNum,$s) do begin
+			resNum := resNum+1;
+			if (($s=$nick) OR ($s='*')) then z := true;
+		end;
+	end;
+	if z then begin
+		$s:='';
+		if FileExists($pirchPath+$greets) then begin
+			i:=FileRead($pirchPath+$greets,0,$s);
+			if StrPos('/',$s) then begin
+				Command($s);
+			end else begin
+				Command('/notice ',$nick,' ',$s);
+			end;
+		end;
+	end;
+end else if $cmd='updatechans' then begin
+	ListClear(snpChLs);
+	Command('/callback 301 [whizzsnoopcenter]');
+	Command('/callback 311 [whizzsnoopcenter]'); {address}
+	Command('/callback 312 [whizzsnoopcenter]'); {server}
+	Command('/callback 313 [whizzsnoopcenter]');
+	Command('/callback 317 [whizzsnoopcenter]');
+	Command('/callback 318 [whizzsnoopcenter]'); {end}
+	Command('/callback 319 [whizzsnoopcenter]'); {chans}
+	Command('/callback 401 [whizzsnoopcenter]');
+	Command('/whois ',GetWindowText(snpNLs));
+end else if $cmd='deletenick' then begin
+	n:=ListSearch(snpNLs,$nick);
+	i:=ListDelete(snpNLs,n);
+	SetWindowText(snpNLs,ListGet(snpNLs,1));
+	Command('/runscript [whizzsnoopcenter] updatechans ',$ch,' ',$nick);
+end else if $cmd='kick' then begin
+	Command('/kick ',$ch,' ',GetWindowText(snpNLs),' ',GetWindowText(snpKRnLs));
+	$nick:=GetWindowText(snpNLs);
+	n:=ListSearch(snpNLs,$nick);
+	i:=ListDelete(snpNLs,n);
+	SetWindowText(snpNLs,ListGet(snpNLs,1));
+	Command('/runscript [whizzopscenter] deletenick ',$ch,' ',$nick);
+	Command('/runscript [whizzkickcenter] deletenick ',$ch,' ',$nick);
+	Command('/runscript [whizzsnoopcenter] updatechans ',$ch,' ',$nick);
+end else if $cmd='snoop' then begin
+	ListClear(snpChLs);
+	Command('/callback 301 [whizzsnoopcenter]');
+	Command('/callback 311 [whizzsnoopcenter]'); {address}
+	Command('/callback 312 [whizzsnoopcenter]'); {server}
+	Command('/callback 313 [whizzsnoopcenter]');
+	Command('/callback 317 [whizzsnoopcenter]');
+	Command('/callback 318 [whizzsnoopcenter]'); {end}
+	Command('/callback 319 [whizzsnoopcenter]'); {chans}
+	Command('/callback 401 [whizzsnoopcenter]');
+	Command('/whois ',GetWindowText(snpNLs));
+end else begin
+	$ch:=IniRead($wTF,'WhizzOpsControl','chan','nochan');
+	$whoisMsg:=*2;
+	$codeStr:=StrToken($whoisMsg);
+	$x:=StrToken($whoisMsg);
+	$whoisNick:=StrToken($whoisMsg);
+	code:=StrToInt($codeStr);
+	if code=319 then begin
+		ListClear(snpChLs);
+		while StrLen($whoisMsg) > 0 do begin
+			$s:=StrToken($whoisMsg);
+			while StrMatch('*:*',$s) do begin
+				n:=StrPos(':',$s);
+				StrDel($s,n,1);
+			end;
+			while StrMatch('*@*',$s) do begin
+				n:=StrPos('@',$s);
+				StrDel($s,n,1);
+			end;
+			i:=ListAppend(snpChLs,$s);
+		end;
+	end;
+	if code=312 then begin
+		ListClear(snpSrvLs);
+		$serv := StrToken($whoisMsg);
+		i:=ListAppend(snpSrvLs,$serv);
+	end;
+	if code=311 then begin
+		ListClear(snpAddLs);
+		$id := StrToken($whoisMsg);
+		$ps := StrToken($whoisMsg);
+		$x := StrToken($whoisMsg);
+		i:=ListAppend(snpAddLs,$id+'@'+$ps);
+	end;
+end;

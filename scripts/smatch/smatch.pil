@@ -1,0 +1,50 @@
+{
+	Stop-gap strmatch replacement, since strmask() has some bugs, we do our own
+	usage:	command('/runscript [SMATCH] ',$pattern,' ',$string);
+	returns:	$smatch	= 0 / 1
+}
+$p := $1;
+$s := $2;
+flag := 1;
+x := strpos('?', $p);
+pl := strpos('*', $p);
+if (x <> 0) then begin
+	if (pl = 0) then pl := x else
+		if (x < pl) then pl := x;
+end;
+if (pl <> 0) then begin
+	$p := $p + '*';
+	$t := strcopy($p, 1, pl - 1);
+	$lc := ' ';
+	while (flag and (pl <= strlen($p))) do begin
+		$c := strcopy($p, pl, 1);
+		if (($c = '*') or ($c = '?')) then begin		{ wildcard found }
+			x := strpos($t,$s);
+			if ((x = 0) and ($t <> '')) then flag := 0 else begin
+				if (($lc = ' ') and (x = 1)) then
+					strdel($s, 1, x + strlen($t) - 1)		{ special 1st case }
+				else begin
+					if ($lc = '?') then begin
+						if (x <> 2) then begin
+							strdel($s,1,1);
+							if (strpos($t,$s) = 1) then strdel($s, 1, strlen($t))
+							else flag := 0;
+						end else strdel($s, 1, strlen($t) + 1)
+					end else
+					if ($lc = '*') then begin
+						strdel($s, 1, x + strlen($t) - 1);
+						while (x <> 0) do begin	{ get last match }
+							x := strpos($t, $s);
+							if (x <> 0) then strdel($s, 1, x + strlen($t) - 1);
+						end;
+					end;
+				end;
+			end;
+			$lc := $c;
+			$t := '';
+		end else $t := $t + $c;
+		pl := pl + 1;
+	end;
+	if ((flag) and ($s <> '')) then flag := 0;
+end else if ($p <> $s) then flag := 0;
+command('/define smatch=',flag);

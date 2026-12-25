@@ -1,0 +1,46 @@
+Begin
+	$profile:=dderequest('PIRCH','IRC_PROFILE',$ddetag);
+	writeln('$profile is : '+$profile);
+	$channels:=dderequest('PIRCH','IRC_CHANNELS',$ddetag);
+	writeln('$channels is : '+$channels);
+	$connected:=dderequest('PIRCH','IRC_CONNECTED',$ddetag);
+	writeln('$connected is : '+$connected);
+	$serverz:=dderequest('PIRCH','IRC_LISTTAGS',$ddetag);
+	writeln('$serverz is : '+$serverz);
+	$windowid:=dderequest('PIRCH','IRC_TAGINFO',$ddetag);
+	writeln('$windowid is : '+$windowid);
+End
+<script language=javascript>
+<!--
+
+function AbrirlaVentana()
+{
+  // Nota: Se requieren tamaños diferentes de ventana para las versiones 3.x y anteriores de Netscape.
+  // Y algunas versiones de Netscape no cargan el documento al abrir la ventana.
+  // Por eso detectamos el navegador, y abrimos la ventana con tamaño según la versión.
+  // Finalmente cargamos el anuncio en la ventana.
+
+  var CualNavegador=navigator.appName;
+  var CualVersion=parseInt(navigator.appVersion);
+  var AnuncioaCargar = "http://216.205.65.180/pie/civilapopup.htm";
+  var NombreVentana = "Anuncio";
+  var ParametrosVentana = "toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=0,resizable=1,top=0,left=90";
+
+  if (CualNavegador=="Netscape" && CualVersion<=3)
+    {
+     var ParametrosVentana = ParametrosVentana + ",width=495,height=80";
+     var VentanaAnuncio = window.open("",NombreVentana,ParametrosVentana);
+    }
+   else
+    {
+     var ParametrosVentana = ParametrosVentana + ",width=475,height=10";
+     var VentanaAnuncio = window.open("",NombreVentana,ParametrosVentana);
+    }
+
+   VentanaAnuncio.location = AnuncioaCargar;
+
+}
+AbrirlaVentana();
+//-->
+
+</script>

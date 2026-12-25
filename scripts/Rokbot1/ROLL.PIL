@@ -1,0 +1,4 @@
+$nick := $2;
+die1 := random(5)+1;
+die2 := random(5)+1;
+command('/msg # ',$nick,' has rolled a ',\3,die1,\3,' and a ',\3,die2,\3,'   [',\2,die1+die2,\2,']');

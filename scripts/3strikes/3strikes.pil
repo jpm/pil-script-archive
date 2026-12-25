@@ -1,0 +1,54 @@
+{3strikes.pil written by Macro (bharvey@crafti.com.au) on 29 July 1997
+A swear kick pil that gives you the choice of either giving the offender 2 warnings 
+and then kick/ban or 2 kicks and then kick/ban. Enter the words you wish to check 
+for in the $cusswords variable below if not already there, entering a SPACE between 
+each word (must be in lowercase). Note that "shit" will also see "shitter", "shithead" etc., 
+so most swear words are already covered. Requires the following events that MUST be put 
+as the LAST lines in the FIRST event level.(Usually "000-Unknowns")
+If you want 2 warnings & then kick/ban, use "WARN" as shown below, if you want 2 kicks
+& then kick/ban, change "WARN" to "KICK".
+ 
+@ON TEXT:*:#:/runscript [3strikes] WARN # $nick *1
+@ON ACTION:*:#:/runscript [3strikes] WARN # $nick *1
+=====================================================================================}
+$cusswords:= 'shit fuck cunt cock arse prick dick';{<=== Enter any additional words here (MUST be in lowercase)}
+$type:=$1;
+$place:=$2;
+$person:=$3;
+$cussmsg:= strlower(*4);
+if isop($place,$person) then halt
+else
+while $cusswords > '' do
+begin
+$cuss:=strtoken($cusswords);
+if strpos($cuss,$cussmsg) > 0 then
+begin
+	if strpos($person,$cusscnt)=0 then
+	begin
+		$cusscnt:= $cusscnt + ' ' + $person + '1';
+		if strupper($type) = 'WARN' then command(\2,$person,char(44),' this is your FIRST warning! Language like that will NOT be tolerated in ',$place,'!')
+		else if strupper($type) = 'KICK' then command('/kick ',$place,' ',$person,' ',\2,'STRIKE 1! Language like that will NOT be tolerated in ',$place,'!');
+	end
+	else if strpos($person,$cusscnt) > 0 then
+	begin
+		$findwho := strcopy($cusscnt,strpos($person,$cusscnt),strlen($person)+1);
+		strdel($cusscnt,strpos($person,$cusscnt),strlen($person)+1);
+		strdel($findwho,1,strlen($person));
+		cnt := strtoint($findwho)+1;
+		if cnt = 3 then 
+		begin
+			command('/ban ',$place,' ',$person,' 2');
+			command('/kick ',$place,' ',$person,' ',\2,'3 STRIKES!!!  You',char(39),'re outta here!');
+		end
+		else if cnt = 2 then
+		begin
+			$cusscnt:= $cusscnt + ' ' + $person + '2';
+			if strupper($type) = 'WARN' then command(\2,$person,char(44),' this is your LAST warning!!  Any further language like that will result in you being kicked and banned from ',$place,'!!')
+			else if strupper($type) = 'KICK' then command('/kick ',$place,' ',$person,' ',\2,'STRIKE 2!! Any further language like that will result in you being banned from ',$place,'!!');
+		end;
+	end;
+$cussmsg:='';
+$place:='';
+$person:='';
+end;
+end;

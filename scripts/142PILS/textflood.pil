@@ -1,0 +1,52 @@
+{\\\\\\\\\\\\\\\\\\\\\\\\\ TextFlood detect, by Xanth \\\\\\\\\\\\\\\\\\\\\\\\}
+{These lines must be added to the events section, to trigger the script.}
+{	ON TEXT:*:#:/runscript [textflood] $nick *1			}
+{	ON ACTION:*:#:/runscript [textflood] $nick *1			}
+{Some limits you can set yourself:}
+firstwarn:=2;	{when to warn first time}
+secondwarn:=5;	{when to warn second time}
+kicklimit:=7;   	{when to be kicked, after how many repeats}
+windowsize:=10; 	{the size of the window we are monitoring...number of lines}
+longstring:=200;	{on very long strings you get a kick win up, define length here}
+$textstring := *2;
+$nickname := $1;
+if isop('#Funfactory',$nickname) then halt;
+textlength:=strlen($textstring);
+nicklength:=strlen($nickname);
+{expand nickname to 9 chars and textstring to =< 246 chars, together max 255 chars}
+if nicklength < 9 then for i:= (nicklength + 1) to 9 do $nickname:=$nickname + ' ';
+if textlength>246 then $textstring:=strcopy($textstring,1,246);
+if textlength>longstring then begin
+		$ni:=$nickname;
+		 command('/runscript [okbox] ',$ni); 
+		end;
+repeats:=0;
+{check if nick+textline is in our window}
+textindex:=listsearch(strtoint($textlist),$nickname+$textstring);
+{if found in our window....we have a match!}
+if textindex<>0 then begin
+	{get the nick with number of repeats so far in the nicklist}
+	$nostring:=listget(strtoint($nicklist),textindex);
+	{take the repeats outa the string and increment}
+	repeats:=strtoint(strcopy($nostring,10,strlen($nostring)-9))+1;
+	if repeats = kicklimit then begin
+	{kick him and zero the repeats number}
+	repeats:=0;
+	{$ni:=$nickname;
+	 command('/runscript [okbox] ',$ni); }
+	command('/kick #funfactory ',$nickname,' Kicked for flooding the channel with text (repeating)!!! ');
+	end else 
+	if (repeats=firstwarn) then
+	 command('/me asks ',$nickname,' to please stop repeating text (flooding).....')
+	else 
+	if (repeats=secondwarn) then
+	 command('/notice ',$nickname,' Please stop repeating text (flooding) or you will get kicked!!!!');
+end;	
+{well then just update our lists...}
+tmp:=listinsert(strtoint($textlist),1,$nickname+$textstring);
+tmp:=listinsert(strtoint($nicklist),1,$nickname+inttostr(repeats));
+{check the size of the lists and delete if too big...}
+num:=listcount(strtoint($textlist));
+if num > windowsize then tmp:=listdelete(strtoint($textlist),num);
+num:=listcount(strtoint($nicklist));
+if num > windowsize then tmp:=listdelete(strtoint($nicklist),num);

@@ -1,0 +1,61 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$wFC:='WhizzFloodCenter';
+$wCC:='WhizzCloneCenter';
+$q:='WhizzOpsControl';
+$z:='WhizzSnoopCenter';
+$wholeMsg:=*1;
+$cmd1:=StrToken($wholeMsg);
+$off:='(Off)';
+$on:='(On)';
+$floodLbl:='flood';
+$floodPrtctAlrdyOnLbl:='floodprotectalreadyon';
+$floodWrnLvlLbl:='floodwarnlevel';
+$floodKckBnLvlLbl:='floodkickbanlevel';
+$floodIgnrLvlLbl:='floodgnorelevel';
+$floodTmdLvl1lbl:='floodtimedlevel1';
+$floodTmdLvl2Lbl:='floodtimedlevel2';
+$floodTmdLvl3Lbl:='floodtimedlevel3';
+$floodTmdLvl4Blb:='floodtimedlevel4';
+$floodTmdBnLbl:='floodtimedban';
+$floodFrvrBnLbl:='floodforeverban';
+$floodTmdIgnrLbl:='floodtimedignore';
+$floodFrvrIgnrLbl:='floodforeverignore';
+$floodNtcLvl1Lbl:='floodnoticelevel1';
+$floodNtclvl2Lbl:='floodnoticelevel2';
+$floodNtcLvl3Lbl:='floodnoticelevel3';
+$floodNtcLvl4Lbl:='floodnoticelevel4';
+$cloneLbl:='clones';
+$alrdyOnLbl:='alreadyon';
+$flood:=IniRead($wTF,$wFC,$floodLbl,$off);
+$clone:=IniRead($wTF,$wCC,$cloneLbl,$off);
+if $cmd1=$floodLbl then begin
+	$cmd2:=StrToken($wholeMsg);
+	$ch:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	if $cmd2='version' then begin
+		Command('/notice ',$nick,' I am running WhizzOpsCenter®, version 1.7, 100% GUI Pirch script, written by WhizzBang at WhizzBang Productions.  Get yours at http://www.wwd.net/user/whiz');
+		{Command('/notice ',$nick,'  Get yours at http://www.wwd.net/user/whiz');}
+	end else if $cmd2='mainchannel' then begin
+		Command('/notice ',$nick,' My MainChannel is ',IniRead($wTF,$q,'mainchannel','NoChannel'));
+	end;
+	if $flood=$on then begin
+		if IniRead($wTF,$wFC,$floodPrtctAlrdyOnLbl,$off)=$off then begin
+			Command('/runscript [whizzfloodprotect3] create');
+		end;
+		Command('/runscript [whizzfloodprotect3] addnick ',$nick);
+	end;
+end else if $cmd1=$cloneLbl then begin
+	$cloneNum:=StrToken($wholeMsg);
+	$nick:=StrToken($wholemsg);
+	$clnAddy:=StrToken($wholeMsg);
+	$clnMsk:=StrToken($wholeMsg);
+	if $clone=$on then begin
+		if IniRead($wTF,$wCC,$alrdyOnLbl,$off)=$off then begin
+			Command('/runscript [whizzclonecenter] create');
+		end;
+		Command('/runscript [whizzclonecenter] checkclones ',$cloneNum,' ',$nick,' ',$clnAddy,' ',$clnMsk);
+	end;
+end;

@@ -1,0 +1,29 @@
+{-[HUGHILITE] was written by WhizzBang at Whizz Bang Productions, 8/21/96.
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put HugHilite in the subject before e-mailing, thanks.
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-
+-Usage - /runscript [hughilite]  <channel> - Hugs every hilited nick in the channel, except you.
+}
+$chan := $1;
+n := 0;
+$b := 'Cant help myself, ';
+$s := $b;
+$t := ' good stuff, huh?';
+$u := ', ';
+for x := 1 to snickcount($chan) do begin
+	$thisnick :=  snicklist($chan,x); 
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+		n := n + 1;
+		if strlen($s+$thisnick + $u + $t) > 255 then begin
+			command($t,$s);
+			$s := $b;
+			n := 0;
+		end else begin
+			if strlen($thisnick) > 0 then
+				$s := $s + \3 + '((((((((' + \3 + \2 + $thisnick + \2 + \3 + '))))))))' + \3 + $u;		
+		end;
+	end;
+end;
+if strlen($s) > strlen($b) then
+	command($s,$t)

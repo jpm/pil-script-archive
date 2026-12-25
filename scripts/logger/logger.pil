@@ -1,0 +1,137 @@
+{logger by sacridias}
+{this is a pil to help keep logs that pirch usually doesnt, and to view then easily as well as delete old entries}
+{to set it up load it and add the events aliases below:}
+{ needed events:
+ON (logged event):*:*:/runscript [logger] ADD (logname) $nick # *1
+this is a general event but can be varied if you want help on how to make it log a specific way or make the log different let me know
+needed alias or popup:
+/runscript [logger] CREATE
+}
+{
+too set up a new log run the gui builder (by CREATE) type in the name in the pull down and hit select}
+{selectkey- selects given log as one to view/edit or create
+clear log- clears the log and the file for the log
+delete item- deletes the selected item from the box (but only from the screen)
+save-saves all changes made (i.e. all deleted items) to the log it's self
+}
+{to contact me:
+email me at sacridias@rocketmail.com or visit chatnet #wicca
+}
+{}
+{edit path to logs below}
+{--------path to logs--------}
+$patha := 'g:\pirch32\logs\';
+{---------do not edit anything below here with out knowing what it does--------}
+{}
+{}
+$pathb := $patha + 'logger.ini';
+if StrUpper($1)='CREATE' then
+begin
+	logger:=CreateWindow('LOG CENTRAL!',82,70,374,257);
+	SetWindowAttr(logger,12,2);
+	logLB1:=CreateGadget(logger,7,1,21,352,207);
+	logBut1:=CreateGadget(logger,4,101,0,60,20);
+	SetWindowText(logBut1,'select log');
+	SetEvent(logBut1,1,'/runscript [logger] SEL');
+	logComA:=CreateGadget(logger,8,0,0,100,21);
+	geta := 0;
+	getb := 1;
+	while geta <> 1 do
+	begin
+		$getc := inttostr (getb);
+		$defget := 'end';
+		$getlist := iniread ($pathb,'log list',$getc,$defget);
+		if $getlist = 'end'
+		then 
+		begin
+			geta := 1;
+		end
+		else
+		begin
+			dummy := listappend(logComA,$getlist);		
+			getb := getb +1;
+		end;
+	end;
+	logBut2:=CreateGadget(logger,4,165,0,60,20);
+	SetWindowText(logBut2,'clear log');
+	SetEvent(logBut2,1,'/runscript [logger] CLEAR');
+	logBut3:=CreateGadget(logger,4,230,0,60,20);
+	SetWindowText(logBut3,'delete item');
+	SetEvent(logBut3,1,'/runscript [logger] DEL');
+	logBut4:=CreateGadget(logger,4,294,0,60,20);
+	SetWindowText(logBut4,'save');
+	SetEvent(logBut4,1,'/runscript [logger] SAVE');
+end;
+if strupper($1)='SEL'
+then
+begin
+	$logname := getwindowtext(logComA);
+	$logloc := $patha + $logname + '.txt';
+	if fileexists ($logloc)=0
+	then
+	begin
+		command('/write -c ',$logloc);
+		command('/write ',$logloc,' New Log by saclogger v1.01');
+		command('/write ',$logloc,' make sure to add the event');
+		command('/write ',$logloc,' ON (item):*:/runscript [logger] ADD logname $nick *1');
+		dummy := loadfromfile(logLB1,$logloc);
+		logsave := 0;
+		geta := 1;
+	{start loop}
+		while logsave <> 1 do
+		begin
+			$get := inttostr (geta);
+			$def := '0';
+			$list := iniread($pathb,'log list',$get,$def);
+			if $list = $logname
+			then
+			begin
+				logsave := 1;
+			end
+			else
+			if $list = '0'
+			then
+			begin
+				iniwrite($pathb,'log list',$get,$logname);
+				dummy := listappend(logcoma,$logname);
+				logsave := 1;
+			end
+			else
+			begin
+				geta := geta +1;
+			end;
+		end;
+	{end loop}
+	end;
+	dummy := loadfromfile(logLB1,$logloc);
+end;
+if strupper($1)='CLEAR' then
+begin
+	$logname := getwindowtext(logComA);
+	$logloc := $patha + $logname + '.txt';
+	command('/write -c ',$logloc);
+	dummy := loadfromfile(logLB1,$logloc);
+end;
+if strupper($1)='DEL' then
+begin
+	dummy := listdelete(logLB1,listselection(logLB1));
+end;
+if strupper($1)='SAVE' then
+begin
+	$logname := getwindowtext(logComA);
+	$logloc := $patha + $logname + '.txt';
+	command('/write -c ',$logloc);
+	$logname := getwindowtext(logComA);
+	$logloc := $patha + $logname + '.txt';
+	dummy := savetofile(logLB1,$logloc);	
+end;
+if strupper($1)='ADD'
+then
+begin
+	$logname := $2;
+	$logloc := $patha + $logname + '.txt';
+	$who := $3;
+	$chan := $4;
+	$all := *5;
+	command('/write -i1 ',$logloc,' who: ',$who,' t: ',$time,' d: ',$date,' log entry: ',$all);
+end;

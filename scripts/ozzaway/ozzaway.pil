@@ -1,0 +1,677 @@
+{OzZaway v1.1- updated Feb '99 by OzZ (notacamel@hotmail.com)
+
+Info: Away Pil with a very compact interface.
+
+Requirements:
+
+	Pirch 98 (HIGHLY unstable in .92)
+
+
+-----------------------------------------------------------------------------------------
+
+Usage: /runscript [ozzaway] create
+
+-----------------------------------------------------------------------------------------
+
+Required Events:
+
+250-Idle	*!*@*
+ON INPUT:*:*:/runscript [ozzaway] idle
+
+252-Away	*!*@*
+ON INPUT:*:*:/runscript [ozzaway] back
+ON INCOMING:/runscript [ozzaway] msg $nick *1 :-
+
+------------------------------------------------------------------------------------}
+{Change the line below to point to where you unzipped the files}
+{-----------------------------------------------------------------------------------}
+
+$path := 'c:\pirch98\';
+
+{-----------------------------------------------------------------------------------}
+
+{Please do not make any changes below here}
+
+{-----------------------------------------------------------------------------------}
+
+if StrUpper($1)='CREATE' then
+begin	
+	$logfile := $path + 'ozzlog.ini';
+	$tempfile := $path +'ozztemp.ini';
+	$inifile := $path + 'ozzini.ini';
+	$helpfile := $path + 'Ozzaway.hlp';
+	$sound := $path + 'page.wav';
+	count := 1;
+	opin := 0;
+	msgno := 0;
+	$manual := '0';
+	$page := '0';
+	$max := '0';
+	$away := '0';
+	$aext := iniread($inifile,'AwayNickExt','Extension',$v);
+	$pager := iniread($inifile,'PagerOnOff','Value',$v);
+	$anick := $me + $aext;
+	$amsg := iniread($inifile,'AwayMessage','Message',$v);
+	$bnick := $me;
+	$bmsg := iniread($inifile,'BackMessage','Message',$v);
+	$paws := iniread($inifile,'TimerDefault','Value',$v);
+	$lo := iniread($inifile,'LogOnOff','Value',$v);
+	$ql := iniread($inifile,'LoudQuiet','Value',$v);
+	$ret := '
+';
+	x := iniread($inifile,'Position','X',$v);
+	y := iniread($inifile,'Position','Y',$v);	
+	Command('/disable 252');
+	Command('/runscript [ozzaway] main');
+	Command('/runscript [ozzaway] tmroff');
+	SetWindowText(Nick,$anick);
+	SetWindowText(Msg,$amsg);
+	SetWindowText(AwayBack,'Away');
+	SetEvent(AwayBack,1,'/runscript [ozzaway] away2');
+	SetEvent(Options,1,'/runscript [ozzaway] options');
+	SetWindowText(Label2,'Away Msg:');
+	SetWindowText(Label1,'Away Nick:');
+end;
+if StrUpper($1)='MAIN' then
+begin
+	if $window <> 'on' then
+	begin
+	Away:=CreateWindow('',x,y,167,52);
+	SetWindowAttr(Away,12,0);
+	end;
+	if $window = 'on' then
+	begin
+	Away:=CreateWindow('',x,y,174,77);
+	SetWindowAttr(Away,12,1);
+	end;
+	$window := '';
+	AwayBack:=CreateGadget(Away,4,0,0,38,36);
+	TimerOnOff:=CreateGadget(Away,4,38,34,60,18);
+	Options:=CreateGadget(Away,4,128,34,41,18);
+	SetWindowText(Options,'Options');
+	Time:=CreateGadget(Away,2,98,34,30,17);
+	Nick:=CreateGadget(Away,2,97,0,70,18);
+	Msg:=CreateGadget(Away,2,97,17,70,18);
+	Label1:=CreateGadget(Away,1,41,2,52,13);
+	Label2:=CreateGadget(Away,1,41,19,52,13);
+	led :=CreateGadget(Away,14,23,37,14,14);
+	SetWindowAttr(led,14,1);
+	if LoadFromFile(led,$path + 'ledoff.bmp') then;
+	MsgButton :=CreateGadget(Away,4,0,36,17,16);
+	SetWindowText(MsgButton,'V');
+	SetEvent(MsgButton,1,'/runscript [ozzaway] max');
+end;
+if StrUpper($1)='TMRON' then
+begin
+	$auto := '1';
+	$paws := GetWindowText(Time);
+	SetWindowText(TimerOnOff,'Timer On');
+	SetEvent(TimerOnOff,1,'/runscript [ozzaway] tmroff');
+	if $away = '0' then
+	begin
+		paws := strtoint ($paws);
+		if paws < 1 or paws> 9999 then
+		begin
+			paws := 600;
+			$paws := '600';
+			SetWindowText(Time, $paws);
+		end;
+		iniwrite($inifile,'TimerDefault','Value',$paws);
+		Command('/timer idle2 ',paws,' 1 /runscript [ozzaway] tmrupdate');
+		Command('/timer idle 1 ',paws + (paws/22),' /runscript [ozzaway] autoaway');
+		Command('/enable 250');
+	end;
+end;
+if StrUpper($1)='TMROFF' then
+begin
+	$auto := '0';
+	SetWindowText(TimerOnOff,'Timer Off');
+	SetWindowText(Time,$paws);
+	SetEvent(TimerOnOff,1,'/runscript [ozzaway] tmron');
+	Command('/timer idle die');
+	Command('/timer idle2 die');
+	Command('/disable 250');
+end;
+if StrUpper($1)='TMRUPDATE' then
+begin
+	paws := GetWindowText(Time);
+	paws := paws - (1);
+	$up := inttostr(paws);
+	SetWindowText(Time,$up);
+end;
+if StrUpper($1)='BACK' then
+begin
+	DestroyWindow(Awaybox);
+	$away := '0';
+	if $max = '1' then Command('/runscript [ozzaway] min');
+	msgno := 0;
+	count := 1;
+	SetEvent(AwayBack,1,'/runscript [ozzaway] away2');
+	$bnick := GetWindowText(Nick);
+	$bmsg := GetWindowText(Msg);
+	iniwrite($inifile,'BackMessage','Message',$bmsg);
+	$amsg := iniread ($inifile,'AwayMessage','Message',$v);
+	SetWindowText(Nick,$anick);
+	SetWindowText(Msg,$amsg);
+	SetWindowText(AwayBack,'Away');
+	SetWindowText(Label2,'Away Msg:');
+	SetWindowText(Label1,'Away Nick:');
+	Command('/aserv /unaway');
+	if $auto ='1' and $manual = '0' then
+	begin
+		Command('/timer idle die');
+		Command('/timer idle2 die');
+		Command('/runscript [ozzaway] tmron');
+	end;
+	Command('/disable 252');
+	Command('/aserv /nick ',$bnick);
+	if $ql = 'Loud' then Command('/aserv /awin /me is back - [Back Message] : ',$bmsg,' - [Away for]: ',hour,' hrs ',min,' mins ',sec,' secs');
+end;
+if StrUpper($1)='AWAY' then
+begin	
+	sec := 0;
+	min := 0;
+	hour := 0;
+	$length := $time;
+	Command('/timer at -1 1 /runscript [ozzaway] awaytime');
+	$msg := GetWindowText(Msg);
+	iniwrite($inifile,'AwayMessage','Message',$msg);
+	if $auto = '1' and $manual = '0' then 
+	begin
+		$honies := iniread($inifile,'TimerDefault','Value',$v);
+		honies := strtoint($honies);
+		honies := honies / 60;
+		$honies := inttostr(honies);
+		$msg := 'Auto Away - Idle time : ' + $honies + ' minute(s)';
+	end;
+	$manual := '0';
+	Command('/timer idle die');
+	Command('/timer idle2 die');
+	SetWindowText(Time,$paws);
+	Command('/disable 250');
+	$away := '1';
+	SetEvent(AwayBack,1,'/runscript [ozzaway] back');
+	$anick := GetWindowText(Nick);
+	SetWindowText(Nick,$bnick);
+	SetWindowText(Msg,$bmsg);
+	SetWindowText(Label2,'Back Msg:');
+	SetWindowText(Label1,'Back Nick:');
+	SetWindowText(AwayBack,'Back');
+	if $ql = 'Loud' then Command('/aserv /awin /me is away - [Since] ',$length,'  [Reason] : ',$msg,'     Pager: ',$pager);
+	Command('/aserv /away ',$msg);
+	Command('/enable 252');
+	Command('/aserv /nick ',$anick);
+end;
+
+if StrUpper($1)='AWAY2' then
+begin	
+	$manual := '1';
+	Command('/runscript [ozzaway] away');
+end;
+
+if StrUpper($1)='AUTOAWAY' then
+begin
+	SetWindowText(Time, $paws);
+	Command('/timer idle die');
+	Command('/timer idle2 die');
+	Command('/runscript [ozzaway] away');
+end;
+
+if StrUpper($1)='OPTIONS' then
+begin	
+	if $max = '1' then 
+	begin
+		DestroyWindow(Msgwin);
+		SetWindowAttr(MsgButton,7,1);
+		$max := '0';
+	end;
+	opin := opin + 1;
+	if opin < 2 then
+	begin
+	Options:=CreateWindow('',x,y+52,167,52);
+	SetWindowAttr(Options,12,0);
+	QuietLoud:=CreateGadget(Options,4,0,0,62,18);
+	SetWindowText(QuietLoud,$ql);
+	if $ql = 'Loud' then SetEvent(QuietLoud,1,'/runscript [ozzaway] quiet');
+	if $ql = 'Quiet' then	SetEvent(QuietLoud,1,'/runscript [ozzaway] loud');
+	LogOnOff:=CreateGadget(Options,4,0,18,62,17);
+	SetWindowText(LogOnOff,$lo);
+	if $lo = 'Log Off' then SetEvent(LogOnOff,1,'/runscript [ozzaway] logon');
+	if $lo = 'Log On' then SetEvent(LogOnOff,1,'/runscript [ozzaway] logoff');
+	ViewLog:=CreateGadget(Options,4,0,35,62,17);
+	SetWindowText(ViewLog,'View Log');
+	SetEvent(ViewLog,1,'/runscript [ozzaway] viewlog');
+	Image1:=CreateGadget(Options,14,81,0,86,52);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,14,1);
+	Exit:=CreateGadget(Options,4,62,0,22,18);
+	Move:=CreateGadget(Options,4,62,34,22,18);
+	Pager := CreateGadget(Options,4,62,18,22,17);
+	SetWindowText(Exit,'X');
+	SetWindowText(Move,'?');
+	left:=CreateGadget(Options,4,84,18,18,18);
+	SetWindowText(left,'<');
+	SetEvent(left,1,'/runscript [ozzaway] left');
+	pixels:=CreateGadget(Options,2,140,0,25,18);
+	wm:=CreateGadget(Options,4,88,4,10,10);
+	if $wflag <> 'on' then SetEvent(wm,1,'/runscript [ozzaway] window');
+	if $wflag = 'on' then SetEvent(wm,1,'/runscript [ozzaway] killwindow');
+	movelabel:=CreateGadget(Options,1,123,2,20,18);
+	SetWindowText(movelabel,'# :');
+	$mve:= iniread($inifile,'MOVEAMT','value',$v);
+	SetWindowText(pixels,$mve);
+	up:=CreateGadget(Options,4,102,0,18,18);
+	SetWindowText(up,'/\');
+	SetEvent(up,1,'/runscript [ozzaway] up');
+	down:=CreateGadget(Options,4,102,18,18,18);
+	SetWindowText(down,'\/');
+	SetEvent(down,1,'/runscript [ozzaway] down');
+	Right:=CreateGadget(Options,4,120,18,18,18);
+	SetWindowText(Right,'>');
+	SetEvent(Right,1,'/runscript [ozzaway] right');
+	hide:=CreateGadget(Options,4,139,18,28,18);
+	SetWindowText(hide,'Hide');
+	SetEvent(hide,1,'/runscript [ozzaway] hide');
+	plug:=CreateGadget(Options,1,89,37,39,13);
+	SetWindowText(plug,'OzZAwAy v1.1');
+	SetEvent(Move,1,'/runscript [ozzaway] help');
+	SetEvent(Exit,1,'/runscript [ozzaway] killoptions');
+	Command('/runscript [ozzaway] pageronoff');
+	end;
+end;
+
+if StrUpper($1)='PAGERONOFF' then
+begin
+	if $pager = 'On' then 
+	begin
+	SetWindowText(Pager,'P');
+	SetEvent(Pager,1,'/runscript [ozzaway] pageroff');
+	end;
+	if $pager ='Off' then 
+	begin
+	SetWindowText(Pager,'O');
+	SetEvent(Pager,1,'/runscript [ozzaway] pageron');
+	end;
+end;
+
+if StrUpper($1)='PAGERON' then
+begin
+	$pager := 'On';
+	iniwrite($inifile,'PAGERONOFF','Value','On');
+	Command('/runscript [ozzaway] pageronoff');
+end;
+
+if StrUpper($1)='PAGEROFF' then
+begin
+	$pager := 'Off';	
+	iniwrite($inifile,'PAGERONOFF','Value','Off');
+	Command('/runscript [ozzaway] pageronoff');
+end;
+
+if StrUpper($1)='KILLOPTIONS' then
+begin	
+	opin := 0;
+	DestroyWindow(Options);
+	DestroyWindow(Away);
+	Command('/runscript [ozzaway] main');
+	if $max = '1' then SetWindowAttr(MsgButton,7,0);
+	if $away ='1' then
+	begin
+		if $auto = '1' then	
+		begin
+			Command('/runscript [ozzaway] tmroff');
+			$auto := '1';
+			Command('/runscript [ozzaway] tmron');
+		end;
+		if $auto = '0' then Command('/runscript [ozzaway] tmroff');
+		SetWindowText(Nick,$bnick);
+		SetWindowText(Msg,$bmsg);
+		$msg := GetWindowText(Msg);
+		SetWindowText(AwayBack,'Back');
+		SetEvent(AwayBack,1,'/runscript [ozzaway] Back');
+		SetEvent(Options,1,'/runscript [ozzaway] options');
+		SetWindowText(Label2,'Back Msg:');
+		SetWindowText(Label1,'Back Nick:');
+		SetWindowText(Time,$paws);
+		end;
+	if $away ='0' then
+	begin
+		if $auto = '1' then 
+		begin
+			Command('/runscript [ozzaway] tmroff');
+			$auto := '1';
+			Command('/runscript [ozzaway] tmron');
+		end;
+		if $auto = '0' then Command('/runscript [ozzaway] tmroff');
+		SetWindowText(Nick,$anick);
+		SetWindowText(Msg,$amsg);
+		SetWindowText(AwayBack,'Away');
+		SetEvent(AwayBack,1,'/runscript [ozzaway] Away');
+		SetEvent(Options,1,'/runscript [ozzaway] options');
+		SetWindowText(Label2,'Away Msg:');
+		SetWindowText(Label1,'Away Nick:');
+		SetWindowText(Time,$paws);
+		if $auto = '1' then 	Command('/runscript [ozzaway] tmron');
+	end;
+end;
+if StrUpper($1)='LOUD' then
+begin
+	SetEvent(QuietLoud,1,'/runscript [ozzaway] quiet');
+	$ql := 'Loud';
+	iniwrite($inifile,'LOUDQUIET','Value','Loud');
+	SetWindowText(QuietLoud,$ql);
+end;
+
+if StrUpper($1)='QUIET' then
+begin
+	SetEvent(QuietLoud,1,'/runscript [ozzaway] Loud');
+	$ql := 'Quiet';
+		iniwrite($inifile,'LOUDQUIET','Value','Quiet');
+	SetWindowText(QuietLoud,$ql);
+end;
+
+if StrUpper($1)='LOGON' then
+begin
+	SetEvent(LogOnOff,1,'/runscript [ozzaway] logoff');
+	$lo := 'Log On';
+	iniwrite($inifile,'LOGONOFF','Value',$lo);
+	SetWindowText(LogOnOff,$lo);
+end;
+if StrUpper($1)='LOGOFF' then
+begin
+	SetEvent(LogOnOff,1,'/runscript [ozzaway] logon');
+	$lo := 'Log Off';
+	iniwrite($inifile,'LOGONOFF','Value',$lo);
+	SetWindowText(LogOnOff,$lo);
+end;
+if StrUpper($1)='MSG' then
+begin
+	msgno := msgno +1 ;
+	if count + 1 < msgno then count := msgno;
+	$led := 'on';	
+	$mnick := '<' + $2 + '>';
+	if $page = '1' then $mnick := $mnick + ' (Page)';
+	$mmsg := *3;
+	$mtime := $time;
+	if $page = '0' then Command('/msg ',$2,' I am away right now - Since ',$length,'  [Reason] : ',$amsg,' - All your messages will be saved');
+	if $pager = 'On' and $page = '0' then Command('/msg ',$2,' Type   /ctcp ',$anick,' page [your message]     to page me');
+	$page := '0';
+	Command('/runscript [ozzaway] ledon');
+	$msgno := inttostr(msgno);
+	iniwrite($tempfile,$msgno,'Nickname',$mnick);
+	iniwrite($tempfile,$msgno,'Time',$mtime);
+	iniwrite($tempfile,$msgno,'Msg',$mmsg);
+	if $lo = 'Log On' then Command ('/runscript [ozzaway] save');
+	if $max = '1' then 
+	begin
+		if $led = 'on' then Command('/runscript [ozzaway] ledkill');
+		Command ('/runscript [ozzaway] view');
+		count := msgno;
+	end;
+end;
+
+if StrUpper($1)='PAGE' and $pager = 'On' then
+begin
+	Command('/playmedia ',$sound);
+	$page := '1';
+	Command('/msg ',$2,' Paging ',$bnick,'........ Your pager message is recorded');
+	Command('/runscript [ozzaway] msg ',$2,' ',*3);
+end;
+
+if StrUpper($1)='LEDON' then
+begin
+	Command('/timer off 1 1 /runscript [ozzaway] ledoff');
+	if LoadFromFile(led,$path + 'ledon.bmp') then;
+	if hidden = 1 then SetWindowText(show,'!');
+end;
+
+if StrUpper($1)='LEDOFF' then
+begin
+	Command('/timer on 1 1 /runscript [ozzaway] ledon');
+	if LoadFromFile(led,$path + 'ledoff.bmp') then;
+	if hidden = 1 then SetWindowText(show,'');
+end;
+
+if StrUpper($1)='MAX'  then
+begin
+	$max := '1';	
+	SetWindowAttr(MsgButton,7,0);
+	Command('/runscript [ozzaway] ledkill');
+	Msgwin:=CreateWindow('',x,y+51,168,125);
+	SetWindowAttr(Msgwin,12,0);
+	msglabel:=CreateGadget(msgwin,1,30,2,52,13);
+	$msgdisp := 'Number of messages: ' + inttostr(msgno);
+	SetWindowText(msglabel,$msgdisp);
+	Memo1:=CreateGadget(Msgwin,3,3,15,163,85);
+	Command ('/runscript [ozzaway] view');
+	Nextmsg:=CreateGadget(Msgwin,4,56,100,55,25);
+	SetWindowText(Nextmsg,'Next');
+	SetEvent(Nextmsg,1,'/runscript [ozzaway] nextmsg');
+	Prevmsg:=CreateGadget(Msgwin,4,0,100,55,25);
+	SetWindowText(Prevmsg,'Prev');
+	SetEvent(Prevmsg,1,'/runscript [ozzaway] prevmsg');
+	Save:=CreateGadget(Msgwin,4,111,100,55,25);
+	SetWindowText(Save,'Save');	
+	SetEvent(Save,1,'/runscript [ozzaway] save2');
+	MsgButton2 :=CreateGadget(Msgwin,4,1,0,14,16);
+	SetWindowText(MsgButton2,'/\');
+	SetEvent(MsgButton2,1,'/runscript [ozzaway] min');
+end;
+
+
+if StrUpper($1)='MIN' then
+begin
+	SetWindowAttr(MsgButton,7,1);
+	$max := '0';
+	DestroyWindow(Msgwin);
+end;
+
+if StrUpper($1)='VIEW' then
+begin
+	$msgdisp := 'Number of messages: ' + inttostr(msgno);
+	SetWindowText(msglabel,$msgdisp);
+	if msgno = 0 then SetWindowText(Memo1, '                                                                                                                                                                   There Are No Messages.');
+	if msgno > 0 then
+	begin
+		$msgtime2 := '';
+		$winnick2 := '';
+		$count := inttostr(count);
+		$winnick := iniread($tempfile,$count,'Nickname',$mnick);
+		$wintime := iniread($tempfile,$count,'Time',$mtime);
+		$winmsg := iniread($tempfile,$count,'Msg',$mmsg) ;
+		$msgtime := '[Msg #' +$count + ']        [' + $wintime + ']' ;
+		b := strlen($winnick);
+		c := strlen($msgtime);
+		for a := 1 to (43-c)/2 do
+		begin
+			$msgtime2 := $msgtime2 + ' ';
+		end;
+		$msgtime3 := $msgtime2 +$msgtime;
+		for a := 1 to (43-b)/2 do
+		begin
+			$winnick2 := $winnick2 + ' ';
+		end;
+		$winnick3 := $winnick2 +$winnick;
+		
+		$show := $msgtime3+ $ret + $winnick3 + $ret + $ret + $winmsg;  
+		SetWindowText(Memo1,$show);
+	end;
+end;
+
+if StrUpper($1)='NEXTMSG' and count < msgno then
+begin
+	count := count + 1;
+	Command('/runscript [ozzaway] view');
+	if $led = 'on' then Command('/runscript [ozzaway] ledkill');
+end;
+
+
+if StrUpper($1)='PREVMSG' and count > 1 then
+begin
+	count := count - 1;
+	Command('/runscript [ozzaway] view');
+	if $led = 'on' then Command('/runscript [ozzaway] ledkill');
+end;
+
+if StrUpper($1)='SAVE' and msgno > 0 then
+begin
+	$moo := $mnick + '   ' + $mtime +  '   ' + $date;
+	iniwrite($logfile,$moo,'Msg',$mmsg);
+	Command('/timer saved 1 1 /runscript [ozzaway] view');
+end;
+
+if StrUpper($1)='SAVE2' and msgno > 0 then
+begin
+	$moo := $mnick + '   ' + $mtime +  '   ' + $date;
+	iniwrite($logfile,$moo,'Msg',$mmsg);
+	if $max = '1' then SetWindowText(Memo1, '                                                                                                                                                                          Message Saved.');
+	Command('/timer saved 1 1 /runscript [ozzaway] view');
+end;
+
+if StrUpper($1)='LEDKILL' then
+begin
+	Command('/timer on die');
+	Command('/timer off die');
+	if LoadFromFile(led,$path + 'ledoff.bmp') then;
+	$led := 'off';
+end;
+
+if StrUpper($1)='VIEWLOG' then
+begin
+	$comm := '/run c:\windows\notepad.exe ' + $logfile;
+	Command($comm);
+end;
+
+if StrUpper($1)='IDLE' then
+begin
+	Command('/runscript [ozzaway] tmroff');
+	Command('/runscript [ozzaway] tmron');
+end;
+
+if StrUpper($1)='HELP' then
+begin
+	$comm := '/run C:\WINDOWS\winhlp32.exe ' + $helpfile;
+	Command($comm);
+end;
+
+
+if StrUpper($1)='AWAYTIME' then
+begin
+	sec := sec + 1;
+	if sec > 59 then
+	begin
+		sec := 0;
+		min := min + 1;
+	end;
+	if min > 59 then
+	begin 
+		min := 0;
+		hour := hour + 1;
+	end;
+end;
+
+if StrUpper($1)='LEFT' then
+begin
+$moog := GetWindowText(pixels);
+iniwrite($inifile,'MOVEAMT','value',$moog);
+moog := strtoint($moog);
+$x := iniread($inifile,'Position','X',$v);
+x:=strtoint($x);
+x := x - moog;
+if x < 0 then x := 0;
+$x :=inttostr(x);
+iniwrite($inifile,'Position','X',$x);
+Command('/runscript [ozzaway] killoptions');
+Command('/runscript [ozzaway] options');
+end;
+
+if StrUpper($1)='RIGHT' then
+begin
+$moog := GetWindowText(pixels);
+iniwrite($inifile,'MOVEAMT','value',$moog);
+moog := strtoint($moog);
+$x := iniread($inifile,'Position','X',$v);
+x:=strtoint($x);
+x := x + moog;
+if x > 631 then x := 631;
+$x :=inttostr(x);
+iniwrite($inifile,'Position','X',$x);
+Command('/runscript [ozzaway] killoptions');
+Command('/runscript [ozzaway] options');
+end;
+
+if StrUpper($1)='UP' then
+begin
+$moog := GetWindowText(pixels);
+iniwrite($inifile,'MOVEAMT','value',$moog);
+moog := strtoint($moog);
+$y := iniread($inifile,'Position','Y',$v);
+y:=strtoint($y);
+y := y - moog;
+if y < 0  then y := 0;
+$y :=inttostr(y);
+iniwrite($inifile,'Position','Y',$y);
+Command('/runscript [ozzaway] killoptions');
+Command('/runscript [ozzaway] options');
+end;
+
+if StrUpper($1)='DOWN' then
+begin
+$moog := GetWindowText(pixels);
+iniwrite($inifile,'MOVEAMT','value',$moog);
+moog := strtoint($moog);
+$y := iniread($inifile,'Position','Y',$v);
+y:=strtoint($y);
+y := y + moog;
+if y > 496 then y := 496;
+$y :=inttostr(y);
+iniwrite($inifile,'Position','Y',$y);
+Command('/runscript [ozzaway] killoptions');
+Command('/runscript [ozzaway] options');
+end;
+
+
+if StrUpper($1)='HIDE' then
+begin
+	hidden := 1;
+	SetWindowAttr(Away,7,0);
+	DestroyWindow(Options);
+	opin := 0;
+	hide:=CreateWindow('',0,0,25,25);
+	SetWindowAttr(hide,12,0);
+	show:=CreateGadget(hide,4,0,0,25,25);
+	SetWindowText(show,'/\');
+	SetEvent(Show,1,'/runscript [ozzaway] show');
+	if $max = '1' then 
+	begin
+		DestroyWindow(Msgwin);
+		$max := '0';
+	end;
+
+end;
+
+if StrUpper($1)='SHOW' then
+begin
+	hidden := 0;
+	SetWindowAttr(Away,7,1);
+	DestroyWindow(hide);
+	SetWindowAttr(MsgButton,7,1);
+end;
+
+if StrUpper($1)='WINDOW' then
+begin
+$window := 'on';
+$wflag := 'on';
+DestroyWindow(options);
+DestroyWindow(Away);
+command('/runscript [ozzaway] create');
+end;
+
+if StrUpper($1)='KILLWINDOW' then
+begin
+$window := 'off';
+$wflag := 'off';
+DestroyWindow(options);
+DestroyWindow(Away);
+command('/runscript [ozzaway] create');
+end;

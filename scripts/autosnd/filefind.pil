@@ -1,0 +1,26 @@
+{FILEFIND.PIL Written by Macro 16/9/96
+Checks that a file requested by a DCC SEND exists & responds accordingly.
+Used for automated DCC sends of *.wav and *.mid files. 
+Must have the following lines in the EVENTS window:
+ON TEXT:!<yournick>*:*:/runscript [filefind] $nick *2
+ON NOTICE:!<yournick>*:*:/runscript [filefind] $nick *2
+ON NOTICE:!dccsend*:*:/runscript [filefind] $nick *2
+=============================================================}
+begin
+	$params := *1;
+	$nick := strtoken($params);
+	$dccask := strtoken($params);
+	$filecaps := strupper($dccask);
+	$path := 'c:\your sound directory\'; {<==========change this path to suit where you keep your sound files}
+	$filename := $path + $dccask;
+	if Fileexists($filename) then
+begin
+	command('/notice ',$nick,' ','The file ',\2,$filecaps,\2,' is on the way!!  I hope you enjoy it. :)');
+	command('/dcc send ',$nick,' ',$filename)
+end
+else
+	command('/notice ',$nick,' ','Sorry, I do not have the file ',\2,$filecaps,\2,', did you type the file name correctly?  :(');
+end;
+$nick := '';
+$dccask := '';
+$filename := '';

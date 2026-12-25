@@ -1,0 +1,18 @@
+{ written by markv
+
+add the following event into events, best to make an event you want to
+toggle on/off whenever you want to change the routing, and then make
+sure the user list is *!*@* and have the following line in there
+
+ON CTCPREPLY:*:/runscript [ctcp] $nick *1 :-
+
+}
+
+$temp := *1;
+$nick := strtoken($temp);
+$ctcpcode := strtoken($temp);
+
+if $ctcpcode = 'PING' then
+  command('/display > ',$activewin,' ',\13,'[',$nick,' PING Response] ',unixtime-strtoint($temp),' seconds')
+else
+ command('/display > ',$activewin,' ',\13,'[',$nick,' ',$ctcpcode,' Response] ',$temp);

@@ -1,0 +1,177 @@
+{LED SCREEN PIL by corVONer.
+Designed for PIROZZI script.
+This PIL can be very funny and usefull if you use it to redirect some events
+to the LED SCREEN, for example:
+ON KICKED:/runscript [LED] type $nick Kicked you from $audience
+Anyway the usage is:
+/runscript [led] create      --->to create the LED window
+/runscript [led] type          --->to type in the LED screen
+/runscript [led] destroy    --->to destroy the LED window
+}
+if $1='create' then
+begin
+primo:=createwindow('LED DISPLAY',6,103,770,10);
+{setwindowattr(primo,11,1);}
+setwindowattr(primo,12,0);
+Sfondo:=creategadget(primo,10,1,1,1,1);
+setwindowattr(Sfondo,1,rgb(1,1,1));
+setwindowattr(Sfondo,3,5);
+Lettera1 := creategadget(sfondo,14,1,3,700,500);
+Lettera2 := creategadget(sfondo,14,18,3,700,500);
+Lettera3 := creategadget(sfondo,14,35,3,700,500);
+Lettera4 := creategadget(sfondo,14,52,3,700,500);
+Lettera5 := creategadget(sfondo,14,69,3,700,500);
+Lettera6 := creategadget(sfondo,14,85,3,700,500);
+Lettera7 := creategadget(sfondo,14,102,3,700,500);
+Lettera8 := creategadget(sfondo,14,119,3,700,500);
+Lettera9 := creategadget(sfondo,14,136,3,700,500);
+Lettera10 := creategadget(sfondo,14,153,3,700,500);
+Lettera11:= creategadget(sfondo,14,170,3,700,500);
+Lettera12 := creategadget(sfondo,14,187,3,700,500);
+Lettera13 := creategadget(sfondo,14,204,3,700,500);
+Lettera14 := creategadget(sfondo,14,221,3,700,500);
+Lettera15 := creategadget(sfondo,14,238,3,700,500);
+Lettera16 := creategadget(sfondo,14,255,3,700,500);
+Lettera17 := creategadget(sfondo,14,272,3,700,500);
+Lettera18 := creategadget(sfondo,14,289,3,700,500);
+Lettera19 := creategadget(sfondo,14,306,3,700,500);
+Lettera20 := creategadget(sfondo,14,323,3,700,500);
+Lettera21 := creategadget(sfondo,14,340,3,700,500);
+Lettera22 := creategadget(sfondo,14,357,3,700,500);
+Lettera23 := creategadget(sfondo,14,374,3,700,500);
+Lettera24 := creategadget(sfondo,14,391,3,700,500);
+Lettera25 := creategadget(sfondo,14,408,3,700,500);
+Lettera26 := creategadget(sfondo,14,425,3,700,500);
+Lettera27 := creategadget(sfondo,14,442,3,700,500);
+Lettera28 := creategadget(sfondo,14,459,3,700,500);
+Lettera29 := creategadget(sfondo,14,476,3,700,500);
+Lettera30 := creategadget(sfondo,14,493,3,700,500);
+Lettera31 := creategadget(sfondo,14,510,3,700,500);
+Lettera32 := creategadget(sfondo,14,527,3,700,500);
+Lettera33 := creategadget(sfondo,14,544,3,700,500);
+Lettera34 := creategadget(sfondo,14,561,3,700,500);
+Lettera35 := creategadget(sfondo,14,578,3,700,500);
+Lettera36 := creategadget(sfondo,14,595,3,700,500);
+Lettera37 := creategadget(sfondo,14,612,3,700,500);
+Lettera38 := creategadget(sfondo,14,629,3,700,500);
+Lettera39 := creategadget(sfondo,14,646,3,700,500);
+Lettera40 := creategadget(sfondo,14,663,3,700,500);
+Lettera41 := creategadget(sfondo,14,680,3,700,500);
+Lettera42 := creategadget(sfondo,14,697,3,700,500);
+Lettera43 := creategadget(sfondo,14,714,3,700,500);
+Lettera44 := creategadget(sfondo,14,731,3,700,500);
+Lettera45 := creategadget(sfondo,14,748,3,700,500);
+command('/timer LED 1 1 /runscript [LED] type MASTER BEGIN');
+end
+if $1='type' then
+begin
+$PAROLA:=strupper(*2);
+if $parola='MASTER BEGIN' then $parola:='          LED SCREEN BY CORVONERO         ';
+lunghezza:=strlen($parola);
+for z:=1 to 45 do
+begin
+$numero:=inttostr(z);
+$windowname:='Lettera'+$numero;
+$lettera:=strcopy($PAROLA,z,1);
+if $lettera=' ' or $lettera='' then $lettera:='BLANK';
+if $lettera='.' then $lettera:='PUNTO';
+if $lettera='?' then $lettera:='INTERR';
+if $lettera='<' then $lettera:='MIN';
+if $lettera='>' then $lettera:='MAG';
+if z=1 then
+loadimage := loadfromfile (Lettera1 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=2 then
+loadimage := loadfromfile (Lettera2 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=3 then
+loadimage := loadfromfile (Lettera3 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=4 then
+loadimage := loadfromfile (Lettera4 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=5 then
+loadimage := loadfromfile (Lettera5 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=6 then
+loadimage := loadfromfile (Lettera6 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=7 then
+loadimage := loadfromfile (Lettera7 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=8 then
+loadimage := loadfromfile (Lettera8 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=9 then
+loadimage := loadfromfile (Lettera9 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=10 then
+loadimage := loadfromfile (Lettera10 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=11 then
+loadimage := loadfromfile (Lettera11 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=12 then
+loadimage := loadfromfile (Lettera12 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=13 then
+loadimage := loadfromfile (Lettera13 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=14 then
+loadimage := loadfromfile (Lettera14 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=15 then
+loadimage := loadfromfile (Lettera15 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=16 then
+loadimage := loadfromfile (Lettera16 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=17 then
+loadimage := loadfromfile (Lettera17 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=18 then
+loadimage := loadfromfile (Lettera18 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=19 then
+loadimage := loadfromfile (Lettera19 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=20 then
+loadimage := loadfromfile (Lettera20 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=21 then
+loadimage := loadfromfile (Lettera21 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=22 then
+loadimage := loadfromfile (Lettera22 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=23 then
+loadimage := loadfromfile (Lettera23 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=24 then
+loadimage := loadfromfile (Lettera24 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=25 then
+loadimage := loadfromfile (Lettera25 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=26 then
+loadimage := loadfromfile (Lettera26 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=27 then
+loadimage := loadfromfile (Lettera27 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=28 then
+loadimage := loadfromfile (Lettera28 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=29 then
+loadimage := loadfromfile (Lettera29 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=30 then
+loadimage := loadfromfile (Lettera30 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=31 then
+loadimage := loadfromfile (Lettera31 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=32 then
+loadimage := loadfromfile (Lettera32 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=33 then
+loadimage := loadfromfile (Lettera33 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=34 then
+loadimage := loadfromfile (Lettera34 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=35 then
+loadimage := loadfromfile (Lettera35 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=36 then
+loadimage := loadfromfile (Lettera36 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=37 then
+loadimage := loadfromfile (Lettera37 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=38 then
+loadimage := loadfromfile (Lettera38 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=39 then
+loadimage := loadfromfile (Lettera39 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=40 then
+loadimage := loadfromfile (Lettera40 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=41 then
+loadimage := loadfromfile (Lettera41 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=42 then
+loadimage := loadfromfile (Lettera42 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=43 then
+loadimage := loadfromfile (Lettera43 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=44 then
+loadimage := loadfromfile (Lettera44 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+if z=45 then
+loadimage := loadfromfile (Lettera45 ,$pirchpath+'\lettere\'+$lettera+'.bmp');
+end;
+end
+if $1='destroy' then
+begin
+destroywindow(primo);
+primo:=0;
+end

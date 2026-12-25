@@ -1,0 +1,40 @@
+{ Using this script:
+Take this code and paste it into your own script. Change listtosort to your own list. When this code is run it will sort
+that list gadget alphabetically!
+by RavenX
+}
+for outsideloop := 1 to (listcount (listtosort) - 1) do
+begin
+	for listindex := 1 to (listcount (listtosort) - 1) do
+	begin
+	{ Get two lines for comparison }
+		$line1 := listget (listtosort, listindex);
+		$line2 := listget (listtosort, (listindex + 1));
+		charno := 1;
+	{ Find out how many characters through the variables we need to compare }
+		sortlen := strlen ($line1);
+		if sortlen > strlen ($line2) then
+			sortlen := strlen ($line2);
+		different := FALSE;
+	{ Go through the two lines we've got until we find a difference }
+		while charno < (sortlen + 1) AND different = FALSE do
+		begin
+			char1 := ord (strcopy ($line1, charno, 1));
+			char2 := ord (strcopy ($line2, charno, 1));
+			if char1 > char2 then
+			begin
+	{ We found a difference so flip the two list items }
+				rubbish := listdelete (listtosort, listindex);
+				rubbish := listdelete (listtosort, listindex);
+			{ Remember we're inserting so last is first! }
+				bob := listinsert (listtosort, listindex, $line1);
+				bob := listinsert (listtosort, listindex, $line2);
+				different := TRUE;
+			end;
+	{ If our first variable is less than the second we don't want to continue looking through as they are in the right order}
+			if char1 < char2 then
+				different := TRUE;
+			charno := charno + 1;
+		end;
+	end;
+end;

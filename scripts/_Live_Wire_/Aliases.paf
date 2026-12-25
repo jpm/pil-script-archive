@@ -1,0 +1,12 @@
+ACTION:/me *1
+CF11:/set ctcp on
+F11:/set ctcp off |/flush
+GONE:/awin /me is away... \-2 brb \-2 |/away I am away from my computer
+HUG:(((((((((( $+ $$1 $+ ))))))))))
+J:/join $# $1
+OPS:/opnotice # *1
+SND:/sound # *1
+[COUNT]:{ SAMPLE PIL SCRIPT [COUNT] |Usage /runscript [COUNT]|Counts the people in the channel, seperating ops and |undernet bots }|ops := 0;|bots := 0;|usercount := strtoint($members);|for i := 1 to usercount do|begin|	$s := nicklist($audience,i);|	if $s = 'X' then |		bots := bots + 1;|	if $s = 'W' then |		bots := bots + 1;|	if isop($audience,$s) then|		ops := ops + 1;|end;|if bots = 1 then|	$s2 := ' is a service bot';|if bots <> 1 then |	$s2 := ' are service bots';|ops := ops - bots;|if usercount > 0 then|	percentage := ops * 100 / usercount|else |	percentage := 0;|command('/msg ',$audience,' There are ',$members, ' members of ',$audience,' (',ops,' are ops and ',bots,$s2,')  ',|	percentage,'% of ',$audience,' is occupied by ops');
+[MASSGREET]:{----------------------------------------------------------------------------------------------------------|*** Script: MASSGREET|*** Date: 7/9/96|----------------------------------------------------------------------------------------------------------}|$s := '';|opsonly := true;|k := strtoint($members);|for i := 1 to k do|begin|	$thisnick :=  nicklist($audience,i); |	if strlen($s+$thisnick) > 255 then|	begin|		command('/msg ',$audience,' hi ',$s);|		$s := '';|	end;|	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then|	begin|		if strlen($s) > 0 then|			$s := $s + ', ';|		$s := $s + $thisnick;		|	end;|end;|if strlen($s) > 0 then|begin|	command('/msg ',$audience,' hi ',$s);|end;
+[PIGLATIN]:{ usage: /runscript [piglatin] <text message> }|{ probably will want to make an alias like|- piglatin:/runscript [piglatin] *1 |}|$target := '';|$source := *1 ;|while strlen($source) > 0 do|begin|	$word := strtoken($source);|	$c := strcopy($word,1,1);|	if strpos(strupper($c),'AEIOU') = 0 then|	begin|		strdel($word,1,1);|		$word := $word+$c+'a';|	end;|	$target := $target + $word+' ';|end;|command('/msg ',$audience,' pirch latin: ',$target);
+[ROLL]:{ Rolls a pair of dice...|Required event: ON TEXT:!roll:#yourchannel:/runscript [roll] # $nick }|$chan := $1;|$nick := $2;|die1 := random(5)+1;|die2 := random(5)+1;|command('/msg ',$chan,' ',$nick,' has rolled a ',\2,die1,\2,' and a ',\2,die2,\2,'   [',\2,die1+die2,\2,']');

@@ -1,0 +1,74 @@
+$f := $pirchpath + 'sdcc.ini';
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Sound Description Center',0,1,384,144);
+	SetWindowAttr(Design,12,2);
+	Group1:=CreateGadget(Design,9,0,0,285,115);
+	SetWindowText(Group1,'Sound Description Edit Center');
+	Combo1:=CreateGadget(Group1,8,110,16,167,21);
+	Label1:=CreateGadget(Group1,1,8,20,100,13);
+	SetWindowText(Label1,'Sound Filename');
+	Label2:=CreateGadget(Group1,1,9,62,100,13);
+	SetWindowText(Label2,'Description');
+	Memo1:=CreateGadget(Group1,3,110,39,167,69);
+	Group2:=CreateGadget(Design,9,287,0,89,115);
+	SetWindowText(Group2,'Control');
+	Button1:=CreateGadget(Group2,4,4,17,81,22);
+	SetWindowText(Button1,'Play');
+	setevent(Button1,1,'/runscript [sdc] play');
+	Button2:=CreateGadget(Group2,4,4,39,81,22);
+	SetWindowText(Button2,'Add');
+	setevent(Button2,1,'/runscript [sdc] add');
+	Button3:=CreateGadget(Group2,4,4,61,81,22);
+	SetWindowText(Button3,'Save');
+	setevent(Button3,1,'/runscript [sdc] save');
+	Button4:=CreateGadget(Group2,4,4,83,81,22);
+	SetWindowText(Button4,'Edit');
+	setevent(Button4,1,'/runscript [sdc] edit');
+	$howmany := iniread($f,'Sounds','Total','0');
+	hm := strtoint($howmany);
+	for a := 1 to hm do
+	begin
+		$data := iniread($f,'Sounds',inttostr(hm),'NONE');
+		if $data <> 'NONE' then
+		begin
+			$dataone := strtoken($data);
+			$datatwo := strtoken($data);
+			$data := $dataone + ' ' + $datatwo;
+			index:=listappend(Combo1,$data);
+		end;
+	end;
+end
+else if strupper($1) = 'PLAY' then
+begin
+	$what := getwindowtext(Combo1);
+	$num := strtoken($what);
+	n := strtoint($num);
+	$sfile := strtoken($what);
+	$desc := $what;
+	fs := filesize($sfile);
+	$sd := iniread($f,'Sounds',inttostr(n),'NONE');
+	If $sd = 'NONE' then
+	begin
+		setwindowtext(Memo1,'That file does not exist');
+	end
+	else if $sd <> 'NONE' then
+	begin
+		If fs > 10240 then
+		begin
+			$size := inttostr(fs) + ' bytes';
+		end
+		else if fs >= 10240 and fs < 1048576 then
+		begin
+			fs := fs / 1024;
+			$size := inttostr(fs) + ' kilobytes';
+		end
+		else if fs >= 1048576 then
+		begin
+			fs := fs / 1024;
+			fs := fs / 1024;
+			$size := inttostr(fs) + ' megabytes';
+		end;
+		$hmm := strtoken($sd);
+		$playdata := $sd + ' 12
+		command('/sound ',$activewin,' ',$sd);

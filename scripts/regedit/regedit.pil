@@ -1,0 +1,19 @@
+{===================================================================================================
+RegEdit for PIRCH32 by LWW 1997/7/21
+Usage: /runscript [regedit] folder name data
+Example1: /runscript [regedit] HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\Modem\0000 UserInit atm0
+	                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Make the modem quiet.
+Example2: /runscript [regedit] HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\VxD\MSTCP BSDUrgent 0
+			^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^Fix the OOB bug
+If you find any bugs in this pil please report to hinet@cyberspace.org. 
+====================================================================================================}
+$reg := 'C:\regedit.reg';
+$bat := 'C:\regedit.bat';
+nothing := FileWrite($bat,1,'del '+$reg);		{Create batch file}
+nothing := FileWrite($bat,2,'del '+$bat);
+nothing := FileWrite($reg,1,'REGEDIT4');		{Create regedit file}
+nothing := FileWrite($reg,2,'');
+nothing := FileWrite($reg,3,'['+$1+']');	
+nothing := FileWrite($reg,4,'"'+$2+'"="'+$3+'"');
+command('/run start '+$reg);			{Run regedit file}
+command('/timer reg 1 2 /run start '+$bat);	{Run batch file to delete regedit and batch file}

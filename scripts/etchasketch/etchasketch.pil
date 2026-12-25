@@ -1,0 +1,172 @@
+{
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Etch-A-Sketch for Pirch98 by Jellowe                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Usage:                                                                     %
+%	/runscript [etchasketch] create                        %
+%	Start doodling!                                                  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+}
+var
+	Cmd : string;
+	p_lr, p_ud : value;
+	EtchMainWin : value;
+	UserImage : value;
+	ButtonLeft, ButtonRight, ButtonUp, ButtonDown : value;
+	Invisible, Inv : value;
+	ButtonSave, ButtonSaveAs, ButtonHelp : value;
+
+procedure Left;
+	begin
+		p_lr := (p_lr - 1);
+		p_up := p_ud;
+		if not inv then
+		LineTo(UserImage,p_lr,p_ud);
+		MoveTo(UserImage,p_lr,p_ud);
+	end;
+
+procedure Right;
+	begin
+		p_lr := (p_lr + 1);
+		p_up := p_ud;
+		if not inv then
+		LineTo(UserImage,p_lr,p_ud);
+		MoveTo(UserImage,p_lr,p_ud);
+	end;
+
+procedure Up;
+	begin
+		p_ud := (p_ud - 1);
+		p_lr := p_lr;
+		if not inv then
+		LineTo(UserImage,p_lr,p_ud);
+		MoveTo(UserImage,p_lr,p_ud);
+	end;
+
+procedure Down;
+	begin
+		p_ud := (p_ud + 1);
+		p_lr := p_lr;
+		if not inv then
+		LineTo(UserImage,p_lr,p_ud);
+		MoveTo(UserImage,p_lr,p_ud);
+	end;
+
+procedure Save;
+	var
+		fname : string;
+		temp : value;
+	begin
+		fname := 'etch0.bmp';
+		if not(fileexists($pirchpath+fname)) then
+		z := savetofile(UserImage,$pirchpath+fname)
+		else
+		begin
+			temp := 0;
+			repeat
+				temp := (temp + 1);
+			until not(fileexists($pirchpath+'etch'+inttostr(temp)+'.bmp'));
+			z := savetofile(UserImage,$pirchpath+'etch'+inttostr(temp)+'.bmp');
+		end;
+	end;
+
+procedure SaveAs;
+	var
+		filter, fname : string;
+	begin
+		filter := 'Bitmap files'+char(124)+'*.bmp'+char(124)+'Icon files'+char(124)+'*.ico';
+		if filequery('Save as...','',filter,fname) = 1 then
+		begin
+			z := savetofile(UserImage,fname);
+			writeln(\4,' Saved file as ',fname);
+		end;
+	end;
+
+cmd := strlower($1);
+if cmd = 'create' then
+begin
+	EtchMainWin:=CreateWindow('Pirch Etch-A-Sketch',208,107,272,333);
+	SetWindowAttr(EtchMainWin,12,1);
+	SetEvent(EtchMainWin,1,'/runscript [etchasketch] close');
+	MainPanel1:=CreateGadget(EtchMainWin,10,0,0,266,222);
+	SetWindowAttr(MainPanel1,1,213);
+	SetWindowAttr(MainPanel1,5,0);
+	UserImagePanel:=CreateGadget(MainPanel1,10,19,19,229,135);
+	SetWindowAttr(UserImagePanel,1,12632256);
+	UserImage:=CreateGadget(UserImagePanel,14,0,0,225,131);
+	SetWindowAttr(UserImage,14,1);
+	ButtonLeft:=CreateGadget(EtchMainWin,4,32,167,24,42);
+	SetWindowText(ButtonLeft,'<--');
+	SetEvent(ButtonLeft,1,'/runscript [etchasketch] left');
+	ButtonRight:=CreateGadget(EtchMainWin,4,56,167,24,42);
+	SetWindowText(ButtonRight,'-->');
+	SetEvent(ButtonRight,1,'/runscript [etchasketch] right');
+	ButtonUp:=CreateGadget(EtchMainWin,4,190,167,45,21);
+	SetWindowText(ButtonUp,'/\');
+	SetEvent(ButtonUp,1,'/runscript [etchasketch] up');
+	ButtonDown:=CreateGadget(EtchMainWin,4,190,188,45,21);
+	SetWindowText(ButtonDown,'\/');
+	SetEvent(ButtonDown,1,'/runscript [etchasketch] down');
+	ControlGroup:=CreateGadget(EtchMainWin,9,0,222,266,68);
+	SetWindowText(ControlGroup,'Controls');
+	NulPanel1:=CreateGadget(EtchMainWin,10,0,293,14,15);
+	NullPanel2:=CreateGadget(EtchMainWin,10,15,293,251,15);
+	SetWindowText(NullPanel2,'Etch-A-Sketch©  for  Pirch  by Jellowe');
+	Invisible:=CreateGadget(ControlGroup,5,11,16,88,17);
+	SetWindowText(Invisible,'Move Invisibly');
+	SetWindowAttr(Invisible,8,0);
+	ButtonSave:=CreateGadget(ControlGroup,4,10,37,75,25);
+	SetWindowText(ButtonSave,'&Save');
+	SetEvent(ButtonSave,1,'/runscript [etchasketch] save');
+	ButtonSaveAs:=CreateGadget(ControlGroup,4,95,37,75,25);
+	SetWindowText(ButtonSaveAs,'Save &As');
+	SetEvent(ButtonSaveAs,1,'/runscript [etchasketch] saveas');
+	ButtonHelp:=CreateGadget(ControlGroup,4,180,37,75,25);
+	SetWindowText(ButtonHelp,'&Help');
+	SetEvent(ButtonHelp,1,'/runscript [etchasketch] help');
+	p_lr := 113;
+	p_ud := 66;
+	moveto(UserImage,p_lr,p_ud);
+end
+else if cmd = 'help' then
+begin
+	HelpMainWin:=CreateWindow('Etch-A-Sketch Help',200,177,291,201);
+	HTS:=CreateGadget(HelpMainWin,13,0,0,285,179);
+	z := listappend(hts,' 12Drawing with Etch-A-Sketch');
+	z := listappend(hts,'        2Click the left, right, up, and down arrows');
+	z := listappend(hts,'        2to move the pen in desired direction.');
+	z := listappend(hts,'        2Check the "Draw Invisibly" box to move');
+	z := listappend(hts,'        2the pen without drawing.');
+	z := listappend(hts,' 12Saving your picture');
+	z := listappend(hts,'        2Click the "Save" button to save your');
+	z := listappend(hts,'        2picture to file. Files are saved as bitmap');
+	z := listappend(hts,'        2files in your Pirch directory, and are named');
+	z := listappend(hts,'        2as "etch0.bmp, etch1.bmp", etc.');
+	z := listappend(hts,'        2You can click "Save As" to select an');
+	z := listappend(hts,'        2existing file. The existing file will be over-');
+	z := listappend(hts,'        2written, so be careful!');
+end
+else if cmd = 'close' then
+begin
+	writeln('-');
+	writeln(\1,' Hope you enjoy playing with your Etch-A-Sketch!');
+	writeln(\1,' mailto:jellowe@usa.net?Subject=Etch-A-Sketch');
+	writeln(\1,' http://users.leading.net/~kirkland/index.html');
+	writeln('-');
+	command('/clearcache [etchasketch]');
+end
+else begin
+	inv := getwindowattr(invisible,8);
+	case cmd of
+		'left' : Left;
+		'right' : Right;
+		'up' : Up;
+		'down' : Down;
+		'save' : Save;
+		'saveas' : SaveAs;
+	else writeln(\15,'Error in [etchasketch] cmd: ',*1);
+	end;
+end;
+
+
+{}

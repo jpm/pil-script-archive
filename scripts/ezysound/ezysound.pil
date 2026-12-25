@@ -1,0 +1,152 @@
+{EZYSOUND.PIL v1.2 written by Macro 12 August 1997 (bharvey@crafti.com.au)
+This pil will handle almost any sound get or send.
+File requests in the following format are catered for...
+ON NOTICE: !dccsend, !tsend or !yournick (regardless of what your current nick is)
+ON TEXT: !yournick (regardless of what your current nick is)
+Will output send requests in both Pirch & Mirc formats as selected by the user.
+You can store your sound files in different sub-directories of your main sound
+directory and the pil will search the sub-directories to find them.
+*** New for version 1.2 ***
+History window added, will show a list of last 5 unknown sounds played. The "Ezysound"
+button will appear with first unknown sound.  Click on "Ezysound" button to open list.
+Select the file you want and click on F3 or F4 button in window to request it from user.
+************ TO INSTALL **************
+BE SURE TO DISABLE/REMOVE ALL OTHER SOUND RELATED EVENTS.
+To stop the new events conflicting with other ON TEXT & ON NOTICE lines
+make a NEW level called !EZYSOUND (note no level number)
+Make sure you have *!*@* in the user list for this level & the level is enabled.
+Add the following 3 events in the !EZYSOUND level
+ON NOTICE:!*:*:/runscript [ezysound] send $nick *1
+ON TEXT:!*:*:/runscript [ezysound] send $nick *1
+ON NOSOUND:*.*:*:/runscript [ezysound] get $nick $filename #
+Make 2 new aliases (F3 and F4)
+F3: /runscript [ezysound] askm
+F4: /runscript [ezysound] askp
+========================================================}
+$comm := strupper($1);
+$tag := '  0,10=[8,10EzySounD0,10]=';
+if strupper($comm) = 'GET' then
+begin
+	$whoget := $2;
+	$whatget := $3;
+	$whereget := $4;
+	$newsnd := $whatget+' by '+$whoget+' on '+$whereget;
+	command('/display > ',$activewin,' ',\11,\22,\3,4,' ',$whoget,\3,12,' just played ',\3,\5,$whatget,\5,\3,12,' on ',\3,4,$whereget,\3,12,' if you want it press ',\3,4,'F3',\3,12,'(Mirc) or ',\3,4,'F4',\3,12,'(Pirch).');
+	if Esguihide = 0 and Esgiuwin = 0 then 
+	begin
+		Esguihide:=CreateWindow('',520,0,61,38);
+		SetWindowAttr(Esguihide,12,4);
+		Button4:=CreateGadget(Esguihide,4,0,0,55,16);
+		SetWindowText(Button4,'Ezysound');
+		SetEvent(Button4,1,'/runscript [ezysound] restore');
+		Esguiwin:=CreateWindow('EzySounD History List',420,0,187,112);
+		SetWindowAttr(Esguiwin,7,0);
+		SetEvent(Esguiwin,1,'/runscript [ezysound] close');
+		SndList:=CreateGadget(Esguiwin,7,0,0,180,70);
+		a := ListInsert(SndList,1,$newsnd);
+		Button1:=CreateGadget(Esguiwin,4,0,70,60,20);
+		SetWindowText(Button1,'F3(Mirc)');
+		SetEvent(Button1,1,'/runscript [ezysound] askmg');
+		Button2:=CreateGadget(Esguiwin,4,60,70,60,20);
+		SetWindowText(Button2,'Hide');
+		SetEvent(Button2,1,'/runscript [ezysound] hide');
+		Button3:=CreateGadget(Esguiwin,4,120,70,60,20);
+		SetWindowText(Button3,'F4(Pirch)');
+		SetEvent(Button3,1,'/runscript [ezysound] askpg');
+	end
+	else
+	begin
+		a := ListInsert(SndList,1,$newsnd);
+		t := ListCount(SndList);
+		if t = 6 then t := ListDelete(SndList,6);
+	end;
+end
+else if $comm = 'CLOSE' then
+begin
+	Esguihide := 0;
+	Esguiwin := 0;
+end
+else if $comm = 'ASKMG' then
+begin
+	g := ListSelection(SndList);
+	if g > 0 then
+	begin
+		$gs := ListGet(SndList,g);
+		$whatget := strtoken($gs);
+		$by := strtoken($gs);
+		$whoget := strtoken($gs);
+		$on := strtoken($gs);
+		$whereget := $gs;
+		command('/runscript [ezysound] askm');
+	end
+	else command('/beep');
+end
+else if $comm = 'ASKM' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/query ',$whereget,' !',$whoget,' ',$whatget);
+	end;
+end
+else if $comm = 'ASKPG' then
+begin
+	g := ListSelection(SndList);
+	if g > 0 then
+	begin
+		$gs := ListGet(SndList,g);
+		$whatget := strtoken($gs);
+		$by := strtoken($gs);
+		$whoget := strtoken($gs);
+		$on := strtoken($gs);
+		$whereget := $gs;
+		command('/runscript [ezysound] askp');
+	end
+	else command('/beep');
+end
+else if $comm = 'ASKP' then
+begin
+	if $whoget > '' and $whatget > '' then
+	begin
+		command('/notice ',$whoget,' !DCCSEND ',$whatget,' !TSEND ',$tag);
+	end;
+end
+else if $comm = 'SEND' then
+begin
+	$whosend := $2;
+	$line := *3;
+	$word1 := strtoken($line);
+	$word2 := strtoken($line);
+	if $word2 <> '*.*' then begin
+	$whatsend := whereis($word2,$soundpath);
+	if $whatsend > '' then
+	if strpos('!TSEND',strupper(*3)) > 0 then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),' ',\2,'is on the way! ',$tag);
+		command('/dcc tsend ',$whosend,' ',$whatsend);
+		halt;
+	end
+	else if strupper($word1) = '!DCCSEND' then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' is on the way!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end
+	else if strupper($word1) = '!' + strupper($me) then
+	begin
+		command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word2),\2,' is on the way!',$tag);
+		command('/dcc send ',$whosend,' ',$whatsend);
+	end;
+	end;
+end
+else if $comm = 'HIDE' then
+begin
+	SetWindowAttr(Esguiwin,7,0);
+	SetWindowAttr(Esguihide,7,1);
+end
+else if $comm = 'RESTORE' then 
+begin
+	if Esguiwin > 0 then begin
+	SetWindowAttr(Esguihide,7,0);
+	SetWindowAttr(Esguiwin,7,1);
+	end
+	else DestroyWindow(Esguihide);
+end;

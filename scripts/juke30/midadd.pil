@@ -1,0 +1,52 @@
+{MIDADD.PIL v1.2 written by Macro 28/10/96
+This pil asks if you want to add a new downloaded MID file to your mid.txt file for 
+use with your Jukebox.  There is also an option to delete the MID if you don't add
+it your mid.txt file.
+You will need to add an event as follows:
+ON DCCDONE:*.mid:/runscript [midadd] $filename
+If you already have an "ON DCCDONE:*mid" line you can append it to the end using:
+/runscript [midadd] $filename
+==================================================================}
+$cmd := *1
+if $cmd = 'yes' then begin
+	command('/write -i ',$sndpath,' ',$par);
+	destroywindow(askwindow);
+end
+else if $cmd = 'no' then begin
+	destroywindow(askwindow);
+	delwindow := createwindow('Delete or Save this file?',300,150,175,80);
+	Filelabel := creategadget(delwindow,1,20,5,135,20);
+	setwindowtext(Filelabel,$par);
+	setwindowattr(Filelabel,2,2500000);
+	YesButton := creategadget(delwindow,4,20,25,60,25);
+	setwindowtext(YesButton,'Delete');
+	setevent(YesButton,1,'/runscript [midadd] delete');
+	NoButton := creategadget(delwindow,4,90,25,60,25);
+	setwindowtext(NoButton,'Save');
+	setevent(NoButton,1,'/runscript [midadd] save');
+end
+else if $cmd = 'delete' then begin
+	$path := strcopy($sndpath,1,midloc -1);
+	command('/filedel ',$path,$par);
+	destroywindow(delwindow);
+end
+else if $cmd = 'save' then begin
+	destroywindow(delwindow);
+end
+else
+begin
+	$sndpath := whereis('midlist.txt', $soundpath); 
+	$par := $cmd;
+	midloc := strpos('mid.txt',$sndpath);
+	strdel($par,1,midloc -1);
+	askwindow := createwindow('Add MID file to Jukebox?',300,75,175,80);
+	Filelabel := creategadget(askwindow,1,20,5,135,20);
+	setwindowtext(Filelabel,$par);
+	setwindowattr(Filelabel,2,2500000);
+	YesButton := creategadget(askwindow,4,20,25,60,25);
+	setwindowtext(YesButton,'Yes');
+	setevent(YesButton,1,'/runscript [midadd] yes');
+	NoButton := creategadget(askwindow,4,90,25,60,25);
+	setwindowtext(NoButton,'No');
+	setevent(NoButton,1,'/runscript [midadd] no');
+end;

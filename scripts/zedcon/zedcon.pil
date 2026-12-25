@@ -1,0 +1,1595 @@
+{ZEDCON v1.0 written by Macro on 3 July 1997
+A control panel for using "Z", the channel service bot on OZ.ORG.
+You must have Z access in the channel you wish to use this.
+Send suggestions, bugs and questions regarding this pil to 
+bharvey@crafti.com.au or look for me in the #pirch channel.
+Usage: /runscript [zedcon] open
+====================================================================}
+if StrUpper($1)='OPEN' then
+begin
+	Zedwin:=CreateWindow('Macro'+char(39)+'s ZEDCON v1.0 for OZ.ORG',0,61,290,121);
+	Panel1:=CreateGadget(Zedwin,10,0,0,284,99);
+	SetWindowAttr(Panel1,1,8421440);
+	Label1:=CreateGadget(Panel1,1,0,0,69,13);
+	SetWindowText(Label1,'User Controls');
+	SetWindowAttr(Label1,1,8421440);
+	SetWindowAttr(Label1,2,16777215);
+	Button1:=CreateGadget(Panel1,4,0,55,50,20);
+	SetWindowText(Button1,'Kick');
+	SetEvent(Button1,1,'/runscript [zedcon] kick open');
+	Button2:=CreateGadget(Panel1,4,50,55,50,20);
+	SetWindowText(Button2,'Ban/Kick');
+	SetEvent(Button2,1,'/runscript [zedcon] ban open');
+	Button3:=CreateGadget(Panel1,4,0,15,50,20);
+	SetWindowText(Button3,'Op');
+	SetEvent(Button3,1,'/runscript [zedcon] op');
+	Button4:=CreateGadget(Panel1,4,50,15,50,20);
+	SetWindowText(Button4,'DeOp');
+	SetEvent(Button4,1,'/runscript [zedcon] deop');
+	Button5:=CreateGadget(Panel1,4,0,35,50,20);
+	SetWindowText(Button5,'Invite');
+	SetEvent(Button5,1,'/runscript [zedcon] invite open');
+	Button6:=CreateGadget(Panel1,4,50,35,50,20);
+	SetWindowText(Button6,'Unban');
+	SetEvent(Button6,1,'/runscript [zedcon] unban open');
+	Label4:=CreateGadget(Panel1,1,110,0,83,13);
+	SetWindowText(Label4,'Channel Controls');
+	SetWindowAttr(Label4,1,8421440);
+	SetWindowAttr(Label4,2,16777215);
+	Button7:=CreateGadget(Panel1,4,110,15,50,20);
+	SetWindowText(Button7,'Access');
+	SetEvent(Button7,1,'/runscript [zedcon] access open');
+	Button8:=CreateGadget(Panel1,4,160,15,50,20);
+	SetWindowText(Button8,'Login');
+	SetEvent(Button8,1,'/runscript [zedcon] login open');
+	Button9:=CreateGadget(Panel1,4,160,55,50,20);
+	SetWindowText(Button9,'Deauth');
+	SetEvent(Button9,1,'/runscript [zedcon] deauth');
+	Button10:=CreateGadget(Panel1,4,110,75,50,20);
+	SetWindowText(Button10,'Status');
+	SetEvent(Button10,1,'/runscript [zedcon] status');
+	Button11:=CreateGadget(Panel1,4,110,35,50,20);
+	SetWindowText(Button11,'Banlist');
+	SetEvent(Button11,1,'/runscript [zedcon] banlist open');
+	Button12:=CreateGadget(Panel1,4,160,35,50,20);
+	SetWindowText(Button12,'NewPass');
+	SetEvent(Button12,1,'/runscript [zedcon] newpass open');
+	Button14:=CreateGadget(Panel1,4,220,15,60,20);
+	SetWindowText(Button14,'400+ Level');
+	SetEvent(Button14,1,'/runscript [zedcon] admin open');
+	Button15:=CreateGadget(Panel1,4,220,35,60,20);
+	SetWindowText(Button15,'Op Notice');
+	SetEvent(Button15,1,'/runscript [zedcon] opnotice open');
+	Button16:=CreateGadget(Panel1,4,160,75,50,20);
+	SetWindowText(Button16,'Z Help');
+	SetEvent(Button16,1,'/runscript [zedcon] zhelp open');
+	Button17:=CreateGadget(Panel1,4,220,75,60,20);
+	SetWindowText(Button17,'Minimise');
+	Setevent(Button17,1,'/runscript [zedcon] mini');
+	Label5:=CreateGadget(Panel1,1,220,0,42,13);
+	SetWindowText(Label5,'Misc');
+	SetWindowAttr(Label5,1,8421440);
+	SetWindowAttr(Label5,2,16777215);
+	Button18:=CreateGadget(Panel1,4,0,75,50,20);
+	SetWindowText(Button18,'Suspend');
+	SetEvent(Button18,1,'/runscript [zedcon] suspend open');
+	Button19:=CreateGadget(Panel1,4,50,75,50,20);
+	SetWindowText(Button19,'UnSusp');
+	SetEvent(Button19,1,'/runscript [zedcon] unsuspend open');
+	Button20:=CreateGadget(Panel1,4,220,55,60,20);
+	SetWindowText(Button20,'Verify Op');
+	SetEvent(Button20,1,'/runscript [zedcon] verify open');
+	Button21:=CreateGadget(Panel1,4,110,55,50,20);
+	SetWindowText(Button21,'Com List');
+	SetEvent(Button21,1,'/runscript [zedcon] showall');
+end
+else if $1 = 'admin' then
+begin
+	if $2 = 'open' then
+	begin
+		Admin:=CreateWindow('400+ Commands',0,61,290,121);
+		Panel1:=CreateGadget(Admin,10,1,0,281,101);
+		SetWindowAttr(Panel1,1,8421440);
+		Button1:=CreateGadget(Panel1,4,0,0,55,20);
+		SetWindowText(Button1,'AddUser');
+		SetEvent(Button1,1,'/runscript [zedcon] adduser open');
+		Button2:=CreateGadget(Panel1,4,0,20,55,20);
+		SetWindowText(Button2,'RemUser');
+		SetEvent(Button2,1,'/runscript [zedcon] remuser open');
+		Button3:=CreateGadget(Panel1,4,0,40,55,20);
+		SetWindowText(Button3,'Language');
+		SetEvent(Button3,1,'/runscript [zedcon] lang open');
+		Button4:=CreateGadget(Panel1,4,0,60,55,20);
+		SetWindowText(Button4,'ClearMode');
+		SetEvent(Button4,1,'/runscript [zedcon] clearmode open');
+		Button5:=CreateGadget(Panel1,4,55,0,55,20);
+		SetWindowText(Button5,'Access');
+		SetEvent(Button5,1,'/runscript [zedcon] setaccess open');
+		Button6:=CreateGadget(Panel1,4,55,20,55,20);
+		SetWindowText(Button6,'AutoOp');
+		SetEvent(Button6,1,'/runscript [zedcon] autoops open');
+		Button7:=CreateGadget(Panel1,4,55,40,55,20);    
+		SetWindowText(Button7,'Match');
+		SetEvent(Button7,1,'/runscript [zedcon] match open');
+		Button8:=CreateGadget(Panel1,4,55,60,55,20);
+		SetWindowText(Button8,'RemPass');
+		SetEvent(Button8,1,'/runscript [zedcon] rempass open');
+		Button9:=CreateGadget(Panel1,4,110,0,55,20);
+		SetWindowText(Button9,'Z Join');
+		SetEvent(Button9,1,'/runscript [zedcon] zjoin open');
+		Button10:=CreateGadget(Panel1,4,110,20,55,20);
+		SetWindowText(Button10,'Z Part');
+		SetEvent(Button10,1,'/runscript [zedcon] zpart open');
+		Button11:=CreateGadget(Panel1,4,110,40,55,20);
+		SetWindowText(Button11,'AddChan');
+		SetEvent(Button11,1,'/runscript [zedcon] addchan open');
+		Button12:=CreateGadget(Panel1,4,110,60,55,20);
+		SetWindowText(Button12,'RemChan');
+		SetEvent(Button12,1,'/runscript [zedcon] remchan open');
+		Button13:=CreateGadget(Panel1,4,165,0,55,20);
+		SetWindowText(Button13,'MassDeop');
+		SetEvent(Button13,1,'/runscript [zedcon] massdeop open');
+		Button14:=CreateGadget(Panel1,4,165,20,55,20);
+		SetWindowText(Button14,'UserFlags');
+		SetEvent(Button14,1,'/runscript [zedcon] flags open');
+		Button15:=CreateGadget(Panel1,4,165,40,55,20);
+		SetWindowText(Button15,'NoOp');
+		SetEvent(Button15,1,'/runscript [zedcon] noops open');
+		Button16:=CreateGadget(Panel1,4,165,60,55,20);
+		SetWindowText(Button16,'AlwaysOp');
+		SetEvent(Button16,1,'/runscript [zedcon] alwaysop open');
+		Button17:=CreateGadget(Panel1,4,220,0,57,20);
+		SetWindowText(Button17,'OpOnly');
+		SetEvent(Button17,1,'/runscript [zedcon] oponly open');
+		Button18:=CreateGadget(Panel1,4,220,20,57,20);
+		SetWindowText(Button18,'StrictOp');
+		SetEvent(button18,1,'/runscript [zedcon] strictop open');
+		Button20:=CreateGadget(Panel1,4,220,60,57,20);
+		SetWindowText(Button20,'Topic');
+		SetEvent(Button20,1,'/runscript [zedcon] topic open');
+		Button19:=CreateGadget(Panel1,4,220,40,57,20);
+		SetWindowText(Button19,'URL');
+		SetEvent(Button19,1,'/runscript [zedcon] url open');
+		Button21:=CreateGadget(Panel1,4,0,80,277,17);
+		SetWindowText(Button21,'CLOSE');
+		SetEvent(Button21,1,'/runscript [zedcon] admin close');
+	end
+	else if $2 = 'close' then DestroyWindow(Admin);
+end
+else if $1 = 'status' then 
+begin
+	$where:=$activewin;
+	if $where > '' then command('/verbose privmsg z :status ',$where);
+end
+else if $1 = 'zjoin' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Zjoinwin:=CreateWindow('Z Join Window',0,61,290,121);
+		Panel1:=CreateGadget(Zjoinwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$where);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Ask Z to join channel?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] zjoin ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] zjoin cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$where:=GetWindowText(Edit1);
+		if $where > '' then
+		begin
+			command('/verbose privmsg z :join ',$where);
+			DestroyWindow(Zjoinwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Zjoinwin);
+end
+else if $1 = 'zpart' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Zpartwin:=CreateWindow('Z Part Window',0,61,290,121);
+		Panel1:=CreateGadget(Zpartwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$where);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Ask Z to leave channel?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] zpart ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] zpart cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$where:=GetWindowText(Edit1);
+		if $where > '' then
+		begin
+			command('/verbose privmsg z :part ',$where);
+			DestroyWindow(Zpartwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Zpartwin);
+end
+else if $1 = 'remchan' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Remchanwin:=CreateWindow('Remchan Window',0,61,290,121);
+		Panel1:=CreateGadget(Remchanwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$where);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Remove channel from Z'+char(39)+'s database?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] remchan ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] remchan cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$where:=GetWindowText(Edit1);
+		if $where > '' then
+		begin
+			command('/verbose privmsg z :remchan ',$where);
+			DestroyWindow(Remchanwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Remchanwin);
+end
+else if $1 = 'addchan' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Addchanwin:=CreateWindow('Addchan Window',0,61,290,121);
+		Panel1:=CreateGadget(Addchanwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$where);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Add channel to Z'+char(39)+'s database?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] addchan ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] addchan cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$where:=GetWindowText(Edit1);
+		if $where > '' then
+		begin
+			command('/verbose privmsg z :addchan ',$where);
+			DestroyWindow(Addchanwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Addchanwin);
+end
+else if $1 = 'opnotice' then
+begin
+	if $2 = 'open' then
+	begin
+		$where := $activewin;
+		Opnotewin:=CreateWindow('Channel Op Notice',0,61,290,121);
+		Panel1:=CreateGadget(Opnotewin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit2:=CreateGadget(Panel1,2,1,14,126,21);
+		SetWindowText(Edit2,$where);
+		Label2:=CreateGadget(Panel1,1,0,0,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Edit3:=CreateGadget(Panel1,2,1,48,269,21);
+		SetWindowText(Edit3,'');
+		Label3:=CreateGadget(Panel1,1,0,35,181,13);
+		SetWindowText(Label3,'Enter Op Notice message');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Button1:=CreateGadget(Panel1,4,71,72,75,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] opnotice ok');
+		Button2:=CreateGadget(Panel1,4,146,72,75,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] opnotice cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$where:=GetWindowText(Edit2);
+		$mess:=GetWindowText(Edit3);
+		if $where > '' and $mess > '' then
+		begin
+			command('/opnotice ',$where,' ',$mess);
+			DestroyWindow(Opnotewin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Opnotewin);
+end
+else if $1 = 'mini' then
+begin
+	setwindowattr(Zedwin,7,0);
+	Miniwin := createwindow('ZEDCON',350,0,80,38);
+	RestoreButton := creategadget(Miniwin,4,0,0,74,16);
+	setwindowtext(RestoreButton,'Restore');
+	setevent(RestoreButton,1,'/runscript [zedcon] restore');
+end
+else if $1 = 'restore' then
+begin
+	setwindowattr(Miniwin,7,0);
+	setwindowattr(Zedwin,7,1);
+end
+else if $1 = 'kick' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Kickwin:=CreateWindow('Kick Window',0,61,290,121);
+		Panel1:=CreateGadget(Kickwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,14,134,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,145,14,126,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,100,13);
+		SetWindowText(Label1,'Nick');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,146,0,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Edit3:=CreateGadget(Panel1,2,1,48,269,21);
+		SetWindowText(Edit3,'');
+		Label3:=CreateGadget(Panel1,1,0,35,181,13);
+		SetWindowText(Label3,'Enter kick message (optional)');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Button1:=CreateGadget(Panel1,4,71,72,75,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] kick ok');
+		Button2:=CreateGadget(Panel1,4,146,72,75,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] kick cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$who:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			$mess:=GetWindowText(Edit3);
+			command('/verbose privmsg z :kick ',$where,' ',$who,' ',$mess);
+			destroywindow(Kickwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Kickwin);
+end
+else if $1 = 'showall' then
+begin
+		$where:= $activewin;
+		if $where > '' then command('/verbose privmsg z :showcommands ',$where);
+end
+else if $1 = 'deauth' then
+begin
+		$where:= $activewin;
+		if $where > '' then command('/verbose privmsg z :deauth ',$where);
+end
+else if $1 = 'op' then
+begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		if $who > '' and $where > '' then command('/verbose privmsg z :op ',$where,' ',$who);
+end
+else if $1 = 'deop' then
+begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		if $who > '' and $where > '' then command('/verbose privmsg z :deop ',$where,' ',$who);
+end
+else if $1 = 'ban' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Banwin:=CreateWindow('Ban Window',0,61,290,121);
+		Panel1:=CreateGadget(Banwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,0,93,13);
+		SetWindowText(Label1,'Nick or Hostmask');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,1,36,100,13);
+		SetWindowText(Label2,'Ban Time* (Hours)');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Label3:=CreateGadget(Panel1,1,98,36,78,13);
+		SetWindowText(Label3,'Ban Level*');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,14,88,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,50,89,21);
+		SetWindowText(Edit2,'');
+		Edit3:=CreateGadget(Panel1,2,97,50,85,21);
+		SetWindowText(Edit3,'');
+		Button1:=CreateGadget(Panel1,4,190,19,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] ban ok');
+		Button2:=CreateGadget(Panel1,4,190,44,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] ban cancel');
+		Label4:=CreateGadget(Panel1,1,200,0,77,13);
+		SetWindowText(Label4,'* = OPTIONAL');
+		SetWindowAttr(Label4,1,8421440);
+		SetWindowAttr(Label4,2,65535);
+		Edit4:=CreateGadget(Panel1,2,97,14,85,21);
+		SetWindowText(Edit4,$where);
+		Label5:=CreateGadget(Panel1,1,97,0,86,13);
+		SetWindowText(Label5,'Channel');
+		SetWindowAttr(Label5,1,8421440);
+		SetWindowAttr(Label5,2,16777215);
+		Label6:=CreateGadget(Panel1,1,1,80,40,13);
+		SetWindowText(Label6,'Reason*');
+		SetWindowAttr(Label6,1,8421440);
+		SetWindowAttr(Label6,2,16777215);
+		Edit5:=CreateGadget(Panel1,2,45,73,218,21);
+		SetWindowText(Edit5,'');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit4);
+		$bantime:=getwindowtext(Edit2);
+		$banlevel:=getwindowtext(Edit3);
+		$reason:=getwindowtext(Edit5);
+		if $bantime = '' then $bantime:= '24';
+		if $banlevel = '' then $banlevel:= '75';
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :ban ',$where,' ',$who,' ',$bantime,' ',$banlevel,' ',$reason);
+			destroywindow(Banwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Banwin);
+end
+else if $1 = 'unban' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Unbanwin:=CreateWindow('Unban Window',0,61,290,121);
+		Panel1:=CreateGadget(Unbanwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Nick or Hostmask');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] unban ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] unban cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :unban ',$where,' ',$who);
+			destroywindow(Unbanwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Unbanwin);
+end
+else if $1 = 'login' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:= $activewin;
+		Loginwin:=CreateWindow('Login Window',0,61,290,121);
+		Panel1:=CreateGadget(Loginwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Password');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] login ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] login cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$pw:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		if $pw > '' and $where > '' then
+		begin
+			command('/verbose privmsg z@channels.oz.org :login ',$where,' ',$pw);
+			DestroyWindow(Loginwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Loginwin);
+end
+else if $1 = 'newpass' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:= $activewin;
+		Newpasswin:=CreateWindow('New Password Window',0,61,290,121);
+		Panel1:=CreateGadget(Newpasswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Enter New Password');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] newpass ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] newpass cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$npw:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		if $npw > '' and $where > '' then
+		begin
+			command('/verbose privmsg z@channels.oz.org :newpass ',$where,' ',$npw);
+			DestroyWindow(Newpasswin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Newpasswin);
+end
+else if $1 = 'verify' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		Verifywin:=CreateWindow('IRCop Verify Window',0,61,290,121);
+		Panel1:=CreateGadget(Verifywin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$who);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Enter the nickname');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] verify ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] verify cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$who:=GetWindowText(Edit1);
+		if $who > '' then
+		begin
+			command('/verbose privmsg z :verify ',$who);
+			DestroyWindow(Verifywin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Verifywin);
+end
+else if $1 = 'access' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:=$activewin;
+		Accesswin:=CreateWindow('Access Window',0,61,290,121);
+		Panel1:=CreateGadget(Accesswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Nick or searchstring (* for all users)');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] access ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] access cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :access ',$where,' ',$who);
+			destroywindow(Accesswin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Accesswin);
+end
+else if $1 = 'zhelp' then
+begin
+	if $2 = 'open' then
+	begin
+		Zhelpwin:=CreateWindow('Z Help Window',0,61,290,121);
+		Panel1:=CreateGadget(Zhelpwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,'');
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Enter the command to get help with');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] zhelp ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] zhelp cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$what:=GetWindowText(Edit1);
+		if $what > '' then
+		begin
+			command('/verbose privmsg z :help ',$what);
+			DestroyWindow(Zhelpwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Zhelpwin);
+end
+else if $1 = 'banlist' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Banlistwin:=CreateWindow('Ban List Window',0,61,290,121);
+		Panel1:=CreateGadget(Banlistwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Searchstring (* for all users)');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] banlist ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] banlist cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$what:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $what > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :lbanlist ',$where,' ',$what);
+			destroywindow(Banlistwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Banlistwin);
+end
+else if $1 = 'invite' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Invitewin:=CreateWindow('Invite Window',0,61,290,121);
+		Panel1:=CreateGadget(Invitewin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Nick to invite');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] invite ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] invite cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :invite ',$where,' ',$who);
+			destroywindow(Invitewin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Invitewin);
+end
+else if $1 = 'unsuspend' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:=$activewin;
+		Unsuspwin:=CreateWindow('Unsuspend Window',0,61,290,121);
+		Panel1:=CreateGadget(Unsuspwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Nick to Unsuspend');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] unsuspend ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] unsuspend cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :unsuspend ',$where,' ',$who);
+			destroywindow(Unsuspwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Unsuspwin);
+end
+else if $1 = 'autoops' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:=$activewin;
+		Autoops:=CreateWindow('Set Auto Ops for a User',0,61,290,121);
+		Panel1:=CreateGadget(Autoops,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,16,163,21);
+		SetWindowText(Edit1,$who);
+		Label1:=CreateGadget(Panel1,1,0,0,57,13);
+		SetWindowText(Label1,'Nick');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit2:=CreateGadget(Panel1,2,0,65,160,21);
+		SetWindowText(Edit2,$where);
+		Label2:=CreateGadget(Panel1,1,0,47,61,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] autoops ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] autoops cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'Auto Ops');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$who:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		if $who > '' and $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :modinfo ',$where,' autoop ',$who,' off')
+			else if on = 1 then command('/verbose privmsg z :modinfo ',$where,' autoop ',$who,' on');
+			DestroyWindow(Autoops);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Autoops);
+end
+else if $1 = 'clearmode' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Clearmodewin:=CreateWindow('ClearMode Window',0,61,290,121);
+		Panel1:=CreateGadget(Clearmodewin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,37,163,21);
+		SetWindowText(Edit1,$where);
+		Label1:=CreateGadget(Panel1,1,0,20,115,13);
+		SetWindowText(Label1,'Clear all modes on channel?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] clearmode ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] clearmode cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$where:=GetWindowText(Edit1);
+		if $where > '' then
+		begin
+			command('/verbose privmsg z :clearmode ',$where);
+			DestroyWindow(Clearmodewin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Clearmodewin);
+end
+else if $1 = 'rempass' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:=$activewin;
+		Rempasswin:=CreateWindow('Remove Password Window',0,61,290,121);
+		Panel1:=CreateGadget(Rempasswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Remove this user'+char(39)+'s password?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] rempass ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] rempass cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :modinfo ',$where,' rempass ',$who);
+			destroywindow(Rempasswin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Rempasswin);
+end
+else if $1 = 'remuser' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:=$activewin;
+		Remuserwin:=CreateWindow('Remove User Window',0,61,290,121);
+		Panel1:=CreateGadget(Remuserwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Remove this user from Op list?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] remuser ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] remuser cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $who > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :remuser ',$where,' ',$who);
+			destroywindow(Remuserwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Remuserwin);
+end
+else if $1 = 'lang' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:= $activewin;
+		Langwin:=CreateWindow('Language window',0,61,290,121);
+		Panel1:=CreateGadget(Langwin,10,0,0,285,100);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,20,158,13);
+		SetWindowText(Label1,'Change language in this channel?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,35,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,27,73,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] lang ok');
+		Button2:=CreateGadget(Panel1,4,77,73,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] lang cancel');
+		Panel2:=CreateGadget(Panel1,10,166,2,115,94);
+		Group1:=CreateGadget(Panel2,9,4,0,106,88);
+		SetWindowText(Group1,'Language');
+		RadioButton1:=CreateGadget(Group1,6,20,20,80,17);
+		SetWindowText(RadioButton1,'English');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,35,80,17);
+		SetWindowText(RadioButton2,'Dutch');
+		SetWindowAttr(RadioButton2,8,0);
+		RadioButton3:=CreateGadget(Group1,6,20,50,80,17);
+		SetWindowText(RadioButton3,'Francias');
+		SetWindowAttr(RadioButton3,8,0);
+		RadioButton4:=CreateGadget(Group1,6,20,65,80,17);
+		SetWindowText(RadioButton4,'Deutsch');
+		SetWindowAttr(RadioButton4,8,0);                
+	end
+	else if $2 = 'ok' then
+	begin
+		en:=GetWindowAttr(RadioButton1,8);
+		nl:=GetWindowAttr(RadioButton2,8);
+		fr:=GetWindowAttr(RadioButton3,8);
+		ge:=GetWindowAttr(RadioButton4,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (en = 1 or nl = 1 or fr = 1 or ge = 1) then
+		begin
+			if en = 1 then command('/verbose privmsg z :set ',$where,' language en')
+			else if nl = 1 then command('/verbose privmsg z :set ',$where,' language nl')
+			else if fr = 1 then command('/verbose privmsg z :set ',$where,' language fr')
+			else if ge = 1 then command('/verbose privmsg z :set ',$where,' language ge');
+			DestroyWindow(Langwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Langwin);
+end
+else if $1 = 'flags' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Flagswin:=CreateWindow('Set Default Auto Ops',0,61,290,121);
+		Panel1:=CreateGadget(Flagswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,23,188,13);
+		SetWindowText(Label1,'Default auto-ops for new ops');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,40,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] flags ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] flags cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'Def AutoOps');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :set ',$where,' userflags ',0)
+			else if on = 1 then command('/verbose privmsg z :set ',$where,' userflags ',1);
+			DestroyWindow(Flagswin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Flagswin);
+end
+else if $1 = 'alwaysop' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Alwaysopwin:=CreateWindow('Set Z always op',0,61,290,121);
+		Panel1:=CreateGadget(Alwaysopwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,23,188,13);
+		SetWindowText(Label1,'Set Z for always op?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,40,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] alwaysop ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] alwaysop cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'Always Op');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :set ',$where,' alwaysop off')
+			else if on = 1 then command('/verbose privmsg z :set ',$where,' alwaysop on');
+			DestroyWindow(Alwaysopwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Alwaysopwin);
+end
+else if $1 = 'noops' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Noopswin:=CreateWindow('No ops window',0,61,290,121);
+		Panel1:=CreateGadget(Noopswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,23,188,13);
+		SetWindowText(Label1,'Set Z for no ops?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,40,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] noops ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] noops cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'No Ops');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :set ',$where,' noop off')
+			else if on = 1 then command('/verbose privmsg z :set ',$where,' noop on');
+			DestroyWindow(Noopswin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Noopswin);
+end
+else if $1 = 'suspend' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Suspendwin:=CreateWindow('Suspend window',0,61,290,121);
+		Panel1:=CreateGadget(Suspendwin,10,0,0,285,100);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,0,158,13);
+		SetWindowText(Label1,'Suspend this user?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,14,163,21);
+		SetWindowText(Edit1,$who);
+		Button1:=CreateGadget(Panel1,4,27,73,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] suspend ok');
+		Button2:=CreateGadget(Panel1,4,77,73,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] suspend cancel');
+		Panel2:=CreateGadget(Panel1,10,166,2,115,94);
+		Group1:=CreateGadget(Panel2,9,4,0,106,88);
+		SetWindowText(Group1,'Time Duration');
+		RadioButton1:=CreateGadget(Group1,6,50,20,51,17);
+		SetWindowText(RadioButton1,'Secs');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,50,35,46,17);
+		SetWindowText(RadioButton2,'Mins');
+		SetWindowAttr(RadioButton2,8,0);
+		Edit2:=CreateGadget(Panel1,2,0,47,163,21);
+		SetWindowText(Edit2,$where);
+		Label2:=CreateGadget(Panel1,1,0,34,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Edit3:=CreateGadget(Panel2,2,15,20,33,21);
+		RadioButton3:=CreateGadget(Group1,6,50,50,41,17);
+		SetWindowText(RadioButton3,'Hrs');
+		SetWindowAttr(RadioButton3,8,0);
+		RadioButton4:=CreateGadget(Group1,6,50,65,50,17);
+		SetWindowText(RadioButton4,'Days');
+		SetWindowAttr(RadioButton4,8,0);                
+	end
+	else if $2 = 'ok' then
+	begin
+		secs:=GetWindowAttr(RadioButton1,8);
+		mins:=GetWindowAttr(RadioButton2,8);
+		hrs:=GetWindowAttr(RadioButton3,8);
+		days:=GetWindowAttr(RadioButton4,8);
+		$who:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		$dur:=GetWindowText(Edit3);
+		if $who > '' and $where > '' and $dur > '' and (secs = 1 or mins = 1 or hrs = 1 or days = 1) then
+		begin
+			if sec = 1 then command('/verbose privmsg z :suspend ',$where,' ',$who,' ',$dur,' s')
+			else if mins = 1 then command('/verbose privmsg z :suspend ',$where,' ',$who,' ',$dur,' m')
+			else if hrs = 1 then command('/verbose privmsg z :suspend ',$where,' ',$who,' ',$dur,' h')
+			else if days = 1 then command('/verbose privmsg z :suspend ',$where,' ',$who,' ',$dur,' d');
+			DestroyWindow(Suspendwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Suspendwin);
+end
+else if $1 = 'match' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Matchwin:=CreateWindow('Match Window',0,61,290,121);
+		Panel1:=CreateGadget(Matchwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,14,134,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,145,14,126,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,100,13);
+		SetWindowText(Label1,'Nick');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,146,0,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Edit3:=CreateGadget(Panel1,2,1,48,269,21);
+		SetWindowText(Edit3,'');
+		Label3:=CreateGadget(Panel1,1,0,35,181,13);
+		SetWindowText(Label3,'Enter new user@host');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Button1:=CreateGadget(Panel1,4,71,72,75,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] match ok');
+		Button2:=CreateGadget(Panel1,4,146,72,75,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] match cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$who:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		$newmask:=GetWindowText(Edit3);
+		if $who > '' and $where > '' and $newmask > '' then
+		begin
+			command('/verbose privmsg z :modinfo ',$where,' match ',$who,' ',$newmask);
+			destroywindow(Matchwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Matchwin);
+end
+else if $1 = 'strictop' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Strictopwin:=CreateWindow('Strict ops window',0,61,290,121);
+		Panel1:=CreateGadget(Strictopwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,23,188,13);
+		SetWindowText(Label1,'Set channel for strict ops?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,40,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] strictop ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] strictop cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'Strict Ops');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :set ',$where,' strictop off')
+			else if on = 1 then command('/verbose privmsg z :set ',$where,' strictop on');
+			DestroyWindow(Strictopwin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Strictopwin);
+end
+else if $1 = 'oponly' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Oponlywin:=CreateWindow('OpOnly window',0,61,290,121);
+		Panel1:=CreateGadget(Oponlywin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,23,188,13);
+		SetWindowText(Label1,'Set Z for op only?');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,40,163,21);
+		SetWindowText(Edit1,$where);
+		Button1:=CreateGadget(Panel1,4,173,66,50,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] oponly ok');
+		Button2:=CreateGadget(Panel1,4,223,66,50,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] oponly cancel');
+		Panel2:=CreateGadget(Panel1,10,173,2,100,59);
+		Group1:=CreateGadget(Panel2,9,6,0,87,52);
+		SetWindowText(Group1,'Op Only');
+		RadioButton1:=CreateGadget(Group1,6,20,16,43,17);
+		SetWindowText(RadioButton1,'Off');
+		SetWindowAttr(RadioButton1,8,0);
+		RadioButton2:=CreateGadget(Group1,6,20,32,46,17);
+		SetWindowText(RadioButton2,'On');
+		SetWindowAttr(RadioButton2,8,0);
+	end
+	else if $2 = 'ok' then
+	begin
+		off:=GetWindowAttr(RadioButton1,8);
+		on:=GetWindowAttr(RadioButton2,8);
+		$where:=GetWindowText(Edit1);
+		if $where > '' and (off = 1 or on = 1) then
+		begin
+			if off = 1 then command('/verbose privmsg z :set ',$where,' oponly off')
+			else if on = 1 then command('/verbose privmsg z :set ',$where,' oponly on');
+			DestroyWindow(Oponlywin);
+		end;
+	end
+	else if $2 = 'cancel' then DestroyWindow(Oponlywin);
+end
+else if $1 = 'url' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Urlwin:=CreateWindow('Set URL Window',0,61,290,121);
+		Panel1:=CreateGadget(Urlwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Enter the default URL');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] url ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] url cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$newurl:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $newurl > '' and $where > '' then
+		begin
+			command('/verbose privmsg z :set ',$where,' url ',$newurl);
+			destroywindow(Urlwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Urlwin);
+end
+else if $1 = 'topic' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Topicwin:=CreateWindow('Set Default Topic Window',0,61,290,121);
+		Panel1:=CreateGadget(Topicwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Enter default topic');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] topic ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] topic cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$newtopic:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $where > '' and $newtopic > '' then
+		begin
+			command('/verbose privmsg z :set ',$where,' topic ',$newtopic);
+			destroywindow(Topicwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Topicwin);
+end
+else if $1 = 'massdeop' then
+begin
+	if $2 = 'open' then
+	begin
+		$where:=$activewin;
+		Massdeopwin:=CreateWindow('Mass Deop Window',0,61,290,121);
+		Panel1:=CreateGadget(Massdeopwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,17,163,21);
+		SetWindowText(Edit1,'');
+		Edit2:=CreateGadget(Panel1,2,0,55,162,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,115,13);
+		SetWindowText(Label1,'Enter max deops allowed in 15 secs');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,0,40,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Button1:=CreateGadget(Panel1,4,184,25,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] massdeop ok');
+		Button2:=CreateGadget(Panel1,4,184,50,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] massdeop cancel');
+	end
+	else if $2 = 'ok' then
+	begin
+		$maxdeop:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit2);
+		if $where > '' and $maxdeop > '' then
+		begin
+			command('/verbose privmsg z :set ',$where,' massdeop ',$maxdeop);
+			destroywindow(Massdeopwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Massdeopwin);
+end
+else if $1 = 'setaccess' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Setaccesswin:=CreateWindow('Set Access Window',0,61,290,121);
+		Panel1:=CreateGadget(Setaccesswin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Edit1:=CreateGadget(Panel1,2,0,14,134,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,145,14,126,21);
+		SetWindowText(Edit2,$where);
+		Label1:=CreateGadget(Panel1,1,0,0,100,13);
+		SetWindowText(Label1,'Nick');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,146,0,100,13);
+		SetWindowText(Label2,'Channel');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Edit3:=CreateGadget(Panel1,2,1,48,269,21);
+		SetWindowText(Edit3,'');
+		Label3:=CreateGadget(Panel1,1,0,35,181,13);
+		SetWindowText(Label3,'Enter new access level');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Button1:=CreateGadget(Panel1,4,71,72,75,20);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] setaccess ok');
+		Button2:=CreateGadget(Panel1,4,146,72,75,20);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] setaccess cancel');
+	end
+	else if $2 = 'ok' then 
+	begin
+		$who:=GetWindowText(Edit1);
+		$where:=GetWindowText(Edit2);
+		$newlevel:=GetWindowText(Edit3);
+		if $who > '' and $where > '' and $newlevel > '' then
+		begin
+			command('/verbose privmsg z :modinfo ',$where,' access ',$who,' ',$newlevel);
+			destroywindow(Setaccesswin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Setaccesswin);
+end
+else if $1 = 'adduser' then
+begin
+	if $2 = 'open' then
+	begin
+		$who:= snicklist($activewin,1);
+		$where:= $activewin;
+		Adduserwin:=CreateWindow('Add User Window',0,61,290,121);
+		Panel1:=CreateGadget(Adduserwin,10,0,0,284,99);
+		SetWindowAttr(Panel1,1,8421440);
+		Label1:=CreateGadget(Panel1,1,0,0,93,13);
+		SetWindowText(Label1,'Nick');
+		SetWindowAttr(Label1,1,8421440);
+		SetWindowAttr(Label1,2,16777215);
+		Label2:=CreateGadget(Panel1,1,1,35,100,13);
+		SetWindowText(Label2,'Level');
+		SetWindowAttr(Label2,1,8421440);
+		SetWindowAttr(Label2,2,16777215);
+		Label3:=CreateGadget(Panel1,1,54,35,78,13);
+		SetWindowText(Label3,'user@host*');
+		SetWindowAttr(Label3,1,8421440);
+		SetWindowAttr(Label3,2,16777215);
+		Edit1:=CreateGadget(Panel1,2,0,13,88,21);
+		SetWindowText(Edit1,$who);
+		Edit2:=CreateGadget(Panel1,2,0,48,45,21);
+		SetWindowText(Edit2,'');
+		Edit3:=CreateGadget(Panel1,2,54,48,123,21);
+		SetWindowText(Edit3,'');
+		Button1:=CreateGadget(Panel1,4,190,30,75,25);
+		SetWindowText(Button1,'OK');
+		SetEvent(Button1,1,'/runscript [zedcon] adduser ok');
+		Button2:=CreateGadget(Panel1,4,190,55,75,25);
+		SetWindowText(Button2,'Cancel');
+		SetEvent(Button2,1,'/runscript [zedcon] adduser cancel');
+		Label4:=CreateGadget(Panel1,1,200,0,77,13);
+		SetWindowText(Label4,'* = OPTIONAL');
+		SetWindowAttr(Label4,1,8421440);
+		SetWindowAttr(Label4,2,65535);
+		Edit4:=CreateGadget(Panel1,2,97,13,81,21);
+		SetWindowText(Edit4,$where);
+		Label5:=CreateGadget(Panel1,1,97,0,86,13);
+		SetWindowText(Label5,'Channel');
+		SetWindowAttr(Label5,1,8421440);
+		SetWindowAttr(Label5,2,16777215);
+		Label6:=CreateGadget(Panel1,1,1,80,40,13);
+		SetWindowText(Label6,'Password');
+		SetWindowAttr(Label6,1,8421440);
+		SetWindowAttr(Label6,2,16777215);
+		Edit5:=CreateGadget(Panel1,2,54,73,123,21);
+		SetWindowText(Edit5,'');
+	end
+	else if $2 = 'ok' then
+	begin
+		$who:=getwindowtext(Edit1);
+		$where:=getwindowtext(Edit4);
+		$usrhost:=getwindowtext(Edit3);
+		$level:=getwindowtext(Edit2);
+		$pass:=getwindowtext(Edit5);
+		if $who > '' and $where > '' and $level > '' and $pass > '' then
+		begin
+			command('/verbose privmsg z :adduser ',$where,' ',$who,' ',$usrhost,' ',$level,' ',$pass);
+			destroywindow(Adduserwin);
+		end;
+	end
+	else if $2 = 'cancel' then destroywindow(Adduserwin);
+end;

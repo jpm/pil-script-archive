@@ -1,0 +1,84 @@
+
+    This is a pil that will send someone a random reply when they
+/ctcp <you> version, userinfo, clientinfo, etc.
+
+
+Example8 - Random Ctcp Replies
+
+    First make a text file called versions.txt and put it in your 
+Pirch directory:
+
+	Brother® IntelliFAX 635
+	ChatView for WebTV
+	on a «Quest» with Round Table© using «Sir Gawain» 
+	«DosShell» strictly for hackers on TecaCom
+	Ircle 3.0b9 US PPC
+	I am an Ircle 3.0 user.	
+	I am an Ircle 2.0 user.
+	(>X-S Fl00D<) for mIRC v5.3
+	LaMeRWaRe 1.5 by You 
+	D0rkware 1.5 by You
+	BitchX-73p1+ by panasync - Linux 2.0.30 : Keep it to yourself! 
+	ircII 2.8.2 BSD/OS 3.0 :[UUS] V. 0208 BETA To Infinity and Beyond! 
+	mIRC32 v5.02 K.Mardam-Bey 
+	ircN_05 for mIRC - come into my life forever - 
+	ircII 2.8.2 SunOS 4.1.4 :ircii 2.8: almost there... 
+	ircle 3.0b9 running the Bates Motel 1.0b5 
+	mIRC32 v4.72 K.Mardam-Bey 
+	PIRCH WIN95/NT 0.79
+
+    Then make this pil:
+[CTCPREPLY]
+
+	$textfile:=$pirchpath + 'versions.txt'
+	$request:=strupper($1)
+	$person:=$2
+	begin
+		if $request='VERSION' or $request='CLIENTINFO' then
+			begin
+				n:=fileread($textfile,0,$reply);
+				command('/notice ',$person,' ',$request,' ',$reply);
+			end;
+		if $request='USERINFO' then
+				command('/notice ',$person,' ',$request,' Theres way too much to tell!')
+		else if $request='FINGER' then
+				command('/notice ',$person,' ',$request,' Hey get that outta there!')
+		else if $request='TIME' then
+				command('/notice ',$person,' ',$request,' My watch says...')
+		else if $request='GAME' then
+				command('/notice ',$person,' Sorry but the GAME feature is not implemented yet.')
+	end;
+
+
+    Then open your events and either make a new level or put this in 
+level-000-Unknowns:
+
+	VERSION:/runscript [ctcpreply] $1 $nick :-
+	CLIENTINFO:/runscript [ctcpreply] $1 $nick :-
+	USERINFO:/runscript [ctcpreply] $1 $nick :-
+	TIME:/runscript [ctcpreply] $1 $nick 
+	FINGER:/runscript [ctcpreply] $1 $nick :-
+	GAME:/runscript [ctcpreply] $1 $nick :-
+
+
+
+    Let's say your nick is "Billy". When someone does a 
+/ctcp Billy Version, the event will return this:
+
+	/runscript [ctcpreply] VERSION Billy
+
+    VERSION will be captured as $1 and Billy will be captured as $2.
+    
+    The only thing new in this pil is STRUPPER. This simply puts 
+whatever is inside the parenthesis, in this case "$1" in upper case
+letters. Also the variables are declared before "begin", so you don't
+have to use semicolons at the end of the lines. It is a good thing to
+declare variables before "begin", especially if you have multiple 
+sections in the script that "begin" and "end". If you declare a 
+variable after "begin", it will only hold it's value until it reaches
+"end".
+
+
+
+jellowe@usa.net
+2/14/98	

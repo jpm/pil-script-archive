@@ -1,0 +1,65 @@
+{Private Message from Unknown  User Redirection Pil v1.1
+Written 01/02/98 by OzZiE - notacamel@hotmail.com
+This Pil will redirect a Private Message from an unknown user to a GUI.
+You then have the option of messaging the user, adding them to the
+knowns list, or ignoring them.  I wrote this Pil, as I was sick of having
+billions of query windows open to answer that old chestnut : A/S/L?
+The Pil will close automatically after 30 seconds if you leave it.
+==============================================
+Required Events:
+-------------------------------------------------------------------------------------------
+000-Unknowns          	 *!*@*
+ON INCOMING:/unknown :-
+-------------------------------------------------------------------------------------------
+800-Knowns	  	(Leave User List Blank - This Pil will add the users here)
+ON INCOMING:
+==============================================
+Required Aliases:
+--------------------------------------------------------------------------------------------
+Unknown		/runscript [msg] create $nick *1
+		/timer $nick 1 30 /runscript [msg] die
+==============================================
+For Instructions, Read the MsgHelp.txt
+==============================================}
+if StrUpper($1)='CREATE' then
+begin
+	$type := '<'+$2+'> '+*3;
+	$head := 'Message From Unknown - '+$2;
+	Design:=CreateWindow($head,383,93,309,94);
+	SetWindowAttr(Design,12,2);
+	Button1:=CreateGadget(Design,4,0,0,75,25);
+	SetWindowText(Button1,'Message');
+	setevent(button1,1,'/runscript [msg] msg '+$2);
+	Button2:=CreateGadget(Design,4,75,0,75,25);
+	SetWindowText(Button2,'Add');
+	setevent(Button2,1,'/runscript [msg] add '+$2);
+	Button3:=CreateGadget(Design,4,150,0,75,25);
+	SetWindowText(Button3,'Ignore');
+	setevent(Button3,1,'/runscript [msg] ignore '+$2);
+	Button4:=CreateGadget(Design,4,225,0,75,25);
+	SetWindowText(Button4,'Close');
+	setevent(button4,1,'/runscript [msg] die '+$2);
+	Memo1:=CreateGadget(Design,3,0,26,300,40);
+	SetWindowText(Memo1,$type);
+end;
+if StrUpper($1)='DIE' then
+begin
+command('/timer '+$2+' die');
+destroywindow(design);
+end;
+if StrUpper($1)='IGNORE' then
+begin
+command('/ignore '+$2);
+command('/timer wait 1 1 /runscript [msg] die '+$2);
+end;
+if StrUpper($1)='ADD' then
+begin
+command('/adduser 800 '+$2+' '+'4');
+command('/timer wait 1 1 /runscript [msg] die '+$2);
+end;
+if StrUpper($1)='MSG' then
+begin
+command('/adduser 800 '+$2+' '+'4');
+command('/query '+$2);
+command('/timer wait 1 1 /runscript [msg] die '+$2);
+end; 

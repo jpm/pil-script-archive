@@ -1,0 +1,132 @@
+{============================================================
+[rcHUG.pil] written by catseye		                 This is my 12nd PIL script
+Written at : 3.May.1997
+Require : POPUP ===> HUG:/runscript [rcHUG] $$1
+This PIL will randomly HUG the selected nick name in 14 different symbols, with
+random fore and background colors. 
+=============================================================}
+{ PIL script BEGINS below this line }
+$tempnick := *1;								{ Assign nickname to temp string }
+$target := char(2);								{ Initialize output string CTRL-B }
+$k := char(3);								{ CTRL-K }
+$s := char(18);								{ CTRL-S }
+$lefthug := '';								{ Initialize left HUG temp string }
+$righthug := '';								{ Initialize right HUG temp string }
+hugsymbol := random(14)+1;							{ Random HUG symbol }
+if hugsymbol = 1 then							{ HUG symbol set 1 }
+	begin
+	$lhugsymbol := char(40);						{ Symbol ( and ) }
+	$rhugsymbol := char(41);
+	end;
+if hugsymbol = 2 then							{ HUG symbol set 2 }
+	begin
+	$lhugsymbol := char(91);						{ Symbol [ and ] }
+	$rhugsymbol := char(93);
+	end;
+if hugsymbol = 3 then							{ HUG symbol set 3 }
+	begin
+	$lhugsymbol := char(123);
+	$rhugsymbol := char(125);
+	end;
+if hugsymbol = 4 then							{ HUG symbol set 4 }
+	begin								
+	$lhugsymbol := char(167);						{ Symbol CLUB }
+	$rhugsymbol := char(167);
+	end;
+if hugsymbol = 5 then							{ HUG symbol set 5 }
+	begin
+	$lhugsymbol := char(168);						{ Symbol DIAMOND }
+	$rhugsymbol := char(168);
+	end;
+if hugsymbol = 6 then							{ HUG symbol set 6 }
+	begin
+	$lhugsymbol := char(169);						{ Symbol HEART }
+	$rhugsymbol := char(169);
+	end;
+if hugsymbol = 7 then							{ HUG symbol set 7 }
+	begin
+	$lhugsymbol := char(170);						{ Symbol SPADE }
+	$rhugsymbol := char(170);
+	end;
+if hugsymbol = 8 then							{ HUG symbol set 8 }
+	begin
+	$lhugsymbol := char(237);
+	$rhugsymbol := char(253);
+	end;
+if hugsymbol = 9 then							{ HUG symbol set 9 }
+	begin
+	$lhugsymbol := char(187);
+	$rhugsymbol := char(187);
+	end;
+if hugsymbol = 10 then							{ HUG symbol set 10 }
+	begin
+	$lhugsymbol := char(165);
+	$rhugsymbol := char(165);
+	end;
+if hugsymbol = 11 then							{ HUG symbol set 11 }
+	begin
+	$lhugsymbol := char(186);
+	$rhugsymbol := char(186);
+	end;
+if hugsymbol = 12 then							{ HUG symbol set 12 }
+	begin
+	$lhugsymbol := char(213);
+	$rhugsymbol := char(213);
+	end;
+if hugsymbol = 13 then							{ HUG symbol set 13 }
+	begin
+	$lhugsymbol := char(204);
+	$rhugsymbol := char(201);
+	end;
+if hugsymbol = 14 then							{ HUG symbol set 14 }
+	begin
+	$lhugsymbol := char(225);
+	$rhugsymbol := char(241);
+	end;
+nfcolor := random(16);							{ Random nick name foreground color }
+nbcolor := random(16);							{ Random nick name background color }
+if nfcolor = nbcolor then nfcolor := nfcolor+4;
+$nfcolor := inttostr(nfcolor);							{ Make nick name foreground to string }
+$nbcolor := inttostr(nbcolor);							{ Make nick name background to string }
+bcolor := random(16);							{ Random background color }
+$bcolor := inttostr(bcolor);							{ Make background color to string }
+if hugsymbol < 4 then							{ HUG set 1-3 procedure }
+begin									{ Normal FONTS }	
+for x := bcolor+1 to bcolor+15 do
+	begin
+	$fcolor := inttostr(x);							{ Make foreground color to string }
+	$lefthug := $lefthug+$k+$fcolor+','+$bcolor+$lhugsymbol+$k;
+	$righthug := $righthug+$k+$fcolor+','+$bcolor+$rhugsymbol+$k;
+	end;
+$lefthug := $lefthug+$lefthug;
+$righthug := $righthug+$righthug;
+$tempnick := $k+$nfcolor+','+$nbcolor+'  '+$tempnick+'  '+$k;			{ Make nick name output string }
+$target := $target+$lefthug+$tempnick+$righthug;					{ Make total output string }
+end;
+if hugsymbol > 3 AND hugsymbol < 14 then					{ HUG set 4-13 procedure }
+begin									{ Special FONTS }
+for x := bcolor+1 to bcolor+15 do						
+	begin									
+	$fcolor := inttostr(x);							{ Make foreground color to string }
+	$lefthug := $lefthug+$k+$fcolor+','+$bcolor+$lhugsymbol+$k;
+	$righthug := $righthug+$k+$fcolor+','+$bcolor+$rhugsymbol+$k;
+	end;
+$tempnick := $k+$nfcolor+','+$nbcolor+'  '+$tempnick+'  '+$k;			{ Make nick name output string }
+$target := $target+$s+$lefthug+$s+$tempnick+$s+$righthug+$s;			{ Make total output string }
+end;
+if hugsymbol = 14 then							{ HUG set 14 procedure }
+begin
+for x := bcolor+1 to bcolor+15 do						
+	begin									
+	$fcolor := inttostr(x);							{ Make foreground color to string }
+	$lefthug := $lefthug+$k+$fcolor+','+$bcolor+$lhugsymbol+$k;
+	$righthug := $righthug+$k+$fcolor+','+$bcolor+$rhugsymbol+$k;
+	end;
+$lefthug := $lefthug+$lefthug;
+$righthug := $righthug+$righthug;
+$tempnick := $k+$nfcolor+','+$nbcolor+'  '+$tempnick+'  '+$k;			{ Make nick name output string }
+$target := $target+$s+$lefthug+$s+$tempnick+$s+$righthug+$s;			{ Make total output string }
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);				{ Output procedure 1 }
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);				{ Output procedure 2 }
+{ END of PIL script }

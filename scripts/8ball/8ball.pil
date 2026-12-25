@@ -1,0 +1,50 @@
+{Required events}
+{
+ON TEXT:when*:#:/runscript [8ball] when $nick
+ON TEXT:where*:#:/runscript [8ball] where $nick
+ON TEXT:will*:#:/runscript [8ball] will $nick
+ON TEXT:how*:#:/runscript [8ball] how $nick
+ON TEXT:who*:#:/runscript [8ball] who $nick
+}
+
+$cmd := $1;
+$who2 := $2;
+{ -=- Change this path to the path of files on your computer -=- }
+$where := 'c:\apps\pirch32\where.txt';
+$when := 'c:\apps\pirch32\when.txt';
+$will := 'c:\apps\pirch32\will.txt';
+$who := 'c:\apps\pirch32\who.txt';
+$how := 'c:\apps\pirch32\how.txt';
+if $cmd = 'on' then
+begin
+	command('/enable 005');
+end
+else if $cmd = 'off' then
+begin
+	command('/disable 005');
+end
+else if $cmd = 'when' then
+begin
+nothing:=fileread($when,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'where' then
+begin
+nothing:=fileread($where,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'will' then
+begin
+nothing:=fileread($will,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'how' then
+begin
+nothing:=fileread($how,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'who' then
+begin
+nothing:=fileread($who,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end;

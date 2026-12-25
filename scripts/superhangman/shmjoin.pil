@@ -1,0 +1,41 @@
+{-SuperHangMan was written by WhizzBang at Whizz Bang Productions.
+-
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put SuperHangman in the subject before e-mailing, thanks.
+-
+-Super Hangman is a multi-script game, see [SHMRULES] for detailed information on all the scripts.
+-
+----------SuperHangmanJoin----------
+-Usage - No usage. Used by game players to add themselves to game.
+}
+$nick := $2;
+$chan := $1;
+$localplayers := $shmplayers;
+$localscores := $shmscores;
+	{Check for muliple-joining nick}
+$tnick := '*' + $nick + '*';
+if strmatch($tnick,$localplayers) then begin
+	command('/notice ',$nick,' ',\2,$nick,\2,\3,', you are only allowed to enter once, that would be cheating.',\3);
+	command('/notice ',$nick,' ',\3,' We run a reputable game of Super Hangman here!!',\3);
+end else begin	
+		{Add joining nick and scores to game list}
+	$localplayers := $localplayers + $nick + ' ';
+	$localscores := $localscores + '0 ';
+		{Get rid of leading spaces on players and scores}
+	if strcopy($localplayers,1,1) = ' ' then
+		strdel($localplayers,1,1);
+	if strcopy($localscores,1,1) = ' ' then
+		strdel($localscores,1,1);
+		{Store the names and scores}
+	command('/define shmplayers=',$localplayers);
+	command('/define shmscores=',$localscores);
+		{Increment # of players}
+	temp := strtoint($shmnplayers);
+	temp := temp + 1;
+	command('/define shmnplayers=',temp);
+		{Tell joining nick he/she been added as player #?}
+	command(\3,$nick,', you have been added to the games as player #',$shmnplayers,\3);
+		{Tell second nick and on of nick positions}
+	if temp >= 2 then
+		command(\3,'These are the players, in order; ',\3,\2,$shmplayers,\2);
+end;

@@ -1,0 +1,12 @@
+key := random(100) + 32;
+$in := *1;
+$out := '';
+for i := 1 to strlen($in) do
+begin
+$letter := strcopy($in,i,1);
+$letter := char(ord($letter) + key);
+$out := $out + $letter;
+end;
+$keychar := char(key);
+{command('/display > ',$audience,' ',\3,' [u34e]: ',\3,' ',$keychar,' ',$out);}
+command('/msg ',$audience,' ',\22,'[u43c] ',\22,' ',$keychar,' ',$out);

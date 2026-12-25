@@ -1,0 +1,191 @@
+{
+.			       -[ THIS SCRIPT IS FOR VERSION .85 ]-
+.
+.				     XDCC File System v1.0
+.					by kryptic		
+.				          kryptic@cris.com       	  <-- Ends the 9th....   : - 
+[
+.				http://www.cris.com/~kryptic    <-- Ends the 9th....   = [
+*
+*** Usage: Just type: /runscript [xdcc] create
+*
+Purpose: To automate the distribution of files over irc..
+Notes: 	I did not go to the troubleof making aliases because I believe you can figure out how to 
+make those yourself..
+	However, you will need to add two events:
+		Event1--	xdcc:/runscript [xdcc] ctcp $nick *1
+		Event2--	XDCC:/runscript [xdcc] ctcp $nick *1
+	This is the FIRST version.. PLEASE report all bugs/errors/suggestions back to me.. I have 
+yet to implement a 
+	few ideas so be looking for a newer release soon.
+}
+{
+-- 	Do not edit anything below here 	-- 	It will probably cease to work 		-- 
+}
+$params := *1
+$k := '=' + \2 + 'K' + \2 + '=';
+$xlist := $pirchpath + 'xdcc.lst';
+$xl1 := $k + ' XDCC List - /ctcp ' + $me + ' xdcc send (n) ' + $k;
+xlc := 1;
+$cmd := strlower(strtoken($params));
+if $cmd = 'create' then
+	begin
+		command('/write -C ', $xlist);
+		if filewrite($xlist, 1, $xl1) and filewrite($xlist, -2, '0 0') then begin
+			writeln('XDCC: File System Created and Initialized');
+			writeln('XDCC: For help information type: /runscript [xdcc] help');
+			writeln('-');
+			end
+		else writeln('XDCC: Failed to Initialize System');
+		halt;
+	end;
+if fileread($xlist,xlc + 1, $xcount) then xcount := strtoint(strtoken($xcount)) else 
+command('/runscript [xdcc] create');
+gets := strtoint(strtoken($xcount));
+if $cmd = 'add' then
+	begin
+		$xfile := strtoken($params);
+		if fileexists($xfile) then begin
+			$xsize := inttostr(filesize($xfile));
+			$xdesc := $params;
+			if $xdesc = '' then $xdesc := $xfile;
+{			if $xdesc = '' then begin
+				if strlen($xdesc) > 8 then $xdesc := strcopy($xfile,1,strlen($xfile) 
+-8)
+Does					else $xdesc := $xfile;
+not				done := 0;
+work				while done = 0 do 
+yet.					if strmatch('\', $xdesc) then $xdesc := strdel($xdesc,1,strp
+os('\',$xdesc))
+						else done := 1;
+			end;
+}
+			$xline := '0 ' + $xfile + ' ' + $xsize + ' ' + $xdesc;
+			if filewrite($xlist, xcount + xlc + 2 , $xline) then
+				if filewrite($xlist, - (xlc + 1), inttostr(xcount + 1) + ' ' + 
+inttostr(gets)) then
+				writeln('XDCC: Pack #',xcount + 1,' Add Complete')
+			else writeln('XDCC: Pack #',xcount + 1,' Add Failed');
+			halt;
+		end;
+		writeln('XDCC: ',$xfile,' does not exist');
+		halt;
+	end;
+if $cmd = 'del' then
+	begin
+		pack := strtoint(strtoken($params));
+		if pack > xcount then begin
+			writeln('XDCC: Pack #',pack,' does not exist');
+			halt;
+		end
+		else command('/write -D',pack + xlc + 1,' ',$xlist);
+		if filewrite($xlist, 0 - ( xlc + 1 ), inttostr(xcount - 1) + ' ' + inttostr(gets)) 
+then 
+		writeln('XDCC: Pack #',pack,' has been removed');
+		halt;
+	end;
+if $cmd = 'list' then
+	begin
+		$chan := strtoken($params);
+		for i := 1 to xlc do
+			if fileread($xlist, i, $xhead) then if $chan <> '' then command('/msg ', 
+$chan,' ', $xhead)
+				else command('/display ', $xhead);
+		for i := (xlc + 2) to (xcount + xlc + 1) do if fileread($xlist, i, $xline) then 
+begin
+			$xgets := strtoken($xline);
+			$xfile := strtoken($xline);
+			$xsize := strtoken($xline);
+			if strlen($xsize) < 4 then $xsize := $xsize + ' bytes'
+			else if strlen($xsize) < 7 then $xsize := strcopy($xsize, 1, strlen($xsize) 
+- 3) + 'k'
+			else $xsize := strcopy($xsize, 1, strlen($xsize) - 6) + ' megs';
+			$xdesc := $xline;
+			if $chan <> '' then $xcmd := '/msg ' + $chan + ' '
+				else $xcmd := '/display ' + \19;
+			$i := inttostr(i -2);
+			$xcmd := $xcmd + \2 + '#' + $i + \2 + ' (' + \22 + $xsize + \22 + ' / ' + 
+$xgets + ' gets) - ' + $xdesc;
+			command($xcmd);
+		end;
+		if $chan <> '' then $xcmd2 := '/msg ' + $chan + ' '
+			else $xcmd2 := '/display ' + \19;
+		$xcmd2 := $xcmd2 + $k + '  Total Gets: ' + \2 + inttostr(gets) + \2 + '  ' + $k;
+		command($xcmd2);
+		halt;
+	end;
+if $cmd = 'send' then 
+	begin
+		$nick := strtoken($params);
+		$pack := strtoken($params);
+		if $pack = '' then begin
+			command('/notice ',$nick,' XDCC Error: No pack number specified');
+			halt;
+		end;
+		if strcopy($pack,1,1) = '#' and strlen($pack) <> 1 then $pack := strcopy($pack,2,1);
+		pack := strtoint($pack);		
+		if fileread($xlist, pack + xlc + 1, $xline) then begin
+			$gline := (inttostr(strtoint(strtoken($xline))+1)) + ' ' + $xline;
+			$file := strtoken($xline);
+			command('/notice ', $nick, ' Sending you pack #',\2,pack,\2);
+			command('/dcc send ', $nick, ' ',$file);
+			gets := gets + 1;
+			if not filewrite($xlist, - (xlc + 1), inttostr(xcount) + ' ' + 
+inttostr(gets)) then writeln('XDCC: Error writing to ', $xlist);
+			if filewrite($xlist, - (pack + xlc + 1), $gline) then halt else 
+writeln('XDCC: Error writing to ', $xlist);
+		end
+		else command('/notice ', $nick, ' Invalid pack number');
+		halt;
+	end;
+if $cmd = 'ctcp' then 
+	begin
+		$nick := strtoken($params);
+		$ctcp := strlower(strtoken($params));
+		if $ctcp = 'send' then begin
+			command('/runscript [xdcc] send ', $nick, ' ', $params);
+			halt;{k}
+			end;{r}
+		if $ctcp = 'list' then begin
+			command('/runscript [xdcc] list ', $nick, ' ',$params);
+			halt;{y}
+			end;{p}
+		if $ctcp = 'help' then begin
+			command('/runscript [xdcc] help ', $nick, ' ',$params);
+			halt;{t}
+			end;{i}
+		command('/notice ', $nick, ' Invalid XDCC Command - Try /ctcp ', $me, ' xdcc help');
+		halt;{c}
+	end;
+if ($cmd = 'help') or ($cmd = '') then begin
+	$nick := strtoken($params);
+	if $nick <> '' then begin
+	command('/msg ', $nick,' ',$k,' XDCC File System Help ',$k);
+	command('/msg ', $nick,' XDCC GET:      /ctcp ',$me,' xdcc get <pack>');
+	command('/msg ', $nick,' XDCC HELP:    /ctcp ',$me,' xdcc help');
+	command('/msg ', $nick,' XDCC LIST:    /ctcp ',$me,' xdcc list');
+	command('/msg ', $nick,' ==============================');
+	halt;
+	end
+	else begin
+	command('/display =======================================================================');
+	command('/display XDCC CREATE:      /runscript [xdcc] create');
+	command('/display XDCC ADD:             /runscript [xdcc] add <c:\path\filename.ext> 
+<description>');
+	command('/display XDCC DEL:             /runscript [xdcc] del <pack>');
+	command('/display XDCC LIST:              /runscript [xdcc] list <#chan>');
+	command('/display XDCC SEND:          /runscript [xdcc] send <nick> <pack> ');
+	command('/display XDCC HELP:          /runscript [xdcc] help');
+	command('/display **XDCC CTCP:       XDCC*:/runscript [xdcc] ctcp $nick *2');
+	command('/display ** denotes event usage');
+	command('/display =======================================================================');
+	halt;
+	end;
+end;
+writeln('XDCC: Invalid command... Try /runscript [xdcc] help');
+{
+The preceding was slaved over by kryptic.. 
+http://www.cris.com/~kryptic
+kryptic@cris.com
+I take full credit fo all 149 lines of this...
+}

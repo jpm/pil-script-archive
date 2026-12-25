@@ -1,0 +1,59 @@
+{-------------Telnet v 0.4 by AcEgHoSt-------------
+Usage: Add the following alias called Telnet
+------------------------------------------------------------------------------------------------------------------
+use this for telnet alias(you need to now ip )
+/display > $activewindow \-16 Pirch Telnet Online
+/display > $activewindow \-16 Connecting to $1 Telnet at port $2
+/runscript [telnet] $1 $2
+------------------------------------------------------------------------------------------------------------------
+Then just type /telnet (gets you connect to a telnet)
+example /telnet 206.72.144.3 23
+or /telnet ip port
+}
+$look := ' ';
+$convip := $1 + '.';
+aa := 0;
+bb := 0;
+cc := 0;
+dd := 0;
+fy := 1;
+for i := 1 to strlen($convip) do
+begin
+	$search := strcopy($convip,i,1);
+	if $search = char(46) then
+		begin
+		look := strtoint($look);
+		if fy = 1 then
+			aa := look
+		else if fy = 2 then
+			bb := look
+		else if fy = 3 then
+			cc := look
+		else 
+			dd := look;
+		fy := fy + 1;
+		$look := ' '
+		end;
+	if $search <> char(46) then 
+		$look := $look + strcopy($convip,i,1);
+end;
+begin
+x := dd;
+y := cc * 256;
+x := x + y;
+y := bb * 65536; 
+x := x + y;
+y := aa * 65536; 
+z := y / 100000; 
+w := z * 100000; 
+y := y - w;
+y := y * 256;
+z := z * 256;
+x := y + x;
+y := x / 100000;
+w := y * 100000; 
+x := x - w;
+z := z + y; 
+	command('/ctcp ',$me,' DCC CHAT chat ',z,'',x,' ',$2);
+	writeln('Converted ',aa,'.',bb,'.',cc,'.',dd,' to long ip ',z,x,'Then connecting to Telnet port ',$2);
+end;

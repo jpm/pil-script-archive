@@ -1,0 +1,59 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+If your Pirch is in a different directory than "c:\Pirch32\" then change the $fpath variable below.
+This will enable/disable options to do auto-popups of the following:
+WhizzSnoopCenter-ON JOIN(all/warn), ON NICK(all/warn/ban/kick), ON KICK(will show the kicker)
+WhizzKickCenter-ON JOIN(all/warn)
+DCC DONES
+}
+$fPath:='c:\PirchBeta\';
+$wNF:=$fPath+'Wopsctrlnicks.txt';
+$wTF:=$fPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=94;
+dBnHS:=2;
+dBnVS:=2;
+$fBscL:='floodbasic';
+$fAdvL:='floodadvanced';
+$fWBL:='floodwhizzbang';
+$fAWL:='floodantiwarfare';
+$cBscL:='clonebasic';
+$cAdvL:='cloneadvanced';
+$cWBL:='clonewhizzbang';
+$lngML:='langmain';
+$lngPbL:='langpublic';
+$lngPvL:='langprivate';
+$lngKL:='langkick';
+$lngBTL:='langbantimed';
+$lngBML:='langbanmins';
+$lngBFL:='langbanforever';
+{$fBsc:=IniRead($wTF,$q,$fBscL,$off);
+$fAdv:=IniRead($wTF,$q,$fAdvL,$off);
+$fWB:=IniRead($wTF,$q,$fWBL,$off);
+$fAW:=IniRead($wTF,$q,$fAWL,$off);
+$cBsc:=IniRead($wTF,$q,$cBscL,$off);
+$cAdv:=IniRead($wTF,$q,$cAdvL,$off);
+$cWB:=IniRead($wTF,$q,$cWBL,$off);
+$lngMn:=IniRead($wTF,$q,$lngML,$off);
+$lngPb:=IniRead($wTF,$q,$lngPbL,$off);
+$lngPv:=IniRead($wTF,$q,$lngPvL,$off);
+$lngK:=IniRead($wTF,$q,$lngKL,$off);
+$lngBT:=IniRead($wTF,$q,$lngBTL,$off);
+$lngBM:=IniRead($wTF,$q,$lngBML,'5');
+$lngBF:=IniRead($wTF,$q,$lngBFL,$off);
+if $cmd='create' then begin
+	mWnL:=401;
+	mWnT:=52;
+	mWnW:=109;
+	mWnH:=213;
+	mWn:=CreateWindow('Options',mWnL,mWnT,mWnW,mWnH);
+	SetEvent(mWn,1,'/runscript [whizzoptscenter] close');
+	mPn:=CreateGadget(mWn,10,1,1,mWnW-8,mWnH-24);
+}
+Command('/display > ',$ch,' Options>AutoPopups: (not implemented) for Nick Snooper(popup of chans nick is on), Nick Warns(popup of nicks on warn/kick list)');

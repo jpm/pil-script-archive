@@ -1,0 +1,24 @@
+{-[MASSBAN] was written by WhizzBang at Whizz Bang Productions, 8/21/96.
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put MassBan in the subject before e-mailing, thanks.
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-
+-Usage - /runscript [massban] # <mode> - Bans every nick in the channel, except you. Gotta have ops!
+}
+$chan := $1;
+$modemask := $2;
+$s := '';
+$b :='';
+$k :='';
+opsonly := true;
+for i := 1 to strtoint($members) do begin
+	$thisnick :=  nicklist($audience,i); 
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+		if strlen($thisnick) > 0 then begin
+			$b := '/ban ' + $chan + ' ' + $thisnick + ' ' + $modemask;
+		end;
+		if strlen($thisnick) > 0 then begin
+			command($b);
+		end;
+	end;
+end;

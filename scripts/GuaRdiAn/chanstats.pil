@@ -1,0 +1,33 @@
+{ Written by Wolf 8/30/97
+Usage /runscript [chanstats]
+Counts the people in the channel, seperating ops,users,bots
+and gives topic and mode.Unless your on Undernet replace x and y 
+with bot names.}
+ops := 0;
+bots := 0;
+usercount := strtoint($members);
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if $s = 'x' then 
+		bots := bots + 1;
+	if $s = 'y' then 
+		bots := bots + 1;
+	if isop($audience,$s) then
+		ops := ops + 1;
+end;
+if bots = 1 then
+	$s2 := ' is a service bot';
+if bots <> 1 then 
+	$s2 := ' are service bots';
+ops := ops - bots;
+if usercount > 0 then
+	percentage := ops * 100 / usercount
+else 
+	percentage := 0;
+command('/msg ',$audience,' 1=========== Channel Stats for 4',$audience,' 1============');
+command('/msg ',$audience,' Server :3 ',$server);
+command('/msg ',$audience,' Mode :3 ',$mode);
+command('/msg ',$audience,' Topic :3 ',$topic);
+command('/msg ',$audience,' 1There are 3 ',$members, ' 2members of 4',$audience,' 1(',ops,' are ops and ',bots,$s2,')  12',
+	percentage,'% of 4',$audience,' 3is occupied by ops.');

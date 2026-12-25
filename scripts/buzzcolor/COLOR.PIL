@@ -1,0 +1,14 @@
+$newtext:='';
+$msg := *1;
+$chan := $activewin;
+begin
+	$a := *1;
+	for i := 1 to strlen($a) do
+	begin	
+		$chartemp:=strcopy($a,i,1);
+		randcolor:=random(14)+1;
+		$randcolor:=inttostr(randcolor);
+		$newtext:=$newtext+''+$randcolor+$chartemp;
+end;
+	command('/msg ',$chan,' ',$newtext,' ');
+end;

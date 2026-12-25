@@ -1,0 +1,552 @@
+{ASCII PIL 1.1 by JakieChan with even MORE optimized code.
+Yeah yeah of course I used Chook's GUI Designer for this.  If your reading this Chook add heirchy!!!!!!!
+If PolarGeek is reading this....  You need to make OnMouse commands REALLY REALLY bad and a way to change panel border size
+and if it's indenting in or out.  And make a way to access $? and $file in PIL damn it.
+--
+Now for directions extract ascii.zip to your PIRCH directory.  /addpil c:\mypirchdir\ascii.pil
+-
+now to run it /runscript [ASCII] CREATE or you can make an alias called /ascii containing the /runscript [ASCII] CREATE
+-
+Once you load the program you can go to Help ¦ Contents for more detail :)
+}
+if Fileexists($pirchpath+'ascii.ini')=0 then
+begin
+	command('/display > ',$activewin,' There is no ascii.ini file in your $pirchpath (',$pirchpath,') dir.  Please unzip the file in your ',$pirchpath,' directory or create one.');
+	Halt;
+end;
+if StrUpper($1)='CREATE' then
+begin
+	if Design<>0 then
+	begin
+		SetWindowAttr(Design,7,1);
+		SetWindowAttr(MinDesign,7,0);
+		SetWindowAttr(FileMenu,7,0);
+	end;
+	Design:=CreateWindow('Utlra ASCII Designer',22,116,410,375);
+	SetWindowAttr(Design,12,0);
+	Button1:=CreateGadget(Design,4,0,0,410,375);
+	SetWindowAttr(Button1,6,0);
+	Memo1:=CreateGadget(Design,3,2,73,343,254);
+	SetWindowAttr(Memo1,1,16777215);
+	$ini:=iniread($pirchpath+'\ascii.ini','Load','file','notfound');
+	if $ini<>'notfound' then
+	begin
+		if LoadFromFile(Memo1,$ini) then;
+	end;
+	Button3:=CreateGadget(Design,4,0,10,42,25);
+	SetWindowText(Button3,'&File');
+	SetEvent(Button3,1,'/runscript [ASCII] FMENU');
+	Button4:=CreateGadget(Design,4,42,10,36,25);
+	SetWindowText(Button4,'&Help');
+	SetEvent(Button4,1,'/execute '+$pirchpath+'ASCII.HLP');
+	Panel1:=CreateGadget(Design,10,0,13,5,19);
+	SetWindowAttr(Panel1,1,12632256);
+	SetWindowAttr(Panel1,5,0);
+	Panel2:=CreateGadget(Design,10,0,13,78,4);
+	SetWindowAttr(Panel2,1,12632256);
+	SetWindowAttr(Panel2,5,0);
+	Panel3:=CreateGadget(Design,10,1,31,78,2);
+	SetWindowAttr(Panel3,1,12632256);
+	SetWindowAttr(Panel3,5,0);
+	Panel4:=CreateGadget(Design,10,37,14,10,18);
+	SetWindowAttr(Panel4,1,12632256);
+	SetWindowAttr(Panel4,5,0);
+	Panel5:=CreateGadget(Design,10,73,13,622,20);
+	SetWindowAttr(Panel5,1,12632256);
+	SetWindowAttr(Panel5,5,0);
+	Group1:=CreateGadget(Design,9,0,29,695,7);
+	Panel7:=CreateGadget(Design,10,0,0,108,13);
+	SetWindowText(Panel7,'Utlra ASCII Designer');
+	SetWindowAttr(Panel7,1,8388608);
+	SetWindowAttr(Panel7,2,16777215);
+	SetWindowAttr(Panel7,5,0);
+	Panel8:=CreateGadget(Design,10,106,0,304,13);
+	SetWindowAttr(Panel8,1,8388608);
+	SetWindowAttr(Panel8,5,0);
+	SetWindowAttr(Panel8,2,16777215);
+	Group2:=CreateGadget(Design,9,0,330,345,44);
+	SetWindowText(Group2,'Edit Controlls');
+	Group3:=CreateGadget(Design,9,333,36,5,32);
+	Button6:=CreateGadget(Group2,4,4,12,77,29);
+	SetWindowText(Button6,'Close Project');
+	SetEvent(Button6,1,'/runscript [ASCII] CLEAR');
+	Button7:=CreateGadget(Design,4,2,37,44,35);
+	SetWindowText(Button7,'Open');
+	SetEvent(Button7,1,'/runscript [ASCII] OPEN');
+	Button8:=CreateGadget(Design,4,47,37,44,35);
+	SetWindowText(Button8,'Find');
+	SetEvent(Button8,1,'/runscript [ASCII] FIND');
+	Panel9:=CreateGadget(Design,10,347,73,60,300);
+	Image1:=CreateGadget(Panel9,14,0,0,257,36);
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1,$pirchpath+'colors.bmp') then;
+	Panel10:=CreateGadget(Group2,10,82,7,185,35);
+	Button11:=CreateGadget(Panel10,4,43,0,39,15);
+	SetWindowText(Button11,'Bold');
+	SetEvent(Button11,1,'/SET CLIPTEXT ');
+	Button12:=CreateGadget(Panel10,4,83,0,63,15);
+	SetWindowText(Button12,'Underlined');
+	SetEvent(Button12,1,'/SET CLIPTEXT ');
+	Button13:=CreateGadget(Panel10,4,147,0,34,15);
+	SetWindowText(Button13,'Italics');
+	SetEvent(Button13,1,'/SET CLIPTEXT ');
+	Button14:=CreateGadget(Panel10,4,0,0,42,15);
+	SetWindowText(Button14,'Color');
+	SetEvent(Button14,1,'/SET CLIPTEXT ');
+	Button15:=CreateGadget(Panel10,4,0,16,82,15);
+	SetWindowText(Button15,'Symbol');
+	SetEvent(Button15,1,'/SET CLIPTEXT ');
+	Button16:=CreateGadget(Panel10,4,83,16,98,15);
+	SetWindowText(Button16,'Fixed PIRCH Font');
+	SetEvent(Button16,1,'/SET CLIPTEXT ');
+	ListBox1:=CreateGadget(Design,7,138,38,105,32);
+	a:=0;
+	while a<256 do
+	begin
+		if ListAppend(ListBox1,Char(a)+'        '+IntToStr(a)) then;
+		a:=a+1;
+	end;
+	Button9:=CreateGadget(Design,4,245,37,87,17);
+	SetWindowText(Button9,'Copy character');
+	SetEvent(Button9,1,'/runscript [ASCII] CCHAR');
+	Button10:=CreateGadget(Design,4,245,55,87,17);
+	SetWindowText(Button10,'Copy variable');
+	SetEvent(Button10,1,'/runscript [ASCII] CVAR');
+	Button18:=CreateGadget(Design,4,92,37,44,35);
+	SetWindowText(Button18,'Play');
+	SetEvent(Button18,1,'/runscript [ASCII] PLAYFILE');
+	Button19:=CreateGadget(Design,4,339,37,69,17);
+	SetWindowText(Button19,'Cat Create');
+	SetEvent(Button19,1,'/runscript [DATABASE] CREATE');
+	Button20:=CreateGadget(Group2,4,268,7,75,35);
+	SetWindowText(Button20,'Save');
+	SetEvent(Button20,1,'/runscript [ASCII] SAVE');
+	Button21:=CreateGadget(Design,4,339,55,69,17);
+	SetWindowText(Button21,'Cat Open');
+	SetEvent(Button21,1,'/runscript [DATABASE] OPEN');
+	if Fileexists($pirchpath+'database.ini')=0 then
+	begin
+		SetWindowAttr(Button21,6,0);
+		SetWindowAttr(Button19,6,0);
+	end;
+	Button5:=CreateGadget(Design,4,378,1,13,11);
+	SetEvent(Button5,1,'/runscript [ASCII] MINIMIZE');
+	Button2:=CreateGadget(Design,4,392,1,13,11);
+	SetWindowText(Button2,'X');
+	SetWindowAttr(Button2,10,1);
+	SetEvent(Button2,1,'/runscript [ASCII] DESTROY');
+	Panel6:=CreateGadget(Design,10,381,2,6,2);
+	SetWindowAttr(Panel6,1,0);
+	SetWindowAttr(Panel6,5,0);
+	PanelA:=creategadget(Design,10,392,14,16,20);
+	SetWindowAttr(PanelA,1,8388608);
+	SetWindowAttr(PanelA,5,0);
+	imgA:=creategadget(PanelA,14,0,0,16,20);
+	if loadfromfile(imgA,$pirchpath+'aniP.bmp') then;
+{Animation Notice: Delete this bracket if you don't want animation ----------------->}
+	command('/timer ANIP -1 1 /runscript [ASCII] ANIP');
+{<--------------------------------- Delete that bracket if you don't want animation}
+	MinDesign:=CreateWindow('Utlra ASCII Designer',0,0,410,18);
+	SetWindowAttr(MinDesign,12,0);
+	SetWindowAttr(MinDesign,7,0);
+	MinBorder:=CreateGadget(MinDesign,4,0,0,410,27);
+	SetWindowAttr(MinBorder,6,0);
+	MinPanel7:=CreateGadget(MinDesign,10,0,0,108,13);
+	SetWindowText(MinPanel7,'Utlra ASCII Designer');
+	SetWindowAttr(MinPanel7,1,8388608);
+	SetWindowAttr(MinPanel7,2,16777215);
+	SetWindowAttr(MinPanel7,5,0);
+	MinPanel8:=CreateGadget(MinDesign,10,106,0,304,13);
+	SetWindowAttr(MinPanel8,1,8388608);
+	SetWindowAttr(MinPanel8,5,0);
+	SetWindowAttr(MinPanel8,2,16777215);
+	if $ini<>'notfound' then
+	begin
+		SetWindowText(Panel8,$ini);
+		SetWindowText(MinPanel8,$ini);
+	end;
+	MinButton1:=CreateGadget(MinDesign,4,392,1,13,11);
+	SetWindowText(MinButton1,'X');
+	SetWindowAttr(MinButton1,10,1);
+	SetEvent(MinButton1,1,'/runscript [ASCII] DESTROY');
+	MinButton4:=CreateGadget(MinDesign,4,378,1,13,11);
+	SetEvent(MinButton4,1,'/runscript [ASCII] MAXIMIZE');
+	MinPanel6:=CreateGadget(MinDesign,10,381,8,6,1);
+	SetWindowAttr(MinPanel6,1,0);
+	SetWindowAttr(MinPanel6,5,0);
+	MinPanel1:=CreateGadget(MinDesign,10,381,2,1,6);
+	SetWindowAttr(MinPanel1,1,0);
+	SetWindowAttr(MinPanel1,5,0);
+	MinPanel2:=CreateGadget(MinDesign,10,386,2,1,6);
+	SetWindowAttr(MinPanel2,1,0);
+	SetWindowAttr(MinPanel2,5,0);
+	MinPanel3:=CreateGadget(MinDesign,10,381,2,6,2);
+	SetWindowAttr(MinPanel3,1,8388608);
+	SetWindowAttr(MinPanel3,5,0);
+	FileMenu:=CreateWindow('File Menu',23,150,86,103);
+	SetWindowAttr(FileMenu,12,0);
+	FM2:=CreateGadget(FileMenu,4,5,-6,86,31);
+	SetWindowText(FM2,'New...');
+	SetEvent(FM2,1,'/runscript [ASCII] CLEAR');
+	FM3:=CreateGadget(FileMenu,4,5,22,86,28);
+	SetWindowText(FM3,'Open...');
+	SetEvent(FM3,1,'/runscript [ASCII] OPEN');
+	FM4:=CreateGadget(FileMenu,4,5,50,86,25);
+	SetWindowText(FM4,'Save...');
+	SetEvent(FM4,1,'/runscript [ASCII] SAVE');
+	FM5:=CreateGadget(FileMenu,4,-12,76,106,32);
+	SetWindowText(FM5,'Exit');
+	SetEvent(FM5,1,'/runscript [ASCII] DESTROY');
+	FPanel3:=CreateGadget(FileMenu,10,2,69,85,14);
+	SetWindowAttr(FPanel3,5,0);
+	FGroup1:=CreateGadget(FileMenu,9,24,71,60,7);
+	FPanel1:=CreateGadget(FileMenu,10,2,17,84,10);
+	SetWindowAttr(FPanel1,5,0);
+	FPanel2:=CreateGadget(FileMenu,10,2,43,84,12);
+	SetWindowAttr(FPanel2,5,0);
+	ImgPanel:=CreateGadget(FileMenu,10,2,0,20,103);
+	SetWindowAttr(ImgPanel,5,0);
+	img := creategadget(ImgPanel,14,0,0,20,103);
+	abar := loadfromfile(img,$pirchpath+'pirch32.bmp');
+	FBorderLL:=CreateGadget(FileMenu,10,0,0,1,105);
+	SetWindowAttr(FBorderLL,1,14671839);
+	SetWindowAttr(FBorderLL,5,0);
+	FBorderLR:=CreateGadget(FileMenu,10,1,0,1,105);
+	SetWindowAttr(FBorderLR,1,16777215);
+	SetWindowAttr(FBorderLR,5,0);
+	FBorderBT:=CreateGadget(FileMenu,10,1,101,86,1);
+	SetWindowAttr(FBorderBT,1,8421504);
+	SetWindowAttr(FBorderBT,5,0);
+	FBorderBB:=CreateGadget(FileMenu,10,0,102,86,1);
+	SetWindowAttr(FBorderBB,1,0);
+	SetWindowAttr(FBorderBB,5,0);
+	FBorderTT:=CreateGadget(FileMenu,10,0,0,86,1);
+	SetWindowAttr(FBorderTT,1,14671839);
+	SetWindowAttr(FBorderTT,5,0);
+	FBorderTB:=CreateGadget(FileMenu,10,1,1,86,1);
+	SetWindowAttr(FBorderTB,1,16777215);
+	SetWindowAttr(FBorderTB,5,0);
+	FBorderRL:=CreateGadget(FileMenu,10,84,1,1,100);
+	SetWindowAttr(FBorderRL,1,8421504);
+	SetWindowAttr(FBorderRL,5,0);
+	FBorderRR:=CreateGadget(FileMenu,10,85,0,1,105);
+	SetWindowAttr(FBorderRR,1,0);
+	SetWindowAttr(FBorderRR,5,0);
+	SetWindowAttr(FileMenu,7,0);
+end;
+if StrUpper($1)='DESTROY' then
+begin
+	command('/REMINI ',$pirchpath,'\ascii.ini Load File');
+	DestroyWindow(Design);
+	DestroyWindow(MinDesign);
+	DestroyWindow(FileMenu);
+	command('/timer ANIP die');
+end;
+if StrUpper($1)='MINIMIZE' then
+begin
+	SetWindowAttr(Design,7,0);
+	SetWindowAttr(MinDesign,7,1);
+	SetWindowAttr(FileMenu,7,0);
+end;
+if StrUpper($1)='MAXIMIZE' then
+begin
+	SetWindowAttr(Design,7,1);
+	SetWindowAttr(MinDesign,7,0);
+	SetWindowAttr(FileMenu,7,0);
+end;
+if StrUpper($1)='FMENU' then
+begin
+	SetWindowAttr(FileMenu,7,1);
+end;
+if StrUpper($1)='OPEN' then
+begin
+	OpenBox:=CreateWindow('Enter path and filename',128,85,350,110);
+	SetWindowAttr(OpenBox,12,3);
+	OpenEdit1:=CreateGadget(OpenBox,2,30,20,280,18);
+	SetWindowText(OpenEdit1,$pirchpath);
+	Open1:=CreateGadget(OpenBox,4,130,60,75,20);
+	SetWindowText(Open1,'OK');
+	SetWindowAttr(Open1,9,1);
+	SetEvent(Open1,1,'/runscript [ASCII] LOAD FILE');
+	Open2:=CreateGadget(OpenBox,4,210,60,75,20);
+	SetWindowText(Open2,'Cancel');
+	SetEvent(Open2,1,'/runscript [ASCII] LOAD');
+end;
+if StrUpper($1)='LOAD' then
+begin
+	if StrUpper($2)='FILE' then
+	begin
+		if Design <> 0 then
+		begin
+			if Fileexists(GetWindowText(OpenEdit1)) OR Fileexists(*3) then
+			begin
+				if OpenEdit1 <> 0 then
+				begin
+					command('/WRITEINI ',$pirchpath,'ascii.ini Load File ',GetWindowText(OpenEdit1));
+					load:=loadfromfile(Memo1,GetWindowText(OpenEdit1));
+					SetWindowText(Panel8,GetWindowText(OpenEdit1));
+					SetWindowText(MinPanel8,GetWindowText(OpenEdit1));
+				end;
+				if OpenEdit1 = 0 then
+				begin
+					command('/WRITEINI ',$pirchpath,'ascii.ini Load File ',*3);
+					load:=loadfromfile(Memo1,*3);
+					SetWindowText(Panel8,*3);
+					SetWindowText(MinPanel8,*3);
+				end;
+			end
+			else
+			begin
+				command('/runscript [ASCII] EXISTS ',*3);
+			end;
+		end;
+		if Design = 0 then
+		begin
+			command('/WRITEINI ',$pirchpath,'ascii.ini Load File ',*3);
+			command('/runscript [ASCII] CREATE');
+		end;
+	end;
+	if OpenBox <> 0 then
+	begin
+		DestroyWindow(OpenBox);
+	end;
+end;
+if StrUpper($1)='CLEAR' then
+begin
+	if GetWindowText(Memo1)<>'' AND $2='' then
+	begin
+		ClearBox:=CreateWindow('Warning:',128,85,350,110);
+		SetWindowAttr(ClearBox,12,3);
+		ClearEdit1:=CreateGadget(ClearBox,1,30,20,280,18);
+		SetWindowText(ClearEdit1,'Are you sure you want to close the project without saving?');
+		Clear1:=CreateGadget(ClearBox,4,130,60,75,20);
+		SetWindowText(Clear1,'OK');
+		SetWindowAttr(Clear1,9,1);
+		SetEvent(Clear1,1,'/runscript [ASCII] CLEAR YES');
+		Clear2:=CreateGadget(ClearBox,4,210,60,75,20);
+		SetWindowText(Clear2,'Cancel');
+		SetEvent(Clear2,1,'/runscript [ASCII] CLEAR BYE');
+	end
+	else
+	begin
+		command('/REMINI ',$pirchpath,'\ascii.ini Load File');
+		SetWindowText(Memo1,'');
+		SetWindowText(Panel8,'');
+		SetWindowText(MinPanel8,'');
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(ClearBox);
+	end;
+	if StrUpper($2)='YES' then
+	begin
+		command('/REMINI ',$pirchpath,'\ascii.ini Load File');
+		SetWindowText(Memo1,'');
+		SetWindowText(Panel8,'');
+		SetWindowText(MinPanel8,'');
+		DestroyWindow(ClearBox);
+	end;
+end;
+if StrUpper($1)='SAVE' then
+begin
+	SaveBox:=CreateWindow('Enter path and filename',128,85,350,110);
+	SetWindowAttr(SaveBox,12,3);
+	SaveEdit1:=CreateGadget(SaveBox,2,30,20,280,18);
+	if GetWindowText(Panel8)='' then SetWindowText(SaveEdit1,$pirchpath)
+	else if GetWindowText(Panel8)<>''then SetWindowText(SaveEdit1,GetWindowText(Panel8));
+	Save1:=CreateGadget(SaveBox,4,130,60,75,20);
+	SetWindowText(Save1,'OK');
+	SetWindowAttr(Save1,9,1);
+	SetEvent(Save1,1,'/runscript [ASCII] SAVING FILE');
+	Save2:=CreateGadget(SaveBox,4,210,60,75,20);
+	SetWindowText(Save2,'Cancel');
+	SetEvent(Save2,1,'/runscript [ASCII] SAVING');
+end;
+if StrUpper($1)='SAVING' then
+begin
+	if StrUpper($2)='FILE' then
+	begin
+		if GetWindowText(Memo1) <>'' then
+		begin
+			if fileexists(GetWindowText(SaveEdit1))=1 then
+			begin
+				GBox:=CreateWindow('WARNING:',128,85,350,110);
+				SetWindowAttr(GBox,12,3);
+				GLabel1:=CreateGadget(GBox,1,30,20,280,18);
+				SetWindowText(GLabel1,'This file already exists are you sure you want to overwrite it?');
+				G1:=CreateGadget(GBox,4,120,50,75,20);
+				SetWindowText(G1,'OK');
+				SetWindowAttr(G1,9,1);
+				SetEvent(G1,1,'/runscript [ASCII] GBOX');
+				G2:=CreateGadget(GBox,4,200,50,75,20);
+				SetWindowText(G2,'Cancel');
+				SetEvent(G2,1,'/runscript [ASCII] GBOX BYE');
+			end
+			else
+			SetWindowText(Panel8,GetWindowText(SaveEdit1));
+			SetWindowText(MinPanel8,GetWindowText(SaveEdit1));
+			save:=SaveToFile(Memo1,GetWindowText(SaveEdit1));
+		end;
+		if GetWindowText(Memo1) = '' then
+		begin
+			WBox:=CreateWindow('WARNING:',128,85,350,110);
+			SetWindowAttr(WBox,12,3);
+			WLabel1:=CreateGadget(WBox,1,30,20,280,18);
+			SetWindowText(WLabel1,'There is no text to save.  Enter text in the Main Memo box');
+			W1:=CreateGadget(WBox,4,130,60,75,20);
+			SetWindowText(W1,'OK');
+			SetWindowAttr(W1,9,1);
+			SetEvent(W1,1,'/runscript [ASCII] WBYE');
+		end;		
+	end;
+end;
+if StrUpper($1)='WBYE' then
+begin
+	DestroyWindow(SaveBox);
+	DestroyWindow(WBox);
+end;
+if StrUpper($1)='FIND' then
+begin
+	Find:=CreateWindow('Finder',208,104,323,144);
+	SetWindowAttr(Find,12,3);
+	Find1:=CreateGadget(Find,2,0,0,317,21);
+	SetWindowText(Find1,'*.txt');
+	FindBox1:=CreateGadget(Find,5,2,24,185,17);
+	SetWindowText(FindBox1,'Stop search after first found match');
+	SetWindowAttr(FindBox1,8,0);
+	FindBox2:=CreateGadget(Find,5,2,44,186,17);
+	SetWindowText(FindBox2,'Quiet mode, only reports found files');
+	SetWindowAttr(FindBox2,8,1);
+	FindBox3:=CreateGadget(Find,5,2,62,186,17);
+	SetWindowText(FindBox3,'Do not search subdirectories');
+	SetWindowAttr(FindBox3,8,0);
+	Find2:=CreateGadget(Find,2,193,60,100,21);
+	SetWindowText(Find2,'C:\');
+	FindButton1:=CreateGadget(Find,4,139,89,75,25);
+	SetWindowText(FindButton1,'OK');
+	SetWindowAttr(FindButton1,9,1);
+	SetEvent(FindButton1,1,'/runscript [ASCII] FINDING FILE');
+	FindButton2:=CreateGadget(Find,4,220,89,75,25);
+	SetWindowText(FindButton2,'Cancel');
+	SetEvent(FindButton2,1,'/runscript [ASCII] FINDING');
+end;
+if StrUpper($1)='FINDING' then
+begin
+	if StrUpper($2)='FILE' then
+	begin
+		if GetWindowAttr(FindBox1,8)=1 then
+		begin
+			$f:='F';
+		end;
+		if GetWindowAttr(FindBox2,8)=1 then
+		begin
+			$q:='Q';
+		end;
+		if GetWindowAttr(FindBox3,8)=1 then
+		begin
+			$s:='S';
+		end;
+		if $f<>'' OR $q<>'' OR $s<>'' then
+		begin
+			$check:='-';
+		end;
+		command('/close Files');
+		command('/newwindow Files');
+		command('/whereis > Files ',$check,$f,$q,$s,' ',GetWindowText(Find2),GetWindowText(Find1));
+		FBox:=CreateWindow('NOTICE:',128,85,350,110);
+		SetWindowAttr(FBox,12,3);
+		FLabel1:=CreateGadget(FBox,1,30,20,280,18);
+		SetWindowText(FLabel1,'Look in your Files window for found files');
+		F1:=CreateGadget(FBox,4,130,60,75,20);
+		SetWindowText(F1,'OK');
+		SetWindowAttr(F1,9,1);
+		SetEvent(F1,1,'/runscript [ASCII] FINDING FBYE');
+	end;
+	if StrUpper($2)='FBYE' then
+	begin
+		DestroyWindow(FBox);
+	end;
+	if Find <> 0 then
+	begin
+		DestroyWindow(Find);
+	end;
+end;
+if StrUpper($1)='CCHAR' then
+begin
+	command('/set CLIPTEXT ',Char(ListSelection(ListBox1)-1));
+end;
+if StrUpper($1)='CVAR' then
+begin
+	command('/set CLIPTEXT  $+ \',ListSelection(ListBox1)-1,' $+ ');
+end;
+if StrUpper($1)='EXISTS' then
+begin
+	if StrUpper($2)<>'BYE' then
+	begin
+		EBox:=CreateWindow('WARNING:',128,85,350,110);
+		SetWindowAttr(EBox,12,3);
+		ELabel1:=CreateGadget(EBox,1,30,20,280,18);
+		if OpenBox<>0 then SetWindowText(ELabel1,'File does not exist - '+GetWindowText(OpenEdit1));
+		if OpenBox=0 then SetWindowText(ELabel1,'File does not exist - '+*2);
+		E1:=CreateGadget(EBox,4,130,60,75,20);
+		SetWindowText(E1,'OK');
+		SetWindowAttr(E1,9,1);
+		SetEvent(E1,1,'/runscript [ASCII] EXISTS BYE');
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(EBox);
+	end;
+end;
+if StrUpper($1)='GBOX' then
+begin
+	if $2='' then
+	begin
+		if SaveToFile(Memo1,GetWindowText(SaveEdit1)) then;
+		SetWindowText(Panel8,GetWindowText(SaveEdit1));
+		SetWindowText(MinPanel8,GetWindowText(SaveEdit1));
+		DestroyWindow(SaveBox);
+		DestroyWindow(GBox);
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(SaveBox);
+		DestroyWindow(GBox);
+	end;
+end;
+if StrUpper($1)='PLAYFILE' then
+begin
+	if $2='' then
+	begin
+		$pini:=iniread($pirchpath+'\ascii.ini','Load','file','notfound');
+		if $pini<>'notfound' then
+		begin
+			command('/playfile ',$activewin,' ',$pini);
+		end
+		else
+		begin
+			VBox:=CreateWindow('WARNING:',128,85,350,110);
+			SetWindowAttr(VBox,12,3);
+			VLabel1:=CreateGadget(VBox,1,0,20,280,18);
+			SetWindowText(VLabel1,'JakieChan is too lazy to code playfiles read the help file for instructions');
+			V1:=CreateGadget(VBox,4,130,60,75,20);
+			SetWindowText(V1,'OK');
+			SetWindowAttr(V1,9,1);
+			SetEvent(V1,1,'/runscript [ASCII] PLAYFILE BYE');
+		end;
+	end;
+	if StrUpper($2)='BYE' then
+	begin
+		DestroyWindow(VBox);
+	end;
+end;
+if StrUpper($1)='ANIP' then
+begin
+	pani:=pani-17;
+	if pani<-220 then command('/timer ANIP die')
+	else
+	begin
+		imgA:=creategadget(PanelA,14,pani,0,16,20);
+		if loadfromfile(imgA,$pirchpath+'aniP.bmp') then;
+	end;
+end;

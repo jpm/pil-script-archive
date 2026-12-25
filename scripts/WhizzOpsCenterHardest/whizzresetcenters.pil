@@ -1,0 +1,20 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$y:='WhizzKickCenter';
+$z:='WhizzSnoopCenter';
+$wFC:='WhizzFloodCenter';
+$off:='(Off)';
+$on:='(On)';
+IniWrite($wTF,'WhizzNickServ','alreadyon',$off);
+IniWrite($wTF,$q,'alreadyon',$off);
+IniWrite($wTF,$q,'opsmsgalreadyon',$off);
+IniWrite($wTF,$q,'noticealreadyon',$off);
+IniWrite($wTF,$y,'alreadyon',$off);
+IniWrite($wTF,$z,'alreadyon',$off);
+IniWrite($wTF,'WhizzOptsCenter','alreadyon',$off);
+IniWrite($wTF,'WhizzEditCenter','alreadyon',$off);
+IniWrite($wTF,'WhizzGreetCenter','alreadyon',$off);
+IniWrite($wTF,$wFC,'floodprotectalreadyon',$off);

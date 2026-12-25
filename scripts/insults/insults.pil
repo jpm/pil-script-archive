@@ -1,0 +1,29 @@
+{'Product born in Argentina; -= Coded by ][CaSeLoGiC][ =- Coming Soon HackThePlanet Script 2.0  á http://hacktheplanet.home.dhs.org'
+'Is forbiden the total or partial reproduction of this pil without permition of his autor.'}
+{@ON TEXT:*:#:/runscript [insults] # $nick *1} { ADVANCE , english & spanish , INSULT KICK 17/9/2000, Buenos Aires Argentina}
+
+
+$texto:=strlower(*3);
+begin
+	begin
+		$linea1:='puta mierda trolo cagad culeo concha pija pelotud ';
+		$linea2:='gil puto gay verga bolud poronga pajer ';
+		$linea3:='fuck ass fool pussy dick stupid idiot rubber ';
+		$palabras:=$linea1+$linea2+$linea3;
+		cont:=0;
+		while $palabras > '' do
+		begin
+			$mala:=strtoken($palabras);
+			if strpos(' '+$mala,$texto)>0 OR strpos('_'+$mala,$texto)>0 then
+			begin
+				cont:=cont+1;
+			end;
+		end;
+		if cont>=1 then
+		begin
+			command('/kick ',$1,' ',$2,' 8,4STOP NAGGING !!!1,0)0,0');
+		end;
+	end;
+end;
+
+{Coded by ][CaSeLoGiC][ - >>HackThePlanet Script 2.0 á >> (Coming Next >>> 'Nov 2000' ) - http://hacktheplanet.home.dhs.org - NT01211@usa.net}

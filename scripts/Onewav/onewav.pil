@@ -1,0 +1,25 @@
+{necesarry event:
+ON NOSOUND:*.*:*: /runscript [ONEWAV] GO # $filename $nick
+or paste: (pipe character here) /runscript [ONEWAV] GO # $filename $nick
+to the end of existing ON NOSOUND event.
+Alias/Popup:  /runscript [ONEWAV] Grab
+Have fun!   -- Wreese     dab727@geocities.com
+}
+$cmd:= strupper($1);
+$chan := $2;
+$fyle := $3;
+$person := $4;
+$filename := $pirchpath+'wavvgrab.ini';
+if $cmd='GO' then begin
+iniwrite($filename,'wavinfo','channel',$chan);
+iniwrite($filename,'wavinfo','person',$person);
+iniwrite($filename,'wavinfo','file',$fyle);
+end;
+if $cmd='GRAB' then begin
+$player := iniread($filename,'wavinfo','person','error');
+$place := iniread($filename,'wavinfo','channel','error');
+$soundz := iniread($filename,'wavinfo','file','error');
+$ex :='!';
+$combo := $ex+$player;
+command('/msg ',$place,' ',$combo,' ',$soundz);
+end;

@@ -1,0 +1,472 @@
+{ PRO_KICK a ops assistant to kickand ban unwanted people
+by Dragin aka DRAGON_MASTER
+on another net
+together.vt.us.another.net:7000
+neato.ca.us.another.net:6667
+in #pirchlovers_R_US
+-------------------------------
+/runscript [PRO_KICK] create
+-------------------------------
+IF YOU DON'T KNOW PILS YOU HAVE NO BUSINESS WITH THIS PIL
+}
+$cmd := $1;
+$user := $me
+$channel := $activewin;
+for i := 1 to snickcount($channel)do
+$name := snicklist($channel,i);
+$dud :='error';
+$filename := $pirchpath + 'kick.ini';
+$total := iniread($filename ,'kicks','total',$dud);
+begin
+	max := (strtoint($total)) -1;
+	rnd := random(max) +1;
+	$rnd := inttostr(rnd);
+end;
+if $cmd = 'create' then
+begin
+{	if winid <> 0 then 
+	begin
+		writeln(char(15),'Pro KICK window already open');
+		writeln('-');
+		halt;
+	end;}
+	$title := 'PRO KICK 0.5 ' ;
+	winid := createwindow($title,528,92,102,132);
+	setevent(winid,1,'/runscript [PRO_KICK] close');
+	buttonpanel := creategadget(winid,10,1,1,96,129);
+	setwindowattr(buttonpanel,3,1);
+	control := creategadget(ButtonPanel,4,0,0,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] random');
+	setwindowtext(control,'RANDOM');
+	control := creategadget(ButtonPanel,4,0,18,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] randban');
+	setwindowtext(control,'RANDOM w/BAN');
+	control := creategadget(ButtonPanel,4,0,36,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] kick');
+	setwindowtext(control,'PICK KICK');
+	control := creategadget(ButtonPanel,4,0,54,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] kickban');
+	setwindowtext(control,'KICK w/BAN');	
+	control := creategadget(ButtonPanel,4,0,72,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] editor');
+	setwindowtext(control,'EDITOR');
+	control := creategadget(ButtonPanel,4,0,90,92,18);
+	setevent(control,1,'/runscript [PRO_KICK] help');
+	setwindowtext(control,'HELP');
+end;
+begin
+	if $cmd ='help' then
+		begin
+			$titlehelp := 'PRO_KICK 0.5 HELP ( General Operation Intructions)';
+			helpid := createwindow($titlehelp,41,92,376,408);
+			buttonpanel := creategadget(helpid,10,1,1,480,398);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,1,0,364,18);
+			setevent(control,1,'/runscript [PRO_KICK] helpend');
+			setwindowtext(control,'CLOSE');
+			helplist := creategadget(helpid,3,1,18,368,380);				
+			$lines := iniread($filename,'help','lines',$dud);			
+			lines := strtoint($lines);
+				for h := 1 to lines do
+					begin
+						g := (lines -(h-1));
+						$h := inttostr(g);
+						$line := iniread($filename,'help',$h,$dud);
+						listbox := listinsert(helplist,1,$line);
+					end;
+		end;
+	if $cmd ='helpend' then destroywindow(helpid);
+	if $cmd ='random' then
+		begin
+			$lines := iniread($filename,$rnd,'lines',$dud);
+			lines := strtoint($lines);
+				for a := 1 to lines do
+					begin
+						$a := inttostr(a);
+						$line := iniread($filename,$rnd,$a,$dud);
+							if strmatch('*$1*',$line) then
+								begin
+									index := strpos('$1',$line);
+									strdel($line,index,2);
+									strins($name,$line,index);
+										if strmatch('*$1*',$line) then
+											begin
+												index := strpos('$1',$line);
+												strdel($line,index,2);
+												strins($name,$line,index);
+											end;
+								end;
+							if strmatch('*/me*',$line) then
+								begin
+									index := strpos('/me',$line);
+									strdel($line,index,3);
+									strins($user,$line,index);
+										if strmatch('*/me*',$line) then
+											begin
+												index := strpos('/me',$line);
+												strdel($line,index,3);
+												strins($user,$line,index);
+											end;
+								end;
+							if a <> lines then
+								command('/notice',' ',$channel,' ',$line);
+							if a = lines then
+								begin
+									for z := 1 to 25000 do
+										begin
+											breathe;
+										end;
+									command('/kick',' ',$channel,' ',$name,' ',$line);
+								end;
+					end; 
+				$cmd := '';
+		end;
+	if $cmd ='randban' then
+		begin
+			$lines := iniread($filename,$rnd,'lines',$dud);
+			lines := strtoint($lines);
+				for a := 1 to lines do
+					begin
+						$a := inttostr(a);
+						$line := iniread($filename,$rnd,$a,$dud);
+							if strmatch('*$1*',$line) then
+								begin
+									index := strpos('$1',$line);
+									strdel($line,index,2);
+									strins($name,$line,index);
+										if strmatch('*$1*',$line) then
+											begin
+												index := strpos('$1',$line);
+												strdel($line,index,2);
+												strins($name,$line,index);
+											end;
+								end;
+							if strmatch('*/me*',$line) then
+								begin
+									index := strpos('/me',$line);
+									strdel($line,index,3);
+									strins($user,$line,index);
+										if strmatch('*/me*',$line) then
+											begin
+												index := strpos('/me',$line);
+												strdel($line,index,3);
+												strins($user,$line,index);
+											end;
+								end;
+							if a <> lines then
+								command('/notice',' ',$channel,' ',$line);
+							if a = lines then
+								begin
+									for z := 1 to 25000 do
+										begin
+											breathe;
+										end;
+									command('/ban',' ',$channel,' ',$name,' ',2);
+									command('/kick',' ',$channel,' ',$name,' ',$line);
+								end;
+					end; 
+				$cmd := '';
+		end;
+	if $cmd = 'kick' then
+		begin
+				$title1 := 'PICK a KICK' ;
+				pickid := createwindow($title1,528,92,102,133);
+				buttonpanel := creategadget(pickid,10,1,1,96,112);
+				setwindowattr(buttonpanel,3,1);
+				control := creategadget(ButtonPanel,4,0,0,92,18);
+				setevent(control,1,'/runscript [PRO_KICK] KICK1');
+				setwindowtext(control,'EXECUTE');	
+				kicklist := creategadget(pickid,7,1,18,96,94);
+		for b := 0 to (max) do
+			begin
+				c := ((max+1) - b);
+				$b := inttostr(c);
+				$kickname := iniread($filename,$b,'name',$dud);
+				listbox := listinsert(kicklist,1,$b+'   '+$kickname);
+			end;
+		end;
+	if $cmd = 'KICK1' then
+		begin
+			return := listselection(kicklist);
+				if return > 0 then
+				begin
+					destroywindow(pickid);
+					$listreturn := listget(kicklist,return);
+					$lcl := strtoken($listreturn);
+	 				$lines := iniread($filename,$lcl,'lines',$dud);
+					lines := strtoint($lines);
+						for a := 1 to lines do
+							begin
+								$a := inttostr(a);
+								$line := iniread($filename,$lcl,$a,$dud);
+									if strmatch('*$1*',$line) then
+										begin
+											index := strpos('$1',$line);
+											strdel($line,index,2);
+											strins($name,$line,index);
+												if strmatch('*$1*',$line) then
+													begin
+														index := strpos('$1',$line);
+														strdel($line,index,2);
+														strins($name,$line,index);
+													end;
+										end;
+									if strmatch('*/me*',$line) then
+										begin
+											index := strpos('/me',$line);
+											strdel($line,index,3);
+											strins($user,$line,index);
+												if strmatch('*/me*',$line) then
+													begin
+														index := strpos('/me',$line);
+														strdel($line,index,3);
+														strins($user,$line,index);
+													end;
+										end;
+								if a <> lines then
+									command('/notice',' ',$channel,' ',$line);
+								if a = lines then
+									begin
+										for z := 1 to 25000 do
+											begin
+												breathe;
+											end;
+										command('/kick',' ',$channel,' ',$name,' ',$line);
+									end;
+							end;
+				end;
+			$cmd := '';
+		end;
+	if $cmd = 'kickban' then
+		begin
+				$title1 := 'PICK a KICK' ;
+				pickid := createwindow($title1,528,92,102,133);
+				buttonpanel := creategadget(pickid,10,1,1,96,112);
+				setwindowattr(buttonpanel,3,1);
+				control := creategadget(ButtonPanel,4,0,0,92,18);
+				setevent(control,1,'/runscript [PRO_KICK] KICK2');
+				setwindowtext(control,'EXECUTE');	
+				kicklist := creategadget(pickid,7,1,18,96,94);
+		for b := 0 to (max) do
+			begin
+				c := ((max+1) - b);
+				$b := inttostr(c);
+				$kickname := iniread($filename,$b,'name',$dud);
+				listbox := listinsert(kicklist,1,$b+'   '+$kickname);
+			end;
+		end;
+	if $cmd = 'KICK2' then
+		begin
+			return := listselection(kicklist);
+				if return > 0 then
+				begin
+					destroywindow(pickid);
+					$listreturn := listget(kicklist,return);
+					$lcl := strtoken($listreturn);
+	 				$lines := iniread($filename,$lcl,'lines',$dud);
+					lines := strtoint($lines);
+						for a := 1 to lines do
+							begin
+								$a := inttostr(a);
+								$line := iniread($filename,$lcl,$a,$dud);
+									if strmatch('*$1*',$line) then
+										begin
+											index := strpos('$1',$line);
+											strdel($line,index,2);
+											strins($name,$line,index);
+												if strmatch('*$1*',$line) then
+													begin
+														index := strpos('$1',$line);
+														strdel($line,index,2);
+														strins($name,$line,index);
+													end;
+										end;
+									if strmatch('*/me*',$line) then
+										begin
+											index := strpos('/me',$line);
+											strdel($line,index,3);
+											strins($user,$line,index);
+												if strmatch('*/me*',$line) then
+													begin
+														index := strpos('/me',$line);
+														strdel($line,index,3);
+														strins($user,$line,index);
+													end;
+										end;
+								if a <> lines then
+									command('/notice',' ',$channel,' ',$line);
+								if a = lines then
+									begin
+										for z := 1 to 25000 do
+											begin
+												breathe;
+											end;
+										command('/ban',' ',$channel,' ',$name,' ',2);
+										command('/kick',' ',$channel,' ',$name,' ',$line);
+									end;
+						end;
+				end;
+			$cmd := '';
+		end;
+	if $cmd = 'editor' then
+		begin
+			$title2 := 'PRO_KICK EDITOR' ;
+			editorid := createwindow($title2,41,92,486,133);
+			buttonpanel := creategadget(editorid,10,1,1,480,112);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,1,0,95,18);
+			setevent(control,1,'/runscript [PRO_KICK] add');
+			setwindowtext(control,'ADD NEW');	
+			control := creategadget(ButtonPanel,4,96,0,95,18);
+			setevent(control,1,'/runscript [PRO_KICK] edit');
+			setwindowtext(control,'EDIT a KICK');	
+			control := creategadget(ButtonPanel,4,191,0,95,18);
+			setevent(control,1,'/runscript [PRO_KICK] write');
+			setwindowtext(control,'WRITE');	
+			control := creategadget(ButtonPanel,4,286,0,95,18);
+			setevent(control,1,'/runscript [PRO_KICK] name');
+			setwindowtext(control,'EDIT NAME');	
+			control := creategadget(ButtonPanel,4,381,0,95,18);
+			setevent(control,1,'/runscript [PRO_KICK] exit');
+			setwindowtext(control,'EXIT');	
+		end;
+	if $cmd = 'add' then
+		begin
+			$title4 := 'KICK NAME';
+			nameid := createwindow($title4,150,92,102,62);
+			buttonpanel := creategadget(nameid,10,1,1,96,42);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,0,0,92,18);
+			setevent(control,1,'/runscript [PRO_KICK] set');
+			setwindowtext(control,'SET NAME');	
+			namelist := creategadget(nameid,3,1,20,94,20);
+			old := strtoint($total);
+			new := old+1;
+			$section := inttostr(new);
+			$newtotal := $section;				
+		end;
+	if $cmd = 'set' then
+		begin
+			$kickname := listget(namelist,1);
+			destroywindow(nameid);
+			if $kickname = '' then command('/runscript [PRO_KICK] add');
+			if $kickname <> '' then
+				begin
+					setwindowtext(editorid,'PRO_KICK EDITOR......Currently Creating "'+$kickname+'"');
+					editorlist := creategadget(editorid,3,1,18,476,94);
+				end;
+		end;	
+	if $cmd = 'edit' then
+		begin
+			$title3 := 'LOAD a  KICK' ;
+			editid := createwindow($title3,528,92,102,133);
+			buttonpanel := creategadget(editid,10,1,1,96,112);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,0,0,92,18);
+			setevent(control,1,'/runscript [PRO_KICK] load');
+			setwindowtext(control,'LOAD to EDIT');	
+			editlist := creategadget(editid,7,1,18,96,94);	
+		for e := 0 to max do
+			begin
+				f := ((max+1) - e);
+				$e := inttostr(f);
+				$kickname := iniread($filename,$e,'name',$dud);
+				loadbox := listinsert(editlist,1,$e+'   '+$kickname);
+			end;	
+		end;
+	if $cmd = 'load' then
+		begin
+			editorlist := creategadget(editorid,3,1,18,476,94);
+			return := listselection(editlist);
+				if return > 0 then
+				begin
+					$listreturn := listget(editlist,return);
+					destroywindow(editid);
+					$lcl := strtoken($listreturn);
+					$kickname := iniread($filename,$lcl,'name',$dud);
+					setwindowtext(editorid,'PRO_KICK EDITOR......Currently Editing "'+$kickname+'"');
+					$section := $lcl;
+					$newtotal := $total;
+	 				$lines := iniread($filename,$lcl,'lines',$dud);
+					lines := strtoint($lines);
+						for g := 1 to lines do
+							begin
+								l := (lines - (g-1));
+								$l := inttostr(l);
+								$linedit := iniread($filename,$lcl,$l,$dud);
+								editorbox := listinsert(editorlist,1,$linedit);
+							end;
+				end;
+		end;
+	if $cmd = 'write' then
+		begin
+			setwindowtext(editorid,'PRO_KICK EDITOR...........Currently Saving "'+$kickname+'"');
+			lines := listcount(editorlist);
+			$lines := inttostr(lines);
+			iniwrite($filename,$section,'name',$kickname);
+			iniwrite($filename,$section,'lines',$lines);
+			iniwrite($filename,'kicks','total',$newtotal);
+				for w := 1 to lines do
+					begin
+						$line := listget(editorlist,w);
+						$wrline := inttostr(w);
+						iniwrite($filename,$section,$wrline,$line);
+					end;
+			command('/runscript [PRO_KICK] close');
+		end;
+	if $cmd = 'name' then
+		begin
+			$title5 := 'RENAME KICK' ;
+			changeid := createwindow($title5,528,92,102,133);
+			buttonpanel := creategadget(changeid,10,1,1,96,112);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,0,0,92,18);
+			setevent(control,1,'/runscript [PRO_KICK] new');
+			setwindowtext(control,'LOAD');	
+			changelist := creategadget(changeid,7,1,18,96,94);
+		for b := 0 to (max) do
+			begin
+				c := ((max+1) - b);
+				$b := inttostr(c);
+				$kickname := iniread($filename,$b,'name',$dud);
+				listbox := listinsert(changelist,1,$b+'   '+$kickname);
+			end;
+		end;
+	if $cmd = 'new' then
+		begin
+			rename := listselection(changelist);
+			destroywindow(changeid);
+			$title6 := 'KICK NAME';
+			nameid := createwindow($title6,200,92,102,62);
+			buttonpanel := creategadget(nameid,10,1,1,96,42);
+			setwindowattr(buttonpanel,3,1);
+			control := creategadget(ButtonPanel,4,0,0,92,18);
+			setevent(control,1,'/runscript [PRO_KICK] done');
+			setwindowtext(control,'SET NAME');	
+			workid := creategadget(nameid,2,1,20,94,20);
+			$change := listget(changelist,rename);
+			$lookup := inttostr(rename);			
+			command('/display >',' ',$channel,' ',$lookup);
+			$kickname := iniread($filename,$lookup,'name',$dud);
+			setwindowtext(workid,$kickname);
+		end;
+	if $cmd = 'done' then
+		begin
+			$text := getwindowtext(workid);
+			destroywindow(nameid);
+				if $text = '' then command('/runscript [PRO_KICK] new');
+			iniwrite($filename,$lookup,'name',$text);
+		end;
+	if $cmd = 'exit' then
+		begin
+			destroywindow(editorid);
+		end;
+	if $cmd = 'close' then
+		begin
+			for t := 1 to 1000 do
+				begin
+				 	breathe;
+				end;
+			destroywindow(editorid);
+		end;
+end;

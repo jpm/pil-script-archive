@@ -1,0 +1,40 @@
+{Hug-O-Matic Ver 2.0! by cls on #pirchPIL (UnderNet is the official home
+of #pirchPIL). All you have to do is save your HUGS in a .txt. Where you
+want the nickname of the person to appear put " $snick ". Thats $snick
+with a space before and after it.
+Then use /runscript [hugomat] <nickname> <name of hug .txt file>
+this will MSG the channel this PIL is executed from. 
+or...
+/runscript [hugomat] <nickname> <name of hug/text .txt file> <hug message>
+edit $hugpath = 'c:\where\my\hugs/textfiles\are\'  and replace it with the path 
+to your hug files}
+$hugpath := 'c:\matt.tmp\pirch1.b14\hugs\';
+$hugfile := $2;
+$hugtext := *3;
+$hugfp := $hugpath+$hugfile;
+$nickname := $1;
+if fileexists($hugfp) then
+begin
+	i := 1;
+	while fileread($hugfp,i,$s) = 1 do
+	begin
+		if fileread($hugfp,i,$s) then
+		begin
+			$smatpat := '*$snick*';
+			$strppat := '$snick';
+			lenopat := strlen($smatpat)-2;
+			if strmatch($smatpat,$s) then
+			begin
+				ppos := strpos($strppat,$s);
+				strdel($s,ppos,strlen($smatpat)-2);
+				strins($nickname,$s,ppos);
+				command('/timer ',$hugfile,i,' 1 ',i * 2,' /query ',$audience,' ',$s,' ',$hugtext);
+			end
+			else
+			begin
+				command('/timer ',$hugfile,i,' 1 ',i * 2,' /query ',$audience,' ',$s);
+			end;
+			i:=i+1;
+		end;
+	end;
+end;

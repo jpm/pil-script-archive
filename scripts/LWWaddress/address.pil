@@ -1,0 +1,347 @@
+{===============================================================================
+Address Book v1.5 by LWW 1997/7/27
+Type /runscript [address] create to start 
+If you want the Chinese version(Big5 Code) of the PIL,please tell me(lww@emails.com).
+Known bugs :
+The buttons "View/Edit","Delete","Bio file" won't work if you don't select a name in the listbox.
+The name in your address book cannot be "<New>"
+===============================================================================}
+$cmd := $1;
+$do := $2;
+$ini := $pirchpath+'address.ini';
+total := strtoint(iniread($ini,'Total','Total','0'));
+If not fileexists($ini) then 
+begin
+	iniwrite($ini,'Total','Total','0');
+	writeln('Creating '+$ini+'......');
+end;
+If StrUpper($cmd)='CREATE' then
+begin
+	address:=CreateWindow('Address Book',155,124,213,205);
+	SetWindowAttr(address,12,1);
+	Back:=CreateGadget(address,4,0,0,27,25);
+	SetWindowText(Back,'<<');
+	Button1:=CreateGadget(address,4,40,0,25,25);
+	SetWindowText(Button1,'*');
+	Button2:=CreateGadget(address,4,66,0,25,25);
+	SetWindowText(Button2,'A');
+	Button3:=CreateGadget(address,4,91,0,26,25);
+	SetWindowText(Button3,'B');
+	Button4:=CreateGadget(address,4,117,0,25,25);
+	SetWindowText(Button4,'C');
+	Button5:=CreateGadget(address,4,142,0,25,25);
+	SetWindowText(Button5,'D');
+	Foward:=CreateGadget(address,4,178,0,27,25);
+	SetWindowText(Foward,'>>');
+	Panel:=CreateGadget(address,10,128,26,79,154);
+	view:=CreateGadget(Panel,4,0,0,75,25);
+	SetWindowText(view,'View/Edit...');
+	add:=CreateGadget(Panel,4,0,25,75,25);
+	SetWindowText(add,'Add...');
+	whois:=CreateGadget(Panel,4,0,50,75,25);
+	SetWindowText(whois,'Bio file...');
+	delete:=CreateGadget(Panel,4,0,75,75,25);
+	SetWindowText(delete,'Delete');
+	min:=CreateGadget(Panel,4,0,100,75,25);
+	SetWindowText(min,'Minimize');
+	editini:=CreateGadget(Panel,4,0,125,75,25);
+	SetWindowText(editini,'Edit INI file...');
+	list:=CreateGadget(address,7,0,26,126,152);
+	SetWindowAttr(back,6,0);
+	SetEvent(Back,1,'/runscript [address] back');
+	SetEvent(Foward,1,'/runscript [address] foward');
+	SetEvent(view,1,'/runscript [address] view');
+	SetEvent(add,1,'/runscript [address] add');
+	SetEvent(delete,1,'/runscript [address] delete');
+	SetEvent(min,1,'/runscript [address] min');
+	SetEvent(editini,1,'/run notepad.exe '+$ini);
+	SetEvent(whois,1,'/runscript [address] bio');
+	command('/runscript [address] setbuttons');
+	command('/runscript [address] list *');
+end;
+If $cmd='setbuttons' then
+begin
+	SetEvent(button1,1,'/runscript [address] list '+GetWindowText(button1));
+	SetEvent(button2,1,'/runscript [address] list '+GetWindowText(button2));
+	SetEvent(button3,1,'/runscript [address] list '+GetWindowText(button3));
+	SetEvent(button4,1,'/runscript [address] list '+GetWindowText(button4));
+	SetEvent(button5,1,'/runscript [address] list '+GetWindowText(button5));
+end;
+If $cmd='back' then
+begin
+	$great := GetWindowText(button1);
+	If $great='A' then 
+		SetWindowText(button1,'*') 
+	else 
+		SetWindowText(button1,char(ord($great)-1));
+	$great := GetWindowText(button2);
+	SetWindowText(button2,char(ord($great)-1));
+	$great := GetWindowText(button3);
+	SetWindowText(button3,char(ord($great)-1));
+	$great := GetWindowText(button4);
+	SetWindowText(button4,char(ord($great)-1));
+	$great := GetWindowText(button5);
+	If $great='?' then 
+		SetWindowText(button5,'Z') 
+	else 
+		SetWindowText(button5,char(ord($great)-1));
+	If GetWindowText(button1)='*' then 
+		SetWindowAttr(back,6,0);
+	If GetWindowText(button5)='Z' then 
+		SetWindowAttr(foward,6,1);
+	command('/runscript [address] setbuttons');
+end;
+If $cmd='foward' then
+begin
+	$great := GetWindowText(button1);
+	If $great='*' then 
+		SetWindowText(button1,'A') 
+	else 
+		SetWindowText(button1,char(ord($great)+1));
+	$great := GetWindowText(button2);
+	SetWindowText(button2,char(ord($great)+1));
+	$great := GetWindowText(button3);
+	SetWindowText(button3,char(ord($great)+1));
+	$great := GetWindowText(button4);
+	SetWindowText(button4,char(ord($great)+1));
+	$great := GetWindowText(button5);
+	If $great='Z' then SetWindowText(button5,'?') else SetWindowText(button5,char(ord($great)+1));
+	If GetWindowText(button5)='?' then SetWindowAttr(foward,6,0);
+	If GetWindowText(button1)='A' then SetWindowAttr(back,6,1);
+	command('/runscript [address] setbuttons');
+	halt;
+end;
+If $cmd='list' then 
+begin
+	ListClear(list);
+	If $do='*' then
+	begin
+		For i := 1 to total do
+		begin
+			$name := iniread($ini,'Data','Name'+inttostr(i),'');
+			haha := ListAppend(list,$name);
+		end;
+		halt;
+	end;
+	If $do='?' then
+	begin
+		For i := 1 to total do
+		begin
+			$match := 'False';
+			$name := iniread($ini,'Data','Name'+inttostr(i),'');
+			For i := ord('A') to ord('Z') do If StrUpper(StrCopy($name,1,1))=char(i) then $match := 'True';
+			If $match='False' then haha := ListAppend(list,$name);
+		end;
+		halt;
+	end;		
+	For i := 1 to total do
+	begin
+		$name := iniread($ini,'Data','Name'+inttostr(i),'');
+		If StrUpper(StrCopy($name,1,1))=$do then haha := ListAppend(list,$name);
+	end;	
+	halt;
+end;
+If $cmd='view' or $cmd='add' then
+begin
+	If $cmd='view' and ListCount(list)=0 then 
+		halt;
+	If info<>0 then 
+		halt;
+	If $cmd='add' then 
+		$person := '<New>' 
+	else 
+		$person := ListGet(list,ListSelection(list));
+	If flag=1 then
+		halt;
+	info:=CreateWindow($person,350,180,220,225);
+	noty:=CreateGadget(info,1,0,9,62,13);
+	SetWindowText(noty,'Nick Name:');
+	nickname:=CreateGadget(info,2,61,6,136,21);
+	fishman:=CreateGadget(info,1,0,31,59,13);
+	SetWindowText(fishman,'Real Name:');
+	realname:=CreateGadget(info,2,61,27,136,21);
+	beatles:=CreateGadget(info,1,0,53,65,13);
+	SetWindowText(beatles,'Location:');
+	location:=CreateGadget(info,2,61,49,136,21);
+	cwaiv:=CreateGadget(info,1,0,76,67,13);
+	SetWindowText(cwaiv,'E-mail :');
+	email:=CreateGadget(info,2,61,72,136,21);
+	bonez:=CreateGadget(info,1,1,99,59,13);
+	SetWindowText(bonez,'Homepage:');
+	homepage:=CreateGadget(info,2,61,94,136,21);
+	Buttons:=CreateGadget(info,10,1,175,212,29);
+		save:=CreateGadget(buttons,4,0,0,52,25);
+		SetWindowText(save,'Save');
+		close:=CreateGadget(buttons,4,52,0,52,25);
+		SetWindowText(close,'Close');
+		sendmail:=CreateGadget(buttons,4,104,0,53,25);
+		SetWindowText(sendmail,'E-mail');
+		mini:=CreateGadget(buttons,4,157,0,52,25);
+		SetWindowText(mini,'Minimize');
+	netkiller:=CreateGadget(info,1,0,120,61,13);
+	SetWindowText(netkiller,'Others:');
+	others:=CreateGadget(info,3,36,119,163,55);
+	For i := 1 to total do
+	begin
+		$name := iniread($ini,'Data','Name'+inttostr(i),'');
+		If $name=$person then $number := inttostr(i); 
+	end;
+	If $cmd='view' then
+	begin
+		SetWindowText(nickname,$person);
+		SetWindowText(realname,iniread($ini,'Data','RealName'+$number,''));
+		SetWindowText(location,iniread($ini,'Data','Location'+$number,''));
+		SetWindowText(email,iniread($ini,'Data','Email'+$number,''));
+		SetWindowText(homepage,iniread($ini,'Data','HomePage'+$number,''));
+		SetWindowText(others,iniread($ini,'Data','Others'+$number,''));
+	end;
+	SetWindowAttr(nickname,1,0);
+	SetWindowAttr(nickname,2,16777215);
+	SetWindowAttr(realname,1,0);
+	SetWindowAttr(realname,2,16777215);
+	SetWindowAttr(location,1,0);
+	SetWindowAttr(location,2,16777215);
+	SetWindowAttr(email,1,0);
+	SetWindowAttr(email,2,16777215);
+	SetWindowAttr(homepage,1,0);
+	SetWindowAttr(homepage,2,16777215);
+	SetWindowAttr(others,1,0);
+	SetWindowAttr(others,2,16777215);
+	SetEvent(info,1,'/runscript [address] exit');
+	SetEvent(save,1,'/runscript [address] save');
+	SetEvent(close,1,'/runscript [address] close');
+	SetEvent(sendmail,1,'/runscript [address] email');
+	SetEvent(mini,1,'/runscript [address] mini');
+end;
+If $cmd='exit' then
+	info:=0;
+If $cmd='save' then
+begin
+	If GetWindowText(info) = '<New>' then 
+	begin
+		$number := inttostr(total+1);
+		iniwrite($ini,'Total','Total',$number);
+	end;
+	If GetWindowText(nickname)='' then
+	begin
+		writeln('You must type nickname!');
+		halt;
+	end;
+	If GetWindowText(nickname)='<New>' then
+	begin
+		writeln('The nickname cannot be "<New>"!');
+		halt;
+	end;
+	iniwrite($ini,'Data','Name'+$number,GetWindowText(nickname));
+	iniwrite($ini,'Data','RealName'+$number,GetWindowText(realname));
+	iniwrite($ini,'Data','Location'+$number,GetWindowText(location));
+	iniwrite($ini,'Data','Email'+$number,GetWindowText(email));
+	iniwrite($ini,'Data','HomePage'+$number,GetWindowText(homepage));
+	iniwrite($ini,'Data','Others'+$number,GetWindowText(others));
+	writeln('Saving to '+$ini+'.......');
+	destroywindow(info);
+	command('/runscript [address] setbuttons');
+	command('/runscript [address] list *');
+end;
+If $cmd='delete' then
+begin
+	If ListCount(list)=0 then halt;
+	$person := ListGet(list,ListSelection(list));
+	ask:=CreateWindow('Are  you sure?',278,287,215,85);
+	SetWindowAttr(ask,12,5);
+	yes:=CreateGadget(ask,4,16,35,75,25);
+	SetWindowText(yes,'Yes');
+	no:=CreateGadget(ask,4,118,35,75,25);
+	SetWindowText(no,'No');
+	sure:=CreateGadget(ask,1,35,8,140,13);
+	SetWindowText(sure,'Are you sure to  delete "'+$person+'"?');
+	SetEvent(yes,1,'/runscript [address] delit');
+	SetEvent(no,1,'/runscript [address]  no');
+end;
+If $cmd='no' then
+	DestroyWindow(ask);
+If $cmd='delit' then
+begin
+	DestroyWindow(ask);	
+	For i := 1 to strtoint(iniread($ini,'Total','Total','0')) do
+	begin
+		$name := iniread($ini,'Data','Name'+inttostr(i),'');
+		If $name=$person then number := i; 
+	end;
+	For i := number to total do
+	begin
+		If i <> 0 then
+		begin
+			$nickname := iniread($ini,'Data','Name'+inttostr(i+1),'');
+			$realname := iniread($ini,'Data','RealName'+inttostr(i+1),'');
+			$location := iniread($ini,'Data','Location'+inttostr(i+1),'');
+			$email := iniread($ini,'Data','Email'+inttostr(i+1),'');
+			$homepage := iniread($ini,'Data','HomePage'+inttostr(i+1),'');
+			$others := iniread($ini,'Data','Others'+inttostr(i+1),'');
+			iniwrite($ini,'Data','Name'+inttostr(i),$nickname);
+			iniwrite($ini,'Data','RealName'+inttostr(i),$realname);
+			iniwrite($ini,'Data','Location'+inttostr(i),$location);
+			iniwrite($ini,'Data','Email'+inttostr(i),$email);
+			iniwrite($ini,'Data','HomePage'+inttostr(i),$homepage);
+			iniwrite($ini,'Data','Others'+inttostr(i),$others);
+		end;
+	end;
+	iniwrite($ini,'Data','Name'+inttostr(total),$nickname);
+	iniwrite($ini,'Data','RealName'+inttostr(total),$realname);
+	iniwrite($ini,'Data','Location'+inttostr(total),$location);
+	iniwrite($ini,'Data','Email'+inttostr(total),$email);
+	iniwrite($ini,'Data','HomePage'+inttostr(total),$homepage);
+	iniwrite($ini,'Data','Others'+inttostr(total),$others);
+	iniwrite($ini,'Total','Total',inttostr(total-1));
+	writeln('Saving to '+$ini+'.......');
+	command('/runscript [address] list !');
+	halt;
+end;
+If $cmd='min' then
+begin
+	SetWindowAttr(address,7,0);
+	mini:=CreateWindow('Address',50,50,85,45);
+	domax:=CreateGadget(mini,4,0,0,80,24);
+	SetWindowText(domax,'Restore');
+	SetEvent(domax,1,'/runscript [address] max');
+end;	
+If $cmd='max' then
+begin
+	SetWindowAttr(address,7,1);
+	destroywindow(mini);
+end;
+If $cmd='bio' then
+begin
+	If ListCount(list)=0 then halt;
+	$person := ListGet(list,ListSelection(list));
+	$path := iniread($pirchpath+'Pirch32.ini','DCC','BioGetPath',$pirchpath);
+	If not fileexists($path+'\'+$person+'.bio') then 
+	begin
+		command('/display >',$activewin,' <AdreesBook> Bio file not found!');
+		command('/beep');
+		halt;
+	end;	
+	command('/bioview ',$person,'.bio'); 
+end;
+If $cmd='email' then
+	command('/loadurl Mailto:',GetWindowText(email));
+If $cmd='close' then 
+	destroywindow(info);
+If $cmd='mini' then
+begin
+	If flag=1 then
+		halt;
+	flag := 1;
+	Little:=CreateWindow('',5,490,70,25);
+	SetWindowAttr(Little,12,0);
+	restore:=CreateGadget(Little,4,1,1,68,24);
+	SetWindowText(restore,GetWindowText(nickname));
+	SetEvent(restore,1,'/runscript  [address] restore');
+	SetWindowAttr(info,7,0);
+end;
+If $cmd='restore' then
+begin
+	flag := 0;
+	DestroyWindow(Little);
+	SetWindowAttr(info,7,1);
+end;

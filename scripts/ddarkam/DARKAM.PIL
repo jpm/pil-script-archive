@@ -1,0 +1,524 @@
+{ Modul (darkam.pil) per a Pirch coded by  ÐÂ®KÂM versió 1.1 de ensamblació de tots els Petits }
+{ usage: /runscript [darkam] create }
+{ I think is interesting create a F alias}
+{ To run automatic if you haven't Decode Module put this envent:
+ON TEXT:§§§*:#:/runscript [darkam] create *1
+ON TEXT:×ø×*:#:/runscript [darkam] create *1 
+and work manualy on decode, else put events from Decode Module  (ddarkam.pil) }
+{ Implement with another Moduls Modified to run with This. Other Autors SePuLCRuM (modul KP ParaNOICs), and some Unknows Authors }
+{ The DKcript y DKdeCRYP is coded by Darkam & Sintu}
+{ SeekCrypt is a Particular Mode, not run without Seekcrypt Module}
+{ Sisplau No renombrar el Modul. A Pendre pel cul els Lamers / Please not rename. Fuck off lamers}
+$cmd := $1;
+destroywindow(pan1);
+if $cmd = 'create' then
+begin	
+	destroywindow(panel);
+	$audi:=$audience;
+	$sortida:='';
+	$eltexte:=*2;
+	$nomnick:=$nick;
+	$ipdir:=$ip;
+	$help:='Modul per a Pirch coded by  ÐÂ®KÂM versió 1.0
+'+'Implement with another Moduls Modified to run with this. Other Autors SePuLCRuM (modul KP ParaNOICs)
+'+'The DKcript y DKdeCRYP is coded by Darkam & Sintu
+'+'Ayuda:
+'+' - Modulo para realizar efectos y Cryps codes en IRC.
+'+' - Soporta operaciones multiples para conseguir un efecto completo.
+'+' - Para que funcione en otros kanales se ha de abrir de nuevo en el Kanal.
+'+' - El Kanal o nick no es obligado, puede utilizarse direccionar.
+'+'   Clear1--> Borra el Display superior   		    Re.pag  /  Av.Pag
+'+'   Clear2--> Borra el Display inferiror
+'+'   Enviar--> Envia el msg procesado al Kanal especificado.    
+'+'   Put in --> Manda el Display inferior al Kanal. (No emite a traves de IRC)
+'+'   ^^^^  --> Manda el texto del display inferior al superior.
+'+'   Min    --> Minimiza i activa POWER.
+'+'   NOTA: Despues de realizar codigos de encriptación los efects no funcionan,	                  debes hacerlos primero.';
+	Panel := createwindow('*Panel de Control  para Pils Efects*      ////      DK-Mode  [by  ÐÂ®KÂM]    [Http://www.abaforum.es/users/835/user.htm]',100,70,630,200);
+	Pils:= creategadget (Panel,10,54,4,70,20);
+	setwindowtext(Pils,'Entrada / In');
+	setwindowattr(Pils,2,0);
+	setwindowattr(Pils,1,rgb(181,153,225));
+	Visual1:= creategadget (Panel,4,4,4,48,20);
+	setwindowtext(Visual1,'Min');
+	setevent(Visual1,1,'/runscript [darkam] Min');
+	Visual2:= creategadget (Panel,4,4,31,48,20);
+	setwindowtext(Visual2,'vvvv');
+	setevent(Visual2,1,'/runscript [darkam] Baixar');
+	setwindowattr(Pils,1,rgb(181,153,225));
+	inputtexte:= creategadget (Panel,2,125,4,400,20);
+	setwindowattr(inputtexte,1,0);
+	setwindowattr(inputtexte,2,rgb(181,153,225));
+	setwindowtext(inputtexte,$eltexte);
+	Pils1:= creategadget (Panel,10,54,138,70,20);
+{	setwindowtext(Pils1,'>>>>>>>  Sortida  ->>>');}
+	setwindowtext(Pils1,'< '+$me+' >');
+	setwindowattr(Pils1,2,0);
+	setwindowattr(Pils1,1,rgb(160,100,236));
+	Visual:= creategadget (Panel,4,4,138,48,20);
+	setwindowtext(Visual,'Disp');
+	setevent(Visual,1,'/runscript [darkam] Put');
+	disp:= creategadget (Panel,2,125,138,400,20);
+	setwindowattr(disp,1,0);
+	setwindowattr(disp,2,rgb(160,100,236));
+	setwindowattr(disp,2,rgb(255,255,255));
+	disp5:= creategadget (Panel,1,180,162,400,10);
+	if $audi='' then $audi:='STATUS WINDOW';
+	setwindowtext(disp5,'Conectado a :   '+$server+'         KANAL : '+$audi);
+	setwindowattr(disp5,2,rgb(128,96,176));
+	$audi:=$audience;
+	disp6:= creategadget (Panel,1,58,162,120,10);
+	setwindowtext(disp6,'IP: '+$ip);
+	setwindowattr(disp6,2,64000);
+	disp7:= creategadget (Panel,4,4,160,48,16);
+	setwindowtext(disp7,'IP->#');
+	setevent(disp7,1,'/runscript [darkam] Disp7'); 
+	Fondo1:= creategadget (Panel,10,2,57,620,76);
+	setwindowattr(Fondo1,2,0);
+	setwindowattr(Fondo1,1,rgb(128,96,184));
+	setwindowattr(Fondo1,5,0);
+	borrat:= creategadget (Panel,4,530,4,40,20);
+	setwindowtext(borrat,'Clear1');
+	setevent(borrat,1,'/runscript [darkam] Borrat');
+	borrat1:= creategadget (Panel,4,575,4,40,20);
+	setwindowtext(borrat1,'Clear2');
+	setevent(borrat1,1,'/runscript [darkam] Borrat1');
+	Enviar:= creategadget (Panel,4,530,138,40,20);
+	setwindowtext(Enviar,'Enviar');
+	setevent(Enviar,1,'/runscript [darkam] Enviar');
+	Pujar:= creategadget (Panel,4,575,138,40,20);
+	setwindowtext(Pujar,'^^^^');
+	setevent(Pujar,1,'/runscript [darkam] Pujar');
+	Boto:= creategadget (Panel,1,4,36,100,24);
+	setwindowtext(Boto,'                  Efectes de LLetres                                                Informació                                                                  CrYps Codes');
+	setwindowattr(Boto,2,rgb(208,40,128));
+	Boto1:= creategadget (Panel,4,4,60,100,24);
+	setwindowtext(Boto1,'PaRAnoiCs');
+	setevent(Boto1,1,'/runscript [darkam] Boto1');
+	Boto2:= creategadget (Panel,4,4,84,100,24);
+	setwindowtext(Boto2,'GrOoS-PeTiT');
+	setevent(Boto2,1,'/runscript [darkam] Boto2');
+	Boto3:= creategadget (Panel,4,4,108,100,24);
+	setwindowtext(Boto3,'EliTe');
+	setevent(Boto3,1,'/runscript [darkam] Boto3');
+	Boto4:= creategadget (Panel,4,106,60,100,24);
+	setwindowtext(Boto4,'Neon2');
+	setevent(Boto4,1,'/runscript [darkam] Boto4');
+	Boto5:= creategadget (Panel,4,106,84,100,24);
+	setwindowtext(Boto5,'Neon3');
+	setevent(Boto5,1,'/runscript [darkam] Boto5');
+	Boto6:= creategadget (Panel,4,106,108,100,24);
+	setwindowtext(Boto6,'Neon4');
+	Boto7:= creategadget (Panel,2,425,32,100,20);
+	setwindowattr(Boto7,1,0);
+	setwindowattr(Boto7,2,rgb(254,243,147));
+	Boto8:= creategadget (Panel,10,170,32,250,20);
+	setwindowtext(Boto8,' (Opcional)  Kanal o Nick on Enviar ---->:');
+	setwindowattr(Boto8,1,rgb(107,177,160));
+	setwindowattr(Boto8,2,rgb(0,0,0));
+	setevent(Boto6,1,'/runscript [darkam] Boto6');
+	Boto10:= creategadget (Panel,4,520,60,100,24);
+	setwindowtext(Boto10,'DKCryPt');
+	setevent(Boto10,1,'/runscript [darkam] Boto10');
+	Boto11:= creategadget (Panel,4,520,84,100,24);
+	setwindowtext(Boto11,'DKDeCryPt');	
+	setevent(Boto11,1,'/runscript [darkam] Boto11');
+	Boto15:= creategadget (Panel,10,455,60,60,70);
+	setwindowtext(Boto15,'CODE');
+	setwindowattr(Boto15,2,0);
+	setwindowattr(Boto15,1,rgb(105,136,160));
+	setwindowattr(Boto15,5,0);
+	Boto16:= creategadget (Panel,2,460,108,50,24);
+	setwindowattr(Boto16,2,0);
+	setwindowattr(Boto16,1,rgb(128,96,176));
+	Boto13:= creategadget (Panel,4,268,108,90,24);
+	setwindowtext(Boto13,'Al ReVEs');	
+	setevent(Boto13,1,'/runscript [darkam] Boto13');
+	Boto14:= creategadget (Panel,4,360,108,90,24);
+	setwindowtext(Boto14,'Al ReVEs DeC');	
+	setevent(Boto14,1,'/runscript [darkam] Boto14');
+	Boto12:= creategadget (Panel,4,520,108,100,24);
+	setwindowtext(Boto12,'SeeKCryPt');
+	setevent(Boto12,1,'/runscript [darkam] Boto12');
+	Boto20:= creategadget (Panel,4,268,60,152,44);
+	setwindowtext(Boto20,'Set To TOpiC');
+	setevent(Boto20,1,'/runscript [darkam] Boto20');
+	Boto24:= creategadget (Panel,4,422,60,28,44);
+	setwindowtext(Boto24,'INF');
+	setevent(Boto24,1,'/runscript [darkam] Boto24');
+	Boto23:= creategadget (Panel,4,208,60,55,24);
+	setwindowtext(Boto23,'Onda1');
+	setevent(Boto23,1,'/runscript [darkam] Boto23');
+	Boto21:= creategadget (Panel,4,208,84,55,24);
+	setwindowtext(Boto21,'Onda2');
+	setevent(Boto21,1,'/runscript [darkam] Boto21');
+	Boto22:= creategadget (Panel,4,208,108,55,24);
+	setwindowtext(Boto22,'Onda3');
+	setevent(Boto22,1,'/runscript [darkam] Boto22');
+	
+end
+	else if ($cmd = 'Boto1') and ($sortida='') then 
+	begin
+	$darkam := getwindowtext(inputtexte);  
+	$f := '';
+	$kstr := strupper($darkam);
+	for i := 1 to strlen($kstr) do
+	begin
+	$x:=strcopy($kstr,i,1);
+	if $x='A' then $x:='Â';
+	if $x='B' then $x:='ß';
+	if $x='C' then $x:='¢';
+	if $x='D' then $x:='Ð';
+	if $x='E' then $x:='É';
+	if $x='F' then $x:='F';
+	if $x='G' then $x:='G';
+	if $x='H' then $x:='H';
+	if $x='I' then $x:='Í';
+	if $x='J' then $x:='J';
+	if $x='K' then $x:='K';
+	if $x='L' then $x:='£';
+	if $x='M' then $x:='M';
+	if $x='N' then $x:='Ñ';
+	if $x='O' then $x:='Ø';
+	if $x='P' then $x:='P';
+	if $x='Q' then $x:='Q';
+	if $x='R' then $x:='®';
+	if $x='S' then $x:='§';
+	if $x='T' then $x:='T';
+	if $x='U' then $x:='µ';
+	if $x='V' then $x:='V';
+	if $x='W' then $x:='W';
+	if $x='X' then $x:='×';
+	if $x='Y' then $x:='Ý';
+	if $x='Z' then $x:='Z';
+	$f:=$f+$x;
+	end;
+	setwindowtext(disp,$f);
+	end
+	else if ($cmd = 'Boto2') and  ($sortida='')  then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$target := '';
+	$source := $darkam;
+	for i := 1 to strlen($source) do
+	if i mod 2 = 0 then
+	$target := $target+strlower(strcopy($source,i,1))
+	else
+	$target := $target+strupper(strcopy($source,i,1));
+	setwindowtext(disp,$target);
+	end
+	else if ($cmd = 'Boto3') and  ($sortida='') then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$lado := '';
+	$snuggle := $darkam ;
+	bbb:=1;
+	$cutie:= '';
+	while bbb<(strlen($snuggle)+1) do
+	begin
+	$lado:= strcopy ($snuggle,bbb,1);
+	bbb:= bbb+1;
+	if $lado = '?' then $lado:= '¿';
+	if $lado ='a' then $lado:= 'å';
+	if $lado ='A' then $lado:= 'Å';
+	if $lado ='B' then $lado:= 'ß';
+	if $lado = 'C' then $lado:= 'Ç';
+	if $lado = 'c' then $lado:= 'ç';
+	if $lado = 'D' then $lado:= 'Ð';
+	if $lado = 'E' then $lado:= 'Ê';
+	if $lado = 'e' then $lado:= 'ë';
+	if $lado = 'f' then $lado:= 'ƒ';
+	if $lado = 'H' then $lado:= '}{';
+	if $lado = 'I' then $lado:= 'Ï';
+	if $lado = 'i' then $lado:= 'î';
+	if $lado = 'N' then $lado:= 'Ñ';
+	if $lado = 'n' then $lado:= 'ñ';
+	if $lado = 'O' then $lado:= 'Ó';
+	if $lado = 'o' then $lado:= 'ô';
+	if $lado = 'P' then $lado:= 'Þ';
+	if $lado = 'p' then $lado:= 'þ';
+	if $lado = 'S' then $lado:= '§';
+	if $lado = 's' then $lado:= 's';
+	if $lado = 'U' then $lado:= 'Ü';
+	if $lado = 'u' then $lado:= 'ü';
+	if $lado = 'x' then $lado:= '×';
+	if $lado = 'Y' then $lado:= 'Ý';
+	if $lado = 'y' then $lado:= 'ý';
+	if $lado = '1' then $lado:= '¹';
+	if $lado = '2' then $lado:= '²';
+	if $lado = '3' then $lado:= '³';
+	$cutie:= $cutie + $lado;
+	end;
+	setwindowtext(disp,$cutie);
+	end
+	else if ($cmd = 'Boto4') and ($sortida='') then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$target := '';
+	$source := $darkam;
+	i:=1;
+	while i<(strlen($source)+1) do
+	begin
+	$target := $target+\3+strcopy($source,i,1)+\3;
+	$target := $target+\31+strcopy($source,i+1,1)+\31;
+	$target := $target+strcopy($source,i+2,1);
+	i:=i+3;
+	end;
+	setwindowtext(disp,$target);
+	end
+	else if ($cmd = 'Boto5') and ($sortida='') then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$target := '';
+	$source := $darkam;
+	for i := 1 to strlen($source) do
+	$target := $target+\2+strcopy($source,i,1);
+	setwindowtext(disp,$target);
+	end
+	else if ($cmd = 'Boto6') and ($sortida='') then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$target := '';
+	$source := $darkam;
+	i:=1;
+	while i<(strlen($source)+1) do
+	begin
+	$target := $target+\22+strcopy($source,i,1)+\22;
+	$target := $target+\5+strcopy($source,i+1,1)+\5;
+	$target := $target+strcopy($source,i+2,1);
+	i:=i+3;
+	end;
+	setwindowtext(disp,$target);
+	end
+	else if $cmd = 'Boto10' then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	if $sortida='' then $sortida:=$darkam;
+	code:=strtoint(getwindowtext(Boto16));
+	vkey := code;
+	if (vkey > 215) or (vkey<-215) then begin vkey:=215; setwindowtext(boto16,'ERROR');
+	setwindowtext(disp,'Range (-215 to 215)'); end
+	else
+	begin
+	$nick:=strtoken($darkam);
+	if $nick<>'×ø×' then
+	begin
+	$darkam:=$nick+' '+$darkam;
+	$source := $darkam;
+	$target := '';
+	for i := 1 to strlen($source) do
+	begin
+	$c := strcopy($source,i,1);
+	if ($c<>'×') and ($c<>'ø') then
+	begin
+	if ord($c) > 32 then
+	begin
+	if (ord($c)+vkey) >253 then $c:= char(33+((ord($c)+vkey)-253))
+	else 
+	$c := char(ord($c)+vkey); 
+	end;
+	end;
+	$target := $target + $c
+	end;
+	setwindowtext(disp,'×ø× '+$target+' '+inttostr(vkey));
+	end;
+	end;
+	end
+	else if $cmd = 'Boto13' then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	if $sortida='' then $sortida:=$darkam;
+	$nick:=strtoken($darkam);
+	if $nick<>'§§§' then
+	begin
+	$darkam:=$nick+' '+$darkam;
+	$msg:=''; $msg2:='';
+	$msg := $darkam;
+	len := 1;
+	while len <= strlen($msg) do
+	begin
+	$test := strcopy($msg,len,1);
+	strins($test,$msg2,1);
+	len := len +1
+	end;
+	setwindowtext(disp,'§§§ '+$msg2);
+	end;
+	end
+	 else if $cmd = 'Boto12' then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	command('/runscript [vkdecrypp] '+$darkam);
+	end
+	else if $cmd = 'Borrat' then 
+	begin
+	setwindowtext(inputtexte,'');
+	$sortida:='';
+	end
+	else if $cmd = 'Borrat1' then 
+	begin
+	setwindowtext(disp,'');
+	end
+	else if $cmd = 'Enviar' then 
+	begin
+	$sort1:= getwindowtext(inputtexte);
+	$sort2:= getwindowtext(disp);
+	$sort3:= getwindowtext(boto7);
+	if $sort3='' then
+	begin
+	command('/msg ',$audi,' ',$sort2); 
+	command('/display > ',$audi,' <',$me,'> ',\3,$sort2);
+	if $sortida<>'' then command('/display > ',$audi,' <',$me,'> ',\3,' *Modulado DK*  ',\3,$sortida);
+	end
+	else
+	begin
+	command('/msg ',$sort3,' ',$sort2);
+	command('/display > ','#',$sort3,' <',$me,'> ',\3,$sort2);
+	if $sortida<>'' then command('/display > ','#',$sort3,' <',$me,'> ',\3,' *Modulado DK*  ',\3,$sortida);
+	end;
+	setwindowtext(inputtexte,'');
+	$sortida:='';
+	setwindowtext(disp,'');
+	end
+	else if $cmd = 'Put' then 
+	begin
+	$sort2:= getwindowtext(disp);
+	$sort3:= getwindowtext(boto7);
+	if $sort3='' then  command('/display > ',$audi,' <',$me,'> ',\3,' *Modulado DK*  ',\3,$sort2)
+	else command('/display > ','#',$sort3,' <',$me,'> ',\3,' *Modulado DK*  ',\3,$sort2);
+	setwindowtext(inputtexte,'');
+	$sortida:='';
+	setwindowtext(disp,'');
+	end
+	else if $cmd ='Pujar' then
+	begin
+	$target:=getwindowtext(disp);
+	setwindowtext(inputtexte,$target);
+	end
+	else if $cmd = 'Boto14' then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$msg2:=''; $msg :='';
+	$nick := strtoken($darkam);
+	if $nick='§§§' then
+	begin
+	$msg := $darkam;
+	len := 1;
+	while len <= strlen($msg) do
+	begin
+	$test := strcopy($msg,len,1);
+	strins($test,$msg2,1);
+	len := len +1
+	end;
+	setwindowtext(disp,$msg2);
+	end;
+	end
+	else if $cmd = 'Boto11' then 
+	begin
+	$darkam := getwindowtext(inputtexte); 
+	$code:=getwindowtext(Boto16);
+	if $code='' then $code:='0';
+	code:=strtoint($code);
+	vkey := code;
+	$nick:=strtoken($darkam);
+	if $nick='×ø×' then
+	begin
+	$source := $darkam;
+	$target := '';
+	for i := 1 to strlen($source) - (strlen($code)+1) do
+	begin
+	$c := strcopy($source,i,1);
+	if ($c<>'×') and ($c<>'ø') then
+	begin
+	if ord($c) > 32 then
+	begin
+	if (ord($c)-vkey) < 33 then  $c:= char(((ord($c)-vkey)+253)-33) else
+	$c := char(ord($c)-vkey); 
+	end;
+	end;
+	$target := $target + $c;
+	end;
+	setwindowtext(disp,$target);
+	end;
+	end
+	else if $cmd = 'Boto20' then 
+	begin
+	$darkam := getwindowtext(disp); 
+	if  $darkam<>'' then command('/topic ',$audi,' ',$darkam)
+	else setwindowtext(disp,'ERROR:  No hi ha cap Kanal Especificat o Cap Texte Abaix');
+	end
+	else if ($cmd = 'Boto23') and ($sortida='') then 
+	begin
+	$ond:=' _,.-~¨°¨~-.,_,.-=:>';
+	$ond1:='<:=-.,_,.-~¨°¨~-.,_';
+	$darkam:=getwindowtext(inputtexte);
+	$darkam:=$ond+' '+$darkam+' '+$ond1;
+	setwindowtext(disp,$darkam);
+	end
+	else if ($cmd = 'Boto22') and ($sortida='') then 
+	begin
+	$ond:=' _,.-~¨°**XX**¨~-.,_';
+	$ond1:=',_,.-~¨**XX**°¨~-.,_';
+	$darkam:=getwindowtext(inputtexte);
+	$darkam:=$ond+' '+$darkam+' '+$ond1;
+	setwindowtext(disp,$darkam);
+	end
+	else if ($cmd = 'Boto21') and ($sortida='') then 
+	begin
+	$ond:=' _,.-~¨>';
+	$ond1:='<~-.,_';
+	$darkam:=getwindowtext(inputtexte);
+	$darkam:=$ond+' '+$darkam+' '+$ond1;
+	setwindowtext(disp,$darkam);
+	end
+	else if $cmd = 'Boto24' then 
+	begin
+	Pan := createwindow('*INF / HELP* ////      DK-Mode  [by  ÐÂ®KÂM] ',300,100,400,200);
+	top1:= creategadget (Pan,3,4,6,385,140);
+	setwindowattr(top1,2,0);
+	setwindowattr(top1,1,rgb(107,177,160));
+	setwindowtext(top1,$help);
+	top2:= creategadget (Pan,4,340,153,50,20);
+	setwindowtext(top2,'OK');
+	setevent(top2,1,'/runscript [darkam] Des');
+	end
+	else if $cmd = 'Des' then 
+	begin
+	destroywindow(Pan);
+	end
+	else if $cmd = 'Min' then 
+	begin
+	Pan1:= createwindow('[ÐÂ®KÂM] ',600,3,100,55);
+	top2:= creategadget (Pan1,4,12,4,70,24);
+	setwindowtext(top2,'PoWER On');
+	setevent(top2,1,'/runscript [darkam] Vis');
+	setwindowattr(Panel,7,0);
+	end
+	else if $cmd = 'Vis' then 
+	begin
+	setwindowattr(Panel,7,1);
+	end
+	else if $cmd = 'Baixar' then 
+	begin
+	$darkam:=getwindowtext(inputtexte);
+	setwindowtext(disp,$darkam);
+	end
+	else if $cmd = 'Disp7' then 
+	begin
+	command('/msg ',$audi,' _,.-~¨>  LA IP ES: ',$ipdir); 
+	command('/display > ',$audi,' <',$me,'> ',\3,' _,.-~¨>  LA IP ES: ',$ipdir,' <~-.,_');
+	end
+	else
+	begin
+	setwindowtext(disp,' OP Disabled / DKCryp is On or Reves is ON /    Make your efects First');
+	end;
+{ Modul (darkam.pil) per a Pirch coded by  ÐÂ®KÂM versió 1.1 de ensamblació de tots els Petits }
+{ usage: /runscript [darkam] create }
+{ I think is interesting create a F alias}
+{ To run automatic if you haven't Decode Module put this envent:
+ON TEXT:§§§*:#:/runscript [darkam] create *1
+ON TEXT:×ø×*:#:/runscript [darkam] create *1 
+and work manualy on decode, else put events from Decode Module  (ddarkam.pil) }
+{ Implement with another Moduls Modified to run with This. Other Autors SePuLCRuM (modul KP ParaNOICs), and some Unknows Authors }
+{ The DKcript y DKdeCRYP is coded by Darkam & Sintu}
+{ SeekCrypt is a Particular Mode, not run without Seekcrypt Module}
+{ Sisplau No renombrar el Modul. A Pendre pel cul els Lamers / Please not rename. Fuck off lamers}

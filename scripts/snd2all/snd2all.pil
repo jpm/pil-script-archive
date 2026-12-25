@@ -1,0 +1,11 @@
+{send 2 all created by Eyal Widder}
+usercount:= strtoint($members);
+$FILENAME=$1;
+for i:= 1 to usercount do
+begin
+        $s:=nicklist($audience,i);
+        if $s <> $me then
+        begin
+                command('/DCC SEND ', $s , ' ' ,$FILENAME);
+        end;
+end;

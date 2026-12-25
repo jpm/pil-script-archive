@@ -1,0 +1,35 @@
+{stryperword_r pil by cpw
+usage /runscript [strype4] text}
+$target := '';
+$source := *1 ;
+$text:='startval'
+	b := random(7);	
+		if b = 0 then bcolor := 0;
+		if b = 1 then bcolor := 4;
+	 	if b = 2 then bcolor := 8;
+		if b = 3 then bcolor := 9;
+		if b = 4 then bcolor := 11;
+		if b = 5 then bcolor := 12;
+		if b = 6 then bcolor := 13
+		if b = 7 then bcolor := 15;
+	$bcolor := inttostr(bcolor);
+	f := random(7);
+		if f = 0 then fcolor := 1;
+		if f = 1 then fcolor := 2;
+		if f = 2 then fcolor := 3;
+		if f = 3 then fcolor := 5;
+		if f = 4 then fcolor := 6;
+		if f = 5 then fcolor := 7;
+		if f = 6 then fcolor := 10;
+		if f = 7 then fcolor := 14;
+	$fcolor := inttostr(fcolor);
+	while $text<>'' do
+	begin
+	$text:=strtoken($source);
+	$target := $target+''+$fcolor+','+$bcolor+' '+$text+'  ';
+	$text:=strtoken($source);
+	$target := $target+''+$bcolor+','+$fcolor+' '+$text+'  ';
+	end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);
+	

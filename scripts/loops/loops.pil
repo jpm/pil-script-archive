@@ -1,0 +1,25 @@
+{
+this is my loops pil
+useage       
+popup      loops:/runscript [loops] $?="message"
+alias         loops:/runscript [loops] *1
+---------------------------------------------------------------------------------
+need help find me here
+#popups_for_fun             neato.org:6667
+#pirch / #chatcircuit        irc.mscomm.com:6667
+----------------------------------------------------------------------------------
+budman   
+}
+$output := '';
+$name := $1;
+$text := $2 ;
+$parm3 := *3 ;
+$fill := '11oº°ºo';
+$add :=\2+\3 ;
+$add2 := \2+\3 ;
+for i := 1 to strlen($text) do
+begin
+$word := \2+\3+strupper(strcopy($text,i,1))+\2+\3;
+$output := $output+$fill+$word;
+end;
+command('/msg ',$audience,' ',$fill+$add+$name+$add2+$output+$fill+$parm3);

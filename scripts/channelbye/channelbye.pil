@@ -1,0 +1,27 @@
+{ÞÞ Full Color Channel Exit ÞÞ
+ÞÞ Nick "SPUDsr" ÞÞ
+ÞÞ ©Sailor, 02Nov 1997 "Spud@cornerpub.com" ÞÞ
+Usually found on the Dalnet, 6667, #Spud-Island or #help-for-newbies
+and STARCHAT 6667 #newbies
+ICQ #463982
+Member www.cyberangels.org
+aliases: Channelbye: /runscript [channelbye] *1
+usage: Make a pop-up Goodbye:/Channelbye 
+It will say GOODBYE every nick a different color when you leave a channel
+Also see my Pil [CHANNELGREET]
+}
+$aspud := '4,0© 3,0¨ 13,0ª 6,0§ 11,0© 12,0<=>';
+$espud := ' 2,0\=3,0a=4,0d=3,0Ê=5,0ù=6,0Ã=7,0È=8,0X=9,0L=10,0f=11,0j=12,0v=13,0x=14,0Ö ';
+$finlist :='';
+b:=2;
+for a := 0 to  strtoint($members) do
+begin
+	$persn :=  nicklist($audience,a); 
+	if ($persn <> $me) and ($persn <> 'X') and ($persn <> 'W') then
+	begin
+	$finlist := $finlist + ', '+inttostr(b)+',0'+$persn;		
+	b:=b+1;
+	if b=13 then b:=2;	
+	end;
+end;	
+command('/msg ',$audience,' '+$aspud + '4,8So Long Everyone8,4Till Next Time Friends' + $finlist +'<=>'+$espud);

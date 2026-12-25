@@ -1,0 +1,41 @@
+{
+	Topic Fetcher by WinBorg95/Flup
+	/fetch any topic url by simply pressing F10
+	you need following Alias
+	F10 : /runscript [topicfetch]
+}
+begin
+$chan := $audience;
+$rawurl := $topic;
+$pattern := '*://*';
+if $topic = '' then
+begin
+	command('/display ',$chan,' ',\3,' No Topic Detected');
+	halt;
+end
+ELSE
+begin
+	if strmatch($pattern,$rawurl) then
+	begin
+		if strpos('http',$rawurl) = 1 then
+			begin
+			$endurl := strtoken($rawurl);
+			command('/display ',$chan,' ',\3,' Connecting to ',$endurl);
+			command('/fetch',' ',$endurl);
+			end
+		else
+		begin
+			strdel($rawurl,1,strpos('http',$rawurl) - 1);
+			$endurl := strtoken($rawurl);
+			command('/display ',$chan,' ',\3,' Connecting to ',$endurl);
+			command('/fetch',' ',$endurl);
+		end;
+	end
+	else
+	begin
+		command('/display ',$chan,' ',\3,' No URL in Topic Detected');
+		command('/display ',$chan,' ',\3,$rawurl);
+		halt;
+	end;
+end;
+end;

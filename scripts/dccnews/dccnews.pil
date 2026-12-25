@@ -1,0 +1,567 @@
+{DCC News Server v1.0 by LWW
+=========Create an user level called "099-DCCNEWS" and copy these events in ..=== 
+ON NICK:*:/runscript [dccnews] change $nick
+ON CHATCLOSE:/runscript [dccnews] logout $nick
+ON CHAT:!say*:/runscript [dccnews] say $nick *2
+ON CHAT:!reply*:/runscript [dccnews] reply $nick *2
+ON CHAT:!logout:/runscript [dccnews] logout $nick
+ON CHAT:!login*:/runscript [dccnews] login $nick
+ON CHAT:!list:/runscript [dccnews] list $nick
+ON CHAT:!read*:/runscript [dccnews] read $nick *2
+ON CHAT:!post*:/runscript [dccnews] post $nick *2
+ON CHAT:*:/runscript [dccnews] input $nick *1
+==========Type /runscript [dccnews] create to start the server================
+Known bugs:
+Can't use color codes and bold words,underline words........ in the article.....}
+$cmd := $1;
+$person := $2;
+$action := *3;
+$inifile := $pirchpath+'dccnews.ini';
+total := strtoint(iniread($inifile,'Total','Total','0')); 
+If not fileexists($inifile) then 
+begin 
+	iniwrite($inifile,'Total','Total','0'); 
+	iniwrite($inifile,'Users','POST','False'); 
+	iniwrite($inifile,'Articles','Subject'+inttostr(total+1),'Welcome');
+	iniwrite($inifile,'Articles','Article'+inttostr(total+1),$me+' wrote :Welcome to the server.');
+	iniwrite($inifile,'Articles','By'+inttostr(total+1),$me);
+	iniwrite($inifile,'Articles','When'+inttostr(total+1),$date+' '+$time);
+	writeln('Creating '+$inifile+'.....');
+end;
+If StrUpper($cmd)='CREATE' then
+begin
+	If control<>0 then halt;
+	command('/enable 099');
+	control:=CreateWindow('DCC News Server v1.0 --'+$server,122,102,409,225);
+	SetWindowAttr(control,12,1);
+	Users:=CreateGadget(control,7,198,19,120,174);
+	Status:=CreateGadget(control,13,0,19,195,174);
+	kick:=CreateGadget(control,4,323,2,75,25);
+	SetWindowText(kick,'KiLL');
+	Delete:=CreateGadget(control,4,323,30,75,25);
+	SetWindowText(Delete,'Delete...');
+	servermsg:=CreateGadget(control,4,323,59,75,25);
+	SetWindowText(servermsg,'Server Msg...');
+	min:=CreateGadget(control,4,323,88,75,25);
+	SetWindowText(min,'Minimize');
+	edit:=CreateGadget(control,4,323,116,75,25);
+	SetWindowText(edit,'Edit INI file');
+	options:=CreateGadget(control,4,323,144,75,25);
+	SetWindowText(options,'Options...');
+	help:=CreateGadget(control,4,323,171,75,25);
+	SetWindowText(help,'Help...');
+	Label1:=CreateGadget(control,1,54,0,77,13);
+	SetWindowText(Label1,'Status');
+	Label2:=CreateGadget(control,1,235,1,34,13);
+	SetWindowText(Label2,'Users');
+	SetEvent(control,1,'/runscript [dccnews] close');
+	SetEvent(kick,1,'/runscript [dccnews] kickgui');
+	SetEvent(delete,1,'/runscript [dccnews] delgui');
+	SetEvent(ServerMsg,1,'/runscript [dccnews] saygui');
+	SetEvent(min,1,'/runscript [dccnews] min');
+	SetEvent(edit,1,'/run notepad.exe '+$inifile);
+	SetEvent(options,1,'/runscript [dccnews] options');
+	haha := listappend(status,''+$time+' '+'The server was created on '+$date+'  '+$time+'...');
+	SetEvent(max,1,'/runscript [dccnews] max');
+	SetEvent(help,1,'/runscript [dccnews] help');
+end;
+If StrUpper($cmd)='MIN' then
+begin
+	sometimes:=CreateWindow('DN',2,55,65,20);
+	max:=CreateGadget(sometimes,4,0,0,63,25);
+	SetWindowAttr(control,7,0);
+	SetWindowAttr(sometimes,7,1);
+	SetWindowAttr(sometimes,12,0);
+	SetWindowText(max,'DN-MAX');
+	SetEvent(max,1,'/runscript [dccnews] max');
+	halt;
+end;
+If StrUpper($cmd)='MAX' then
+begin
+	If control=0 then halt;
+	destroywindow(sometimes);
+	SetWindowAttr(control,7,1);
+	halt;
+end;
+If StrUpper($cmd)='CLOSE' then 
+begin
+	For b := 1 to ListCount(users) do command('/runscript [dccnews] logout ',ListGet(users,b));
+	command('/disable 099');
+	control :=0;
+	halt;
+end;
+If StrUpper($cmd)='LOGIN' then
+begin
+	$motd := iniread($inifile,'Options','MOTD','');
+	If listsearch(users,$person) <> 0 then halt;
+	If iniread($inifile,'Options','PASSWORD','False')='True' then
+	begin
+		num := strtoint(iniread($inifile,'Password','Total','0'));
+		$ausername := $3;
+		$apassword := $4;
+		$access := 'False';
+		If $ausername =  ''  then 
+		begin
+			command('/dccmsg ',$person,' Commands : !login username password.');
+			halt;
+		end; 
+		For i := 1 to num do
+		begin
+			$busername := iniread($inifile,'Password','U'+inttostr(i),'');
+			$bpassword := iniread($inifile,'Password','P'+inttostr(i),'');
+			If $busername=$ausername then If $bpassword=$apassword then $access := 'True';
+		end;
+		If  $access='False' then 
+		begin
+			command('/dccmsg ',$person,' Login Incorrect.');
+			halt;
+		end;
+	end;
+	If ListCount(users)=strtoint(iniread($inifile,'Options','MAXUSERS','50')) then 
+	begin
+		command('/dccmsg ',$person,' Sorry..There are too many users on the server..');
+		halt;
+	end;
+	haha := listappend(users,$person);
+	haha := listappend(status,''+$time+' '+$person+' is on the server now...');
+	iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+	command('/dccmsg ',$person,' 4DCC News Server v0.1 beta1 running on 10'+$version+'. ');
+	If $motd <> '' then 
+	begin
+		x := 1;
+		While fileread($motd,x,$sendmotd) do 
+		begin
+			nothing := fileread($motd,x,$sendmotd); 
+			command('/dccmsg ',$person+' ',$sendmotd);
+			x := x+1;
+		end;
+	end;
+	command('/dccmsg ',$person,' There are ',inttostr(ListCount(users)),' users on the server');
+	command('/notice ',$person,' '+iniread($inifile,'Options','LOGIN','')+'');
+	command('/dccmsg ',$person,' Commands: !list !read !post !reply !say !logout');
+	If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+	If iniread($inifile,'Options','DCCMIN','False')='True' then command('/min DCC-',$person);
+end;
+If StrUpper($cmd)='LOGOUT' then
+begin
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+	iniwrite($inifile,'USERS','USER'+inttostr(ListSearch(users,$person)),'');
+	haha := listappend(status,''+$time+' '+$person+' has left the server...');
+	haha :=listdelete(users,ListSearch(users,$person));
+	command('/notice ',$person,' '+iniread($inifile,'Options','LOGOUT','')+'');
+	If $action='' then $action := '---SHUTDOWN---';
+	command('/notice ',$person,' '+$action+'');
+	If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE die');
+	If iniread($inifile,'Options','DCCMIN','False')='True' then command('/restore DCC-',$person);
+end;
+If StrUpper($cmd)='LIST' then
+begin
+	If listsearch(users,$person)=0 then halt;
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+	If total=0 then 
+	begin
+		command('/dccmsg ',$person+' There is no article on the  server.');
+		halt;
+	end;
+	If iniread($inifile,'Users','POST','False')='True' then total :=total-1;
+	iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'LIST');
+	For i:=1 to total do	
+	begin	
+		$subject := iniread($inifile,'Articles','Subject'+inttostr(i),'');
+		$by := iniread($inifile,'Articles','By'+inttostr(i),'');
+		$When := iniread($inifile,'Articles','When'+inttostr(i),'');
+		command('/dccmsg ',$person+' ',inttostr(i)+'-'+''+$subject+' by '+$by+' on '+$When+' ');
+	end;
+	iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+	haha := listappend(status,''+$time+' '+$person+' is loading article list..');
+	If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+	halt;
+end;
+If StrUpper($cmd)='READ' then
+begin
+	If listsearch(users,$person)=0 then halt;
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+	If strtoint($action)>total then halt;
+	$subject := iniread($inifile,'Articles','Subject'+$action,'');
+	$by := iniread($inifile,'Articles','By'+$action,'');
+	$when := iniread($inifile,'Articles','When'+$action,'');
+	iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'READ');
+	command('/dccmsg ',$person+' Subject : ',$subject);
+	command('/dccmsg ',$person+' From : ',$by);
+	command('/dccmsg ',$person+' Date : ',$when);
+	$txtline := iniread($inifile,'Articles','Article'+$action,'');
+	haha := listappend(status,''+$time+' '+$person+' is reading articles...');
+	While strmatch('**',$txtline) do
+	begin
+		index1 := strpos('',$txtline);
+		$txtline2 := $txtline;
+		$txtline1 := strcopy($txtline,1,index1-1);
+		strdel($txtline2,1,index1); 
+		command('/dccmsg ',$person+' ',$txtline1);
+		$txtline := $txtline2;
+	end;
+	command('/dccmsg ',$person+' ',$txtline);
+	iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+	If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+end;			
+If StrUpper($cmd)='POST' then
+begin	
+		If listsearch(users,$person)=0 then halt;
+		If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+		If total=strtoint(iniread($inifile,'Options','MAXARTICLES','300')) then 
+		begin
+			command('/dccmsg ',$person,' Sorry..There are too many articles on the server...');
+			halt;
+		end;
+		If $action='' then halt;
+		If iniread($inifile,'Options','READONLY','False')='True' and $person <> $me then 
+		begin
+			command('/dccmsg ',$person+' ','Access denied');
+			halt;
+		end;
+		If iniread($inifile,'Users','POST','')<>'False' then 
+		begin
+			command('/dccmsg ',$person,' Another user is writing an artical.You cannot write your artical at this time.');
+			halt;
+		end;
+		command('/dccmsg ',$person,' Commands: !save !about');
+		iniwrite($inifile,'Articles','Subject'+inttostr(total+1),$action);
+		iniwrite($inifile,'Articles','Article'+inttostr(total+1),$person+' wrote : ');
+		iniwrite($inifile,'Articles','By'+inttostr(total+1),$person);
+		iniwrite($inifile,'Articles','When'+inttostr(total+1),$date+' '+$time);
+		iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'INPUT');
+		iniwrite($inifile,'Users','POST','True');
+		iniwrite($inifile,'Total','Total',inttostr(total+1));
+		haha := listappend(status,''+$time+' '+$person+' is posting an article "'+$action+'"');
+		If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+		halt;
+end;
+If StrUpper($cmd)='INPUT' then
+begin
+	If listsearch(users,$person)=0 then halt;
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')='INPUT' then
+	begin	 
+		If StrUpper($action)='!ABOUT' then
+		begin
+			iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+			iniwrite($inifile,'Articles','Subject'+inttostr(total),'');
+			iniwrite($inifile,'Articles','By'+inttostr(total),'');
+			iniwrite($inifile,'Total','Total',inttostr(total-1));
+			iniwrite($inifile,'Users','POST','False');
+			command('/dccmsg ',$person,' Deleting your artical....');
+			haha := listappend(status,''+$time+' '+$person+' gave up writing his artical');
+			halt;
+		end;
+		If StrUpper($action)='!SAVE' then
+		begin
+			iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+			iniwrite($inifile,'Users','POST','False');
+			command('/dccmsg ',$person,' Saving your article...');
+			haha := listappend(status,''+$time+' '+$person+' saved his article');
+			halt;
+		end;
+		$oldtxt := iniread($inifile,'Articles','Article'+inttostr(total),''); 
+		writeln($action);
+		iniwrite($inifile,'Articles','Article'+inttostr(total),$oldtxt+''+$action);
+		If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+		halt;
+	end;
+	If iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')='REPLY' then
+	begin
+		If StrUpper($action)='!ABOUT' then
+		begin
+			iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+			iniwrite($inifile,'Articles','Subject'+inttostr(total),'');
+			iniwrite($inifile,'Articles','By'+inttostr(total),'');
+			iniwrite($inifile,'Total','Total',inttostr(total-1));		
+			iniwrite($inifile,'Users','POST','False');
+			command('/dccmsg ',$person,' Deleting your artical....');			
+			haha := listappend(status,''+$time+' '+$person+' gave up writing his article');
+			halt;
+		end;
+		If StrUpper($action)='!SAVE' then
+		begin
+			iniwrite($inifile,'Users','User'+inttostr(listsearch(users,$person)),'IDLE');
+			iniwrite($inifile,'Users','POST','False');
+			command('/dccmsg ',$person,' Saving your article...');
+			haha := listappend(status,''+$time+' '+$person+' saved his article');
+			halt;
+		end;
+		$oldtxt := iniread($inifile,'Articles','Article'+inttostr(total),'');
+		iniwrite($inifile,'Articles','Article'+inttostr(total),$oldtxt+''+$action);
+		If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+		halt;
+	end;
+end;
+If StrUpper($cmd)='DELGUI' then
+begin
+	delgui:=CreateWindow('Choose Article to Delete',110,110,223,41);
+	artlist :=CreateGadget(delgui,8,0,-1,156,21);
+	delit:=CreateGadget(delgui,4,156,0,60,22);
+	SetWindowText(delit,'Delete');
+	For i:=1 to strtoint(iniread($inifile,'Total','Total','0')) do
+	begin
+		$subject := iniread($inifile,'Articles','Subject'+inttostr(i),'');
+		haha := listappend(artlist,inttostr(i)+'-'+$subject);
+	end;
+	SetEvent(delit,1,'/runscript [dccnews] delit');
+end;
+If StrUpper($cmd)='DELIT' then 
+begin
+	For i := ListSearch(artlist,GetWindowText(artlist)) to total do
+	begin
+		If i<>0 then
+		begin
+			$thesubject := iniread($inifile,'Articles','Subject'+inttostr(i+1),'');
+			$theby := iniread($inifile,'Articles','By'+inttostr(i+1),'');
+			$thearticle := iniread($inifile,'Articles','Article'+inttostr(i+1),'');
+			$when := iniread($inifile,'Articles','When'+inttostr(i+1),'');
+			iniwrite($inifile,'Articles','Subject'+inttostr(i),$thesubject);
+			iniwrite($inifile,'Articles','By'+inttostr(i),$theby);
+			iniwrite($inifile,'Articles','Article'+inttostr(i),$thearticle);
+			iniwrite($inifile,'Articles','When'+inttostr(i),$when);
+		end;
+	end;
+	iniwrite($inifile,'Articles','Subject'+inttostr(total),'');
+	iniwrite($inifile,'Articles','By'+inttostr(total),'');
+	iniwrite($inifile,'Articles','Article'+inttostr(total),'');
+	iniwrite($inifile,'Articles','When'+inttostr(total),'');
+	iniwrite($inifile,'Total','Total',inttostr(total-1));
+	destroywindow(delgui);
+end;
+If StrUpper($cmd)='KICKGUI' then
+begin
+	$poorguy := ListGet(users,ListSelection(users));
+	haha := ListAppend(status,''+$time+' '+$poorguy+' is killed by you');
+	command('/runscript [dccnews] logout '+$poorguy,' You are KiLLeD by the server');
+	halt;
+end;
+If StrUpper($cmd)='SAY' then
+begin
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+	If $action='' then halt;
+	If $person=$me then $person := 'The Server';
+	For i := 1 to ListCount(users) do command('/dccmsg ',ListGet(users,i)+' '+$person+' says :  '+$action);
+	haha := ListAppend(status,''+$time+' '+$person+' says : '+$action);
+	If iniread($inifile,'Options','IDLElogout','False')='True' and $person<>'The Server' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+end;
+If StrUpper($cmd)='SAYGUI' then
+begin
+	saygui:=CreateWindow('Send message to all users',110,110,223,41);
+	whatosay :=CreateGadget(saygui,2,0,-1,156,21);
+	sayit:=CreateGadget(saygui,4,156,0,60,21);
+	SetWindowText(sayit,'Send');
+	SetWindowAttr(sayit,9,1);
+	SetEvent(sayit,1,'/runscript [dccnews] sayit ');
+	halt;
+end;
+If StrUpper($cmd)='SAYIT' then 
+begin
+	destroywindow(saygui);
+	command('/runscript [dccnews] say ',$me+' ',GetWindowText(whatosay));
+	halt;
+end; 
+If StrUpper($cmd)='REPLY' then
+begin
+	If listsearch(users,$person)=0 then halt;
+	If  iniread($inifile,'Users','User'+inttostr(listsearch(users,$person)),'')<>'IDLE' then halt;
+	If total=strtoint(iniread($inifile,'Options','MAXARTICLES','300')) then
+	begin
+		command('/dccmsg ',$person,' Sorry..There are too many articals on the server..');
+		halt;
+	end;
+	If $action='' or strtoint($action)>total then halt;
+	If iniread($inifile,'Options','READONLY','False')='True' and $person <> $me then 
+	begin
+		command('/dccmsg ',$person+' ','Access denied');
+		halt;
+	end;
+	If iniread($inifile,'Users','POST','')<>'False' then 
+	begin
+		command('/dccmsg ',$person,' Another user is writing an artical.You cannot write your artical at this time.');
+		halt;
+	end;
+	command('/dccmsg ',$person,' Commands: !save !about');
+	haha := listappend(status,''+$time+' '+$person+' is replying the artical '+iniread($inifile,'Articals','Subject'+$action,'')+' ');
+	iniwrite($inifile,'Users','User'+inttostr(ListSearch(users,$person)),'REPLY');
+	$reply := iniread($inifile,'Articles','Article'+$action,'');
+	$writter := iniread($inifile,'Articles','By'+$action,'');
+	iniwrite($inifile,'Articles','When'+inttostr(total+1),$date+' '+$time);
+	iniwrite($inifile,'Articles','Article'+inttostr(total+1),$reply+''+$person+' wrote : ');	
+	iniwrite($inifile,'Articles','Subject'+inttostr(total+1),'Re:'+iniread($inifile,'Articles','Subject'+$action,''));
+	iniwrite($inifile,'Articles','By'+inttostr(total+1),$person);
+	iniwrite($inifile,'Total','Total',inttostr(total+1));
+	iniwrite($inifile,'Users','POST','True');
+	If iniread($inifile,'Options','IDLElogout','False')='True' then command('/timer ',$person+'IDLE 1 ',60*strtoint(iniread($inifile,'Options','IDLEKILL','30')),' /runscript [dccnews] logout ',$person,' IDLE Kill');
+end;
+If StrUpper($cmd)='OPTIONS' then
+begin
+	setoption:=CreateWindow('Options',155,110,291,201);
+	SetWindowAttr(setoption,12,1);
+	catseye:=CreateGadget(setoption,1,0,3,74,13);
+	SetWindowText(catseye,'Login message');
+	loginmsg:=CreateGadget(setoption,2,85,0,200,21);
+	benny:=CreateGadget(setoption,1,0,27,78,13);
+	SetWindowText(benny,'Logout message');
+	logoutmsg:=CreateGadget(setoption,2,85,23,200,21);
+	spree:=CreateGadget(setoption,1,0,50,80,13);
+	SetWindowText(spree,'MOTD file');
+	motdfile:=CreateGadget(setoption,2,84,45,200,21);
+	automin:=CreateGadget(setoption,5,0,95,122,17);
+	SetWindowText(automin,'Auto minimize at start');
+	SetWindowAttr(automin,8,0);
+	readonly:=CreateGadget(setoption,5,0,112,123,17);
+	SetWindowText(readonly,'Read only');
+	SetWindowAttr(readonly,8,0);
+	maxusers:=CreateGadget(setoption,2,85,68,27,21);
+	joe:=CreateGadget(setoption,1,0,73,67,13);
+	SetWindowText(joe,'Max users');
+	save:=CreateGadget(setoption,4,106,154,75,17);
+	SetWindowText(save,'Save');
+	dccmin:=CreateGadget(setoption,5,0,130,157,17);
+	SetWindowText(dccmin,'Auto minimize DCC windows');
+	xyz:=CreateGadget(setoption,1,183,71,62,13);
+	SetWindowText(xyz,'Max articles');
+	maxarticles:=CreateGadget(setoption,2,245,70,27,21);
+	IDLElogout:=CreateGadget(setoption,5,124,96,101,17);
+	SetWindowText(IDLElogout,'Auto logoff if idle');
+	IDLEkill:=CreateGadget(setoption,2,221,91,21,20);
+	bltbar:=CreateGadget(setoption,1,244,98,39,13);
+	SetWindowText(bltbar,'minutes');
+	password:=CreateGadget(setoption,5,124,112,74,17);
+	SetWindowText(password,'Password');
+	editpassword:=CreateGadget(setoption,4,208,112,72,17);
+	SetWindowText(editpassword,'Edit...');
+	SetWindowText(IDLEkill,iniread($inifile,'Options','IDLEKILL','30'));
+	SetWindowText(maxusers,iniread($inifile,'Options','MAXUSERS','50'));
+	SetWindowText(motdfile,iniread($inifile,'Options','MOTD',''));
+	SetWindowText(loginmsg,iniread($inifile,'Options','LOGIN',''));
+	SetWindowText(logoutmsg,iniread($inifile,'Options','LOGOUT',''));
+	SetWindowText(maxarticles,iniread($inifile,'Options','maxarticles','300'));
+	If iniread($inifile,'Options','DCCMIN','False')='True' then SetWindowAttr(dccmin,8,1) else SetWindowAttr(dccmin,8,0);
+	If iniread($inifile,'Options','IDLElogout','False')='True' then SetWindowAttr(IDLElogout,8,1) else SetWindowAttr(IDLElogout,8,0);
+	If iniread($inifile,'Options','PASSWORD','False')='True' then SetWindowAttr(password,8,1) else SetWindowAttr(password,8,0);
+	If iniread($inifile,'Options','MIN','False')='True' then SetWindowAttr(automin,8,1) else SetWindowAttr(automin,8,0);
+	If iniread($inifile,'Options','READONLY','False')='True' then SetWindowAttr(readonly,8,1) else SetWindowAttr(readonly,8,0);
+	If ListCount(users)<>0 then 
+	begin
+		SetWindowAttr(IDLElogout,6,0);
+		SetWindowAttr(IDLEkill,6,0);
+	end;
+	SetEvent(save,1,'/runscript [dccnews] save');
+	SetEvent(editpassword,1,'/runscript [dccnews] editpassword');
+end;
+If StrUpper($cmd)='SAVE' then
+begin
+	If  not fileexists(GetWindowText(motdfile)) and GetWindowText(motdfile)<>'' then
+	begin
+		writeln('MOTD file is not found');
+		halt;
+	end;
+	iniwrite($inifile,'Options','MAXARTICLES',GetWindowText(maxarticles));
+	iniwrite($inifile,'Options','IDLEKILL',GetWindowText(IDLEkill));
+	iniwrite($inifile,'Options','MAXUSERS',GetWindowText(maxusers));
+	iniwrite($inifile,'Options','MOTD',GetWindowText(motdfile));
+	iniwrite($inifile,'Options','LOGIN',GetWindowText(loginmsg));
+	iniwrite($inifile,'Options','LOGOUT',GetWindowText(logoutmsg));
+	If GetWindowAttr(IDLElogout,8)=1 then iniwrite($inifile,'Options','IDLElogout','True') else iniwrite($inifile,'Options','IDLElogout','False');
+	If GetWindowAttr(password,8)=1 then iniwrite($inifile,'Options','PASSWORD','True') else iniwrite($inifile,'Options','PASSWORD','False');
+	If GetWindowAttr(automin,8)=1 then iniwrite($inifile,'Options','MIN','True') else iniwrite($inifile,'Options','MIN','False');
+	If GetWindowAttr(readonly,8)=1 then iniwrite($inifile,'Options','READONLY','True') else iniwrite($inifile,'Options','READONLY','False');
+	If GetWindowAttr(dccmin,8)=1 then iniwrite($inifile,'Options','DCCMIN','True') else iniwrite($inifile,'Options','DCCMIN','False');
+	destroywindow(setoption);
+	writeln('Saving to '+$inifile+'.....');
+end;
+If StrUpper($cmd)='HELP' then
+begin
+	help:=CreateWindow('Commands List',202,78,286,163);
+	a:=CreateGadget(help,1,0,0,233,14);
+	SetWindowText(a,'!login <username> <password>: Login the server.');
+	b:=CreateGadget(help,1,0,14,233,13);
+	SetWindowText(b,'!logout : Leave the server.');
+	c:=CreateGadget(help,1,0,27,233,13);
+	SetWindowText(c,'!list : List articals.');
+	d:=CreateGadget(help,1,0,40,233,14);
+	SetWindowText(d,'!read <artical number> : Read the artical.');
+	e:=CreateGadget(help,1,0,53,233,13);
+	SetWindowText(e,'!post <artical subject> : Post an artical.');
+	f:=CreateGadget(help,1,0,67,269,14);
+	SetWindowText(f,'!save : Save artical. (only works when posting an artical)');
+	g:=CreateGadget(help,1,0,81,232,13);
+	SetWindowText(g,'!about : Give up posting artical. (onlly works when writing artical)');
+	h:=CreateGadget(help,1,0,94,233,13);
+	SetWindowText(h,'!reply <artical number> : The same as !post.');
+	i:=CreateGadget(help,1,0,107,233,12);
+	SetWindowText(i,'!say <words> : Say words to all user on the server');
+end;
+If StrUpper($cmd)='CHANGE' then command('/runscript [dccnews] logout '+$person,' Nick changed');
+If StrUpper($cmd)='EDITPASSWORD' then
+begin		
+	editor:=CreateWindow('Password Editor',110,110,233,65);
+	goodguys:=CreateGadget(editor,8,0,0,100,21);
+	username:=CreateGadget(editor,2,0,22,118,21);
+	SetWindowText(username,'Type username here');
+	passwordlist:=CreateGadget(editor,2,120,22,107,21);
+	SetWindowText(passwordlist,'Type password here');
+	copy:=CreateGadget(editor,4,102,0,35,20);
+	SetWindowText(copy,'Copy');
+	saveit:=CreateGadget(editor,4,189,0,37,20);
+	SetWindowText(saveit,'Save');
+	deleteit:=CreateGadget(editor,4,138,0,50,20);
+	SetWindowText(deleteit,'Delete');
+	SetWindowText(goodguys,'<New>');
+	haha := ListAppend(goodguys,'<New>');
+	For i := 1  to strtoint(iniread($inifile,'Password','Total','0')) do
+	begin
+		$username := iniread($inifile,'Password','U'+inttostr(i),'');
+		haha :=ListAppend(goodguys,$username);
+	end;
+	SetEvent(copy,1,'/runscript [dccnews] copy');
+	SetEvent(saveit,1,'/runscript [dccnews] saveit');
+	SetEvent(deleteit,1,'/runscript [dccnews] deleteit');
+end;
+If StrUpper($cmd)='COPY' then 
+begin
+	If GetWindowText(goodguys)='<New>' then halt;
+	$num := inttostr(ListSearch(goodguys,GetWindowText(goodguys))-1);
+	SetWindowText(username,iniread($inifile,'Password','U'+$num,''));
+	SetWindowText(passwordlist,iniread($inifile,'Password','P'+$num,''));
+end;
+If StrUpper($cmd)='SAVEIT' then
+begin
+	If GetWindowText(goodguys)='<New>' then
+	begin
+		$num := inttostr(ListCount(goodguys));
+		iniwrite($inifile,'Password','U'+$num,GetWindowText(username));
+		iniwrite($inifile,'Password','P'+$num,GetWindowText(passwordlist));
+		iniwrite($inifile,'Password','Total',$num);
+	end else
+	begin
+		$num := inttostr(ListSearch(goodguys,GetWindowText(goodguys)));
+		iniwrite($inifile,'Password','U'+$num,GetWindowText(username));
+		iniwrite($inifile,'Password','P'+$num,GetWindowText(passwordlist));
+	end;
+	destroywindow(editor);
+	writeln('Saving to '+$inifile+'.....');	
+end;
+If StrUpper($cmd)='DELETEIT' then
+begin
+	num := ListSearch(goodguys,GetWindowText(goodguys))-1;
+	If num=0 then halt;
+	For i := num to strtoint(iniread($inifile,'Password','Total','0')) do
+	begin
+		If i<>0 then
+		begin
+			writeln('i='+inttostr(i));
+			$goodnight := iniread($inifile,'Password','U'+inttostr(i+1),'');
+			$goodmorning := iniread($inifile,'Password','P'+inttostr(i+1),'');
+			writeln($goodnight);
+			writeln($goodmorning);
+			iniwrite($inifile,'Password','U'+inttostr(i),$goodnight);
+			iniwrite($inifile,'Password','P'+inttostr(i),$goodmorning);
+		end;
+	end;
+	iniwrite($inifile,'Password','Total',inttostr(strtoint(iniread($inifile,'Password','Total','0'))-1));
+	destroywindow(editor);
+	writeln('Saving to '+$inifile+'.....');	
+end;

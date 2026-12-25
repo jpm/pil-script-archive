@@ -1,0 +1,89 @@
+{Creator: TOOLS
+Date: 2/9/97
+Version 1.5
+Make an Alias called CHANSTATS and put /runscript [chan_stats] start in the alias
+How to Use: /runscript [chan-stats] start
+This PIL is used to show channel stats
+}
+$cmd := $1;
+if $cmd = 'start' then
+begin
+	$sendto := '/msg ' + $activewin;
+	$dmode := $2;
+	if $dmode = '1' then
+		$sendto := '/msg ' + $audience;
+	ops := 0;
+	bots := 0;
+	voiced := 0;
+	awaynicks := 0;
+	ircops := 0;
+	$cha := $audience;
+	$top := $topic;
+	$mem := $members;
+	$mod := $mode;
+	usercount := strtoint($members);
+	awaynicks := 0;
+	command('/callback 302 [CHAN_STATS]');
+	for i := 1 to usercount do
+	begin
+		$s := nicklist($audience,i);
+		if $s = 'X' then
+			bots := bots +1
+		else if $s = 'W' then
+			bots := bots +1
+		else if $s = 'K9' then
+			bots := bots +1
+		else
+			command('/userhost ',$s);
+		if isop($audience,$s) then
+			ops := ops +1;
+		if hasvoice($audience,$s) then
+			voiced := voiced +1;
+	end;
+	$lastnick := $s;
+end;
+$s := *1
+$s1 := strtoken($s); {strip off server name or ctcp nick name}	
+$cmd := strtoken($s);
+if $cmd = '302' then
+begin
+	$line := *1;	
+{	 command('/display >  ',$host,' RAW 302 >> ',$line);  }
+	{ USERHOST REPLY }
+	$line := *4;
+	esp := strpos('=',$line);
+	if esp > 0 then
+	begin
+		$nname := strcopy($line,2,esp-2);	
+		if strcopy($line,esp+1,1) = '-' then
+			awaynicks := awaynicks + 1;
+		if strcopy($line,esp+1,1) = '*' then
+			ircops := ircops +1;
+		if $nname = $lastnick then
+		begin
+			if bots = 1 then 
+				$s2 := ' is a Undernet Channel Service Bot';
+			if bots <> 1 then
+				$s2 := ' are Undernet Channel Service Bots';
+			$s3 := inttostr(voiced);
+			$s4 := inttostr(awaynicks);
+			$s5 := inttostr(ircops);
+			ops := ops - bots;
+			if usercount > 0 then
+				percentage := ops * 100 / usercount
+			else
+				percentage := 0;
+			command($sendto,' Channel Stats For : ',$cha,'' );
+			command($sendto,' Voiced Members: ',$s3);
+			command($sendto,' Members: ',$mem);
+			command($sendto,' Topic: ',$top);
+			command($sendto,' Mode: ',$mod);
+			command($sendto,' Away Users: ',$s4); 
+			command($sendto,' Those Were Your Channel Stats For ',$cha);
+			command('/callback -d 302 ');
+			
+			end;
+		end;
+	end;
+		
+	

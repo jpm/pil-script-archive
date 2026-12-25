@@ -1,0 +1,14 @@
+key := 128;
+$chan := $1;
+$source := *3;
+$target := '';
+key := 128;
+$target := '';
+for i := 1 to strlen($source) do
+begin
+	$c := strcopy($source,i,1);
+	if ord($c) > 32 then
+		$c := char(ord($c)-key); { simple encoding }
+	$target := $target + $c;
+end;
+command('/display > ',$chan,' ','<',$2,'>**decrypted** ',$target);

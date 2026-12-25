@@ -1,0 +1,28 @@
+{-[HUGMASS] was written by WhizzBang at Whizz Bang Productions, 8/21/96.
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put HugMass in the subject before e-mailing, thanks.
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-
+-Usage - /runscript [hugmass]  - Hugs every nick in the channel, except you.
+}
+n := 0;
+$b := 'Cant help myself, ';
+$s := $b;
+$t := ' good stuff, huh?';
+$u := ', ';
+for i := 1 to strtoint($members) do begin
+	$thisnick :=  nicklist($audience,i); 
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+		n := n + 1;
+		if strlen($s+$thisnick + $u + $t) > 255 then begin
+			command($t,$s);
+			$s := $b;
+			n := 0;
+		end else begin
+			if strlen($thisnick) > 0 then
+				$s := $s + \3 + '((((((((' + \3 + \2 + $thisnick + \2 + \3 + '))))))))' + \3 + $u;		
+		end;
+	end;
+end;
+if strlen($s) > strlen($b) then
+	command($s,$t)

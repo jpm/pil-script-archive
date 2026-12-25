@@ -1,0 +1,248 @@
+{ ---
+To run, create an alias with the following line and run the alias.
+/runscript [toolbar2] START
+NOTE: you may change what windows appear by changing the "B" logicals below at the "Start: Logicals for windows" section.
+NOTE2: you may also change the window lengths as necessary by changing the "L" numerics at the "Start: Field Lengths" section.
+Version History:
+1.3 added variables for changing the lengths of the windows for individual tastes/machines
+1.2 toggles for the individuals windows added
+1.1 lagtimer added by rodent (rodent@total-access.net / http://www2.total-access.net/~rodent)
+1.0 original toolbar by Elixer (HTTP://shell.idt.net/~elixir19) and Polar Geek
+--- }
+{--- Top and Left screen locations, ensure they are within your screen bounds ---}
+LToolTop := 100;
+LToolLeft := 100;
+{--- Start: Logicals for windows.  1 = on, 0 = off ---}
+Blag := 1;
+BTimeOn := 1;
+BSignOnTime := 1;
+BCurrentTime := 1;
+BDate := 1;
+BIPAddr := 1;
+BHost := 1;
+BServer := 1;
+{--- Stop: Logicals for windows. ---}
+{--- Start: Field Lengths.  Change them as necessary for your tastes. ---}
+LLag := 76;
+LTimeOn := 50;
+LSignOnTime := 70;
+LCurrentTime := 70;
+LDate := 55;
+LIPAddr := 90;
+LHost := 55;
+LServer := 150;
+{--- Stop Field Lengths. ---}
+{--- DO NOT EDIT BELOW THIS LINE IF YOU DON'T KNOW WHAT YOU ARE DOING!!!!! ---}
+$cmd := $1;
+if strupper($cmd) = 'START' then
+begin
+LToolwindow := 4;
+{--- Start: Process window lengths and total toolwindow length ---}
+if Blag = 1 then
+begin
+LToolwindow := LToolwindow + LLag + 2;
+end;
+if BTimeOn = 1 then
+begin
+LToolwindow := LToolwindow + LTimeOn + 2;
+end;
+If BSignOnTime = 1 then
+begin
+LToolwindow := LToolwindow + LSignOnTime + 2;
+end;
+if BCurrentTime = 1 then
+begin
+LToolwindow := LToolwindow + LCurrentTime + 2;
+end;
+if BDate = 1 then
+begin
+LToolwindow := LToolwindow + LDate + 2;
+end;
+if BIPAddr = 1 then
+begin
+LToolwindow := LToolwindow + LIPAddr + 2;
+end;
+if BHost = 1 then
+begin
+LToolwindow := LToolwindow + LHost + 2;
+end;
+if BServer = 1 then
+begin
+LToolwindow := LToolwindow + LServer + 2;
+end;
+{--- Stop: window lengths ---}
+LOffset := 2;
+$ONtime := $time;
+OTime := 0;
+Secs := 0;
+Minutes := 0;
+Hours := 0;
+$Stime := '00:00:00';
+Ontime := unixtime;
+Toolwindow := createwindow('Tool Bar v 1.3 (mods by: rodent)',LToolLeft,LToolTop,LToolwindow+2,60);
+setevent(Toolwindow,1,'/runscript [toolbar2] cleanup');
+if *1 = 'START' then
+begin
+if BLag = 1 then
+begin
+lagpanel := creategadget(Toolwindow,10,LOffset,2,LLag,21);
+Label0 := creategadget(Toolwindow,1,LOffset,24,LLag,20);
+setwindowtext(Label0,'Lag');
+setwindowattr(lagpanel,1,0);
+setwindowattr(lagpanel,2,64000);
+lagmeter := creategadget(lagpanel,1,2,2,LLag,21);
+setwindowattr(lagmeter,2,rgb(255,0,0));
+command('/callback PONG [toolbar2]');
+command('/timer lagometer -1 2 /runscript [toolbar2] ping');
+LOffset := LOffset + LLag + 2;
+end;
+end;
+if BTimeOn = 1 then
+begin
+Timer := creategadget(Toolwindow,2,LOffset,2,LTimeOn,20);
+Label := creategadget(Toolwindow,1,LOffset,24,LTimeOn,20);
+setwindowtext(Label,'Time On');
+setwindowattr(Timer,1,0);
+setwindowattr(Timer,2,64000);
+setwindowtext(Timer,$Stime);
+LOffset := LOffset + LTimeOn + 2;
+end;
+if BSignOnTime = 1 then
+begin
+Label1 := creategadget(Toolwindow,1,LOffset,24,LSignOnTime,20);
+setwindowtext(Label1,'Sign on time');
+SignON := creategadget(Toolwindow,2,LOffset,2,LSignOnTime,20);
+setwindowattr(SignON,1,0);
+setwindowattr(SignON,2,64000);
+setwindowtext(SignON,$ONtime);
+LOffset := LOffset + LSignOnTime + 2;
+end;
+if BCurrentTime = 1 then
+begin
+Label2 := creategadget(Toolwindow,1,LOffset,24,LCurrentTime,20);
+setwindowtext(Label2,'Current time');
+Curent := creategadget(Toolwindow,2,LOffset,2,LCurrentTime,20);
+setwindowattr(Curent,1,0);
+setwindowattr(Curent,2,64000);
+setwindowtext(Curent,$time);
+LOffset := LOffset + LCurrentTime + 2;
+end;
+if BDate = 1 then
+begin
+Label3 := creategadget(Toolwindow,1,LOffset,24,LDate,20);
+setwindowtext(Label3,'Date');
+tDate := creategadget(Toolwindow,2,LOffset,2,LDate,20);
+setwindowattr(tDate,1,0);
+setwindowattr(tDate,2,64000);
+setwindowtext(tDate,$date);
+LOffset := LOffset + LDate + 2;
+end;
+if BIPAddr = 1 then
+begin
+Label4 := creategadget(Toolwindow,1,LOffset,24,LIPAddr,20);
+setwindowtext(Label4,'IP Address');
+IPwin := creategadget(Toolwindow,2,LOffset,2,LIPAddr,20);
+setwindowattr(IPwin,1,0);
+setwindowattr(IPwin,2,64000);
+setwindowtext(IPwin,$ip);
+LOffset := LOffset + LIPAddr + 2;
+end;
+if BHost = 1 then
+begin
+Label5 := creategadget(Toolwindow,1,LOffset,24,LHost,20);
+setwindowtext(Label5,'Host');
+Hwin := creategadget(Toolwindow,2,LOffset,2,LHost,20);
+setwindowattr(Hwin,1,0);
+setwindowattr(Hwin,2,64000);
+setwindowtext(Hwin,$host);
+LOffset := LOffset + LHost + 2;
+end;
+command('/timer Ttimer -1 1 /runscript [toolbar2] update');
+if BServer = 1 then
+begin
+Label6 := creategadget(Toolwindow,1,LOffset,24,LServer,20);
+setwindowtext(Label6,'Server');
+Swin := creategadget(Toolwindow,2,LOffset,2,LServer,20);
+setwindowattr(Swin,1,0);
+setwindowattr(Swin,2,64000);
+setwindowtext(Swin,$server);
+end;
+command('/timer Ttimer -1 1 /runscript [toolbar2] update');
+end;
+{--------Handle the updating-------}
+if strupper($cmd) = 'UPDATE' then
+begin
+$Stime := '';
+Secs := Secs +1;
+if Secs = 60 then
+begin
+Minutes := Minutes + 1;
+Secs := 0;
+end;
+if Minutes = 60 then
+begin
+Hours := Hours + 1;
+Minutes := 0;
+end;
+if Hours < 10 then
+$Stime := $Stime + '0' + inttostr(Hours) + ':'
+else
+$Stime := $Stime + inttostr(Hours) + ':';
+if Minutes < 10 then
+$Stime := $Stime + '0' + inttostr(Minutes) + ':'
+else
+$Stime := $Stime + inttostr(Minutes) + ':';
+if Secs < 10 then
+$Stime := $Stime + '0' + inttostr(Secs)
+else
+$Stime := $Stime + inttostr(Secs);
+if BTimeOn = 1 then
+begin
+    setwindowtext(Timer,$Stime);
+end;
+if BCurrentTime = 1 then
+begin
+    setwindowtext(Curent,$time);
+end;
+end;
+if Blag = 1 then
+begin
+if (*1 = 'ping') then
+begin
+if lagstatus = 0 then
+begin
+lagstatus := 1;
+command('/verbose PING '+inttostr(unixtime));
+end;
+end
+else if *1 <> 'update' then
+begin
+$spong := *1;
+p := strpos(':',$spong);
+strdel($spong,1,p);
+lseconds := unixtime-strtoint($spong);
+{writeln('computed lseconds = ',lseconds);}
+if lseconds > 10 then lseconds := 10;
+if lseconds < 0 then lseconds := 0;
+if lseconds < 5 then setwindowattr(lagmeter,2,rgb(0,255,0))
+else if lseconds < 7 then setwindowattr(lagmeter,2,rgb(255,255,0))
+else setwindowattr(lagmeter,2,rgb(255,0,0));
+$newlabel := '';
+for i := 1 to lseconds do
+$newlabel := $newlabel + '˜˜';
+if $newlabel = '' then $newlabel := '˜';
+setwindowtext(lagmeter,$newlabel);
+lagstatus := 0;
+scriptresult := 0;
+end;
+end;
+{--------Cleanup-------}
+if strupper($cmd) = 'CLEANUP' then
+begin
+command('/timer Ttimer die');
+if Blag = 1 then
+begin
+command('/timer lagometer die');
+end;
+end;
+

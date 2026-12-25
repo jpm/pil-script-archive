@@ -1,0 +1,16 @@
+{You need this event 
+ON TEXT:*@mp3*:#:/runscript [mp3p] $2 $nick
+and here is ctcp
+MP3:/runscript [mp3p] $1 $nick 
+/display > $activewin \-11 \-2 \-3 6 -=MP3=- $nick \-2 \-3 6 *1
+}{One thing also you need To change this (e:\aceghost\download\winamp\winamp.exe) to were your mp3 player is} 
+$nick := $2;
+$filename := $1;
+$program := 'E:\AcEgHoSt\Download\winamp-1_1-beta\Winamp.exe';
+$fullname := whereis($filename,$soundpath);
+if $fullname <> '' then
+begin
+	command('/run ',$program,' ',$fullname);
+end
+else
+command('/display > ', $activewin,' ',\15,' ', $nick,' Played ',$filename,' That you do not have',);

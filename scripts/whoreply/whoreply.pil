@@ -1,0 +1,31 @@
+{make a alias or popup to do 
+/who $?="What would lie to do /who on?"
+and put this in axec
+/callback 352 [whoreply]
+/callback 315 [whoreply]}
+$peep := *1;
+$test := strtoken($peep);
+$test1 := strtoken($peep);
+$test2 := strtoken($peep);
+$chan := strtoken($peep);
+$nick := strtoken($peep);
+$add := strtoken($peep);
+$ser := strtoken($peep);
+$nick2 := strtoken($peep);
+$away := strtoken($peep);
+$hop := strtoken($peep);
+$client := strtoken($peep);
+command('/newwindow Whoreply',)
+if $test1 = '352' then
+if $away = 'G' then
+command('/display > whoreply ',$chan,' 4',$nick,'1@5 ',$add,' 6',$ser,' 7',$nick2,' 3Away',' 2',$hop,' hops 4',$client,' ',$peep,)
+else
+if $away = 'G@' then
+command('/display > whoreply ',$chan,' 4',$nick,'1@5 ',$add,' 6',$ser,' 7',$nick2,' 3Away Op',' 2',$hop,' hops 4',$client,' ',$peep,)
+else
+if $away = 'H@' then
+command('/display > whoreply ',$chan,' 4',$nick,'1@5 ',$add,' 6',$ser,' 7',$nick2,' 3Here Op',' 2',$hop,' hops 4',$client,' ',$peep,)
+else
+command('/display > whoreply ',$chan,' 4',$nick,'1@5 ',$add,' 6',$ser,' 7',$nick2,' 3Here',' 2',$hop,' hops 4',$client,' ' ,$peep,)
+else if $test1 = '315' then
+command('/display > whoreply ',$chan,' ',$nick,' ',$add,' ',$ser,' ',$nick2,);

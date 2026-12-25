@@ -1,0 +1,12 @@
+vkey := strtoint($vkryptkey);
+$nick := $1;
+$source := *2;
+$target := '';
+for i := 1 to strlen($source) do
+begin
+	$c := strcopy($source,i,1);
+	if ord($c) > 32 then
+		$c := char(ord($c)-vkey); { simple encoding }
+	$target := $target + $c;
+end;
+command('/display <',$nick,'>**Vkdecrypted** ',$target);

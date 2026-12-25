@@ -1,0 +1,48 @@
+{==================================================================================
+Pil Runner designed to run GUI pils or other pils using a GUI interface. Designed by
+			--==ScRiPTaZ==--
+for more cool PILs, BOTZ, addons and Scriptz visit our site on the web:
+http://www.geocities.com/
+Usage: /runscript [pilrun] start
+==================================================================================}
+$godude:=$1;
+$chan:=$activewin;
+if strupper($godude)='START' then
+begin
+main:=createwindow('PIL Runner from --==ScRiPTaZ==--',150,150,200,95);
+show:=createGADGET(main,1,2,5,55,20);
+setwindowtext(show,'Enter PIL');
+entry:=createGADGET(main,2,50,2,122,20);
+setwindowattr(entry,2,16711935);
+setwindowattr(entry,1,0);
+start:=createGADGET(main,1,3,29,70,20);
+setwindowtext(start,'Start Command:');
+starter:=createGADGET(main,2,80,26,60,20);
+exec:=createGADGET(main,4,60,49,80,20);
+setwindowtext(exec,'Execute!!');
+sleep:=creategadget(main,4,148,49,45,20);
+setwindowtext(sleep,'{~¿~}');
+setevent(sleep,1,'/runscript [pilrun] sleep');
+setevent(exec,1,'/runscript [pilrun] exec');
+command('/display > ',$chan,' ',\4,' Pil Runner maximized' ,\4);
+end;
+if strupper($godude)='SLEEP' then
+begin
+command('/display > ',$chan,' ',\4,' Pil Runner in sleep mode' ,\4);
+destroywindow(main);
+mini:=createwindow('...zzz...',590,440,50,40);
+sleep:=creategadget(mini,4,2,0,40,20);
+setwindowtext(sleep,'{©¿©}');
+setevent(sleep,1,'/runscript [pilrun] again');
+end;
+if strupper($godude)='AGAIN' then
+begin
+destroywindow(mini);
+command('/runscript [pilrun] start');
+end;
+$pil:=getwindowtext(entry);
+$go:=getwindowtext(starter);
+if strupper($godude)='EXEC' then
+begin
+command('/runscript ['+$pil+'] ' +$go);
+end;

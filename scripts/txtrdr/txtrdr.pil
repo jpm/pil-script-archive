@@ -1,0 +1,45 @@
+	{ Written by Merlin just for the heck of it.
+	In the text files you use put   (  endlst   .   ) as the last line in the file. 
+	Creat a alias for each text file like this ( oneliner   /runscript [txtrdr] oneliner  ) ( yomama   /runscript [txtrdr] yomama )
+	then you can use it in a channel by calling the alias ex( /oneliner     or /yomama ) or can make a popup like ( YOMAMA:/yomama or ONELINER:/oneliner) 
+	or even use in events ex(ON TEXT:*!oneliner*:*: /oneliner or ON TEXT:*yomama*:*: /yomama ) . 
+	This pil was written because i was tired of using random reads and on occasion because of the random reads getting the same lines read two or three times in a row.
+	This pil will read the lines in the file consecutivly and remember wich line it left off on when you quit irc.
+	For any questions I can usualy be found on the comicsrv.microsoft.com server in #real20somethings or #Magic-Castle  My nick is Merlin.
+	or if you can't find me there you can get my Email address at my homepage at http://members.stratos.net/klonowski 
+	}
+begin
+$fname := strlower(*1);
+flen := strlen($fname) + 1;
+$ftxt := $fname + '.txt';
+{ Change the path below to the directory you keep your text files in }
+$tdir := 'f:\pirch32\extras\';
+$tini := $pirchpath + 'txtctr.ini';
+$fpth := $tdir + $ftxt;
+$dnd := '*endlst*';
+	if not fileexists($fpth)  then  
+		writeln('file not found',$fpth)
+	else
+	x := strtoint(iniread($tini,'lcount',$fname,'0')) ;
+		if x = 0 then
+			x := 1;
+		begin
+			if fileread($fpth,x,$sl) then
+				if not strmatch($dnd,$sl) then
+					begin
+			                	            command('/me ', $sl);
+			                	end
+			else	
+				if not fileread($fpth,x,$sl) then
+					writeln('cant read line')
+				else
+				if strmatch($dnd,$sl) then
+					begin
+						x := 1;
+						if fileread($fpth,x,$sl) then
+						command('/me ', $sl);	
+			                        	end;
+			x := x + 1;
+			iniwrite($tini,'lcount',$fname,inttostr(x));
+	              end; 
+end;

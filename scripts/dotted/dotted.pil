@@ -1,0 +1,9 @@
+$a := *2;
+$b :='';
+$c := $1;
+for i := 1 to strlen($a) do
+begin
+$b := $b + strcopy($a,i,1);
+$b := $b + $c;
+end;
+command('/msg ',$audience,' ',$b); 

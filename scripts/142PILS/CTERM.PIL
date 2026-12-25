@@ -1,0 +1,1828 @@
+{CTERM.PIL v1.8 by Slobokan (with help from ^Shadow^)
+Make sure CTERM.PIL, CTERM.BMP, CTERM.HLP and any CTERM INI files are located in your PIRCH directory.
+	usage: /runscript [cterm] start}
+{---------------DO NOT CHANGE ANYTHING BELOW THIS LINE---------------}
+$cmd := $1;
+$check:=' ***';
+if strupper($cmd) = 'START' then
+begin
+	if winid <> 0 then 
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,' COLOR TEXT TERMINAL ALREADY OPEN');
+		halt;
+	end;
+	if not fileexists($pirchpath+'cterm.bmp') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$pirchpath,'CTERM.BMP NOT FOUND');
+		halt;
+	end;
+	if not fileexists($pirchpath+'cterm.ini') and not fileexists($pirchpath+'ctpset.ini') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$pirchpath,'CTERM IS MISSING NEEDED INI FILES');
+		halt;
+	end;
+	$v1:=strcopy($version,(strlen($version)-3),2);
+	v1:=strtoint($v1);
+	if v1<90 then 
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,'Your version of PIRCH is NOT supported by CTERM!');
+		halt;
+	end;
+	$fg:='1';
+	winid := createwindow('Slobokan'+char(39)+'s Color Text Terminal v1.8           ('+$server+')',20,89,533,112); 
+	setevent(winid,1,'/runscript [cterm] close');
+	acolorwin := creategadget(winid,10,0,0,276,67);
+	tcolorwin := creategadget(acolorwin,1,0,0,25,25);
+	setwindowattr(tcolorwin,2,9242388);
+	setwindowtext(tcolorwin,'Text Color');
+	text0:=creategadget(acolorwin,4,0,12,16,16);
+	setwindowtext(Text0,'0');
+	setevent(text0,1,'/runscript [cterm] tedit0');
+	text1:=creategadget(acolorwin,4,17,12,16,16);
+	setwindowtext(text1,'1');
+	setevent(text1,1,'/runscript [cterm] tedit1');
+	text2:=creategadget(acolorwin,4,34,12,16,16);
+	setwindowtext(text2,'2');
+	setevent(text2,1,'/runscript [cterm] tedit2');
+	text3:=creategadget(acolorwin,4,51,12,16,16);
+	setwindowtext(text3,'3');
+	setevent(text3,1,'/runscript [cterm] tedit3');
+	text4:=creategadget(acolorwin,4,68,12,16,16);
+	setwindowtext(text4,'4');
+	setevent(text4,1,'/runscript [cterm] tedit4');
+	text5:=creategadget(acolorwin,4,85,12,16,16);
+	setwindowtext(text5,'5');
+	setevent(text5,1,'/runscript [cterm] tedit5');
+	text6:=creategadget(acolorwin,4,102,12,16,16);
+	setwindowtext(text6,'6');
+	setevent(text6,1,'/runscript [cterm] tedit6');
+	text7:=creategadget(acolorwin,4,119,12,16,16);
+	setwindowtext(text7,'7');
+	setevent(text7,1,'/runscript [cterm] tedit7');
+	text8:=creategadget(acolorwin,4,136,12,16,16);
+	setwindowtext(text8,'8');
+	setevent(text8,1,'/runscript [cterm] tedit8');
+	text9:=creategadget(acolorwin,4,153,12,16,16);
+	setwindowtext(text9,'9');
+	setevent(text9,1,'/runscript [cterm] tedit9');
+	text10:=creategadget(acolorwin,4,170,12,16,16);
+	setwindowtext(text10,'10');
+	setevent(text10,1,'/runscript [cterm] tedit10');
+	text11:=creategadget(acolorwin,4,187,12,16,16);
+	setwindowtext(text11,'11');
+	setevent(text11,1,'/runscript [cterm] tedit11');
+	text12:=creategadget(acolorwin,4,204,12,16,16);
+	setwindowtext(text12,'12');
+	setevent(text12,1,'/runscript [cterm] tedit12');
+	text13:=creategadget(acolorwin,4,221,12,16,16);
+	setwindowtext(text13,'13');
+	setevent(text13,1,'/runscript [cterm] tedit13');
+	text14:=creategadget(acolorwin,4,238,12,16,16);
+	setwindowtext(text14,'14');
+	setevent(text14,1,'/runscript [cterm] tedit14');
+	text15:=creategadget(acolorwin,4,255,12,16,16);
+	setwindowtext(text15,'15');
+	setevent(text15,1,'/runscript [cterm] tedit15');
+	clrstrp := creategadget(acolorwin,14,0,28,227,15);
+	clrs := loadfromfile(clrstrp,$pirchpath+'cterm.bmp');
+	bcolorwin := creategadget(acolorwin,1,0,51,25,25);
+	setwindowattr(bcolorwin,2,9242388);
+	setwindowtext(bcolorwin,'BackGround Color');
+	back0:=creategadget(acolorwin,4,0,36,16,16);
+	setwindowtext(back0,'0');
+	setevent(back0,1,'/runscript [cterm] bedit0');
+	back1:=creategadget(acolorwin,4,17,36,16,16);
+	setwindowtext(back1,'1');
+	setevent(back1,1,'/runscript [cterm] bedit1');
+	back2:=creategadget(acolorwin,4,34,36,16,16);
+	setwindowtext(back2,'2');
+	setevent(back2,1,'/runscript [cterm] bedit2');
+	back3:=creategadget(acolorwin,4,51,36,16,16);
+	setwindowtext(back3,'3');
+	setevent(back3,1,'/runscript [cterm] bedit3');
+	back4:=creategadget(acolorwin,4,68,36,16,16);
+	setwindowtext(back4,'4');
+	setevent(back4,1,'/runscript [cterm] bedit4');
+	back5:=creategadget(acolorwin,4,85,36,16,16);
+	setwindowtext(back5,'5');
+	setevent(back5,1,'/runscript [cterm] bedit5');
+	back6:=creategadget(acolorwin,4,102,36,16,16);
+	setwindowtext(back6,'6');
+	setevent(back6,1,'/runscript [cterm] bedit6');
+	back7:=creategadget(acolorwin,4,119,36,16,16);
+	setwindowtext(back7,'7');
+	setevent(back7,1,'/runscript [cterm] bedit7');
+	back8:=creategadget(acolorwin,4,136,36,16,16);
+	setwindowtext(back8,'8');
+	setevent(back8,1,'/runscript [cterm] bedit8');
+	back9:=creategadget(acolorwin,4,153,36,16,16);
+	setwindowtext(back9,'9');
+	setevent(back9,1,'/runscript [cterm] bedit9');
+	back10:=creategadget(acolorwin,4,170,36,16,16);
+	setwindowtext(back10,'10');
+	setevent(back10,1,'/runscript [cterm] bedit10');
+	back11:=creategadget(acolorwin,4,187,36,16,16);
+	setwindowtext(back11,'11');
+	setevent(back11,1,'/runscript [cterm] bedit11');
+	back12:=creategadget(acolorwin,4,204,36,16,16);
+	setwindowtext(back12,'12');
+	setevent(back12,1,'/runscript [cterm] bedit12');
+	back13:=creategadget(acolorwin,4,221,36,16,16);
+	setwindowtext(back13,'13');
+	setevent(back13,1,'/runscript [cterm] bedit13');
+	back14:=creategadget(acolorwin,4,238,36,16,16);
+	setwindowtext(back14,'14');
+	setevent(back14,1,'/runscript [cterm] bedit14');
+	back15:=creategadget(acolorwin,4,255,36,16,16);
+	setwindowtext(back15,'15');
+	setevent(back15,1,'/runscript [cterm] bedit15');
+	bgr:=0;
+	attbuttwin := creategadget(winid,10,275,0,49,67);
+	boldwin := creategadget(attbuttwin,4,0,0,15,15);
+	setwindowtext(boldwin,'B');
+	setevent(boldwin,1,'/runscript [cterm] bold');
+	underwin := creategadget(attbuttwin,4,15,0,15,15);
+	setwindowtext(underwin,'U');
+	setevent(underwin,1,'/runscript [cterm] underline');
+	italwin := creategadget(attbuttwin,4,30,0,15,15);
+	setwindowtext(italwin,'I');
+	setevent(italwin,1,'/runscript [cterm] italics');
+	fixedwin := creategadget(attbuttwin,4,0,15,15,15);
+	setwindowtext(fixedwin,'F');				
+	setevent(fixedwin,1,'/runscript [cterm] fixed');
+	ckwin := creategadget(attbuttwin,4,15,15,15,15);
+	setwindowtext(ckwin,'K');
+	setevent(ckwin,1,'/runscript [cterm] cntrlk');
+	symbolwin := creategadget(attbuttwin,4,30,15,15,15);
+	setwindowtext(symbolwin,'S');				
+	setevent(symbolwin,1,'/runscript [cterm] symbol');
+	repeatwin := creategadget(attbuttwin,4,0,30,45,16);
+	setwindowtext(repeatwin,'Last');				
+	setevent(repeatwin,1,'/runscript [cterm] repeat');
+	clearwin := creategadget(attbuttwin,4,0,46,45,17);
+	setwindowtext(clearwin,'Clear');
+	setevent(clearwin,1,'/runscript [cterm] clear');	
+	littlwin := creategadget(winid,10,324,0,54,67);
+	minibutwin:=creategadget(littlwin,4,0,0,50,15);
+	setwindowtext(minibutwin,'Minimize');
+	setevent(minibutwin,1,'/runscript [cterm] mini');
+	helpbutwin:=creategadget(littlwin,4,0,15,50,15);
+	setwindowtext(helpbutwin,'Help!');
+	setevent(helpbutwin,1,'/runscript [cterm] help');
+	sendwin := creategadget(littlwin,4,0,30,50,33);
+	setwindowattr(sendwin,9,1);
+	setwindowtext(sendwin,'SEND');
+	setevent(sendwin,1,'/runscript [cterm] send');
+	hct:=0;
+	morebut:=creategadget(winid,10,378,0,150,90);
+	miscbut:=creategadget(morebut,8,0,0,105,20);
+	setwindowtext(miscbut,'None');
+	$y:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+	y:=strtoint($y);
+	v:=listappend(miscbut,'Add');
+	v:=listappend(miscbut,'Edit');
+	for w:= 1 to y do 
+	begin
+		$w:=inttostr(w);
+		$z:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+		v:=listappend(miscbut,$z);
+	end;
+	miscaddbut:=creategadget(morebut,4,106,0,40,20);
+	setwindowtext(miscaddbut,'Preset');
+	setevent(miscaddbut,1,'/runscript [cterm] addpreset');
+	popbut:=creategadget(morebut,8,0,22,105,20);
+	setwindowtext(popbut,'None');
+	$y:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+	y:=strtoint($y);
+	v:=listappend(popbut,'Add');
+	v:=listappend(popbut,'Edit');
+	for w:= 1 to y do 
+	begin
+		$w:=inttostr(w);
+		$z:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+		v:=listappend(popbut,$z);
+	end;
+	popaddbut:=creategadget(morebut,4,106,22,40,20);
+	setwindowtext(popaddbut,'Popup');
+	setevent(popaddbut,1,'/runscript [cterm] dopopup');
+	playtxt:=creategadget(morebut,8,0,44,105,20);
+	setwindowtext(playtxt,'None');
+	$y:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+	y:=strtoint($y);
+	v:=listappend(playtxt,'Add');
+	v:=listappend(playtxt,'Edit');
+	for w:= 1 to y do 
+	begin
+		$w:=inttostr(w);
+		$z:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+		v:=listappend(playtxt,$z);
+	end;
+	txtaddbut:=creategadget(morebut,4,106,44,40,20);
+	setwindowtext(txtaddbut,'PlayTxt');
+	setevent(txtaddbut,1,'/runscript [cterm] doplaytxt');
+	pilbut:=creategadget(morebut,8,0,66,105,20);
+	setwindowtext(pilbut,'None');
+	$y:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+	y:=strtoint($y);
+	v:=listappend(pilbut,'Add');
+	v:=listappend(pilbut,'Edit');
+	for w:= 1 to y do 
+	begin
+		$w:=inttostr(w);
+		$z:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+		v:=listappend(pilbut,$z);
+	end;
+	piladdbut:=creategadget(morebut,4,106,66,40,20);
+	setwindowtext(piladdbut,'Do Pil');
+	setevent(piladdbut,1,'/runscript [cterm] dopil');
+	edwin:=creategadget(winid,10,0,66,379,24);
+	editor :=creategadget(edwin,2,0,0,375,20);
+	setwindowattr(editor,1,0);
+	setwindowattr(editor,2,16777215);
+	if fileexists($pirchpath+'cterm.ini') then
+	begin
+		win2id := createwindow('CTERM 1.8 INFO',20,89,533,112);
+		setevent(win2id,1,'/runscript [cterm] close');
+		upd1win := creategadget(win2id,1,0,0,180,15);
+		setwindowtext(upd1win,'Cterm has successfully located your INI file for version 1.7.  Cterm will now convert your exisiting CTERM.INI');
+		upd2win := creategadget(win2id,1,0,16,180,15);
+		setwindowtext(upd2win,'into four separate INI files, (CTPSET, CTPOPS, CTTXTS and CTPILS) allowing for more storage space of your');
+		upd3win := creategadget(win2id,1,0,32,180,15);
+		setwindowtext(upd3win,'own customized items. CTERM1.8 will NOT run properly until this conversion is performed. You will be prompted');
+		upd5win := creategadget(win2id,1,0,48,180,15);
+		setwindowtext(upd5win,'to delete CTERM.INI when the conversion has finished.  Please click the OK button below to convert INI files.');
+		upd6win := creategadget(win2id,1,0,64,180,15);
+		setwindowtext(upd6win,'You will then have to restart CTERM1.8');
+		upd4win := creategadget(win2id,4,245,65,40,20);
+		setwindowtext(upd4win,'OK');
+		setevent(upd4win,1,'/runscript [cterm] update');
+	end;
+end;
+	if strupper($cmd) = 'TEDIT0' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'0';
+		$fg:='0';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT1' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'1';
+		$fg:='1';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT2' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'2';
+		$fg:='2';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT3' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'3';
+		$fg:='3';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT4' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'4';
+		$fg:='4';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT5' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'5';
+		$fg:='5';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT6' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'6';
+		$fg:='6';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT7' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'7';
+		$fg:='7';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT8' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8';
+		$fg:='8';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT9' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'9';
+		$fg:='9';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT10' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'10';
+		$fg:='10';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT11' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'11';
+		$fg:='11';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT12' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'12';
+		$fg:='12';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT13' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'13';
+		$fg:='13';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT14' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'14';
+		$fg:='14';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT15' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'15';
+		$fg:='15';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT0' then
+	begin
+		$bn:=',0';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT1' then
+	begin
+		$bn:=',1';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT2' then
+	begin
+		$bn:=',2';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT3' then
+	begin
+		$bn:=',3';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT4' then
+	begin
+		$bn:=',4';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT5' then
+	begin
+		$bn:=',5';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT6' then
+	begin
+		$bn:=',6';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT7' then
+	begin
+		$bn:=',7';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT8' then
+	begin
+		$bn:=',8';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT9' then
+	begin
+		$bn:=',9';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT10' then
+	begin
+		$bn:=',10';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT11' then
+	begin
+		$bn:=',11';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT12' then
+	begin
+		$bn:=',12';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT13' then
+	begin
+		$bn:=',13';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT14' then
+	begin
+		$bn:=',14';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BEDIT15' then
+	begin
+		$bn:=',15';
+		command('/runscript [cterm] backadd');
+		bgr:=1;
+	end;
+	if strupper($cmd) = 'BACKADD' then
+	begin
+	if bgr = 1 then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then
+		begin
+			 $fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+$bn;
+		end
+		else
+		begin
+			$text:=$a+$fg+$bn;
+		end;
+		setwindowtext(editor,$text);
+	end;
+	bgr:=0;
+	end;
+	if strupper($cmd) = 'SEND' then
+	begin
+		$text:=getwindowtext(editor);
+		$a:=$text;
+		txtdo:=0;
+		tc:=0;
+		$txt1:='';
+		$txt2:='';
+		$txt3:='';
+		$txt4:='';
+		$txt5:='';
+		for w:= 1 to strlen($text) do
+		begin
+			if strcopy($text,w,1)='&' then 
+			begin
+				if tc=0 then
+				begin
+					$txt1:=strcopy($text,1,w-1);
+					cut1:=strlen($txt1);
+					$txt2:=strcopy($text,cut1+2,strlen($text)-(cut1+1));
+				end;
+				if tc=1 then 
+				begin
+					$txt2:=strcopy($text,(cut1+2),((w-2)-cut1));
+					cut2:=strlen($txt2);
+					$txt3:=strcopy($text,(cut1+cut2+3),strlen($text)-(cut1+cut2+2));
+				end;
+				if tc=2 then 
+				begin
+					$txt3:=strcopy($text,(cut1+cut2+3),((w-3)-(cut1+cut2)));
+					cut3:=strlen($txt3);
+					$txt4:=strcopy($text,(cut1+cut2+cut3+4),strlen($text)-(cut1+cut2+cut3+3));
+				end;
+				if tc=3 then
+				begin
+					$txt4:=strcopy($text,(cut1+cut2+cut3+4),((w-4)-(cut1+cut2+cut3)));
+					cut4:=strlen($txt4);
+					$txt5:=strcopy($text,(cut1+cut2+cut3+cut4+5),strlen($text)-(cut1+cut2+cut3+cut4+4));
+				end;
+				tc:=tc+1;
+			end;	
+		end;
+		while txtdo < 5 do
+		begin
+			if txtdo=0 and $txt1='' then 
+			begin
+				$text:=$a;
+				txtdo:=txtdo+5;
+			end;
+			if txtdo=0 and $txt1<>'' then $text:=$txt1;
+			if txtdo=1 and $txt2<>'' then
+			begin
+				$text:=$txt2;
+				if $txt3='' then txtdo:=txtdo+3;
+			end;
+			if txtdo=2 and $txt3<>'' then 
+			begin
+				$text:=$txt3;
+				if $txt4='' then txtdo:=txtdo+2;
+			end;
+			if txtdo=3 and $txt4<>'' then
+			begin
+				$text:=$txt4;
+				if $txt5='' then txtdo:=txtdo+1;
+			end;
+			if txtdo=4 and $txt5<>'' then $text:=$txt5;
+			if $text ='' then 
+			begin
+				halt;
+			end;
+			$atext:=$text;
+			$tcmd:=strtoken($atext);
+			$slash:=strcopy($tcmd,1,1);
+			if $slash = '/' then 
+			begin
+				if $tcmd = '/sound' then
+				begin
+					command($tcmd,' ',$atext);     
+					$btext:=strtoken($atext);
+					$btext:=strtoken($atext);
+					command('/display > ',$activewin,' ',\11,$me,' ',$atext,\11);    
+				end;
+				if $tcmd = '/me' then
+				begin
+					command('/verbose PRIVMSG ',$activewin,' :',\1,'ACTION ',$atext,\1);
+					command('/display > ',$activewin,' ',\14,$me,' ',$atext,\14);
+				end;
+				if $tcmd <>'/sound' and $tcmd <> '/me' then
+				begin
+		 			command($tcmd,' ',$atext);
+				end;
+			end
+			else
+			begin
+				command('/verbose PRIVMSG ',$activewin,' :',$text);
+				command('/display > ',$activewin,' ','<',$me,'> ','',$text);
+			end;
+			txtdo:=txtdo+1;
+		end;
+		$last:=$a;
+		$text:='';
+		$fg:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'CLEAR' then
+	begin
+		$text:='';
+		$fg:='1';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'REPEAT' then
+	begin
+		$text:=$text+$last;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BOLD' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'UNDERLINE' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'CNTRLK' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'ITALICS' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'FIXED' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'SYMBOL' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'ADDPRESET' then
+	begin
+		$a:=getwindowtext(editor);
+		$presetext:=getwindowtext(miscbut);
+		stripe:=1;
+		$newtext:='';
+		$total:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		total:=strtoint($total);
+		special:=0;
+		if $presetext = 'Add' then
+		begin
+			presadd:=createwindow('ADD PRESET',20,201,368,124);
+			presadd2:=creategadget(presadd,1,5,3,100,25);
+			setwindowtext(presadd2,'Enter Name For Preset');
+			presadd3:=creategadget(presadd,2,5,16,350,20);
+			presadd4:=creategadget(presadd,1,5,39,100,25);
+			setwindowtext(presadd4,'Enter Preset Definition');
+			presadd5:=creategadget(presadd,2,5,53,350,20);
+			presadd6:=creategadget(presadd,4,5,77,150,20);
+			setwindowtext(presadd6,'Grab From Cterm');
+			setevent(presadd6,1,'/runscript [cterm] grabpreset');
+			presadd7:=creategadget(presadd,4,205,77,150,20);
+			setwindowtext(presadd7,'Add Preset');
+			setevent(presadd7,1,'/runscript [cterm] inipreset');
+			special:=1;
+		end;
+		if $presetext = 'Edit' then
+		begin
+			presed:=createwindow('EDIT PRESET',20,201,368,124);
+			presed2:=creategadget(presed,1,5,3,100,25);
+			setwindowtext(presed2,'Enter Preset Name');
+			presed3:=creategadget(presed,8,5,16,150,20);
+			setwindowtext(presed3,'None');
+			$y:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+			y:=strtoint($y);
+			for w:= 1 to y do 
+			begin
+				$w:=inttostr(w);
+				$z:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+				v:=listappend(presed3,$z);
+			end;
+			presed4:=creategadget(presed,1,5,39,100,25);
+			setwindowtext(presed4,'Preset Definition');
+			presed5:=creategadget(presed,2,5,53,350,20);
+			presed6:=creategadget(presed,4,130,77,100,20);
+			setwindowtext(presed6,'Grab Definition');
+			setevent(presed6,1,'/runscript [cterm] grabedit');
+			presed7:=creategadget(presed,4,255,77,100,20);
+			setwindowtext(presed7,'Edit Preset');
+			setevent(presed7,1,'/runscript [cterm] presetedit');
+			presed8:=creategadget(presed,1,205,3,150,25);
+			setwindowtext(presed8,'New Name');
+			presed9:=creategadget(presed,2,205,16,150,20);
+			presed10:=creategadget(presed,4,5,77,100,20);
+			setwindowtext(presed10,'Grab From Cterm');
+			setevent(presed10,1,'/runscript [cterm] grabpresed');
+			special:=1;
+		end;
+		if special=0 then 
+		begin
+			for w:= 1 to total do 
+			begin
+				$w:=inttostr(w);
+				$readtitle:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+				if $readtitle = $presetext then 
+				begin
+					$readtext:=iniread($pirchpath+'ctpset.ini','PRESETS','Text'+$w,$check);
+					while stripe < (strlen($readtext)) do
+					begin
+						$clip:=strcopy($readtext,stripe,1);
+						$blurb:=$clip;
+						if $clip ='+' then 
+						begin
+							$next:=strcopy($readtext,stripe+1,1);
+							if $next='K' then $blurb:='';
+							if $next='B' then $blurb:='';
+							if $next='F' then $blurb:='';
+							if $next='I' then $blurb:='';
+							if $next='U' then $blurb:='';
+							if $next='S' then $blurb:='';
+							if $next='N' then $blurb:=snicklist($activewin,who);
+							if $next='A' then $blurb:=$activewin;
+							if $next='D' then $blurb:=$date;
+							if $next='T' then $blurb:=$time;
+							if $next='Z' then $blurb:=$day;
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+2;
+						end
+						else
+						begin
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+1;
+						end;
+					end;
+				end;
+			end;				
+		$text:=$a+$newtext;
+		setwindowtext(editor,$text);
+		end;
+	end;
+	if strupper($cmd) = 'GRABPRESET' then
+	begin
+		$text:=getwindowtext(editor);
+		setwindowtext(presadd5,$text);
+	end;
+	if strupper($cmd) = 'INIPRESET' then
+	begin
+		$pretext:=getwindowtext(presadd3);
+		if $pretext = '' then 
+		begin
+			halt;
+		end;
+		$initext:=getwindowtext(presadd5);
+		if $initext = '' then
+		begin
+			halt;
+		end;						
+		$newtext:='';
+		stripe:=1;
+		while stripe < (strlen($initext))+1 do
+		begin
+			$clip:=strcopy($initext,stripe,1);
+			$next:=strcopy($initext,stripe+1,1);
+			if $clip = '' then $clip:='+K';
+			if $clip = '' then $clip:='+B';
+			if $clip = '' then $clip:='+F';
+			if $clip = '' then $clip:='+I';
+			if $clip = '' then $clip:='+U';
+			if $clip = '' then $clip:='+S';
+			if $clip = '$' and $next = '1' then 
+			begin
+				$clip:='+N';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'A' then 
+			begin
+				$clip:='+A';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'D' then 
+			begin
+				$clip:='+D';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'T' then 
+			begin
+				$clip:='+T';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'Z' then 
+			begin
+				$clip:='+Z';
+				stripe:=stripe+1;
+			end;
+			$newtext:=$newtext+$clip;
+			stripe:=stripe+1;
+		end;
+		x:=(strlen($initext)-1);
+		$hohum:=strcopy($initext,x,2);
+		if $hohum <> '+K' then $newtext:=$newtext+'+K';
+		$initext:=$newtext;
+		$total:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		total:=strtoint($total);
+		$newtotal:=inttostr(total+1);
+		iniwrite($pirchpath+'ctpset.ini','PRESETS','Total',$newtotal);
+		iniwrite($pirchpath+'ctpset.ini','PRESETS','Title'+$newtotal,$pretext);
+		iniwrite($pirchpath+'ctpset.ini','PRESETS','Text'+$newtotal,$initext);
+		listclear(miscbut);
+		$y:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(miscbut,'Add');
+		v:=listappend(miscbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+			v:=listappend(miscbut,$z);
+		end;
+		destroywindow(presadd);
+		$text:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'GRABPRESED' then
+	begin
+		$text:=getwindowtext(editor);
+		setwindowtext(presed5,$text);
+	end;
+	if strupper($cmd) = 'GRABEDIT' then
+	begin
+		$edset:=getwindowtext(presed3);
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin
+				$readtext:=iniread($pirchpath+'ctpset.ini','PRESETS','Text'+$w,$check);
+			end;
+		end;	
+		$text:=$readtext;
+		setwindowtext(presed5,$text);
+	end;						
+	if strupper($cmd) = 'PRESETEDIT' then
+	begin
+		$edset:=getwindowtext(presed3);
+		$edtd:=getwindowtext(presed5);
+		$newed:=getwindowtext(presed9);
+		$newtext:='';
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		if $edtd=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin
+				if $newed ='' then $newed:=$edset;
+				iniwrite($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$newed);
+				$readtext:=iniread($pirchpath+'ctpset.ini','PRESETS','Text'+$w,$check);
+				if $edtd = '' then $edtd:=$readtext;
+				stripe:=1;
+				while stripe < (strlen($edtd))+1 do
+				begin
+					$clip:=strcopy($edtd,stripe,1);
+					$next:=strcopy($edtd,stripe+1,1);
+					if $clip = '' then $clip:='+K';
+					if $clip = '' then $clip:='+B';
+					if $clip = '' then $clip:='+F';
+					if $clip = '' then $clip:='+I';
+					if $clip = '' then $clip:='+U';
+					if $clip = '' then $clip:='+S';
+					if $clip = '$' and $next = '1' then 
+					begin
+						$clip:='+N';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'A' then 
+					begin
+						$clip:='+A';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'D' then 
+					begin
+						$clip:='+D';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'T' then 
+					begin
+						$clip:='+T';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'Z' then 
+					begin
+						$clip:='+Z';
+						stripe:=stripe+1;
+					end;
+					$newtext:=$newtext+$clip;
+					stripe:=stripe+1;
+				end;
+				x:=(strlen($edtd)-1);
+				$hohum:=strcopy($edtd,x,2);
+				if $hohum <> '+K' then $newtext:=$newtext+'+K';
+				$edtd:=$newtext;
+				iniwrite($pirchpath+'ctpset.ini','PRESETS','Text'+$w,$edtd);
+			end;
+		end;	
+		listclear(miscbut);
+		$y:=iniread($pirchpath+'ctpset.ini','PRESETS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(miscbut,'Add');
+		v:=listappend(miscbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$check);
+			v:=listappend(miscbut,$z);
+		end;
+		destroywindow(presed);
+		$text:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'DOPOPUP' then
+	begin
+		$a:=getwindowtext(editor);
+		$presetext:=getwindowtext(popbut);
+		stripe:=1;
+		who:=snickcount($activewin);
+		$newtext:='';
+		$total:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		total:=strtoint($total);
+		special:=0;
+		if $presetext = 'Add' then
+		begin
+			popadd:=createwindow('ADD POPUP',20,201,368,124);
+			popadd2:=creategadget(popadd,1,5,3,100,25);
+			setwindowtext(popadd2,'Enter Name For PopUp');
+			popadd3:=creategadget(popadd,2,5,16,350,20);
+			popadd4:=creategadget(popadd,1,5,39,100,25);
+			setwindowtext(popadd4,'Enter PopUp Definition');
+			popadd5:=creategadget(popadd,2,5,53,350,20);
+			popadd6:=creategadget(popadd,4,5,77,150,20);
+			setwindowtext(popadd6,'Grab From Cterm');
+			setevent(popadd6,1,'/runscript [cterm] grabpopup');
+			popadd7:=creategadget(popadd,4,205,77,150,20);
+			setwindowtext(popadd7,'Add PopUp');
+			setevent(popadd7,1,'/runscript [cterm] inipopup');
+			special:=1;
+		end;
+		if $presetext = 'Edit' then
+		begin
+			poped:=createwindow('EDIT POPUP',20,201,368,124);
+			poped2:=creategadget(poped,1,5,3,100,25);
+			setwindowtext(poped2,'Enter PopUp Name');
+			poped3:=creategadget(poped,8,5,16,150,20);
+			setwindowtext(poped3,'None');
+			$y:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+			y:=strtoint($y);
+			for w:= 1 to y do 
+			begin
+				$w:=inttostr(w);
+				$z:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+				v:=listappend(poped3,$z);
+			end;
+			poped4:=creategadget(poped,1,5,39,100,25);
+			setwindowtext(poped4,'PopUp Definition');
+			poped5:=creategadget(poped,2,5,53,350,20);
+			poped6:=creategadget(poped,4,130,77,100,20);
+			setwindowtext(poped6,'Grab Definition');
+			setevent(poped6,1,'/runscript [cterm] grabpopedit');
+			poped7:=creategadget(poped,4,255,77,100,20);
+			setwindowtext(poped7,'Edit PopUp');
+			setevent(poped7,1,'/runscript [cterm] popupedit');
+			poped8:=creategadget(poped,1,205,3,100,25);
+			setwindowtext(poped8,'New Name');
+			poped9:=creategadget(poped,2,205,16,150,20);
+			poped10:=creategadget(poped,4,5,77,100,20);
+			setwindowtext(poped10,'Grab From Cterm');
+			setevent(poped10,1,'/runscript [cterm] grabpoped');
+			special:=1;
+		end;
+		if special=0 then 
+		begin
+			for w:= 1 to total do 
+			begin
+				$w:=inttostr(w);
+				$readtitle:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+				if $readtitle = $presetext then 
+				begin
+					$readtext:=iniread($pirchpath+'ctpops.ini','POPUPS','Text'+$w,$check);
+					while stripe < (strlen($readtext)) do
+					begin
+						$clip:=strcopy($readtext,stripe,1);
+						$blurb:=$clip;
+						if $clip ='+' then 
+						begin
+							$next:=strcopy($readtext,stripe+1,1);
+							if $next='K' then $blurb:='';
+							if $next='B' then $blurb:='';
+							if $next='F' then $blurb:='';
+							if $next='I' then $blurb:='';
+							if $next='U' then $blurb:='';
+							if $next='S' then $blurb:='';
+							if $next='N' then $blurb:=snicklist($activewin,who);
+							if $next='A' then $blurb:=$activewin;
+							if $next='D' then $blurb:=$date;
+							if $next='T' then $blurb:=$time;
+							if $next='Z' then $blurb:=$day;
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+2;
+						end
+						else
+						begin
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+1;
+						end;
+					end;
+				end;
+			end;				
+		end;
+	$text:=$newtext;
+	setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'GRABPOPUP' then
+	begin
+		$text:=getwindowtext(editor);
+		setwindowtext(popadd5,$text);
+	end;
+	if strupper($cmd) = 'INIPOPUP' then
+		begin
+		$pretext:=getwindowtext(popadd3);
+		if $pretext = '' then 
+		begin
+			halt;
+		end;
+		$initext:=getwindowtext(popadd5);
+		if $initext = '' then
+		begin
+			halt;
+		end;						
+		$newtext:='';
+		stripe:=1;
+		while stripe < (strlen($initext))+1 do
+		begin
+			$clip:=strcopy($initext,stripe,1);
+			$next:=strcopy($initext,stripe+1,1);
+			if $clip = '' then $clip:='+K';
+			if $clip = '' then $clip:='+B';
+			if $clip = '' then $clip:='+F';
+			if $clip = '' then $clip:='+I';
+			if $clip = '' then $clip:='+U';
+			if $clip = '' then $clip:='+S';
+			if $clip = '$' and $next = '1' then 
+			begin
+				$clip:='+N';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'A' then 
+			begin
+				$clip:='+A';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'D' then 
+			begin
+				$clip:='+D';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'T' then 
+			begin
+				$clip:='+T';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'Z' then 
+			begin
+				$clip:='+Z';
+				stripe:=stripe+1;
+			end;
+			$newtext:=$newtext+$clip;
+			stripe:=stripe+1;
+		end;
+		x:=(strlen($initext)-1);
+		$hohum:=strcopy($initext,x,2);
+		if $hohum <> '+K' then $newtext:=$newtext+'+K';
+		$initext:=$newtext;
+		$total:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		total:=strtoint($total);
+		$newtotal:=inttostr(total+1);
+		iniwrite($pirchpath+'ctpops.ini','POPUPS','Total',$newtotal);
+		iniwrite($pirchpath+'ctpops.ini','POPUPS','Title'+$newtotal,$pretext);
+		iniwrite($pirchpath+'ctpops.ini','POPUPS','Text'+$newtotal,$initext);
+		listclear(popbut);
+		$y:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(popbut,'Add');
+		v:=listappend(popbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+			v:=listappend(popbut,$z);
+		end;
+		destroywindow(popadd);
+		$text:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'GRABPOPEDIT' then
+	begin
+		$edset:=getwindowtext(poped3);
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin
+				$readtext:=iniread($pirchpath+'ctpops.ini','POPUPS','Text'+$w,$check);
+			end;
+		end;	
+		$text:=$readtext;
+		setwindowtext(poped5,$text);
+	end;						
+	if strupper($cmd) = 'GRABPOPED' then
+	begin
+		$text:=getwindowtext(editor);
+		setwindowtext(poped5,$text);
+	end;
+	if strupper($cmd) = 'POPUPEDIT' then
+	begin
+		$edset:=getwindowtext(poped3);
+		$edtd:=getwindowtext(poped5);
+		$newed:=getwindowtext(poped9);
+		$newtext:='';
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		if $edtd=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin	
+				if $newed ='' then $newed:=$edset;
+				iniwrite($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$newed);
+				$readtext:=iniread($pirchpath+'ctpops.ini','POPUPS','Text'+$w,$check);
+				if $edtd = '' then $edtd:=$readtext;
+				stripe:=1;
+				while stripe < (strlen($edtd))+1 do
+				begin
+					$clip:=strcopy($edtd,stripe,1);
+					$next:=strcopy($edtd,stripe+1,1);
+					if $clip = '' then $clip:='+K';
+					if $clip = '' then $clip:='+B';
+					if $clip = '' then $clip:='+F';
+					if $clip = '' then $clip:='+I';
+					if $clip = '' then $clip:='+U';
+					if $clip = '' then $clip:='+S';
+					if $clip = '$' and $next = '1' then 
+					begin
+						$clip:='+N';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'A' then 
+					begin
+						$clip:='+A';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'D' then 
+					begin
+						$clip:='+D';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'T' then 
+					begin
+						$clip:='+T';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'Z' then 
+					begin
+						$clip:='+Z';
+						stripe:=stripe+1;
+					end;
+					$newtext:=$newtext+$clip;
+					stripe:=stripe+1;
+				end;
+				x:=(strlen($edtd)-1);
+				$hohum:=strcopy($edtd,x,2);
+				if $hohum <> '+K' then $newtext:=$newtext+'+K';
+				$edtd:=$newtext;
+				iniwrite($pirchpath+'ctpops.ini','POPUPS','Text'+$w,$edtd);
+			end;
+		end;	
+		listclear(popbut);
+		$y:=iniread($pirchpath+'ctpops.ini','POPUPS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(popbut,'Add');
+		v:=listappend(popbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$check);
+			v:=listappend(popbut,$z);
+		end;
+		destroywindow(poped);
+	end;
+	if strupper($cmd) = 'DOPLAYTXT' then
+	begin
+		$a:=getwindowtext(editor);
+		$presetext:=getwindowtext(playtxt);
+		stripe:=1;
+		who:=snickcount($activewin);
+		$newtext:='';
+		$total:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		total:=strtoint($total);
+		special:=0;
+		if $presetext = 'Add' then
+		begin
+			txtadd:=createwindow('ADD TXTFILE',20,201,368,124);
+			txtadd2:=creategadget(txtadd,1,5,3,150,25);
+			setwindowtext(txtadd2,'Enter Name For Cterm');
+			txtadd3:=creategadget(txtadd,2,5,16,350,20);
+			txtadd4:=creategadget(txtadd,1,5,39,150,25);
+			setwindowtext(txtadd4,'Enter TxtFile Location and Filename');
+			txtadd5:=creategadget(txtadd,2,5,53,350,20);
+			txtadd7:=creategadget(txtadd,4,205,77,150,20);
+			setwindowtext(txtadd7,'Add TxtFile');
+			setevent(txtadd7,1,'/runscript [cterm] initxtfile');
+			special:=1;
+		end;
+		if $presetext = 'Edit' then
+		begin
+			txted:=createwindow('EDIT TXTFILE',20,201,368,124);
+			txted2:=creategadget(txted,1,5,3,100,25);
+			setwindowtext(txted2,'Enter Cterm Name');
+			txted3:=creategadget(txted,8,5,16,150,20);
+			setwindowtext(txted3,'None');
+			$y:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+			y:=strtoint($y);
+			for w:= 1 to y do 
+			begin
+				$w:=inttostr(w);
+				$z:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+				v:=listappend(txted3,$z);
+			end;
+			txted4:=creategadget(txted,1,5,39,150,25);
+			setwindowtext(txted4,'TxtFile Location and Filename');
+			txted5:=creategadget(txted,2,5,53,350,20);
+			txted6:=creategadget(txted,4,5,77,150,20);
+			setwindowtext(txted6,'Grab Location and Filename');
+			setevent(txted6,1,'/runscript [cterm] grabtxtedit');
+			txted7:=creategadget(txted,4,255,77,100,20);
+			setwindowtext(txted7,'Edit TxtFile');
+			setevent(txted7,1,'/runscript [cterm] txtedit');
+			txted8:=creategadget(txted,1,205,3,100,25);
+			setwindowtext(txted8,'New Cterm Name');
+			txted9:=creategadget(txted,2,205,16,150,20);
+			special:=1;
+		end;
+		if special=0 then 
+		begin
+			for w:= 1 to total do 
+			begin
+				$w:=inttostr(w);
+				$readtitle:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+				if $readtitle = $presetext then 
+				begin
+					$readtext:=iniread($pirchpath+'cttxts.ini','TXTFILES','Text'+$w,$check);
+					while stripe < (strlen($readtext)) do
+					begin
+						$clip:=strcopy($readtext,stripe,1);
+						$blurb:=$clip;
+						if $clip ='+' then 
+						begin
+							$next:=strcopy($readtext,stripe+1,1);
+							if $next='K' then $blurb:='';
+							if $next='B' then $blurb:='';
+							if $next='F' then $blurb:='';
+							if $next='I' then $blurb:='';
+							if $next='U' then $blurb:='';
+							if $next='S' then $blurb:='';
+							if $next='N' then $blurb:=snicklist($activewin,who);
+							if $next='A' then $blurb:=$activewin;
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+2;
+						end
+						else
+						begin
+							$newtext:=$newtext+$blurb;
+							stripe:=stripe+1;
+						end;
+					end;
+				end;
+			end;				
+		$text:='/playfile '+$activewin+' '+$newtext;
+		setwindowtext(editor,$text);
+		end;
+	end;
+	if strupper($cmd) = 'INITXTFILE' then
+	begin
+		$pretext:=getwindowtext(txtadd3);
+		if $pretext = '' then 
+		begin
+			halt;
+		end;
+		$initext:=getwindowtext(txtadd5);
+		if $initext = '' then
+		begin
+			halt;
+		end;						
+		$newtext:='';
+		stripe:=1;
+		while stripe < (strlen($initext))+1 do
+		begin
+			$clip:=strcopy($initext,stripe,1);
+			$next:=strcopy($initext,stripe+1,1);
+			if $clip = '' then $clip:='+K';
+			if $clip = '' then $clip:='+B';
+			if $clip = '' then $clip:='+F';
+			if $clip = '' then $clip:='+I';
+			if $clip = '' then $clip:='+U';
+			if $clip = '' then $clip:='+S';
+			if $clip = '$' and $next = '1' then 
+			begin
+				$clip:='+N';
+				stripe:=stripe+1;
+			end;
+			if $clip = '$' and $next = 'A' then 
+			begin
+				$clip:='+A';
+				stripe:=stripe+1;
+			end;
+			$newtext:=$newtext+$clip;
+			stripe:=stripe+1;
+		end;
+		x:=(strlen($initext)-2);
+		$hohum:=strcopy($initext,x,3);
+		if $hohum <> ' +K' then $newtext:=$newtext+' +K';
+		$initext:=$newtext;
+		$total:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		total:=strtoint($total);
+		$newtotal:=inttostr(total+1);
+		iniwrite($pirchpath+'cttxts.ini','TXTFILES','Total',$newtotal);
+		iniwrite($pirchpath+'cttxts.ini','TXTFILES','Title'+$newtotal,$pretext);
+		iniwrite($pirchpath+'cttxts.ini','TXTFILES','Text'+$newtotal,$initext);
+		listclear(playtxt);
+		$y:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(playtxt,'Add');
+		v:=listappend(playtxt,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+			v:=listappend(playtxt,$z);
+		end;
+		destroywindow(txtadd);
+		$text:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'GRABTXTEDIT' then
+	begin
+		$edset:=getwindowtext(txted3);
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin
+				$readtext:=iniread($pirchpath+'cttxts.ini','TXTFILES','Text'+$w,$check);
+			end;
+		end;	
+		$text:=$readtext;
+		setwindowtext(txted5,$text);
+	end;						
+	if strupper($cmd) = 'TXTEDIT' then
+	begin
+		$edset:=getwindowtext(txted3);
+		$edtd:=getwindowtext(txted5);
+		$newed:=getwindowtext(txted9);
+		$newtext:='';
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		if $edtd=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin	
+				if $newed ='' then $newed:=$edset;
+				iniwrite($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$newed);
+				$readtext:=iniread($pirchpath+'cttxts.ini','TXTFILES','Text'+$w,$check);
+				if $edtd = '' then $edtd:=$readtext;
+				stripe:=1;
+				while stripe < (strlen($edtd))+1 do
+				begin
+					$clip:=strcopy($edtd,stripe,1);
+					$next:=strcopy($edtd,stripe+1,1);
+					if $clip = '' then $clip:='+K';
+					if $clip = '' then $clip:='+B';
+					if $clip = '' then $clip:='+F';
+					if $clip = '' then $clip:='+I';
+					if $clip = '' then $clip:='+U';
+					if $clip = '' then $clip:='+S';
+					if $clip = '$' and $next = '1' then 
+					begin
+						$clip:='+N';
+						stripe:=stripe+1;
+					end;
+					if $clip = '$' and $next = 'A' then 
+					begin
+						$clip:='+A';
+						stripe:=stripe+1;
+					end;
+					$newtext:=$newtext+$clip;
+					stripe:=stripe+1;
+				end;
+				x:=(strlen($edtd)-2);
+				$hohum:=strcopy($edtd,x,3);
+				if $hohum <> ' +K' then $newtext:=$newtext+' +K';
+				$edtd:=$newtext;
+				iniwrite($pirchpath+'cttxts.ini','TXTFILES','Text'+$w,$edtd);
+			end;
+		end;	
+		listclear(playtxt);
+		$y:=iniread($pirchpath+'cttxts.ini','TXTFILES','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(playtxt,'Add');
+		v:=listappend(playtxt,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$check);
+			v:=listappend(playtxt,$z);
+		end;
+		destroywindow(txted);
+	end;
+	if strupper($cmd) = 'DOPIL' then
+	begin
+		$a:=getwindowtext(editor);
+		$presetext:=getwindowtext(pilbut);
+		$newtext:='';
+		$total:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		total:=strtoint($total);
+		special:=0;
+		if $presetext = 'Add' then
+		begin
+			piladd:=createwindow('ADD PIL',20,201,368,124);
+			piladd2:=creategadget(piladd,1,5,3,100,25);
+			setwindowtext(piladd2,'Enter Name for Cterm');
+			piladd3:=creategadget(piladd,2,5,16,350,20);
+			piladd4:=creategadget(piladd,1,5,39,150,25);
+			setwindowtext(piladd4,'Enter PIRCH PIL Name [without brackets]');
+			piladd5:=creategadget(piladd,2,5,53,350,20);
+			piladd7:=creategadget(piladd,4,205,77,150,20);
+			setwindowtext(piladd7,'Add PIL');
+			setevent(piladd7,1,'/runscript [cterm] inipil');
+			special:=1;
+		end;
+		if $presetext = 'Edit' then
+		begin
+			piled:=createwindow('EDIT PIL',20,201,368,124);
+			piled2:=creategadget(piled,1,5,3,100,25);
+			setwindowtext(piled2,'Enter Cterm Name');
+			piled3:=creategadget(piled,8,5,16,150,20);
+			setwindowtext(piled3,'None');
+			$y:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+			y:=strtoint($y);
+			for w:= 1 to y do 
+			begin
+				$w:=inttostr(w);
+				$z:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+				v:=listappend(piled3,$z);
+			end;
+			piled4:=creategadget(piled,1,5,39,150,25);
+			setwindowtext(piled4,'PIRCH PIL Name [without brackets]');
+			piled5:=creategadget(piled,2,5,53,350,20);
+			piled6:=creategadget(piled,4,5,77,150,20);
+			setwindowtext(piled6,'Grab PIRCH PIL Name');
+			setevent(piled6,1,'/runscript [cterm] grabpiledit');
+			piled7:=creategadget(piled,4,255,77,100,20);
+			setwindowtext(piled7,'Edit PIL');
+			setevent(piled7,1,'/runscript [cterm] piledit');
+			piled8:=creategadget(piled,1,205,3,150,25);
+			setwindowtext(piled8,'New Cterm Name');
+			piled9:=creategadget(piled,2,205,16,150,20);
+			special:=1;
+		end;
+		if special=0 then 
+		begin
+			for w:= 1 to total do 
+			begin
+				$w:=inttostr(w);
+				$readtitle:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+				if $readtitle = $presetext then 
+				begin
+					$readtext:=iniread($pirchpath+'ctpils.ini','PILS','Text'+$w,$check);
+				end;
+			end;				
+		$text:='/runscript ['+$readtext+'] '+$a;
+		setwindowtext(editor,$text);
+		end;
+	end;
+	if strupper($cmd) = 'INIPIL' then
+	begin
+		$pretext:=getwindowtext(piladd3);
+		if $pretext = '' then 
+		begin
+			halt;
+		end;
+		$initext:=getwindowtext(piladd5);
+		if $initext = '' then
+		begin
+			halt;
+		end;						
+		$total:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		total:=strtoint($total);
+		$newtotal:=inttostr(total+1);
+		iniwrite($pirchpath+'ctpils.ini','PILS','Total',$newtotal);
+		iniwrite($pirchpath+'ctpils.ini','PILS','Title'+$newtotal,$pretext);
+		iniwrite($pirchpath+'ctpils.ini','PILS','Text'+$newtotal,$initext);
+		listclear(pilbut);
+		$y:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(pilbut,'Add');
+		v:=listappend(pilbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+			v:=listappend(pilbut,$z);
+		end;
+		destroywindow(piladd);
+		$text:='';
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'GRABPILEDIT' then
+	begin
+		$edset:=getwindowtext(piled3);
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin
+				$readtext:=iniread($pirchpath+'ctpils.ini','PILS','Text'+$w,$check);
+			end;
+		end;	
+		$text:=$readtext;
+		setwindowtext(piled5,$text);
+	end;						
+	if strupper($cmd) = 'PILEDIT' then
+	begin
+		$edset:=getwindowtext(piled3);
+		$edtd:=getwindowtext(piled5);
+		$newed:=getwindowtext(piled9);
+		$newtext:='';
+		if $edset=''  then
+		begin
+			halt;
+		end;
+		$total:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		total:=strtoint($total);
+		for w:= 1 to total do
+		begin
+			$w:=inttostr(w);
+			$readtitle:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+			if $readtitle = $edset then 
+			begin	
+				if $newed ='' then $newed:=$edset;
+				iniwrite($pirchpath+'ctpils.ini','PILS','Title'+$w,$newed);
+				$readtext:=iniread($pirchpath+'ctpils.ini','PILS','Text'+$w,$check);
+				if $edtd = '' then $edtd:=$readtext;
+				iniwrite($pirchpath+'ctpils.ini','PILS','Text'+$w,$edtd);
+			end;
+		end;	
+		listclear(pilbut);
+		$y:=iniread($pirchpath+'ctpils.ini','PILS','Total',$check);
+		y:=strtoint($y);
+		v:=listappend(pilbut,'Add');
+		v:=listappend(pilbut,'Edit');
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'ctpils.ini','PILS','Title'+$w,$check);
+			v:=listappend(pilbut,$z);
+		end;
+		destroywindow(piled);
+	end;
+	if strupper($cmd) = 'HELP' then 
+	begin
+		helpwin := createwindow('Color Text Terminal Help',20,201,533,200);
+		txthlp := creategadget(helpwin,7,5,16,517,155);
+		clrwinhlp := creategadget(helpwin,4,5,0,45,16);
+		setwindowtext(clrwinhlp,'COLOR');
+		setevent(clrwinhlp,1,'/runscript [cterm] clrhelp');
+		attwinhlp := creategadget(helpwin,4,50,0,75,16);
+		setwindowtext(attwinhlp,'ATTRIBUTES');
+		setevent(attwinhlp,1,'/runscript [cterm] attribhelp');
+		pstwinhlp := creategadget(helpwin,4,125,0,50,16);
+		setwindowtext(pstwinhlp,'PRESET');
+		setevent(pstwinhlp,1,'/runscript [cterm] psthelp');
+		popwinhlp := creategadget(helpwin,4,175,0,45,16);
+		setwindowtext(popwinhlp,'POPUP');
+		setevent(popwinhlp,1,'/runscript [cterm] pophelp');
+		txtwinhlp := creategadget(helpwin,4,220,0,50,16);
+		setwindowtext(txtwinhlp,'PLAYTXT');
+		setevent(txtwinhlp,1,'/runscript [cterm] txthelp');
+		pilwinhlp := creategadget(helpwin,4,270,0,25,16);
+		setwindowtext(pilwinhlp,'PIL');
+		setevent(pilwinhlp,1,'/runscript [cterm] pilhelp');
+		etrwinhlp := creategadget(helpwin,4,295,0,48,16);
+		setwindowtext(etrwinhlp,'EDITOR');
+		setevent(etrwinhlp,1,'/runscript [cterm] etrhelp');
+		otrwinhlp := creategadget(helpwin,4,343,0,45,16);
+		setwindowtext(otrwinhlp,'OTHER');
+		setevent(otrwinhlp,1,'/runscript [cterm] otrhelp');
+		abtwinhlp := creategadget(helpwin,4,388,0,45,16);
+		setwindowtext(abtwinhlp,'ABOUT');
+		setevent(abtwinhlp,1,'/runscript [cterm] abthelp');
+		clswinhlp := creategadget(helpwin,4,433,0,49,16);
+		setwindowtext(clswinhlp,'CLOSE');
+		setevent(clswinhlp,1,'/runscript [cterm] clshelp');
+		command('/runscript [cterm] abthelp');
+	end;
+	if strupper($cmd) = 'CLRHELP' then
+	begin
+		$helper:='COLORS';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'ATTRIBHELP' then
+	begin
+		$helper:='ATTRIBUTES';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'PSTHELP' then
+	begin
+		$helper:='PRESETS';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'POPHELP' then
+	begin
+		$helper:='POPUPS';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'TXTHELP' then
+	begin
+		$helper:='TXTFILES';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'PILHELP' then
+	begin
+		$helper:='PILS';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'OTRHELP' then
+	begin
+		$helper:='OTHER';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'ABTHELP' then
+	begin
+		$helper:='ABOUT';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'ETRHELP' then
+	begin
+		$helper:='EDITOR';
+		hct:=1;
+		command('/runscript [cterm] dohelper');
+	end;
+	if strupper($cmd) = 'DOHELPER' then
+	begin
+		if hct = 1 then 
+		begin
+			listclear(txthlp);
+			$total:=iniread($pirchpath+'cterm.hlp',$helper,'Total',$check);
+			total:=strtoint($total);
+			for w:= 1 to total do 
+			begin
+				$w:=inttostr(w);
+				v:=listappend(txthlp,iniread($pirchpath+'cterm.hlp',$helper,$w,$check));
+			end;
+		hct:=hct+1;
+		end;
+	end;
+	if strupper($cmd) = 'CLSHELP' then
+	begin
+		destroywindow(helpwin);
+	end;
+	if strupper($cmd) = 'UPDATE' then
+	begin
+	 	setwindowattr(winid,7,0);
+		blah:=1;
+		$y:=iniread($pirchpath+'cterm.ini','PRESETS','Total',$check);
+		iniwrite($pirchpath+'ctpset.ini','PRESETS','Total',$y);
+		y:=strtoint($y);
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cterm.ini','PRESETS','Title'+$w,$check);
+			iniwrite($pirchpath+'ctpset.ini','PRESETS','Title'+$w,$z);
+			$zz:=iniread($pirchpath+'cterm.ini','PRESETS','Text'+$w,$check);
+			iniwrite($pirchpath+'ctpset.ini','PRESETS','Text'+$w,$zz);
+		end;
+		$y:=iniread($pirchpath+'cterm.ini','POPUPS','Total',$check);
+		iniwrite($pirchpath+'ctpops.ini','POPUPS','Total',$y);
+		y:=strtoint($y);
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cterm.ini','POPUPS','Title'+$w,$check);
+			iniwrite($pirchpath+'ctpops.ini','POPUPS','Title'+$w,$z);
+			$zz:=iniread($pirchpath+'cterm.ini','POPUPS','Text'+$w,$check);
+			iniwrite($pirchpath+'ctpops.ini','POPUPS','Text'+$w,$zz);
+		end;
+		$y:=iniread($pirchpath+'cterm.ini','TXTFILES','Total',$check);
+		iniwrite($pirchpath+'cttxts.ini','TXTFILES','Total',$y);
+		y:=strtoint($y);
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cterm.ini','TXTFILES','Title'+$w,$check);
+			iniwrite($pirchpath+'cttxts.ini','TXTFILES','Title'+$w,$z);
+			$zz:=iniread($pirchpath+'cterm.ini','TXTFILES','Text'+$w,$check);
+			x:=(strlen($zz)-2);
+			$hohum:=strcopy($zz,x,3);
+			if $hohum <> ' +K' then $zz:=$zz+' +K';
+			iniwrite($pirchpath+'cttxts.ini','TXTFILES','Text'+$w,$zz);
+		end;
+		$y:=iniread($pirchpath+'cterm.ini','PILS','Total',$check);
+		iniwrite($pirchpath+'ctpils.ini','PILS','Total',$y);
+		y:=strtoint($y);
+		for w:= 1 to y do 
+		begin
+			$w:=inttostr(w);
+			$z:=iniread($pirchpath+'cterm.ini','PILS','Title'+$w,$check);
+			iniwrite($pirchpath+'ctpils.ini','PILS','Title'+$w,$z);
+			$zz:=iniread($pirchpath+'cterm.ini','PILS','Text'+$w,$check);
+			iniwrite($pirchpath+'ctpils.ini','PILS','Text'+$w,$zz);
+		end;
+		command('/filedel ',$pirchpath,'cterm.ini');
+		setwindowattr(win2id,7,0);
+		if blah = 1 then command('/runscript [cterm] close');
+		halt;
+	end;
+	if strupper($cmd) = 'MINI' then
+	begin
+	 	setwindowattr(winid,7,0);
+		putmin:=random(100)+350;
+		$srvr1:=strcopy($server,1,7);
+		$srvr2:=strcopy($server,(strlen($server)-6),7);
+		if $srvr2='her.net' then putmin:=380;
+		if $srvr2='net.org' then putmin:=480;
+		if $srvr2='dal.net' then putmin:=280;
+		win1id := createwindow('1.8-'+$srvr1,putmin,2,85,37);
+		setevent(win1id,1,'/runscript [cterm] close');
+		setwindowattr(win1id,7,1);
+		restwin := creategadget(win1id,4,0,0,80,16);
+		setwindowtext(restwin,'Restore');
+		setevent(restwin,1,'/runscript [cterm] restore');
+	end;
+	if strupper($cmd) = 'RESTORE' then
+	begin
+		setwindowattr(winid,7,1);
+		setwindowattr(win1id,7,0);
+	end;
+	if strupper($cmd) = 'CLOSE' then
+	begin
+		winid := 0;
+		writeln(\1,'Color Text Terminal is shutdown');
+	end;
+		

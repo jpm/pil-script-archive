@@ -1,0 +1,50 @@
+{ [WHOIS]      David McCoy  07/26/1996 v1.0}
+{ This script modifies the output of a /whois command }
+{ and pipes it to the window named $wn }
+{ NOTE:  the following callbacks must be installed }
+{	/callback 301 [WHOIS]
+	/callback 311 [WHOIS]
+	/callback 312 [WHOIS]
+	/callback 313 [WHOIS]
+}
+$wn := 'ShadTech'
+$msg := *2;
+$cde := strtoken($msg);
+$x := strtoken($msg);
+$nick := strtoken($msg);
+code := strtoint($cde);
+if code = 301 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\17,'     ',\2,'AWAY:  ',\2,\22,$msg,\22);
+	end
+else if code = 311 then
+	begin
+		$id := strtoken($msg);
+		$ps := strtoken($msg);
+		$x := strtoken($msg);
+		$name := $msg;
+		command('/display > ',$wn,' ',\16,\2,$nick,\2,\31,'!',$id,'@',$ps,' ',\31,\22,$name,\22);
+	end
+else if code = 312 then
+	begin
+		$serv := strtoken($msg);
+		$dns := strtoken($msg);
+		command('/display > ',$wn,' ',\16,'     ',\31,$serv,\31,' ',\2,$dns,\2,' ',\22,$msg,\22);
+	end
+else if code = 313 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\18,'     ',\2,'IRCop:  ',\2,\22,\31,$nick,\31,' ',$msg,\22);
+	end
+else if code = 317 then
+	begin
+		$idl := strtoken($msg);
+		$tm := strtoken($msg);
+		command('/display > ',$wn,' ',\16,'     ',$idl,' seconds idle, logged in at ', $tm);
+	end
+else if code = 319 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\16,'     ',$msg);
+	end

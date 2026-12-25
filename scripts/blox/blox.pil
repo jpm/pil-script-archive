@@ -1,0 +1,30 @@
+{
+this is my Blox PIL
+useage       
+popup      Blox:/runscript [blox] $?="message"
+alias         Blox:/runscript [blox] *1
+---------------------------------------------------------------------------------
+need help find me here
+#popups_for_fun             neato.org:6667
+#pirch / #chatcircuit        irc.mscomm.com:6667
+----------------------------------------------------------------------------------
+budman   
+}
+$output := '';
+$output1 := '';
+$text := *1 ;
+for i := 1 to strlen($text) do
+begin
+$fill := '4,4.2';
+$fil := '0,0.2';
+$fill2 :='B' ;
+$cntrl :='4,1' ;
+$cntrlk :='4,4' ;
+$word := $cntrl+' '+strupper(strcopy($text,i,1))+' ';
+$word2 := $cntrlk+' '+strupper(strcopy($text,i,1))+' ';
+$output := $output+$fil+$word;
+$output1 := $output1+$fill+$word2;
+end;
+command('/msg ',$audience,' ',$output1+$fill);
+command('/msg ',$audience,' ',$output+$fil);
+command('/msg ',$audience,' ',$output1+$fill);

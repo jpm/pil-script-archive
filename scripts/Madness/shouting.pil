@@ -1,0 +1,220 @@
+{
+Script 	- 	Shouting.pil
+Version -	3.0
+Author 	- 	BillG
+Purpose -	This script is for chan ops to be able to deal with people who
+			insist on  using CAPITAL letters in their speech.
+			
+==============================================================================================
+AMENDMENTS
+
+Version	-	3.1
+Author -	BillG
+Purpose -	To remove bugs from 3.0
+Date -		13 March 1997
+
+Version -	3.2
+Author -	BillG
+Purpose -	1. Remove a bug in the required INI file creation routine
+			2. Alter the warnings, the first "offence" totally in private, nothing on channel
+			3. Alter the "on channel" warnings from "/me has " to "/notice # $m3 has ..."
+Date -		21st May 1997
+===============================================================================================
+			
+Events required	: ON TEXT:*:#:/runscript [shouting] check $nick # *1
+		: ON NICK:#:/runscript [shouting] alterednick $oldnick $newnick
+Altering -	This script has been designed do that only the first few variables
+			need to be altered. These are clearly marked further below.
+Housekeeping -	This script does it's own housekeeping as much as possible
+				so there is no need to dive into the ini file and manually remove anyone
+			 -	Housekeeping is  done as it is possible that you leave the server with a
+			 	number of warnings active. When you rejoin the server, the TIMERS will not
+			 	be active to delete the blocks in the ini file.
+				
+Parameters received :
+	$1  = what to do
+		check 	= check to see if the person is shouting
+		delete	= delete the person from the ini file
+	$2 = the person
+	$3 = the channel
+	$4 = what was said
+	
+This whole thing is designed to NOT operate off nicks, but to make allowance
+for nicknames. The reason for this is that if someone changes their nick, and another person 
+takes the previous nick, the wrong person will end up being under scrutiny for shouting.
+The inifile will need has a record header section with :
+	Nick=n
+The header will also need :
+	TotRecs=n
+The blocks will be :
+	[Shoutn]
+where in all cases n denotes a number greater than 0 (zero).
+}
+{
+------------------------------------
+THESE VARIABLE CAN BE ALTERED
+-------------------------------------
+}
+$FileName := $pirchpath + 'capwarn.ini' ;
+{number of seconds that a person will receive another warning in}
+ShoutTime := 600 ; 
+{minimum length of string to be concerned about}
+MinLength := 13 ;
+{minimum percent of string that must be in caps}
+MinPercent := 75 ;
+{number of warnings before the person will be kicked out
+it is on the WarnToKick time that the person is kicked}
+WarnToKick := 4 ;
+{
+-------------------------------------
+DO NOT ALTER VARIABLES FROM HERE
+--------------------------------------
+}
+{make sure the required ini file exists}
+IF NOT FILEEXISTS($FileName) THEN BEGIN
+command('/display File not found ' ,$pirchpath + 'pirch32.ini ', $Filename) ;
+	{try and create the required ini file}
+	IF FILEEXISTS($pirchpath + 'pirch32.ini') THEN 	BEGIN
+		COMMAND('/write -C ', $Filename) ;
+	END ;
+	IF NOT FILEEXISTS($FileName) THEN 	BEGIN
+		COMMAND('/notice ', $me, ' The shouting INI file ', $FileName, ' does not exist, please create it') ;
+		HALT ;
+	END ;
+END ;
+{turn the first two parameters into variables}
+$ThePers := $2 ;
+$DoWhat := $1 ;
+IF STRLOWER($DoWhat) = 'check' THEN BEGIN
+	$TheChan := $3 ;
+	{=== stop running if i don't have channel ops ===}
+	IF ISOP($TheChan, $me) = 0 THEN
+		HALT ;
+	$SaidWhat := *4 ;
+	IF STRLEN($SaidWhat) < MinLength THEN
+		HALT ;
+	{===        Test to see if the person meets the shouting criteria       ===}
+	k := STRLEN($SaidWhat) ;
+	InUpper := 0 ;
+	IsLetter := 0 ;
+	$TestLet := '' ;
+	FOR i := 1 TO k DO
+	BEGIN
+		$TestLet := STRCOPY($SaidWhat, i, 1) ;
+		IF ($TestLet  >= 'A' AND  $TestLet  <= 'Z')  OR ($TestLet  >='a'  AND  $TestLet <= 'z') THEN
+		BEGIN
+			IsLetter := IsLetter +1 ;
+			IF $TestLet = STRUPPER( $TestLet) THEN
+				InUpper := InUpper + 1;
+		END ;
+	END ;
+	{stop if less than 15 letters were in the string}
+	IF IsLetter < MinLength THEN
+		HALT ;
+	{ only continue if the 75% or more of the string is uppercase }
+	IF InUpper * 100 / IsLetter < MinPercent THEN
+		HALT ;
+	{==========================================================
+	Look the person up, and get any variables that already pertain to them
+	===========================================================}
+	{retrieve the block that the person is in}
+	$ShoutBlock := INIREAD($FileName, 'recheader', $ThePers, 'shout0') ;
+	{get the number of warnings issued}
+	NumWarn := STRTOINT(INIREAD($FileName, $ShoutBlock, 'warnings', '0'));
+	TimeDiff := 0;
+	IF NumWarn > 0 THEN 
+	BEGIN
+		$lastwarn := INIREAD($FileName, $ShoutBlock, 'warntime', '0') ;
+		TimeDiff := UNIXTIME - STRTOINT($lastwarn) ;
+		IF TimeDiff > ShoutTime THEN
+			NumWarn := 0 ;
+	END ;
+	IF NumWarn < WarnToKick THEN 
+		NumWarn := NumWarn + 1 ;
+	{===         take action on their shouting         ==}
+	IF NumWarn = WarnToKick THEN BEGIN
+		COMMAND('/query ', $ThePers, ' I have kicked you from ', $TheChan, ' for ignoring my previous requests to stop using caps') ;
+		COMMAND('/query ', $ThePers, ' you may rejoin the channel, but no more caps warnings will be given for a while') ;
+		COMMAND('/kick ', $TheChan, ' ', $ThePers, ' CAPS kick') ;
+	END
+	ELSE IF NumWarn = WarnToKick - 1 THEN BEGIN
+		COMMAND('/msg ', $ThePers, ' This is my last request, please refrain from using caps') ;
+		COMMAND('/notice ' + $TheChan + ' ' + $me + ' has asked ', $ThePers, ' to stop shouting for the last time') ;
+	END 
+	ELSE IF NumWarn > 1 THEN BEGIN
+		IF NumWarn = 2 THEN BEGIN
+			$ThTime := 'nd'	;
+		END 
+		ELSE IF NumWarn = 3 THEN BEGIN
+			$ThTime := 'rd' ;
+		END 
+		ELSE BEGIN
+			$ThTime := 'th' ;
+		END ;
+		COMMAND('/msg ', $ThePers, ' I ask again, please refrain from using caps') ;
+		COMMAND('/notice ' + $TheChan + ' ' + $me + ' has asked ' + 
+			$ThePers, ' to stop shouting for the ',NumWarn, $ThTime + ' time') ;
+	END
+	ELSE IF NumWarn = 1 THEN BEGIN
+		COMMAND('/msg ', $ThePers, ' Please refrain from using caps') ;
+		COMMAND('/msg ', $ThePers, ' It is considered to be shouting') ;
+	END ;
+	{write the new status to the ini file}
+	$WarnVar := INTTOSTR(NumWarn);
+	$WritTime := INTTOSTR(UNIXTIME) ;
+	IF $ShoutBlock = 'shout0' THEN BEGIN
+		$ThisRec := INTTOSTR(STRTOINT(INIREAD($FileName, 'recheader', 'totrecs', '0')) + 1) ;
+		INIWRITE($FileName, 'RecHeader', 'TotRecs', $ThisRec) ;
+		INIWRITE($FileName, 'recheader', $ThePers, 'Shout' + $ThisRec) ;
+		$Shoutblock := 'shout' + $ThisRec ;
+	END ;
+	INIWRITE($FileName, $ShoutBlock, 'Warnings', $WarnVar);
+	INIWRITE($FileName, $ShoutBlock, 'WarnTime', $WritTime) ;
+	INIWRITE($FileName, $ShoutBlock, 'WarnRec', $ThisRec) ;
+	INIWRITE($FileName, $ShoutBlock, 'WarnNick', $ThePers) ;
+	COMMAND('/timer Shout' , $ThisRec, ' 1 ', ShoutTime, ' /runscript [shouting] delete ', $Shoutblock) ;
+END
+IF $DoWhat = 'delete' THEN
+BEGIN
+	{Find the nickname of the person}
+	$TheNick := INIREAD($FileName, $ThePers, 'WarnNick', '0') ;
+	{-----------------------------------}
+	{remove the person from the ini file}
+	COMMAND('/remini ', $FileName, ' ', $ThePers) ;
+	COMMAND('/remini ', $FileName, ' recheader ', $TheNick) ;
+	COMMAND('/notice ', $TheNick, ' All is forgiven about shouting, I have reset the CAPS warning counter to 0 (zero) ') ;
+	{Write the new mximum record header}
+	INIWRITE($FileName, 'RecHeader', 'TotRecs', $MoveWhatNum) ;
+	{-----------------------------------}
+	{remove the person that caused the delete timer to fire}
+	{Find the number of the record block being accessed. Do this using the parameter
+	 Call me picky, but this is done purely for data integrity purposes}
+	NewMaxRecs := STRTOINT(INIREAD($FileName, 'RecHeader', 'TotRecs', '0')) ;
+	TestTime := STRTOINT(INIREAD($FileName, 'Shout' + $NewMaxRecs, 'warntime', '0')) ;
+	{If this is the last block in the series then reduce the value stored 
+	 in the INI file for the maximun number of records}
+	WHILE TestTime = 0 AND NewMaxRecs > 0 DO
+	BEGIN
+		NewMaxRecs := NewMaxRecs - 1 ;
+		TestTime := STRTOINT(INIREAD($FileName, 'Shout' +  $NewMaxRecs, 'warntime', '0'))
+	END ;
+	INIWRITE($FileName, 'RecHeader', 'TotRecs', $NewMaxRecs) ;
+END
+{
+== This section deals with a person changing their nickname ==
+}
+IF $DoWhat = 'alterednick' THEN
+BEGIN
+	$NewNick := $3 ;
+	{look to see where if the name is held within the file}
+	$WhatBlock := INIREAD($FileName, 'RecHeader', $ThePers, 'shout0') ;
+	IF $WhatBlock <> 'shout0' THEN
+	BEGIN
+		{remove the nicname from the record header block}
+		COMMAND('/remini ', $FileName, ' RecHeader ', $ThePers);
+		{write the new nickname to the file}
+		INIWRITE($FileName, 'RecHeader', $NewNick, $WhatBlock) ;
+		INIWRITE($FileName, $WhatBlock, 'WarnNick', $NewNick) ;
+	END ;
+END
+COMMAND('/flushini ', $FileName) ;

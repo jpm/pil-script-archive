@@ -1,0 +1,171 @@
+{Jumble game by budman based on the jumble game by macro. 
+==========================================
+This PIL will randomly ask questions from a question list (jumbleq.txt file).
+The text file MUST in the format as follows:-
+(question number) question*answer 
+For an example of this look at the file jumbleq.txt, you can add more questions if you like.
+The scores are kept in text file (tscores.txt) and are cleared at the end of the game.
+You will probably want to make a couple of aliases or popups to start & stop the game.
+To start the game you need the command /runscript [jumble] create
+To stop the game you need the command /runscript [jumble] stop
+You will also need the following command in your EVENTS:-
+ON TEXT:!jumble*:#:/runscript [jumble] play # $nick *2
+You must tell the script the location of the jumbleq.txt and jscores.txt files
+as indicated below.
+===================================================================}
+$path := 'c:\bot\'; 
+$params := *1;
+$cmd := strtoken($params);
+if $cmd = 'create' then
+begin
+	if fileread($path + 'jumbleq.txt',L0,$n) = 0 then
+	begin
+		command($n);
+		command('/runscript [jumble] create ',$n);
+	end
+	else
+	$jumblquest := '';
+	gameover := false;
+	$jumblans := '';
+	$jumblclue := '';
+	h := 0;
+	line := 0;
+	$ts := '';
+	pos := 0;
+	ansstart := 0;
+	lineend := 0;
+	$jumblline := $n;
+	$jumblline := strupper($jumblline);
+	$qnumb := strtoken($jumblline);
+	if strpos($qnumb, $qdone) <> 0 then 
+	begin
+		command('/runscript [jumble] create');
+	end
+else
+	begin
+		$qdone := $qdone + $qnumb;
+		ansstart := strpos('*',$jumblline);
+		$jumblquest := strcopy($jumblline,1,(ansstart - 1));
+		lineend := strlen($jumblline);
+		$jumblans := strcopy($jumblline,(ansstart +1),lineend);
+		for a := ansstart +1  to strlen($jumblline) do
+		begin
+			if strcopy($jumblline,a,1) <> ' ' then
+			$jumblclue := $jumblclue + '-'
+		else
+			$jumblclue := $jumblclue + ' ';
+		end;
+		command(\2,'==== JUMBLE HAS STARTED! ====',\2);
+		command(\22,'A hint will be given each 60 seconds, if not correctly answered after the 3rd hint, a new question will be given.',\22);
+		command(\31,$jumblquest,\31);
+		command(\2,'CLUE: ',$jumblclue,\2,'    Type ',\3,'!jumble <answer in words> ',\3,'to make a guess');
+		command('/display',' ',\9,'Answer is ',$jumblans,\9);
+		if gameover = false then
+		command('/timer hint 4 60',' /runscript [jumble] hint');
+	end;
+end
+else if $cmd = 'stop' then
+	begin
+		command('/msg ',$audience,' ',\2,' JUMBLE HAS BEEN STOPPED! ',\2);
+		$qdone := '';
+		command('/timer hint die'); 
+		command('/timer next die');
+		gameover := true;
+		$players := '';
+		command('/write -c ',$path + 'jscores.txt');
+		Halt;
+	end
+else if $cmd = 'hint' then
+	begin
+		h := h +1;
+		if h = 1 then
+		begin
+			$hint1 := strcopy($jumblans,1,1);
+			strdel($jumblclue,1,1);
+			strins($hint1,$jumblclue,1);			
+			command(\31,$jumblquest,\31);
+			command(\2,'HINT 1: ',$jumblclue,'    Type !jumble <answer in words> to make a guess ',\2);
+		end
+		else if h = 2 then
+		begin
+			$hint2 := strcopy($jumblans,2,1);
+			strdel($jumblclue,2,1);
+			strins($hint2,$jumblclue,2);			
+			command(\31,$jumblquest,\31);
+			command(\2,'HINT 2: ',$jumblclue,'    Type !jumble <answer in words> to make a guess ',\2);
+		end
+		else if h = 3 then
+		begin
+			$hint3 := strcopy($jumblans,3,1);
+			strdel($jumblclue,3,1);
+			strins($hint3,$jumblclue,3);			
+			command(\31,$jumblquest,\31);
+			command(\2,'HINT 3: ',$jumblclue,'    Type !jumble <answer in words> to make a guess ',\2);
+		end
+		else if h = 4 then
+		begin
+		command('/timer next 1 10 /runscript [jumble] create');
+		command('/timer hint die');
+		gameover := true;
+		command(\2,'Sorry, time is up for this question...  on to the next question!',\2);
+		end;
+	end
+else if $cmd = 'play' then
+begin
+	$chan := strtoken($params);
+	$nick := strtoken($params);
+	$guess := strupper($params);
+	if gameover = false then
+	if $guess = $jumblans then
+		begin
+			gameover := true;
+			command('/runscript [jumble] addscore');
+			command('/timer next 1 10 /runscript [jumble] create');
+			command('/timer hint die'); 
+			command(\3,'Jumble question solved by ',\2,$nick,'!   The answer was ',\31,$jumblans,\31,\2,\22,'    On to the next question!',\22);
+			command('/runscript [jumble] showscore');
+		end
+		else if $guess <> $jumblans then
+		begin
+			command(\3,' Sorry ',\2,$nick,\2,', ',\31,$guess,\31,' is not correct.',\3);
+		end;
+end
+else if $cmd = 'addscore' then
+begin
+	begin
+		if strpos($nick,$players) = 0 then
+		begin
+			$ps := '1';
+			if filewrite($path + 'jscores.txt',0,$nick + ' ' + $ps) then
+			$players := $players + $nick + ',';
+		end
+		else if strpos($nick,$players) <> 0 then 
+		begin	
+			line := line + 1;		
+			if fileread($path + 'jscores.txt',line,$p) = 1 then
+			if strtoken($p) = $nick then
+			begin
+				ps := strtoint($p) + 1;
+				$ps := inttostr(ps);
+				if filewrite($path + 'jscores.txt',-line,$nick + ' ' + $ps) then
+			end
+			else if strtoken($p) <> $nick then
+			begin
+				command('/runscript [jumble] addscore');
+			end;
+		end;
+	end;
+end
+else if $cmd = 'showscore' then
+begin
+	begin
+		pos := pos + 1;
+		if fileread($path + 'jscores.txt',pos,$s) = 1 then
+		begin	
+			$ts := $ts + $s + ': ';
+			command('/runscript [jumble] showscore')
+		end
+			else
+			command(\3,'The current scores are',$ts,\3);
+	end;
+end

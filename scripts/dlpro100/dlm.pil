@@ -1,0 +1,330 @@
+{this script was written to hopefully improve a greate pil that already existed
+called dowl load manager by La)Tz3 and [secret].}
+{}
+{a note on the pil name dlm just live with it if it dont fit it's name :) unless you want to edit it}
+{complaints ideas and pats on the back can goto sacridias@rocketmail.com i am not responcible for any damage done btw}
+{}
+{welcome to Down Load Pro by sacridias (hade all the crashes so you dont have too ;)
+to set up this script you need the following:
+event level:
+ON DCCDONE:*:/runscript [dlm] ADD $fullfilename
+popups:
+down load pro:/runscript [dlm] CREATE
+notes:
+with the zip file should have came a file config.ini if this file already exists you can copy the info
+within to the bottom of that file, or remane it below. one other thing you must for the items included
+is the winzip section, you need to find the path and edit the entry (there are help buttons marked ? to
+guide your way(something most my last pils probably needed :).}
+{}
+$filea := $pirchpath + 'config.ini';
+{}
+if StrUpper($1)='CREATE' then
+begin
+	DLM:=CreateWindow('Down Load Pro v1.00',44,44,322,273);
+	SetWindowAttr(DLM,12,2);
+	ListBox1:=CreateGadget(DLM,7,0,49,296,181);
+	Dummy:=ListAppend(listbox1,'Down load Pro!');
+	Dummy:=ListAppend(listbox1,'.....by sacridias ');
+	Dummy:=ListAppend(listbox1,'An attempt to inprove on the excellent script');
+	Dummy:=ListAppend(listbox1,'Down Load Manager');
+	Dummy:=ListAppend(listbox1,'......written by La0Tz3 and [Secret]');
+	Dummy:=ListAppend(listbox1,'This script was interely rewritten and no part of it');
+	dummy:=ListAppend(listbox1,'existed in thier script, just the idea and progress :)');
+	Combo1:=CreateGadget(DLM,8,0,0,100,21);
+	geta := 0;
+	getb := 1;
+	while geta <> 1 do
+	begin
+		$get := inttostr(getb);
+		$def := 'end';
+		$list := iniread($filea,'dlm1',$get,$def);
+		if $list = 'end' then
+		begin
+			geta := 1;
+		end
+		else
+		begin
+			dummy := listappend(combo1,$list);
+			getb := getb +1;
+		end;
+	end;		
+	Button1:=CreateGadget(DLM,4,103,0,60,20);
+	SetWindowText(Button1,'Sel list');
+	SetEvent(Button1,1,'/runscript [dlm] SEL');
+	Button2:=CreateGadget(DLM,4,167,0,60,20);
+	SetWindowText(Button2,'Execute');
+	SetEvent(Button2,1,'/runscript [dlm] EXE');
+	Button3:=CreateGadget(DLM,4,233,0,60,20);
+	SetWindowText(Button3,'Delete');
+	SetEvent(Button3,1,'/runscript [dlm] DEL');
+	Button4:=CreateGadget(DLM,4,39,25,60,20);
+	SetWindowText(Button4,'Rem entry');
+	SetEvent(Button4,1,'/runscript [dlm] REM');
+	Button5:=CreateGadget(DLM,4,102,25,60,20);
+	SetWindowText(Button5,'clear list');
+	SetEvent(Button5,1,'/runscript [dlm] CLEAR');
+	Button6:=CreateGadget(DLM,4,166,25,60,20);
+	SetWindowText(Button6,'Edit list');
+	SetEvent(Button6,1,'/runscript [dlm] EDIT');
+	Button7:=CreateGadget(DLM,4,233,25,60,20);
+	SetWindowText(Button7,'DONE');
+	SetEvent(Button7,1,'/runscript [dlm] DONE');
+	Button8:=CreateGadget(DLM,4,8,25,20,20);
+	SetWindowText(Button8,'?');
+	SetEvent(Button8,1,'/runscript [dlm] HELP');
+end;
+if StrUpper($1)='HELP' then
+begin
+	Help:=CreateWindow('Help for Down Load Pro',167,166,397,195);
+	SetWindowAttr(Help,12,2);
+	Label1:=CreateGadget(Help,1,0,0,350,13);
+	SetWindowText(Label1,'The select botton is used to add logs or to view the log selected');
+	Label2:=CreateGadget(Help,1,0,14,355,13);
+	SetWindowText(Label2,'The Execute button is used to play or execute the selected item in the box');
+	Label3:=CreateGadget(Help,1,0,29,350,13);
+	SetWindowText(Label3,'The delete button will delete selected entry in box below it.');
+	Label4:=CreateGadget(Help,1,0,44,355,13);
+	SetWindowText(Label4,'The Rem entry button will remove the entry selected in the box from that log');
+	Label5:=CreateGadget(Help,1,0,60,350,13);
+	SetWindowText(Label5,'The Clear button will clear the entire log');
+	Label6:=CreateGadget(Help,1,0,74,355,13);
+	SetWindowText(Label6,'The edit list button will allow you to edit the execution command and the ');
+	Label7:=CreateGadget(Help,1,0,89,350,13);
+	SetWindowText(Label7,'     files that will go to the selected log. the all log is not editable this way.');
+	Label8:=CreateGadget(Help,1,0,104,365,13);
+	SetWindowText(Label8,'The done button will close the window and make sure all changes are saved.');
+	done:=CreateGadget(Help,4,131,126,75,25);
+	SetWindowText(done,'DONE');
+	SetEvent(done,1,'/runscript [dlm] HDONE');
+end;
+if strupper($1)= 'HDONE' then
+begin
+	destroywindow(Help);
+end;
+if strupper($1)='SEL' then
+begin
+	$logname := getwindowtext(combo1);
+	$fileb := $pirchpath + $logname + '.txt';
+	if fileexists ($fileb)=0
+	then
+	begin
+		command('/write -c ',$fileb);
+		command('/write ',$fileb,' New Down Load Pro Group');
+		command('/write ',$fileb,' make sure to EDIT the group');
+	end;	
+	geta := 0;
+	getb := 1;
+	{start loop}
+	while geta < 1 do
+	begin
+		$get := inttostr (getb);
+		$def := '0';
+		$list := iniread($filea,'dlm1',$get,$def);
+		if $list = $logname
+		then
+		begin
+			geta := 1;
+		end
+		else
+		if $list = '0' then
+		begin
+			iniwrite($filea,'dlm1',$get,$logname);
+			dummy := listappend(combo1,$logname);
+			geta := 1;
+		end
+		else
+		begin
+			getb := getb +1;
+		end;
+	{end loop}
+	end;
+	$fileb := $pirchpath + $logname + '.txt';
+	dummy := loadfromfile(listbox1,$fileb);
+end;
+if strupper($1)='EXE' then
+begin
+	$group := getwindowtext(combo1);
+	$filen := listget(listbox1,listselection(listbox1));
+	$command := iniread($filea,'dlm2',$group,'/display ' + $activewin + ' error unasigned command string for ' + $group);
+	loc := strpos('!f',$command);
+	if loc <> 0 then
+	begin
+		strdel($command,loc,2);
+		strins($filen,$command,loc);
+	end;
+	command($command);	
+end;
+if strupper($1)='DEL' then
+begin
+	$group := getwindowtext(combo1);
+	$fileb := $pirchpath + $group + '.txt';
+	$filen :=  listget(listbox1,listselection(listbox1));
+	command('/filedel ',$filen);
+	dummy := listdelete(listbox1,listselection(ListBox1));
+	command('/write -c ',$fileb);
+	dummy := savetofile(ListBox1,$fileb);
+end;
+if strupper($1)='REM' then
+begin
+	$group := getwindowtext(combo1);
+	$fileb := $pirchpath + $group + '.txt';
+	dummy := listdelete(listbox1,listselection(ListBox1));
+	command('/write -c ',$fileb);
+	dummy := savetofile(ListBox1,$fileb);
+end;
+if strupper($1)='CLEAR' then
+begin
+	$group := getwindowtext(combo1);
+	$fileb := $pirchpath + $group + '.txt';
+	command('/write -c ',$fileb);
+	dummy := loadfromfile(ListBox1,$fileb);	
+end;
+if strupper($1)='EDIT' then
+begin
+	$group := getwindowtext(combo1);
+	$types := iniread($filea,'dlm3',$group,'none');
+	$string := iniread($filea,'dlm2',$group,'/run !f');
+	Dlmedit:=CreateWindow('Down Load Pro editor',187,202,146,161);
+	SetWindowAttr(Dlmedit,12,2);
+	eEdit1:=CreateGadget(Dlmedit,2,1,36,120,21);
+	SetWindowText(eEdit1,$types);
+	eL1:=CreateGadget(Dlmedit,1,1,3,120,13);
+	SetWindowText(eL1,'group: ' + $group);
+	eL2:=CreateGadget(Dlmedit,1,1,21,120,13);
+	SetWindowText(eL2,'Types of files for group');
+	eL3:=CreateGadget(Dlmedit,1,1,59,120,13);
+	SetWindowText(eL3,'execution string for group');
+	eEdit2:=CreateGadget(Dlmedit,2,1,74,120,21);
+	SetWindowText(eEdit2,$string);
+	eB1:=CreateGadget(Dlmedit,4,4,99,20,20);
+	SetWindowText(eB1,'?');
+	SetEvent(eB1,1,'/runscript [dlm] EHELP');
+	eB2:=CreateGadget(Dlmedit,4,27,100,45,20);
+	SetWindowText(eB2,'DONE');
+	SetEvent(eB2,1,'/runscript [dlm] EDONE');
+	eB3:=CreateGadget(Dlmedit,4,78,100,45,20);
+	SetWindowText(eB3,'CANCEL');
+	SetEvent(eB3,1,'/runscript [dlm] ECAN');
+end;
+if strupper($1)='DONE' then
+begin
+	destroywindow(dlm);
+end;
+if strupper($1)='ADD' then
+begin
+end;
+{-------here down is for the edit window--------}
+if strupper($1) = 'EHELP' then
+begin
+	Ehelp:=CreateWindow('EDITOR WINDOW HELP',110,110,283,198);
+	SetWindowAttr(Ehelp,12,2);
+	Label11:=CreateGadget(Ehelp,1,2,2,250,13);
+	SetWindowText(Label11,'The group: (group) area tell you the group editing');
+	Label12:=CreateGadget(Ehelp,1,0,17,250,13);
+	SetWindowText(Label12,'The first blank area is where you place the file types');
+	Label13:=CreateGadget(Ehelp,1,10,35,240,13);
+	SetWindowText(Label13,'Seperate these by a coma, make sure all extensions');
+	Label14:=CreateGadget(Ehelp,1,10,51,244,13);
+	SetWindowText(Label14,'are three letters long if not add spaces to make it so');
+	Label15:=CreateGadget(Ehelp,1,0,67,250,13);
+	SetWindowText(Label15,'The next white area is where you put the execution');
+	Label16:=CreateGadget(Ehelp,1,10,83,240,13);
+	SetWindowText(Label16,'string use !f for placeing the file.');
+	Label17:=CreateGadget(Ehelp,1,0,102,22,13);
+	SetWindowText(Label17,'The');
+	Button991:=CreateGadget(Ehelp,4,24,101,35,15);
+	SetWindowText(Button991,'DONE');
+	Label18:=CreateGadget(Ehelp,1,62,102,187,13);
+	SetWindowText(Label18,'will save all data changes');
+	Label19:=CreateGadget(Ehelp,1,0,118,20,13);
+	SetWindowText(Label19,'The');
+	Button992:=CreateGadget(Ehelp,4,24,119,45,15);
+	SetWindowText(Button992,'CANCEL');
+	Label20:=CreateGadget(Ehelp,1,71,120,182,13);
+	SetWindowText(Label20,'button will exit without saving changes');
+	Button13:=CreateGadget(Ehelp,4,86,138,75,25);
+	SetWindowText(Button13,'DONE');
+	SetEvent(Button13,1,'/runscript [dlm] EHD');
+end;
+if strupper($1)='EHD' then
+begin
+	destroywindow(ehelp);
+end;
+if strupper($1)='ECAN' then
+begin
+	destroywindow(dlmedit);
+end;
+if strupper($1)='EDONE' then
+begin
+	$group := getwindowtext(combo1);
+	$types := getwindowtext(eedit1);
+	$string := getwindowtext(eedit2);
+	iniwrite($filea,'dlm2',$group,$string);
+	iniwrite($filea,'dlm3',$group,$types);
+	destroywindow(dlmedit);
+end;
+{-----this is the add part sheesh pain------}
+if strupper($1)='ADD' then
+begin
+	$filen := $2;
+	pos := strpos('.',$filen);
+	pos := pos +1;
+	$ext := strcopy($filen,pos,3);
+	geta := 0;
+	test := 0;
+	getb := 1;
+	while geta < 1 do
+	begin
+{get the info from dlm1}
+		$get := inttostr(getb);
+		$defa := 'none';
+		$group := iniread($filea,'dlm1',$get,$defa);
+		if $group = 'none' then
+		begin
+			geta := 1;
+			test := 0;
+		end
+		else
+		begin
+			$types := iniread($filea,'dlm3',$group,$defa);
+			if $types <> 'none' then
+			begin
+				apos := 1;
+				while apos > 0 do
+				begin
+					$tester := strcopy($types,apos,3);
+					apos := strpos(',',$types);
+					strdel($types,apos,1);
+					if $tester = $ext then
+					begin
+						test := 1;
+						geta := 1;
+						apos := 0;
+					end;
+				end;
+			end;
+		end;
+		getb := getb +1;
+	end;	
+	if test = 1 then
+	begin
+		$fileb := $pirchpath + $group + '.txt';
+		if fileexists($fileb)=0 then
+		begin
+			command('/display ',$activewin,' Error the file: ',$fileb,' needs to be replaced for down load pro can operate properly');
+		end
+		else
+		begin
+			command('/write -i ',$fileb,' ',$filen);
+		end;
+	end
+	else
+	begin
+		$fileb := $pirchpath + 'default.txt';
+		if fileexists($fileb)=0 then
+		begin
+			command('/write -c ',$fileb);
+		end;
+		command('/write -i ',$fileb,' ',$filen);
+	end;
+end;

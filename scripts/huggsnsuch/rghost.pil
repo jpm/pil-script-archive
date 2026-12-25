@@ -1,0 +1,15 @@
+$target := '';
+$st := *1
+$ts := snicklist($st,1);
+i:=1
+$source := ''+strupper($ts) ;
+while i <= strlen($source) do
+	begin
+		$target := $target + '4,5' + strlower(strcopy($source,i,1));
+		$target := $target + '5,4' + strcopy($source,i+1,1);
+		i := i + 2;
+	End;
+	
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);
+{command('/msg ',$st,' ',$target);}

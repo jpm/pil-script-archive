@@ -1,0 +1,584 @@
+{Slotz v2.1 written by Macro (bharvey@crafti.com.au) on 10 Sep 1997
+Just a simple little "slot" machine to play when the conversation dies. :-)
+Usage: /RUNSCRIPT [SLOTZ] OPEN
+Have fun and good luck!
+===========================================================}
+if StrUpper($1)='OPEN' then
+begin
+	Slotz:=CreateWindow('Slotz v2.1 by Macro',0,61,294,201);
+	SetWindowAttr(Slotz,12,1);
+	SetEvent(Slotz,1,'/runscript [slotz] close');
+	Panel1:=CreateGadget(Slotz,10,0,0,288,176);
+	SetWindowAttr(Panel1,1,8421376);
+	Panel2:=CreateGadget(Panel1,10,80,20,24,64);
+	Panel3:=CreateGadget(Panel1,10,104,20,24,64);
+	Panel4:=CreateGadget(Panel1,10,128,20,24,64);
+	Panel5:=CreateGadget(Panel1,10,152,20,24,64);
+	Panel6:=CreateGadget(Panel1,10,176,20,24,64);
+	Button1:=CreateGadget(Panel1,4,201,144,82,25);
+	SetWindowText(Button1,'SPIN');
+	SetWindowAttr(Button1,9,1);
+	SetEvent(Button1,1,'/runscript [slotz] spin');
+	Button2:=CreateGadget(Panel1,4,101,144,50,25);
+	SetWindowText(Button2,'Stats');
+	SetEvent(Button2,1,'/runscript [slotz] stats');
+	Button3:=CreateGadget(Panel1,4,51,144,50,25);
+	SetWindowText(Button3,'Load');
+	SetEvent(Button3,1,'/runscript [slotz] load open');
+	Button4:=CreateGadget(Panel1,4,1,144,50,25);
+	SetWindowText(Button4,'Save');
+	SetEvent(Button4,1,'/runscript [slotz] save open');
+	Button5:=CreateGadget(Panel1,4,151,144,50,25);
+	SetWindowText(Button5,'Minimise');
+	SetEvent(Button5,1,'/runscript [slotz] mini');
+	Image1:=CreateGadget(Panel2,14,0,0,20,20);
+	SetWindowAttr(Image1,14,1);
+	Image2:=CreateGadget(Panel2,14,0,20,20,20);
+	SetWindowAttr(Image2,14,1);
+	Image3:=CreateGadget(Panel2,14,0,40,20,20);
+	SetWindowAttr(Image3,14,1);
+	Image4:=CreateGadget(Panel3,14,0,0,20,20);
+	SetWindowAttr(Image4,14,1);
+	Image5:=CreateGadget(Panel3,14,0,20,20,20);
+	SetWindowAttr(Image5,14,1);
+	Image6:=CreateGadget(Panel3,14,0,40,20,20);
+	SetWindowAttr(Image6,14,1);
+	Image7:=CreateGadget(Panel4,14,0,0,20,20);
+	SetWindowAttr(Image7,14,1);
+	Image8:=CreateGadget(Panel4,14,0,20,20,20);
+	SetWindowAttr(Image8,14,1);
+	Image9:=CreateGadget(Panel4,14,0,40,20,20);
+	SetWindowAttr(Image9,14,1);
+	Image10:=CreateGadget(Panel5,14,0,0,20,20);
+	SetWindowAttr(Image10,14,1);
+	Image11:=CreateGadget(Panel5,14,0,20,20,20);
+	SetWindowAttr(Image11,14,1);
+	Image12:=CreateGadget(Panel5,14,0,40,20,20);
+	SetWindowAttr(Image12,14,1);
+	Image13:=CreateGadget(Panel6,14,0,0,20,20);
+	SetWindowAttr(Image13,14,1);
+	Image14:=CreateGadget(Panel6,14,0,20,20,20);
+	SetWindowAttr(Image14,14,1);
+	Image15:=CreateGadget(Panel6,14,0,40,20,20);
+	SetWindowAttr(Image15,14,1);
+	Image16:=CreateGadget(Panel1,14,2,15,80,75);
+	SetWindowAttr(Image16,14,1);
+	command('/runscript [slotz] clear');
+	if LoadFromFile(Image16,$pirchpath+'slotz\left.bmp') then;
+	Image17:=CreateGadget(Panel1,14,203,18,80,75);
+	SetWindowAttr(Image17,14,1);
+	if LoadFromFile(Image17,$pirchpath+'slotz\right.bmp') then;
+	Label6:=CreateGadget(Panel1,1,5,26,165,16);
+	SetWindowText(Label6,'      WINNER!                                               WINNER!      ');
+	SetWindowAttr(Label6,1,65535);
+	SetWindowAttr(Label6,7,0);
+	Label7:=CreateGadget(Panel1,1,5,46,165,16);
+	SetWindowText(Label7,'      WINNER!                                               WINNER!      ');
+	SetWindowAttr(Label7,1,65535);
+	SetWindowAttr(Label7,7,0);
+	Label8:=CreateGadget(Panel1,1,5,66,165,16);
+	SetWindowText(Label8,'      WINNER!                                               WINNER!      ');
+	SetWindowAttr(Label8,1,65535);
+	SetWindowAttr(Label8,7,0);
+	Label12:=CreateGadget(Panel1,1,45,2,55,13);
+	SetWindowText(Label12,'-=Pays on any line starting from left reel=-');
+	SetWindowAttr(Label12,1,8421376);
+	SetWindowAttr(Label12,2,16777215);
+	Winnings:=CreateGadget(Panel1,1,10,115,89,21);
+	SetWindowText(Winnings,'100');
+	SetWindowAttr(Winnings,1,8421376);
+	SetWindowAttr(Winnings,2,65535);
+	Label3:=CreateGadget(Panel1,1,5,100,86,13);
+	SetWindowText(Label3,'Current Winnings');
+	SetWindowAttr(Label3,1,8421376);
+	SetWindowAttr(Label3,2,16777215);
+	Label5:=CreateGadget(Panel1,1,190,100,49,13);
+	SetWindowText(Label5,'Won this spin');
+	SetWindowAttr(Label5,1,8421376);
+	SetWindowAttr(Label5,2,16777215);
+	Thiswin:=CreateGadget(Panel1,1,200,115,78,21);
+	SetWindowAttr(Thiswin,1,8421376);
+	SetWindowAttr(Thiswin,2,65535);
+	SetWindowText(Thiswin,'');
+	Label1:=CreateGadget(Panel1,1,112,100,65,13);
+	SetWindowText(Label1,'Bet Amount');
+	SetWindowAttr(Label1,1,8421376);
+	SetWindowAttr(Label1,2,16777215);
+	Edit1:=CreateGadget(Panel1,2,118,115,43,21);
+	SetWindowText(Edit1,'');
+	command('/playmedia '+$pirchpath+'slotz\open.wav');
+	timecount:=0;
+	spincount:=0;
+	paycount:=0;
+	paytotal:=0;
+	highwin:=0;
+	bettotal:=0;
+	if strpos('0.87',$version) = 0 then command('/timer play -1 60 /runscript [slotz] loop') else $starttime:=$time;
+end
+else if Strupper($1) = 'CLOSE' then 
+begin
+	if timecount > 0 then command('/timer play die');
+end
+else if Strupper($1) = 'CLEAR' then
+begin
+	if LoadFromFile(Image1,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image2,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image3,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image4,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image5,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image6,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image7,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image8,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image9,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image10,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image11,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image12,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image13,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image14,$pirchpath+'slotz\WHITE.BMP') then;
+	if LoadFromFile(Image15,$pirchpath+'slotz\WHITE.BMP') then;
+end
+else if strupper($1) = 'SPIN' then
+begin
+	SetWindowAttr(Button1,6,0);
+	SetWindowText(Thiswin,'');
+	SetWindowAttr(Label6,7,0);
+	SetWindowAttr(Label7,7,0);
+	SetWindowAttr(Label8,7,0);
+	SetWindowAttr(Image16,7,1);
+	SetWindowAttr(Image17,7,1);
+	spincount:=spincount+1;
+	$bet:=GetWindowText(Edit1);
+	if strtoint($bet)=0 then 
+	begin
+		SetWindowText(Edit1,'1');
+		$bet:='1';
+	end;
+	bettotal:=bettotal + strtoint($bet);
+	$prevwin:=GetWindowText(Winnings);
+	if strtoint($prevwin) = 0 then
+	begin
+		SetWindowAttr(Panel1,7,0);
+		SetWindowText(Slotz,'You ran out of credits!    GAME OVER!');
+		command('/playmedia '+$pirchpath+'slotz\end.wav');
+		halt;
+	end;
+	if strtoint($bet) > strtoint($prevwin) then
+	begin
+		$bet := $prevwin;
+		SetWindowText(Edit1,$bet);
+	end;
+	SetWindowText(Winnings,inttostr(strtoint($prevwin)-strtoint($bet)));
+	command('/runscript [slotz] clear');
+	$reel:= $reellocs;
+	box:=1;
+	for box := 1 to 5 do
+	begin
+		if box = 1 then pic1:=Image1;
+		if box = 1 then pic2 := Image2;
+		if box = 1 then pic3 := Image3;
+		if box = 2 then pic1 := Image4;
+		if box = 2 then pic2 := Image5;
+		if box = 2 then pic3 := Image6;
+		if box = 3 then pic1 := Image7;
+		if box = 3 then pic2 := Image8;
+		if box = 3 then pic3 := Image9;
+		if box = 4 then pic1 := Image10;
+		if box = 4 then pic2 := Image11;
+		if box = 4 then pic3 := Image12;
+		if box = 5 then pic1 := Image13;
+		if box = 5 then pic2 := Image14;
+		if box = 5 then pic3 := Image15;
+		a:= 1;
+		for a := 1 to 40 do
+		begin
+			if LoadFromFile(pic1,$pirchpath+'slotz\half1.BMP') then;
+			if LoadFromFile(pic2,$pirchpath+'slotz\half2.BMP') then;
+			if LoadFromFile(pic3,$pirchpath+'slotz\half1.BMP') then;
+			breathe;
+			pos := random(9);
+			if pos = 0 then $getimage := 'P'
+			else if pos = 1 then $getimage := 'LEMON'
+			else if pos = 2 then $getimage := 'CHERRY'
+			else if pos = 3 then $getimage := 'DIA'
+			else if pos = 4 then $getimage := 'BAR'
+			else if pos = 5 then $getimage := 'HEART'
+			else if pos = 6 then $getimage := 'SPADE'
+			else if pos = 7 then $getimage := 'PLUM'
+			else if pos = 8 then $getimage := 'CLUB';
+			if box = 1 then $l1s1:=$getimage
+			else if box = 2 then $l2s1:=$getimage
+			else if box = 3 then $l3s1:=$getimage
+			else if box = 4 then $l4s1:=$getimage
+			else if box = 5 then $l5s1:=$getimage;
+			if LoadFromFile(pic1,$pirchpath+'slotz\'+$getimage+'.bmp')then;
+			pos := random(9);
+			if pos = 0 then $getimage := 'P'
+			else if pos = 1 then $getimage := 'LEMON'
+			else if pos = 2 then $getimage := 'CHERRY'
+			else if pos = 3 then $getimage := 'DIA'
+			else if pos = 4 then $getimage := 'BAR'
+			else if pos = 5 then $getimage := 'HEART'
+			else if pos = 6 then $getimage := 'SPADE'
+			else if pos = 7 then $getimage := 'PLUM'
+			else if pos = 8 then $getimage := 'CLUB';
+			if box = 1 then $l1s2:=$getimage
+			else if box = 2 then $l2s2:=$getimage
+			else if box = 3 then $l3s2:=$getimage
+			else if box = 4 then $l4s2:=$getimage
+			else if box = 5 then $l5s2:=$getimage;
+			if LoadFromFile(pic2,$pirchpath+'slotz\'+$getimage+'.bmp')then;
+			pos := random(9);
+			if pos = 0 then $getimage := 'P'
+			else if pos = 1 then $getimage := 'LEMON'
+			else if pos = 2 then $getimage := 'CHERRY'
+			else if pos = 3 then $getimage := 'DIA'
+			else if pos = 4 then $getimage := 'BAR'
+			else if pos = 5 then $getimage := 'HEART'
+			else if pos = 6 then $getimage := 'SPADE'
+			else if pos = 7 then $getimage := 'PLUM'
+			else if pos = 8 then $getimage := 'CLUB';
+			if box = 1 then $l1s3:=$getimage
+			else if box = 2 then $l2s3:=$getimage
+			else if box = 3 then $l3s3:=$getimage
+			else if box = 4 then $l4s3:=$getimage
+			else if box = 5 then $l5s3:=$getimage;
+			if LoadFromFile(pic3,$pirchpath+'slotz\'+$getimage+'.bmp')then;
+			breathe;
+		end;
+	end;	
+	win := 0;
+	jackpot:=0;
+	p1:=0;
+	p2:=0;
+	p3:=0;
+	if $l1s1 = $l2s1 and $l1s1 = $l3s1 and $l1s1 = $l4s1 and $l1s1 = $l5s1 then
+	begin
+		if $l1s1 = 'P' then 
+		begin
+			win:= win + 500;
+			jackpot:=1;
+		end
+		else win:=win + 100;
+		SetWindowAttr(Label6,7,1);
+		p1:=1;
+	end;
+	if $l1s2 = $l2s2 and $l1s2 = $l3s2 and $l1s2 = $l4s2 and $l1s2 = $l5s2 then
+	begin
+		if $l1s2 = 'P' then
+		begin
+			win:= win + 500;
+			jackpot:=1;
+		end
+		else win:=win + 100;
+		SetWindowAttr(Label7,7,1);
+		p2:=1;
+	end;
+	if $l1s3 = $l2s3 and $l1s3 = $l3s3 and $l1s3 = $l4s3 and $l1s3 = $l5s3 then
+	begin
+		if $l1s3 = 'P' then
+		begin
+			win:= win + 500;
+			jackpot:=1;
+		end
+		else win:=win + 100;
+		SetWindowAttr(Label8,7,1);
+		p3:=1;
+	end;
+	if p1=0 and $l1s1 = $l2s1 and $l1s1 = $l3s1 and $l1s1 = $l4s1 then
+	begin
+		if $l1s1 = 'P' then win:= win + 250
+		else win:=win + 50;
+		SetWindowAttr(Label6,7,1);
+		p1:=1;
+	end;
+	if p2=0 and $l1s2 = $l2s2 and $l1s2 = $l3s2 and $l1s2 = $l4s2 then
+	begin
+		if $l1s2 = 'P' then win:= win + 250
+		else win:=win + 50;
+		SetWindowAttr(Label7,7,1);
+		p2:=1;
+	end;
+	if p3=0 and $l1s3 = $l2s3 and $l1s3 = $l3s3 and $l1s3 = $l4s3 then
+	begin
+		if $l1s3 = 'P' then win:= win + 250
+		else win:=win + 50;
+		SetWindowAttr(Label8,7,1);
+		p3:=1;
+	end;
+	if p1=0 and $l1s1 = $l2s1 and $l1s1 = $l3s1 then
+	begin
+		if $l1s1 = 'P' then win:= win + 50
+		else win:=win + 10;
+		SetWindowAttr(Label6,7,1);
+		p1:=1;
+	end;
+	if p2=0 and $l1s2 = $l2s2 and $l1s2 = $l3s2 then
+	begin
+		if $l1s2 = 'P' then win:= win + 50
+		else win:=win + 10;
+		SetWindowAttr(Label7,7,1);
+		p2:=1;
+	end;
+	if p3=0 and $l1s3 = $l2s3 and $l1s3 = $l3s3 then
+	begin
+		if $l1s3 = 'P' then win:= win + 50
+		else win:=win + 10;
+		SetWindowAttr(Label8,7,1);
+		p3:=1;
+	end;
+	if p1=0 and $l1s1 = $l2s1 then
+	begin
+		if $l1s1 = 'P' then win:= win + 10
+		else win:=win + 2;
+		SetWindowAttr(Label6,7,1);
+	end;
+	if p2=0 and $l1s2 = $l2s2 then
+	begin
+		if $l1s2 = 'P' then win:= win + 10
+		else win:=win + 2;
+		SetWindowAttr(Label7,7,1);
+	end;
+	if p3=0 and $l1s3 = $l2s3 then
+	begin
+		if $l1s3 = 'P' then win:= win + 10
+		else win:=win + 2;
+		SetWindowAttr(Label8,7,1);
+	end;
+	SetWindowAttr(Button1,6,1);
+	if win > 0 then command('/runscript [slotz] update')
+	else command('/playmedia '+$pirchpath+'slotz\lose.wav');
+end
+else if StrUpper($1) = 'UPDATE' then
+begin
+	if jackpot = 1 then command('/playmedia '+$pirchpath+'slotz\fanfare.wav');
+	if jackpot = 0 then command('/playmedia '+$pirchpath+'slotz\win.wav');
+	SetWindowAttr(Image16,7,0);
+	SetWindowAttr(Image17,7,0);
+	$thiswin:= inttostr(strtoint($bet) * win);
+	SetWindowText(Thiswin,$thiswin);
+	$prevwin:=GetWindowText(Winnings);	
+	$totalwin := inttostr(strtoint($thiswin)+strtoint($prevwin));
+	SetWindowText(Winnings,$totalwin);
+	paycount:=paycount+1;
+	paytotal:=paytotal+strtoint($thiswin);	
+	if strtoint($thiswin) > highwin then highwin := strtoint($thiswin);
+end
+else if StrUpper($1) = 'LOOP' then timecount:=timecount+1
+else if StrUpper($1) = 'STATS' then
+begin
+	StatsWin:=CreateWindow('Slotz Statistics for Current Game',0,61,294,201);
+	SetWindowAttr(StatsWin,12,1);
+	Statback:=CreateGadget(StatsWin,10,0,0,288,176);
+	SetWindowAttr(Statback,1,8421376);
+	Label10:=CreateGadget(Statback,1,25,5,78,21);
+	SetWindowAttr(Label10,1,8421376);
+	SetWindowAttr(Label10,2,65535);
+	Label11:=CreateGadget(Statback,1,25,26,78,21);
+	SetWindowAttr(Label11,1,8421376);
+	SetWindowAttr(Label11,2,65535);
+	SetWindowText(Label11,'Total number of spins = '+InttoStr(spincount));
+	Label12:=CreateGadget(Statback,1,25,47,78,21);
+	SetWindowAttr(Label12,1,8421376);
+	SetWindowAttr(Label12,2,65535);
+	SetWindowText(Label12,'Number of winning spins = N/A');
+	Label13:=CreateGadget(Statback,1,25,68,78,21);
+	SetWindowAttr(Label13,1,8421376);
+	SetWindowAttr(Label13,2,65535);
+	SetWindowText(Label13,'Total amout paid out = N/A');
+	Label14:=CreateGadget(Statback,1,25,89,78,21);
+	SetWindowAttr(Label14,1,8421376);
+	SetWindowAttr(Label14,2,65535);
+	SetWindowText(Label14,'Highest amount won on one spin = N/A');	
+	Label15:=CreateGadget(Statback,1,25,110,78,21);
+	SetWindowAttr(Label15,1,8421376);
+	SetWindowAttr(Label15,2,65535);
+	SetWindowText(Label15,'Average amount won on a winning spin = N/A');
+	Label16:=CreateGadget(Statback,1,25,131,78,21);
+	SetWindowAttr(Label16,1,8421376);
+	SetWindowAttr(Label16,2,65535);
+	SetWindowText(Label16,'Total amount bet = '+InttoStr(bettotal));
+	Label17:=CreateGadget(Statback,1,25,152,78,21);
+	SetWindowAttr(Label17,1,8421376);
+	SetWindowAttr(Label17,2,65535);
+	SetWindowText(Label17,'Average amount bet per spin = N/A');
+	if paycount > 0 then
+	begin
+		SetWindowText(Label12,'Number of winning spins = '+InttoStr(paycount)+'   ('+InttoStr((paycount* 100)/spincount)+'% of total spins)');
+		SetWindowText(Label13,'Total amout paid out = '+InttoStr(paytotal)+'   ('+InttoStr((paytotal * 100)/bettotal)+'% of total bet)');
+		SetWindowText(Label14,'Highest amount won on one spin = '+InttoStr(highwin));	
+		SetWindowText(Label15,'Average amount won on a winning spin = '+InttoStr(paytotal/paycount));
+	end;
+	if spincount > 0 then SetWindowText(Label17,'Average amount bet per spin = '+InttoStr(bettotal/spincount));
+	if timecount > 0 then SetWindowText(Label10,'Playing time = '+InttoStr(timecount)+' minutes')
+	else SetWindowText(Label10,'Started playing at '+$starttime);
+end
+else if StrUpper($1) = 'SAVE' then begin
+if StrUpper($2) = 'OPEN' then
+begin
+	SaveWin:=CreateWindow('Slotz Save Game',0,61,294,201);
+	SetWindowAttr(SaveWin,12,1);
+	Saveback:=CreateGadget(SaveWin,10,0,0,288,176);
+	SetWindowAttr(Saveback,1,8421376);
+	Savelist:=CreateGadget(Saveback,7,10,5,160,135);
+	SaveName:=CreateGadget(Saveback,2,10,145,160,21);
+	SaveLabel1:=CreateGadget(Saveback,1,175,141,50,12);
+	SetWindowAttr(SaveLabel1,1,8421376);
+	SetWindowAttr(SaveLabel1,2,65535);
+	SetWindowText(SaveLabel1,'<< Enter your name');
+	SaveLabel3:=CreateGadget(Saveback,1,175,155,50,12);
+	SetWindowAttr(SaveLabel3,1,8421376);
+	SetWindowAttr(SaveLabel3,2,65535);
+	SetWindowText(SaveLabel3,'<< (NO SPACES)');
+	SaveLabel2:=CreateGadget(Saveback,1,175,100,50,15);
+	SetWindowAttr(SaveLabel2,1,8421376);
+	SetWindowAttr(SaveLabel2,2,65535);
+	SetWindowText(SaveLabel2,'<< Choose a slot');
+	Button10:=CreateGadget(Saveback,4,190,25,75,25);
+	SetWindowText(Button10,'OK');
+	SetWindowAttr(Button10,9,1);
+	SetEvent(Button10,1,'/runscript [slotz] save ok');
+	Button11:=CreateGadget(Saveback,4,190,50,75,25);
+	SetWindowText(Button11,'Cancel');
+	SetWindowAttr(Button11,10,1);
+	SetEvent(Button11,1,'/runscript [slotz] save cancel');
+	x:=0;
+	$Slots:='Slot1 Slot2 Slot3 Slot4 Slot5 Slot6 Slot7 Slot8 Slot9 Slot10';
+	for x := 0 to 9 do
+		begin
+			$SlotNo:=Strtoken($Slots);
+			if not fileexists($pirchpath+'slotz\slotz.ini') then
+			begin
+				iniwrite($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'EmptySlot');
+			end;
+			begin
+				$line:= iniread($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'NotFound');
+				if $line = 'NotFound' then 
+				begin
+					iniwrite($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'EmptySlot');
+					$line:='EmptySlot';
+				end;
+				$decrypt:='';
+				$loadname:=Strtoken($line);
+				for e:=1 to strlen($line) do
+				begin
+					$getload:=strcopy($line,e,1);
+					$decrypt:=$decrypt+Inttostr(ord($getload)-170);
+				end;
+				Dummy:=Listappend(Savelist,$loadname+' '+$decrypt);
+			end;
+		end;
+	end
+else if StrUpper($2) = 'OK' then
+begin
+	checkpos:=ListSelection(Savelist);
+	$name:=Getwindowtext(Savename);
+	if checkpos = 0 or $name = '' or Strpos(' ',$name) > 0 then command('/beep')
+	else
+	begin
+		$name:=strcopy($name,1,15);
+		$savewin:=GetWindowText(Winnings);
+		$encrypt:='';
+		for e:=1 to strlen($savewin) do
+		begin
+			$getsave:=strcopy($savewin,e,1);
+			$encrypt:=$encrypt+char(Strtoint($getsave)+170);
+		end;
+		$listname:= $name+' '+$savewin;
+		del:=ListDelete(Savelist,checkpos);
+		ins:=ListInsert(Savelist,checkpos,$name);
+		DestroyWindow(Savewin);
+		if checkpos = 1 then $SlotNo:='Slot1'
+		else if checkpos = 2 then $SlotNo:='Slot2'
+		else if checkpos = 3 then $SlotNo:='Slot3'
+		else if checkpos = 4 then $SlotNo:='Slot4'
+		else if checkpos = 5 then $SlotNo:='Slot5'
+		else if checkpos = 6 then $SlotNo:='Slot6'
+		else if checkpos = 7 then $SlotNo:='Slot7'
+		else if checkpos = 8 then $SlotNo:='Slot8'
+		else if checkpos = 9 then $SlotNo:='Slot9'
+		else if checkpos = 10 then $SlotNo:='Slot10';
+		iniwrite($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,$name+' '+$encrypt);
+	end;
+end
+else if StrUpper($2) = 'CANCEL' then DestroyWindow(Savewin);
+end
+else if StrUpper($1) = 'LOAD' then 
+begin
+	if StrUpper($2) = 'OPEN' then
+	begin
+		LoadWin:=CreateWindow('Slotz Load Game',0,61,294,201);
+		SetWindowAttr(LoadWin,12,1);
+		Loadback:=CreateGadget(LoadWin,10,0,0,288,176);
+		SetWindowAttr(Loadback,1,8421376);
+		Loadlist:=CreateGadget(Loadback,7,10,20,160,135);
+		LoadLabel:=CreateGadget(Loadback,1,20,5,50,15);
+		SetWindowAttr(LoadLabel,1,8421376);
+		SetWindowAttr(LoadLabel,2,65535);
+		SetWindowText(LoadLabel,'<< Choose a game to load >>');
+		Button12:=CreateGadget(Loadback,4,190,60,75,25);
+		SetWindowText(Button12,'OK');
+		SetWindowAttr(Button12,9,1);
+		SetEvent(Button12,1,'/runscript [slotz] load ok');
+		Button13:=CreateGadget(Loadback,4,190,85,75,25);
+		SetWindowText(Button13,'Cancel');
+		SetWindowAttr(Button13,10,1);
+		SetEvent(Button13,1,'/runscript [slotz] load cancel');
+		x:=0;
+		$Slots:='Slot1 Slot2 Slot3 Slot4 Slot5 Slot6 Slot7 Slot8 Slot9 Slot10';
+		for x := 0 to 9 do
+		begin
+			$SlotNo:=Strtoken($Slots);
+			if not fileexists($pirchpath+'slotz\slotz.ini') then
+			begin
+				iniwrite($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'EmptySlot');
+			end;
+			begin
+				$line:= iniread($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'NotFound');
+				if $line = 'NotFound' then 
+				begin
+					iniwrite($pirchpath+'slotz\slotz.ini','Saved',$SlotNo,'EmptySlot');
+					$line:='EmptySlot';
+				end;
+				$decrypt:='';
+				$loadname:=Strtoken($line);
+				for e:=1 to strlen($line) do
+				begin
+					$getload:=strcopy($line,e,1);
+					$decrypt:=$decrypt+Inttostr(ord($getload)-170);
+				end;
+				Dummy:=Listappend(Loadlist,$loadname+' '+$decrypt);
+			end;
+		end;
+	end
+else if StrUpper($2) = 'OK' then
+begin
+	checkload:=ListSelection(Loadlist);
+	if checkload = 0 then command('/beep')
+	else
+	begin
+		$loaded:=ListGet(Loadlist,checkload);
+		$loadname:=Strtoken($loaded);
+		$loadwinnings:=$loaded;
+		if $loadwinnings >'' then
+		begin
+			DestroyWindow(Loadwin);
+			SetWindowText(Winnings,$loadwinnings);
+		end
+		else command('/beep');
+	end;
+end
+else if StrUpper($2) = 'CANCEL' then DestroyWindow(Loadwin);
+end
+else if StrUpper($1) = 'MINI' then
+begin
+	setwindowattr(Slotz,7,0);
+	Minislotz := createwindow('Slotz',200,0,55,38);
+	RestoreButton := creategadget(Minislotz,4,0,0,49,16);
+	setwindowtext(RestoreButton,'Restore');
+	setevent(RestoreButton,1,'/runscript [slotz] restore');
+end
+else if StrUpper($1) = 'RESTORE' then
+begin
+	setwindowattr(Minislotz,7,0);
+	setwindowattr(Slotz,7,1);
+end;

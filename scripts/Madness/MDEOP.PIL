@@ -1,0 +1,36 @@
+{
+Mass deop script written by matthewg (matthewg@interport.net)
+usage: /runscript [mdeop] $me
+$me = your nick which prevents the script from deopping you
+}
+cycles := 0;
+ops := 0;
+$chan := $audience;
+for l := 1 to (nickcount($chan) - 3) do
+begin
+	$nicka := '';
+	$nickb := '';
+	$nickc := '';
+	$nickd := '';
+	for i := 0 to 3 do
+	begin
+		z := l + i + cycles;
+		$nick := nicklist($chan, z);
+		if $nick <> $1 then
+		begin
+			if isop($chan, $nick) then
+			begin
+				if $nicka = '' then
+					$nicka := $nick
+				else if $nickb = '' then
+					$nickb := $nick
+				else if $nickc = '' then
+					$nickc := $nick
+				else if $nickd = '' then
+					$nickd := $nick;
+			end;
+		end;
+	end;
+	cycles := cycles + 3;
+	command('/mode ',$chan,' -oooo ',$nicka,' ',$nickb,' ',$nickc,' ',$nickd);
+end;

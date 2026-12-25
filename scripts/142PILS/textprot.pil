@@ -1,0 +1,39 @@
+{requires event:
+@ON TEXT:*:#:/RUNSCRIPT [TEXTPROT] check $nick # }
+$msg := *1;
+$cmd := strtoken($msg);
+$nick1 := strtoken($msg);
+$chan := strtoken($msg);
+if $cmd = 'check' then
+begin 	
+if $nick1 = $nick2 then
+	if $nick2 = $nick3 then
+		if $nick3 = $nick4 then
+			if $nick4 = $nick5 then
+				if $nick5 = $nick6 then
+				begin
+					command('/ban ',$chan,' ',$nick1,' 2');
+					command('/kick ',$chan,' ',$nick1,' Text-Protect by ',\2,' getaround ',\2,' has been enabled to keep YOU from Flooding!!!');
+				end
+				else
+					$nick6 := $nick1
+			else
+				$nick5 := $nick1
+		else
+			$nick4 := $nick1
+	else
+		$nick3 := $nick1
+else
+begin
+	$nick2 := $nick1;
+	command('/timer textprot 1 15 /runscript [textprot] reset');
+end
+end
+else if $cmd = 'reset' then
+begin
+	$nick2 := ' ';
+	$nick3 := ' ';
+	$nick4 := ' ';
+	$nick5 := ' ';
+	$nick6 := ' ';
+end

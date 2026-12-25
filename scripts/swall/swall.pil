@@ -1,0 +1,40 @@
+{Selective Wallop:  Highlight Nicks in the name list and send a Wallop only to them, and include what nicks you sent the msg to.
+Usage: make a alias  SWALL:/runscript [swall] # *1
+Just do /swall <Message>
+This script written by GTi.
+}
+$chan := $1
+$msg := *2
+$swall := ''
+$s := ''
+$t := ''
+x := 0
+$usr := ''
+count := snickcount($chan)
+i := 1
+for m := 1 to count do
+begin
+$t := snicklist($chan,m);
+if m < count and ($t <> $me) and (isop($audience,$t)) then
+$swall := $swall + snicklist($chan,m) + ','
+else
+if ($t <> $me) and (isop($audience,$t)) then
+$swall := $swall + snicklist($chan,m)
+end
+for i := 1 to count do
+begin
+	$s := snicklist($chan,i);
+	if (isop($audience,$s)) and ($s <> $me) then
+		begin
+			$usr := $usr + $s + ',';
+			x := x + 1;
+	 	if x = 6 then
+		begin
+			command('/verbose notice ',$usr,' : {Selective WallOp to ',$swall,'\',$chan,'} ',$msg);
+			x := 0;
+			$usr := '';
+			end
+			end
+			end;
+			command('/verbose notice ',$usr,' : {Selective WallOp to ',$swall,'\',$chan,'} ',$msg);
+			command('/display {Selective WallOp to ',$swall,'\',$chan,'} ',$msg);

@@ -1,0 +1,10 @@
+ctcpval := strtoint($CTCP) +1;
+$ctcpstr := inttostr(ctcpval);
+command('/define CTCP=',$ctcpstr);
+if ctcpval >= 5 then
+	begin
+		command('/set CTCP Off');
+		command('/display ',$activewin,' [ CTCP FLOOD ] ',\15,'CTCP flood detected!');
+		command('/timer CTCPON 1 10 /set CTCP On');
+	end;
+command('/timer FLUDCHK 1 5 /define CTCP=0');

@@ -1,0 +1,10 @@
+$msg := *5;
+$id := strtoken($msg);
+$ps := strtoken($msg);
+$serv := strtoken($msg);
+$nick := strtoken($msg);
+$h := strtoken($msg);
+$hop := strtoken($msg);
+$name := $msg;
+command('/display > CSCpac ',\16,$h,' ',$nick,'!',$id,'@',$ps,$hop,' ',$name);
+command('/display > ',$chan,' ',\16,$h,' ',$nick,'!',$id,'@',$ps,$hop,' ',$name);

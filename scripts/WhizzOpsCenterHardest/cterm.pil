@@ -1,0 +1,1467 @@
+{ cterm.pil v 1.5 by Slobokan (with help from ^Shadow^)
+	Useful color text terminal for PIRCH 0.90a. 
+	MAKE SURE THIS PIL AND CTERM.BMP ARE LOCATED IN YOUR PIRCH DIRECTORY}
+{ usage: /runscript [cterm] start }
+$cmd := $1;
+if strupper($cmd) = 'START' then
+begin
+	if winid <> 0 then 
+	begin
+		command('/notice ',$me,' ',\2,' ERROR: ',\2,'COLOR TEXT TERMINAL ALREADY OPEN');
+		halt;
+	end;
+	if not fileexists($pirchpath+'cterm.bmp') then
+	begin
+		command('/notice ',$me,' ',\2,' ERROR: ',\2,$pirchpath,'CTERM.BMP NOT FOUND');
+		halt;
+	end;
+	$fg:='';
+	winid := createwindow('Color Text Terminal v1.5 by Slobokan',25,95,515,145); 
+	setevent(winid,1,'/runscript [cterm] close');
+{----------Define Text Color Control Buttons----------}
+	acolorwin := creategadget(winid,9,2,0,279,77);
+	tcolorwin := creategadget(acolorwin,1,3,7,25,25);
+	setwindowattr(tcolorwin,2,9242388);
+	setwindowtext(tcolorwin,'Text Color');
+	text0:=creategadget(acolorwin,4,4,20,16,16);
+	setwindowtext(text0,'0');
+	setevent(text0,1,'/runscript [cterm] tedit0');
+	text1:=creategadget(acolorwin,4,21,20,16,16);
+	setwindowtext(text1,'1');
+	setevent(text1,1,'/runscript [cterm] tedit1');
+	text2:=creategadget(acolorwin,4,38,20,16,16);
+	setwindowtext(text2,'2');
+	setevent(text2,1,'/runscript [cterm] tedit2');
+	text3:=creategadget(acolorwin,4,55,20,16,16);
+	setwindowtext(text3,'3');
+	setevent(text3,1,'/runscript [cterm] tedit3');
+	text4:=creategadget(acolorwin,4,74,20,16,16);
+	setwindowtext(text4,'4');
+	setevent(text4,1,'/runscript [cterm] tedit4');
+	text5:=creategadget(acolorwin,4,89,20,16,16);
+	setwindowtext(text5,'5');
+	setevent(text5,1,'/runscript [cterm] tedit5');
+	text6:=creategadget(acolorwin,4,106,20,16,16);
+	setwindowtext(text6,'6');
+	setevent(text6,1,'/runscript [cterm] tedit6');
+	text7:=creategadget(acolorwin,4,123,20,16,16);
+	setwindowtext(text7,'7');
+	setevent(text7,1,'/runscript [cterm] tedit7');
+	text8:=creategadget(acolorwin,4,140,20,16,16);
+	setwindowtext(text8,'8');
+	setevent(text8,1,'/runscript [cterm] tedit8');
+	text9:=creategadget(acolorwin,4,157,20,16,16);
+	setwindowtext(text9,'9');
+	setevent(text9,1,'/runscript [cterm] tedit9');
+	text10:=creategadget(acolorwin,4,174,20,16,16);
+	setwindowtext(text10,'10');
+	setevent(text10,1,'/runscript [cterm] tedit10');
+	text11:=creategadget(acolorwin,4,191,20,16,16);
+	setwindowtext(text11,'11');
+	setevent(text11,1,'/runscript [cterm] tedit11');
+	text12:=creategadget(acolorwin,4,208,20,16,16);
+	setwindowtext(text12,'12');
+	setevent(text12,1,'/runscript [cterm] tedit12');
+	text13:=creategadget(acolorwin,4,225,20,16,16);
+	setwindowtext(text13,'13');
+	setevent(text13,1,'/runscript [cterm] tedit13');
+	text14:=creategadget(acolorwin,4,242,20,16,16);
+	setwindowtext(text14,'14');
+	setevent(text14,1,'/runscript [cterm] tedit14');
+	text15:=creategadget(acolorwin,4,259,20,16,16);
+	setwindowtext(text15,'15');
+	setevent(text15,1,'/runscript [cterm] tedit15');
+{----------Define Color Blocks----------}
+	clrstrp := creategadget(acolorwin,14,4,36,227,15);
+	clrs := loadfromfile(clrstrp,$pirchpath+'cterm.bmp');
+{----------Define BackGround Color Control Buttons----------}
+	bcolorwin := creategadget(acolorwin,1,3,61,25,25);
+	setwindowattr(bcolorwin,2,9242388);
+	setwindowtext(bcolorwin,'BackGround Color');
+	back0:=creategadget(acolorwin,4,4,45,16,16);
+	setwindowtext(back0,'0');
+	setevent(back0,1,'/runscript [cterm] bedit0');
+	back1:=creategadget(acolorwin,4,21,45,16,16);
+	setwindowtext(back1,'1');
+	setevent(back1,1,'/runscript [cterm] bedit1');
+	back2:=creategadget(acolorwin,4,38,45,16,16);
+	setwindowtext(back2,'2');
+	setevent(back2,1,'/runscript [cterm] bedit2');
+	back3:=creategadget(acolorwin,4,55,45,16,16);
+	setwindowtext(back3,'3');
+	setevent(back3,1,'/runscript [cterm] bedit3');
+	back4:=creategadget(acolorwin,4,72,45,16,16);
+	setwindowtext(back4,'4');
+	setevent(back4,1,'/runscript [cterm] bedit4');
+	back5:=creategadget(acolorwin,4,89,45,16,16);
+	setwindowtext(back5,'5');
+	setevent(back5,1,'/runscript [cterm] bedit5');
+	back6:=creategadget(acolorwin,4,106,45,16,16);
+	setwindowtext(back6,'6');
+	setevent(back6,1,'/runscript [cterm] bedit6');
+	back7:=creategadget(acolorwin,4,123,45,16,16);
+	setwindowtext(back7,'7');
+	setevent(back7,1,'/runscript [cterm] bedit7');
+	back8:=creategadget(acolorwin,4,140,45,16,16);
+	setwindowtext(back8,'8');
+	setevent(back8,1,'/runscript [cterm] bedit8');
+	back9:=creategadget(acolorwin,4,157,45,16,16);
+	setwindowtext(back9,'9');
+	setevent(back9,1,'/runscript [cterm] bedit9');
+	back10:=creategadget(acolorwin,4,174,45,16,16);
+	setwindowtext(back10,'10');
+	setevent(back10,1,'/runscript [cterm] bedit10');
+	back11:=creategadget(acolorwin,4,191,45,16,16);
+	setwindowtext(back11,'11');
+	setevent(back11,1,'/runscript [cterm] bedit11');
+	back12:=creategadget(acolorwin,4,208,45,16,16);
+	setwindowtext(back12,'12');
+	setevent(back12,1,'/runscript [cterm] bedit12');
+	back13:=creategadget(acolorwin,4,225,45,16,16);
+	setwindowtext(back13,'13');
+	setevent(back13,1,'/runscript [cterm] bedit13');
+	back14:=creategadget(acolorwin,4,242,45,16,16);
+	setwindowtext(back14,'14');
+	setevent(back14,1,'/runscript [cterm] bedit14');
+	back15:=creategadget(acolorwin,4,259,45,16,16);
+	setwindowtext(back15,'15');
+	setevent(back15,1,'/runscript [cterm] bedit15');
+{----------HELP AND SUCH----------}
+	helpbutwin := creategadget(winid,4,2,100,36,16);
+	setwindowtext(helpbutwin,'Help');
+	setevent(helpbutwin,1,'/runscript [cterm] help');
+	creditwin := creategadget(winid,1,130,102,100,20);
+	setwindowattr(creditwin,2,9242388);
+	setwindowtext(creditwin,'©1996, GrayWolf Communications');
+{----------Set Color Code Values----------}
+	$code0:= '0';
+	$code1:= '1';
+	$code2:= '2';
+	$code3:= '3';
+	$code4:= '4';
+	$code5:= '5';
+	$code6:= '6';
+	$code7:= '7';
+	$code8:= '8';
+	$code9:= '9';
+	$code10:= '10';
+	$code11:= '11';
+	$code12:= '12';
+	$code13:= '13';
+	$code14:= '14';
+	$code15:= '15';
+{----------Define Editor Field----------}
+	editor :=creategadget(winid,2,2,77,410,20);
+	setwindowattr(editor,1,0);
+	setwindowattr(editor,2,16777215);
+{----------Define Attribute Buttons----------}
+	attbuttwin := creategadget(winid,9,281,0,131,41);
+	boldwin := creategadget(attbuttwin,4,3,8,30,15);
+	setwindowtext(boldwin,'Bold');
+	setevent(boldwin,1,'/runscript [cterm] bold');
+	underwin := creategadget(attbuttwin,4,33,8,55,15);
+	setwindowtext(underwin,'UnderLine');
+	setevent(underwin,1,'/runscript [cterm] underline');
+	italwin := creategadget(attbuttwin,4,88,8,40,15);
+	setwindowtext(italwin,'Italics');
+	setevent(italwin,1,'/runscript [cterm] italics');
+	fixedwin := creategadget(attbuttwin,4,3,23,30,15);
+	setwindowtext(fixedwin,'Fixed');				
+	setevent(fixedwin,1,'/runscript [cterm] fixed');
+	ckwin := creategadget(attbuttwin,4,33,23,55,15);
+	setwindowtext(ckwin,'Control-K');
+	setevent(ckwin,1,'/runscript [cterm] cntrlk');
+	symbolwin := creategadget(attbuttwin,4,88,23,40,15);
+	setwindowtext(symbolwin,'Symbol');				
+	setevent(symbolwin,1,'/runscript [cterm] symbol');
+{----------DEFINE MORE BUTTONS----------}
+	miscbutwin := creategadget(winid,9,412,0,41,116);
+	smileywin := creategadget(miscbutwin,4,3,8,35,15);
+	setwindowtext(smileywin,'Smile');				
+	setevent(smileywin,1,'/runscript [cterm] smiley');
+	frownywin := creategadget(miscbutwin,4,3,23,35,15);
+	setwindowtext(frownywin,'Frown');				
+	setevent(frownywin,1,'/runscript [cterm] frown');
+	tongwin := creategadget(miscbutwin,4,3,38,35,15);
+	setwindowtext(tongwin,'Blah!');				
+	setevent(tongwin,1,'/runscript [cterm] tongue');
+	winkwin := creategadget(miscbutwin,4,3,53,35,15);
+	setwindowtext(winkwin,'Wink');				
+	setevent(winkwin,1,'/runscript [cterm] winky');
+	tearwin := creategadget(miscbutwin,4,3,68,35,15);
+	setwindowtext(tearwin,'Tears');				
+	setevent(tearwin,1,'/runscript [cterm] tears');
+	heartwin := creategadget(miscbutwin,4,3,83,35,15);
+	setwindowtext(heartwin,'Heart');
+	setevent(heartwin,1,'/runscript [cterm] heart');
+	rosewin := creategadget(miscbutwin,4,3,98,35,15);
+	setwindowtext(rosewin,'Rose');
+	setevent(rosewin,1,'/runscript [cterm] rose');
+	repeatwin := creategadget(winid,4,283,43,30,16);
+	setwindowtext(repeatwin,'Last');				
+	setevent(repeatwin,1,'/runscript [cterm] repeat');
+	clearwin := creategadget(winid,4,283,60,30,16);
+	setwindowtext(clearwin,'Clear');
+	setevent(clearwin,1,'/runscript [cterm] clear');
+{----------DEFINE SEND BUTTON----------}
+	sendwin := creategadget(winid,4,315,43,96,16);
+	setwindowattr(sendwin,9,1);
+	setwindowtext(sendwin,'Send');
+	setevent(sendwin,1,'/runscript [cterm] send');
+{----------DEFINE OPNOTICE BUTTON----------}
+	opwin := creategadget(winid,4,315,60,96,16);
+	setwindowattr(opwin,9,1);
+	setwindowtext(opwin,'Send OP Notice');
+	setevent(opwin,1,'/runscript [cterm] opnotice');
+{----------DEFINE NOTICE BUTTON----------}
+	notewin := creategadget(winid,4,315,99,96,16);
+	setwindowattr(notewin,9,1);
+	setwindowtext(notewin,'Channel Notice');
+	setevent(notewin,1,'/runscript [cterm] notice');
+{----------DEFINE PIL BUTTONS----------}
+	pilbutwin := creategadget(winid,9,453,0,54,116);
+	pil1win := creategadget(pilbutwin,4,3,8,48,15);
+	setwindowtext(pil1win,'Banner');
+	setevent(pil1win,1,'/runscript [cterm] Pil1');
+	pil2win := creategadget(pilbutwin,4,3,23,48,15);
+	setwindowtext(pil2win,'Stripes');
+	setevent(pil2win,1,'/runscript [cterm] Pil2');
+	pil3win := creategadget(pilbutwin,4,3,38,48,15);
+	setwindowtext(pil3win,'CoolText');
+	setevent(pil3win,1,'/runscript [cterm] Pil3');
+	pil4win := creategadget(pilbutwin,4,3,53,48,15);
+	setwindowtext(pil4win,'Vowel');
+	setevent(pil4win,1,'/runscript [cterm] Pil4');
+	pil5win := creategadget(pilbutwin,4,3,68,48,15);
+	setwindowtext(pil5win,'Dotted');
+	setevent(pil5win,1,'/runscript [cterm] Pil5');
+	pil6win := creategadget(pilbutwin,4,3,83,48,15);
+	setwindowtext(pil6win,'Eleet');
+	setevent(pil6win,1,'/runscript [cterm] Pil6');
+	pil7win := creategadget(pilbutwin,4,3,98,48,15);
+	setwindowtext(pil7win,'Rainbow');
+	setevent(pil7win,1,'/runscript [cterm] Pil7');
+end;
+{----------Enter Text Color Codes Into Editor----------}
+	if strupper($cmd) = 'TEDIT0' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code0;
+		$fg:=$code0;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT1' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code1;
+		$fg:=$code1;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT2' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code2;
+		$fg:=$code2;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT3' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code3;
+		$fg:=$code3;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT4' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code4;
+		$fg:=$code4;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT5' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code5;
+		$fg:=$code5;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT6' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code6;
+		$fg:=$code6;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT7' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code7;
+		$fg:=$code7;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT8' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code8;
+		$fg:=$code8;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT9' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code9;
+		$fg:=$code9;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT10' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code10;
+		$fg:=$code10;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT11' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code11;
+		$fg:=$code11;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT12' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code12;
+		$fg:=$code12;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT13' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code13;
+		$fg:=$code13;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT14' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code14;
+		$fg:=$code14;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'TEDIT15' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+$code15;
+		$fg:=$code15;
+		setwindowtext(editor,$text);
+	end;
+{----------Enter BackGround Color Codes Into Editor----------}
+	if strupper($cmd) = 'BEDIT0' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',0';
+		end
+		else
+		begin
+			$text:=$a+$fg+',0';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT1' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',1';
+		end
+		else
+		begin
+			$text:=$a+$fg+',1';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT2' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',2';
+		end
+		else
+		begin
+			$text:=$a+$fg+',2';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT3' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',3';
+		end
+		else
+		begin
+			$text:=$a+$fg+',3';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT4' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',4';
+		end
+		else
+		begin
+			$text:=$a+$fg+',4';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT5' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',5';
+		end
+		else
+		begin
+			$text:=$a+$fg+',5';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT6' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',6';
+		end
+		else
+		begin
+			$text:=$a+$fg+',6';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT7' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',7';
+		end
+		else
+		begin
+			$text:=$a+$fg+',7';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT8' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',8';
+		end
+		else
+		begin
+			$text:=$a+$fg+',8';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT9' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',9';
+		end
+		else
+		begin
+			$text:=$a+$fg+',9';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT10' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',10';
+		end
+		else
+		begin
+			$text:=$a+$fg+',10';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT11' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',11';
+		end
+		else
+		begin
+			$text:=$a+$fg+',11';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT12' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',12';
+		end
+		else
+		begin
+			$text:=$a+$fg+',12';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT13' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',13';
+		end
+		else
+		begin
+			$text:=$a+$fg+',13';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT14' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',14';
+		end
+		else
+		begin
+			$text:=$a+$fg+',14';
+		end;
+		setwindowtext(editor,$text);
+	end;
+	if strupper($cmd) = 'BEDIT15' then
+	begin
+		$a:=getwindowtext(editor);
+		if $fg = '' then 
+		begin
+			$fg:=$code1;
+		end;
+		if strlen($a) >0 then
+		begin
+			if strcopy($a,strlen($a)-strlen($fg)+1,strlen($fg)) <> $fg then
+			begin
+				$a:=$a+$fg;
+			end;
+			$text:=$a+',15';
+		end
+		else
+		begin
+			$text:=$a+$fg+',15';
+		end;
+		setwindowtext(editor,$text);
+	end;
+{----------SEND----------}
+	if strupper($cmd) = 'SEND' then
+	begin
+	
+		$text:=getwindowtext(editor);
+		$atext:=$text;
+		$btext:='';
+		$ctext:='';
+		$tcmd:=strtoken($atext);
+		$slash:=strcopy($tcmd,1,1);
+		if $slash = '/' then 
+		begin
+			if $tcmd = '/sound' then
+			begin
+				command($tcmd,' ',$atext);     
+				$btext:=strtoken($atext);
+				$ctext:=strtoken($atext);
+				command('/display > ',$activewin,' ',\11,$me,' ',$atext,\11);    
+			end;
+			if $tcmd = '/me' then
+			begin
+				command('/verbose PRIVMSG ',$activewin,' :',\1,'ACTION ',$atext,\1);
+				command('/display > ',$activewin,' ',\14,$me,' ',$atext,\14);
+			end;
+			if $tcmd <>'/sound' and $tcmd <> '/me' then
+			begin
+		 		command($tcmd,' ',$atext);
+			end;
+		end
+		else
+		begin
+			command('/verbose PRIVMSG ',$activewin,' :',$text);
+			command('/display > ',$activewin,' ','<',$me,'> ','',$text);
+		end;
+		$last:=$text;
+		$text:='';
+		$fg:='';
+		$tcmd:='';
+		$slash:='';
+		setwindowtext(editor,$text);
+	end;
+{----------OPNOTICE----------}
+	if strupper($cmd) = 'OPNOTICE' then
+	begin
+	
+		$text:=getwindowtext(editor);
+		$atext:=$text;
+		$btext:='';
+		$ctext:='';
+		$tcmd:=strtoken($atext);
+		begin
+			command('/opnotice ',$activewin,' :',$text);
+		{	command('/display > ',$activewin,' ','<',$me,'> ','',$text);}
+		end;
+		$last:=$text;
+		$text:='';
+		$fg:='';
+		$tcmd:='';
+		$slash:='';
+		setwindowtext(editor,$text);
+	end;
+{----------NOTICE----------}
+	if strupper($cmd) = 'NOTICE' then
+	begin
+	
+		$text:=getwindowtext(editor);
+		$atext:=$text;
+		$btext:='';
+		$ctext:='';
+		$tcmd:=strtoken($atext);
+		begin
+			command('/notice ',$activewin,' :',$text);
+		{	command('/display > ',$activewin,' ','[',$activewin,'] ','',$text);}
+		end;
+		$last:=$text;
+		$text:='';
+		$fg:='';
+		$tcmd:='';
+		$slash:='';
+		setwindowtext(editor,$text);
+	end;
+{----------CLEAR EVENT----------}
+	if strupper($cmd) = 'CLEAR' then
+	begin
+		$text:='';
+		$fg:='';
+		setwindowtext(editor,$text);
+	end;
+{----------BOLD EVENT----------}
+	if strupper($cmd) = 'BOLD' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------UNDERLINE EVENT----------}
+	if strupper($cmd) = 'UNDERLINE' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------CONTROL-K ALONE EVENT----------}
+	if strupper($cmd) = 'CNTRLK' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------ITALICS EVENT----------}
+	if strupper($cmd) = 'ITALICS' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------FIXED FONT EVENT----------}
+	if strupper($cmd) = 'FIXED' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------SYMBOLS EVENT----------}
+	if strupper($cmd) = 'SYMBOL' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'';
+		setwindowtext(editor,$text);
+	end;
+{----------REPEAT TEXT EVENT----------}
+	if strupper($cmd) = 'REPEAT' then
+	begin
+		$text:=$text+$last;
+		setwindowtext(editor,$text);
+	end;
+{----------SMILEY EVENT----------}
+	if strupper($cmd) = 'SMILEY' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8(1,8:)8)';
+		setwindowtext(editor,$text);
+	end;
+{----------FROWN EVENT----------}
+	if strupper($cmd) = 'FROWN' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8(1,8:(8)';
+		setwindowtext(editor,$text);
+	end;
+{----------TONGUE EVENT----------}
+	if strupper($cmd) = 'TONGUE' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8(1,8:Þ8)';
+		setwindowtext(editor,$text);
+	end;
+{----------WINK EVENT----------}
+	if strupper($cmd) = 'WINKY' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8(1,8;)8)';
+		setwindowtext(editor,$text);
+	end;
+{----------TEARS EVENT----------}
+	if strupper($cmd) = 'TEARS' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'8(1,8:~(8)';
+		setwindowtext(editor,$text);
+	end;
+{----------HEART EVENT----------}
+	if strupper($cmd) = 'HEART' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+'4©';
+		setwindowtext(editor,$text);
+	end;
+{----------ROSE EVENT----------}
+	if strupper($cmd) = 'ROSE' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=$a+' 4@5>3-->-`->--,---';
+		setwindowtext(editor,$text);
+	end;
+{----------PIL1 EVENT----------}
+	if strupper($cmd) = 'PIL1' then
+	begin
+		$a:=getwindowtext(editor);
+		$target:='';
+		i:=1;
+		$source := ''+strupper($a) ;
+		while i <= strlen($source) do
+		begin
+			$target := $target + '11,12' + strcopy($source,i,1);
+			$target := $target + '12,11' + strcopy($source,i+1,1);
+			i := i + 2;
+		end;
+	$text:=$target;
+	setwindowtext(editor,$text);
+	end;
+{----------PIL2 EVENT----------}
+	if strupper($cmd) = 'PIL2' then
+	begin
+		$a:=getwindowtext(editor);
+		$text:=' 0,15 0,14 0,13 0,12 0,11 0,10 0,9 0,8 0,7 0,6 0,5 0,4 0,3 0,2 0,1 '+$a+'0,1 0,2 0,3 0,4 0,5 0,6 0,7 0,8 0,9 0,10 0,11 0,12 0,13 0,14 0,15 ';
+		setwindowtext(editor,$text);
+	end;
+{----------PIL3 EVENT----------}
+	{CoolText, written for Pirch .90a }
+	{ Simon Windmill, 26/12/96 }
+	{Used with Permission}
+	if strupper($cmd) = 'PIL3' then
+	begin
+		$a:=getwindowtext(editor);
+		$newtext := ' ';
+		$origtext := $a;
+		for i := 1 to strlen($origtext) do
+		begin
+			$chartemp:=strcopy($origtext,i,1);
+			if $chartemp='a' then $chartemp:='å';
+			if $chartemp='A' then $chartemp:='Â';
+			if $chartemp='b' then $chartemp:='ß';
+			if $chartemp='B' then $chartemp:='ß';
+			if $chartemp='c' then $chartemp:='ç';
+			if $chartemp='C' then $chartemp:='Ç';
+			if $chartemp='d' then $chartemp:='Ð';
+			if $chartemp='D' then $chartemp:='Ð';
+			if $chartemp='e' then $chartemp:='ë';
+			if $chartemp='E' then $chartemp:='Ë';
+			if $chartemp='f' then $chartemp:='ƒ';
+			if $chartemp='F' then $chartemp:='ƒ';
+			if $chartemp='g' then $chartemp:='g';
+			if $chartemp='G' then $chartemp:='G';
+			if $chartemp='h' then $chartemp:='h';
+			if $chartemp='H' then $chartemp:='H';
+			if $chartemp='i' then $chartemp:='¡';
+			if $chartemp='I' then $chartemp:='¡';
+			if $chartemp='j' then $chartemp:='j';
+			if $chartemp='J' then $chartemp:='J';
+			if $chartemp='k' then $chartemp:='k';
+			if $chartemp='K' then $chartemp:='K';
+			if $chartemp='l' then $chartemp:='l';
+			if $chartemp='L' then $chartemp:='L';
+			if $chartemp='m' then $chartemp:='m';
+			if $chartemp='M' then $chartemp:='M';
+			if $chartemp='n' then $chartemp:='Ñ';
+			if $chartemp='N' then $chartemp:='Ñ';
+			if $chartemp='o' then $chartemp:='ø';
+			if $chartemp='O' then $chartemp:='Ø';
+			if $chartemp='p' then $chartemp:='þ';
+			if $chartemp='P' then $chartemp:='Þ';
+			if $chartemp='q' then $chartemp:='q';
+			if $chartemp='Q' then $chartemp:='Q';
+			if $chartemp='r' then $chartemp:='®';
+			if $chartemp='R' then $chartemp:='®';
+			if $chartemp='s' then $chartemp:='§';
+			if $chartemp='S' then $chartemp:='Š';
+			if $chartemp='t' then $chartemp:='†';
+			if $chartemp='T' then $chartemp:='†';
+			if $chartemp='u' then $chartemp:='ü';
+			if $chartemp='U' then $chartemp:='Ü';
+			if $chartemp='v' then $chartemp:='v';
+			if $chartemp='V' then $chartemp:='V';
+			if $chartemp='w' then $chartemp:='w';
+			if $chartemp='W' then $chartemp:='W';
+			if $chartemp='x' then $chartemp:='×';
+			if $chartemp='X' then $chartemp:='×';
+			if $chartemp='y' then $chartemp:='Y';
+			if $chartemp='Y' then $chartemp:='¥';
+			if $chartemp='z' then $chartemp:='z';
+			if $chartemp='Z' then $chartemp:='Z';
+			randcolor:=random(14)+1;
+			if randcolor=8 then randcolor:=6;
+			if randcolor=9 then randcolor:=3;
+			if randcolor=11 then randcolor:=12;
+			$randcolor:=inttostr(randcolor);
+			$newtext:=$newtext+''+$randcolor+$chartemp;
+		end;
+		$text:=$newtext;
+		setwindowtext(editor,$text);
+	end;
+{----------VOWEL EVENT----------}
+{Based on Eliter talker made by bbb 8/18/96}
+{made by dot}
+	if strupper($cmd) = 'PIL4' then
+	begin
+		$newtext:='';
+		$a:=getwindowtext(editor);
+		for i := 1 to strlen($a) do
+		begin
+			$chartemp:=strcopy($a,i,1);
+			if $chartemp = 'a' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'A' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'e' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'E' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'i' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'I' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'o' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'O' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'u' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+			if $chartemp = 'U' then
+			begin
+				randcolor:=random(14)+1;
+				if randcolor=8 then randcolor:=6;
+				if randcolor=9 then randcolor:=3;
+				if randcolor=11 then randcolor:=12;
+				$randcolor:=inttostr(randcolor);
+				$chartemp:=''+$randcolor+$chartemp+'';
+			end;
+		$newtext:=$newtext+$chartemp;
+		end;
+		$text:=$newtext; 
+		setwindowtext(editor,$text);
+	end;
+{----------DOTTED EVENT----------}
+	if strupper($cmd) = 'PIL5' then
+	begin
+		$a:=getwindowtext(editor);
+		$b :='';
+		$c := '¤';
+		for i := 1 to strlen($a) do
+		begin
+			$b := $b + strcopy($a,i,1);
+			$b := $b + $c;
+		end;
+		$a:=$b;
+		$newtext:='';
+		for i := 1 to strlen($a) do
+		begin
+			$chartemp:=strcopy($a,i,1);
+			randcolor:=random(14)+1;
+			if randcolor=8 then randcolor:=6;
+			if randcolor=9 then randcolor:=3;
+			if randcolor=11 then randcolor:=12;
+			$randcolor:=inttostr(randcolor);
+			$newtext:=$newtext+''+$randcolor+$chartemp;
+		end;
+		$text:=$newtext;
+		setwindowtext(editor,$text);
+	end;
+{----------ELEET EVENT----------}
+	If strupper($cmd) = 'PIL6' then
+	begin
+		$newtext:=' ';
+		$target := '';
+		$a:=getwindowtext(editor);
+		$source := $a ;
+		for i := 1 to strlen($source) do
+		if i mod 2 = 0 then
+		begin
+			$target := $target+strlower(strcopy($source,i,1));
+		end
+		else
+		begin
+			$target := $target+strupper(strcopy($source,i,1));
+		end;
+		$a:=$target;
+		for i := 1 to strlen($a) do
+		begin
+			$chartemp:=strcopy($a,i,1);
+			randcolor:=random(14)+1;
+			if randcolor=8 then randcolor:=6;
+			if randcolor=9 then randcolor:=3;
+			if randcolor=11 then randcolor:=12;
+			$randcolor:=inttostr(randcolor);
+			$newtext:=$newtext+''+$randcolor+$chartemp;
+		end;
+		$text:=$newtext; 
+		setwindowtext(editor,$text);
+	end;
+{----------RAINBOW EVENT----------}
+	if strupper($cmd) = 'PIL7' then
+	begin
+		$newtext:='';
+		$a:=getwindowtext(editor);
+		for i := 1 to strlen($a) do
+		begin
+			$chartemp:=strcopy($a,i,1);
+			randcolor:=random(14)+1;
+			if randcolor=8 then randcolor:=6;
+			if randcolor=9 then randcolor:=3;
+			if randcolor=11 then randcolor:=12;
+			$randcolor:=inttostr(randcolor);
+			$newtext:=$newtext+''+$randcolor+$chartemp;
+		end;
+		$text:=$newtext; 
+		setwindowtext(editor,$text);
+	end;
+{----------HELP WINDOW----------}
+	if strupper($cmd) = 'HELP' then 
+	begin
+		helpwin := createwindow('Color Text Terminal Help',25,234,391,250);
+		txthlp := creategadget(helpwin,7,5,16,375,205);
+		clrwinhlp := creategadget(helpwin,4,5,0,50,16);
+		setwindowtext(clrwinhlp,'COLORS');
+		setevent(clrwinhlp,1,'/runscript [cterm] clrhelp');
+		attwinhlp := creategadget(helpwin,4,55,0,75,16);
+		setwindowtext(attwinhlp,'ATTRIBUTES');
+		setevent(attwinhlp,1,'/runscript [cterm] attribhelp');
+		pstwinhlp := creategadget(helpwin,4,130,0,60,16);
+		setwindowtext(pstwinhlp,'PRESETS');
+		setevent(pstwinhlp,1,'/runscript [cterm] psthelp');
+		pilwinhlp := creategadget(helpwin,4,190,0,40,16);
+		setwindowtext(pilwinhlp,'PILS');
+		setevent(pilwinhlp,1,'/runscript [cterm] pilhelp');
+		etrwinhlp := creategadget(helpwin,4,230,0,50,16);
+		setwindowtext(etrwinhlp,'EDITOR');
+		setevent(etrwinhlp,1,'/runscript [cterm] etrhelp');
+		abtwinhlp := creategadget(helpwin,4,280,0,50,16);
+		setwindowtext(abtwinhlp,'ABOUT');
+		setevent(abtwinhlp,1,'/runscript [cterm] abthelp');
+		clswinhlp := creategadget(helpwin,4,330,0,50,16);
+		setwindowtext(clswinhlp,'CLOSE');
+		setevent(clswinhlp,1,'/runscript [cterm] clshelp');
+		command('/runscript [cterm] abthelp');
+	end;
+{----------COLORS HELP----------}
+	if strupper($cmd) = 'CLRHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'COLOR BUTTONS');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'On the left hand side of the CTT window, you will see 16 different colors.');
+	v:=listappend(txthlp,'Above and below each color is the "color code" that corresponds to the');
+	v:=listappend(txthlp,'appropriate color.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'To select a foreground color, click the number above the corresponding');
+	v:=listappend(txthlp,'color, and CTT with insert the Control-K keys, as well as the number you');
+	v:=listappend(txthlp,'chose into the editor window.  If no foreground color is chosen, CTT will');
+	v:=listappend(txthlp,'default to 1 [black].');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'To select a background color, first select a foreground color, and then just');
+	v:=listappend(txthlp,'click the number below the corresponding color, and CTT will insert the ');
+	v:=listappend(txthlp,'background number of your choice, into the editor window.  If no');
+	v:=listappend(txthlp,'background color is chosen (at the beginning of your entry), CTT will set');
+	v:=listappend(txthlp,'the default to 0 [white].  If the preceding characters in the editor box are');
+	v:=listappend(txthlp,'foreground color codes, CTT will insert a comma and the background');
+	v:=listappend(txthlp,'color code number.  If the preceding characters in the editor window are');
+	v:=listappend(txthlp,'not foreground color codes, CTT will re-insert the last used foreground');
+	v:=listappend(txthlp,'color code, as well as the comma and the background color code number.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'CTT fully supports changing the foreground and background color as you');
+	v:=listappend(txthlp,'enter your text in the editor window.  See EDITOR for more help on the');
+	v:=listappend(txthlp,'editor window, as well as editting text in the window.');
+	v:=listappend(txthlp,' ');
+	end;
+{----------ATTRIBUTES HELP----------}
+	if strupper($cmd) = 'ATTRIBHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'ATTRIBUTES');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'The right of the color code window, at the top, you will see the attribute');
+	v:=listappend(txthlp,'buttons.  These buttons work basically the same way as the color code');
+	v:=listappend(txthlp,'buttons, except no numbers are needed.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'BOLD - Selecting the bold attribute button will insert a Control-B code into');
+	v:=listappend(txthlp,'the editor window.  All text following the Control-B will be enhanced as bold');
+	v:=listappend(txthlp,'characters in your text entry.  Clicking the Control-B a second time will turn');
+	v:=listappend(txthlp,'turn off the Control-B attribute.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'UNDERLINE - Selecting the underline attribute button will insert a Control-U');
+	v:=listappend(txthlp,'code into the editor window.  All text following the Control-U will be');
+	v:=listappend(txthlp,'enhanced as underlined characters in your text entry.  Clicking the Control-U');
+	v:=listappend(txthlp,'a second time will turn off the Control-U attribute.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'ITALICS - Selecting the italics attribute button will insert a Control-I code');
+	v:=listappend(txthlp,'into the editor window.  All text following the Control-I will be enhanced as');
+	v:=listappend(txthlp,'italic characters in your text entry.  Clicking the Control-I a second');
+	v:=listappend(txthlp,'time will turn off the Control-I attribute.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'FIXED - Selecting the fixed font attribute button will insert a Control-F code');
+	v:=listappend(txthlp,'into the editor window.  All text following the Control-F will be enhanced as');
+	v:=listappend(txthlp,'fixed font characters in your text entry.  Clicking the Control-F a second');
+	v:=listappend(txthlp,'time will turn off the Control-F attribute.  This tool is useful when equal');
+	v:=listappend(txthlp,'spacing is required [as in ascii type art files].');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'CONTROL-K - Selecting the Control-K button will insert a Control-K');
+	v:=listappend(txthlp,'code into the editor window.  Using the Control-K, resets all color codes');
+	v:=listappend(txthlp,'[not attribute codes].  This is helpful if you wish to quickly get back to a ');
+	v:=listappend(txthlp,'black on white [or regular text] setting.  **You do not need to click this');
+	v:=listappend(txthlp,'button when inserting color codes with the color code buttons.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'SYMBOL - Selecting the symbol attribute button will insert a Control-S code');
+	v:=listappend(txthlp,'into the editor window.  All text following the Control-S will be enhanced as');
+	v:=listappend(txthlp,'symbol font characters in your text entry.  Clicking the Control-S a second');
+	v:=listappend(txthlp,'time will turn off the Control-S attribute.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'HINT:If you wish to use color codes with attribute codes in your text,');
+	v:=listappend(txthlp,'          make sure you click the attribute button first, and then the color');
+	v:=listappend(txthlp,'          code.  If you click the color code first, and then the attribute code,');
+	v:=listappend(txthlp,'          the color code will be stripped by the attribute code.');
+	v:=listappend(txthlp,' ');
+	end;
+{----------PRESETS HELP----------}
+	if strupper($cmd) = 'PSTHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'PRESET BUTTONS');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'The right of the attribute buttons, you will see a column of preset text');
+	v:=listappend(txthlp,'buttons.  These buttons automatically insert the pre-defined codes for');
+	v:=listappend(txthlp,'their corresponding titles.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'SMILE - Clicking on the SMILE button will insert a yellow smiley face');
+	v:=listappend(txthlp,'into the editor window.  ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'FROWN - Clicking on the SMILE button will insert a yellow frowny face');
+	v:=listappend(txthlp,'into the editor window.  ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'BLAH! - Clicking on the BLAH! button will insert a yellow face with its');
+	v:=listappend(txthlp,'tongue sticking out, into the editor window.  ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'WINK - Clicking on the WINK button will insert a yellow smiley face');
+	v:=listappend(txthlp,'that is winking, into the editor window.  ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'TEARS - Clicking on the TEARS button will insert a yellow frowny face');
+	v:=listappend(txthlp,'with a stream of tears, into the editor window.  ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'HEART - Clicking on the HEART button will insert a red colored heart');
+	v:=listappend(txthlp,'into the editor window.  See EDITOR for changing the color');
+	v:=listappend(txthlp,'of the heart.'); 
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'ROSE - Clicking on the ROSE button will insert a red rose into the ');
+	v:=listappend(txthlp,'editor window.  ');
+	v:=listappend(txthlp,' ');
+	end;
+{----------PIL BUTTON HELP----------}
+	if strupper($cmd) = 'PILHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'PIL BUTTONS');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'On the right hand side of the CTT window, you will see 7 different preset');
+	v:=listappend(txthlp,'PIL buttons, titled Banner, Stripes, CoolText, Vowel, Dotted, Eleet, and ');
+	v:=listappend(txthlp,'Rainbow.  Each of these buttons manipulate the text in the editor window.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'BANNER - Clicking the banner PIL button will take all of the text in the');
+	v:=listappend(txthlp,'editor window and manipulate it with the preset color codes, and then ');
+	v:=listappend(txthlp,'re-insert the text with the appropriate codes added.  Each character is ');
+	v:=listappend(txthlp,'alternated between two codes, one for the foreground and one for the ');
+	v:=listappend(txthlp,'background.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'STRIPES - Clicking on the stripes PIL button will take all of the text in the');
+	v:=listappend(txthlp,'editor window and manipulate it by adding a color bar spectrum at the ');
+	v:=listappend(txthlp,'beginning and the end of the text, and then re-insert the text with the  ');
+	v:=listappend(txthlp,'appropriate color codes added. ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'COOLTEXT - Clicking on the cooltext PIL button will take all of the text in ');
+	v:=listappend(txthlp,'the editor window and manipulate it, by re-defining each character with a ');
+	v:=listappend(txthlp,'preset list of special characters.  The manipulated text is then re-inserted ');
+	v:=listappend(txthlp,'into the editor window.  The cooltext PIL button refers to the CoolText PIL');
+	v:=listappend(txthlp,'written by Simon Windmill, 12/26/96.  A special thanks to him for allowing');
+	v:=listappend(txthlp,'me to add it to the CTT.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'VOWEL -  Clicking on the vowel PIL button will take all of the text in the');
+	v:=listappend(txthlp,'editor window and manipulate only the vowels with random color codes,');
+	v:=listappend(txthlp,'and then re-insert the manipulated text into the editor window.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'DOTTED - Clicking on the dotted PIL button will take all of the text in the');
+	v:=listappend(txthlp,'editor window and manipulate it by inserting a "dot" between each');
+	v:=listappend(txthlp,'character.  Random colors are also added to make it more colorful!  The');
+	v:=listappend(txthlp,'manipulated text is then re-inserted into the editor window.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'ELEET - Clicking on the dotted PIL button will take all of the text in the ');
+	v:=listappend(txthlp,'editor window and manipulate it by changing every other character to ');
+	v:=listappend(txthlp,'upper case.  Random colors are also added to give it some pizazz.  The');
+	v:=listappend(txthlp,'manipulated text is then re-inserted into the editor window.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'RAINBOW - Clicking on the rainbow PIL button will take all of the text in');
+	v:=listappend(txthlp,'the editor window and manipulate it by selecting a random color for each');
+	v:=listappend(txthlp,'character, and then re-inserting the manipulated text into the editor window.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'NOTE:  When using the PIL button features, it is recommended that you do');
+	v:=listappend(txthlp,'not add any other color codes or attributes into the editor window before ');
+	v:=listappend(txthlp,'clicking on the PIL button.  The PILS associated with the PIL buttons will ');
+	v:=listappend(txthlp,'produce adverse effects if color codes have been added to the text.');
+	v:=listappend(txthlp,' ');
+	end;
+{----------ABOUT----------}
+	if strupper($cmd) = 'ABTHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'COLOR TEXT TERMINAL version 1.5');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'Written by Slobokan');
+	v:=listappend(txthlp,'Email: renegade@surferdude.com');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'Color Text Terminal (CTT) is a PIL script for use with PIRCH 0.90a with an');
+	v:=listappend(txthlp,'easy to use GUI interface, that relieves you of having to type the very');
+	v:=listappend(txthlp,'monotonous color and attribute codes, as well as some easy to use preset');
+	v:=listappend(txthlp,'graphical text buttons.  As you enter a line of text you can change the');
+	v:=listappend(txthlp,'foreground and background colors on the fly, with a simple click, as well as');
+	v:=listappend(txthlp,'change the attributes of the text.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'To set up and use CTT all you have to do is the following:');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'                1.   Make sure the PIL and the BMP file with it, are in your');
+	v:=listappend(txthlp,'                      PIRCH directory, and type /addpil cterm.pil.');
+	v:=listappend(txthlp,'                2.   Create an alias such as CTT by clicking on ALIASES and');
+	v:=listappend(txthlp,'                      clicking the ADD button.  Then, under the COMMAND');
+	v:=listappend(txthlp,'                      DEFINITION type: /runscript [cterm] start.  Click SAVE.');
+	v:=listappend(txthlp,'                3.   To run CTT, just type /CTT and the PIL will start.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'VERSIONS');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.0           First release.  Contained basic text color manipulation and');
+	v:=listappend(txthlp,'                attribute buttons.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.1           Second relese.  Added preset buttons, such as the pre-colored');
+	v:=listappend(txthlp,'                smiley type faces and the red heart.  Added support for recalling');
+	v:=listappend(txthlp,'                the last line of text sent, in case a mistake was made and further');
+	v:=listappend(txthlp,'                editting was required, as well as support to clear the editor');
+	v:=listappend(txthlp,'                window.  Also added the action command send, and fixed the');
+	v:=listappend(txthlp,'                problem of text sending to the status window as well as the');
+	v:=listappend(txthlp,'                channel or msg window.  Created the cterm.bmp to show the');
+	v:=listappend(txthlp,'                colors in a better and easier to use form.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.2           Third release.  Added more preset buttons with inclusion of seven');
+	v:=listappend(txthlp,'                different text color manipulating PILs.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.3           Fixed a couple bugs that would occur when you clicked a series');
+	v:=listappend(txthlp,'                of buttons in a specific order.  This bug would probably not occur');
+	v:=listappend(txthlp,'                to most users of the PIL.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.4           Fixed another bug in the preset buttons. I also started adding');
+	v:=listappend(txthlp,'                this help file.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'1.5           Fourth Release.  Removed the ACTION button.  Enabled the ');
+	v:=listappend(txthlp,'                "/" commands.  For instance, you can send sounds, pings, and');
+	v:=listappend(txthlp,'                initiate DCC chats from the PIL.  You can still do actions, by');
+	v:=listappend(txthlp,'                typing the /me command in the editor of the PIL.  I also made a');
+	v:=listappend(txthlp,'                few cosmetic changes to the window layout, making it a bit more');
+	v:=listappend(txthlp,'                compact.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'If you have any questions regarding the CTT PIL, the answer SHOULD be');
+	v:=listappend(txthlp,'here in the HELP file.  If, after reading the help file, you still have a question');
+	v:=listappend(txthlp,'you can usually find me in  #pirch and #pirchpil, and I am always in my own');
+	v:=listappend(txthlp,'channel, #SloPace, when I am online.   Enjoy the PIL!');
+	v:=listappend(txthlp,' ');
+	end;
+{----------EDITOR HELP----------}
+	if strupper($cmd) = 'ETRHELP' then
+	begin
+	listclear(txthlp);
+	v:=listappend(txthlp,'EDITOR WINDOW');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'The editor window shows the current text (in raw format) as it is entered');
+	v:=listappend(txthlp,'into the window.  Clicking on the editor window enables you to add your');
+	v:=listappend(txthlp,'text that will accompany the color codes you have chosen.');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'To edit something already in the editor window, click the mouse at the');
+	v:=listappend(txthlp,'location, and use delete or backspace and then correct the error.  As ');
+	v:=listappend(txthlp,'of this release, CTT only allows for the entry of color codes, etc, with ');
+	v:=listappend(txthlp,'the click of the button, at the END of the text already in the editor ');
+	v:=listappend(txthlp,'window.  If the mistake is not far from the end, just backspace until the ');
+	v:=listappend(txthlp,'error is gone, and enter the new codes.  If the mistake is at the beginning');
+	v:=listappend(txthlp,'of the text, you can click the CLEAR button, and all text in the window ');
+	v:=listappend(txthlp,'will be cleared.  If you sent something from CTT and you would like to  ');
+	v:=listappend(txthlp,'modify part of it, you can click LAST, and it will re-insert the last line of ');
+	v:=listappend(txthlp,'text sent since CTT was run. ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'To send your text to a channel window or a msg window (as it does not ');
+	v:=listappend(txthlp,'work with DCC, just click the SEND button. ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'If you begin your line of text with a slash [/] CTT will execute the command ');
+	v:=listappend(txthlp,'for you.  This enables you to use the /me, /sound, /dcc chat, /dcc send,  ');
+	v:=listappend(txthlp,'etc, commands.  Examples are as follows: ');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'     /me says this is a test');
+	v:=listappend(txthlp,'     [This will send the action comand, complete with the action label]');
+	v:=listappend(txthlp,'     [ Slobokan says this is a test]');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'     /sound #SloPace therose.ra plays one of his favorites');
+	v:=listappend(txthlp,'     [This will send the sound command, complete with the sound label]');
+	v:=listappend(txthlp,'     [Slobokan plays one of his favorites]');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'     /dcc chat Slobokan');
+	v:=listappend(txthlp,'     [This will initiate a dcc chat with Slobokan, remember however, that ');
+	v:=listappend(txthlp,'       using CTT to type in a dcc chat is not an option.]');
+	v:=listappend(txthlp,' ');
+	v:=listappend(txthlp,'     /dcc tsend Slobokan c:\internet\pirch\cterm.zip');
+	v:=listappend(txthlp,'     [This will initiate a dcc tsend of the file cterm.zip to Slobokan]');
+	v:=listappend(txthlp,' ');
+	end;
+{----------CLOSE HELP----------}
+	if strupper($cmd) = 'CLSHELP' then
+	begin
+		destroywindow(helpwin);
+	end;
+{-----------SET TERMINAL CLOSE----------}
+	if strupper($cmd) = 'CLOSE' then
+	begin
+		winid := 0;
+		writeln(\1,'Color Text Terminal is shutdown');
+	end;
+		

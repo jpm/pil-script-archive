@@ -1,0 +1,467 @@
+{ written by markv v1.01
+================= Change only the following line ===========================}
+$awycfg := 'd:\util\pirch\config\away.ini';
+{================= Do NOT change after this point ==========================}
+$check := '***';
+$pagelvl := iniread($awycfg,'settings','pagerlevel',$check);
+$msglvl := iniread($awycfg,'settings','messagelevel',$check);
+$pagelog := iniread($awycfg,'settings','pagerlog',$check);
+$msglog := iniread($awycfg,'settings','messagelog',$check);
+$timezone := iniread($awycfg,'settings','tz',$check);
+$pstats := iniread($awycfg,'settings','pstat',$check);
+$rstats := iniread($awycfg,'settings','rstat',$check);
+$plogs := iniread($awycfg,'settings','plog',$check);
+$rlogs := iniread($awycfg,'settings','rlog',$check);
+seconds := unixtime;
+null := 0;
+$cmd := $1;
+$msg := *2;
+
+if $cmd = 'create' then
+  begin
+    $inisecs := inttostr(seconds);
+    $awtime := $time;
+    $atimer := iniread($awycfg,'settings','awaytimer',$check);
+    $aquiet := iniread($awycfg,'settings','quiet',$check);
+    $anstat1 := iniread($awycfg,'settings','anstat',$check);
+    iniwrite($awycfg,'settings','awaytime',$awtime);
+    iniwrite($awycfg,'settings','awaysecs',$inisecs);
+    iniwrite($awycfg,'settings','awaymsg',$msg);
+    iniwrite($awycfg,'settings','holdnick',$me);
+    iniwrite($awycfg,'settings','astat','ON');
+    if $anstat1 = 'ON' then
+      begin
+        $awaynick := iniread($awycfg,'settings','awaynick',$me);
+        command('/aserv /nick ',$awaynick);
+      end;
+    if $pstats = 'ON' then
+      begin
+        command('/enable ',$pagelvl);
+        $init := 'Page log started at '+$time+' on '+$date;
+        null := filewrite($pagelog,2,$init);
+      end
+    else
+      command('/disable ',$pagelvl);
+    if $rstats = 'ON' then
+      begin
+        command('/enable ',$msglvl);
+        $init := 'Message log started at '+$time+' on '+$date;
+        null := filewrite($msglog,2,$init);
+      end
+    else
+      command('/disable ',$msglvl);
+    if $aquiet = 'OFF' then
+      begin
+        $d1 := ' is away: (since '+\31+$awtime+' '+$timezone+\31+') '+\5;
+        $d2 := \5+' ['+\31+'REC:'+\31+\2+$rstats+\2+' : '+\31+'PAGE:'+\31+\2+$pstats+\2+'] /ctcp '+$me+\3+' PAGE '+\3+\22+'<reason>'+\22;
+        command('/achan /me ',$d1,$msg,$d2);
+        command('/timer away -1 ',$atimer,' /runscript [awaywin] awaytime awaydis');
+      end;
+    command('/timer updatewin -1 60 /runscript [awaywin] update window');
+    command('/timer updatemsg -1 300 /runscript [awaywin] update away');
+    command('/aserv /away ',$msg,' [0 hrs 0 mins]');
+
+    awaywin := createwindow('                             CTCP Pages                                    Away Center v1.01                      Messages',80,70,650,220);
+           setwindowattr(awaywin,7,0);
+           setevent(awaywin,1,'/runscript [awaywin] kill main');
+    back := creategadget(awaywin,4,280,173,40,20);
+        setwindowtext(back,'Back');
+        setevent(back,1,'/runscript [awaywin] kill button');
+    setup := creategadget(awaywin,4,326,173,40,20);
+         setwindowtext(setup,'Setup');
+         setevent(setup,1,'/runscript [awaywin] setup create');
+    pages := creategadget(awaywin,13,1,25,320,145);
+    msgs := creategadget(awaywin,13,323,25,320,145);
+    timer := creategadget(awaywin,2,50,1,100,20);
+         setwindowattr(timer,1,0);
+         setwindowattr(timer,2,64000);
+         setwindowtext(timer,'0 hours 0 mins');
+    reason := creategadget(awaywin,2,160,1,300,20);
+          setwindowtext(reason,$msg);
+    atime := creategadget(awaywin,2,470,1,120,20);
+         setwindowattr(atime,1,0);
+         setwindowattr(atime,2,64000);
+         setwindowtext(atime,'Since: '+$awtime);
+    pager := creategadget(awaywin,4,1,1,35,20);
+         if $pstats = 'ON' then
+           setwindowtext(pager,$pstats)
+         else
+           setwindowtext(pager,$pstats);
+         setevent(pager,1,'/runscript [awaywin] change pager');
+    recorder := creategadget(awaywin,4,605,1,35,20);
+            if $rstats = 'ON' then
+              setwindowtext(recorder,$rstats)
+            else
+              setwindowtext(recorder,$rstats);
+            setevent(recorder,1,'/runscript [awaywin] change recorder');
+    cpager := creategadget(awaywin,4,1,173,50,20);
+          setwindowtext(cpager,'Clear');
+          setevent(cpager,1,'/runscript [awaywin] clear pager');
+    crecord := creategadget(awaywin,4,590,173,50,20);
+           setwindowtext(crecord,'Clear');
+           setevent(crecord,1,'/runscript [awaywin] clear msgs');
+    minimize := creategadget(awaywin,4,370,173,65,20);
+            setwindowtext(minimize,'Minimize');
+            setevent(minimize,1,'/runscript [awaywin] minimize create');
+    setwindowattr(awaywin,7,1);
+  end;
+
+if $cmd = 'kill' then
+  begin
+    $subcmd := strtoken($msg);
+    $quiet := iniread($awycfg,'settings','quiet',$check);
+    $anstats := iniread($awycfg,'settings','anstat',$check);
+    if $aquiet = 'OFF' then
+      command('/achan /me is '+\2+\22+\3+'back!'+\3+\22+\2);
+    if $anstat1 = 'ON' then
+      begin
+        $nick := iniread($awycfg,'settings','holdnick',$check);
+        command('/aserv /nick ',$nick);
+      end;
+    command('/disable ',$pagelvl);
+    command('/disable ',$msglvl);
+    command('/aserv /away');
+    command('/timer away die');
+    command('/timer updatewin die');
+    command('/timer updatemsg die');
+    iniwrite($awycfg,'settings','astat','OFF');
+    if $subcmd = 'button' then
+      begin
+        setevent(awaywin,1,'/display > -');
+        destroywindow(awaywin);
+        if $msg = 'min' then
+          begin
+            setevent(minwin,1,'/display > -');
+            destroywindow(minwin);
+          end;
+      end;
+  end;
+
+if $cmd = 'page' then
+  begin
+    $subcmd := strtoken($msg);
+    $nick := strtoken($msg);
+    if $subcmd = 'win' then
+      result := listappend(pages,\31+$time+\31+'<'+\3+$nick+\3+'> '+$msg);
+    if $subcmd ='log' then
+      begin
+        command('/notice ',$nick,' Ive been paged, I will get back to you ASAP.');
+        if $plogs = 'ON' then
+          begin
+            $writepage := '['+$time+' '+$date+']'+' <'+$nick+'> '+$msg;
+            $init := 'Page log started at '+$time+' on '+$date;
+            if fileexists($pagelog) then
+              null := filewrite($pagelog,3,$writepage)
+            else
+              begin
+                command('/write -C ',$pagelog,' -=-=-=-=-=-=-=-=-= Pager Log =-=-=-=-=-=-=-=-');
+                null := filewrite($pagelog,2,$init);
+                null := filewrite($pagelog,3,$writepage);
+               end;
+          end;
+      end;
+  end;
+
+if $cmd = 'msg' then
+  begin
+    $subcmd := strtoken($msg);
+    $nick := strtoken($msg);
+    if $subcmd = 'win' then
+      result := listappend(msgs,\31+$time+\31+'<'+\3+$nick+\3+'> '+$msg);
+    if $subcmd = 'log' then
+      begin
+        if $rlogs = 'ON' then
+          begin
+            $writemsg := '['+$time+' '+$date+']'+' <'+$nick+'> '+$msg;
+            $init := 'Message log started at '+$time+' on '+$date;
+            if fileexists($msglog) then
+              null := filewrite($msglog,3,$writemsg)
+            else
+              begin
+                command('/write -C ',$msglog,' -=-=-=-=-=-=-=-=-= Message Log =-=-=-=-=-=-=-=-');
+                null := filewrite($msglog,2,$init);
+                null := filewrite($msglog,3,$writemsg);
+              end;
+          end;
+      end;
+  end;
+
+if $cmd = 'update' then
+  begin
+    $upsec := iniread($awycfg,'settings','awaysecs',$check);
+    atime := unixtime-strtoint($upsec);
+    hours := atime/3600;
+    minutes := (atime%3600)/60;
+    $hours := inttostr(hours);
+    $minutes := inttostr(minutes);
+    if $msg = 'window' then
+      setwindowtext(timer,$hours+' hours '+$minutes+' mins');
+    if $msg = 'away' then
+      begin
+        $amsg := getwindowtext(reason);
+        command('/aserv /away ',$amsg,' [',$hours,' hrs ',$minutes,' mins]');
+        iniwrite($awycfg,'settings','awaymsg',$amsg);
+      end;
+  end;
+
+if $cmd = 'clear' then
+  begin
+    if $msg = 'msgs' then
+      listclear(msgs)
+    else
+     if $msg = 'pager' then
+       listclear(pages);
+  end;
+
+if $cmd = 'awaytime' then
+  begin
+    $subcmd := strtoken($msg);
+    $asec := iniread($awycfg,'settings','awaysecs',$check);
+    $amsg := iniread($awycfg,'settings','awaymsg',$check);
+    $awtime := iniread($awycfg,'settings','awaytime',$check);
+    result := seconds - strtoint($asec);
+    hours := result/3600;
+    minutes := (result%3600)/60;
+    $hours := inttostr(hours);
+    $mins := inttostr(minutes);
+    $d1 := ' is away: (since '+\31+$awtime+' '+$timezone+\31+') '+\5;
+    $d2 := \5+' ['+\31+'REC:'+\31+\2+$rstats+\2+' : '+\31+'PAGE:'+\31+\2+$pstats+\2+'] /ctcp '+$me+\3+' PAGE '+\3+\22+'<reason> '+\22;
+    $d3 := '['+\3+$hours+' hrs '+$mins+' mins'+\3+']';
+    if $subcmd = 'naway' then
+      begin
+        $nick := strtoken($msg);
+        command('/notice ',$nick,' ',$me,' ',$d1,$amsg,$d2,$d3);
+      end;
+    if $subcmd ='awaydis' then
+      begin
+        command('/achan /me ',$d1,$amsg,$d2,$d3);
+      end;
+  end;
+
+if $cmd = 'change' then
+  begin
+    if $msg = 'pager' then
+      begin
+        if $pstats = 'ON' then
+          begin
+            $pstats := 'OFF';
+            iniwrite($awycfg,'settings','pstat',$pstats);
+            setwindowtext(pager,$pstats);
+            command('/disable ',$pagelvl);
+          end
+        else
+          begin
+            $pstats := 'ON';
+            iniwrite($awycfg,'settings','pstat',$pstats);
+            setwindowtext(pager,$pstats);
+            command('/enable ',$pagelvl);
+          end;
+      end;
+    if $msg = 'recorder' then
+      begin
+        if $rstats = 'ON' then
+          begin
+            $rstats := 'OFF';
+            iniwrite($awycfg,'settings','rstat',$rstats);
+            setwindowtext(recorder,$rstats);
+            command('/disable ',$msglvl);
+          end
+        else
+          begin
+            $rstats := 'ON';
+            iniwrite($awycfg,'settings','rstat',$rstats);
+            setwindowtext(recorder,$rstats);
+            command('/enable ',$msglvl);
+          end;
+      end;
+  end;
+
+if $cmd = 'minimize' then
+  begin
+    if $msg = 'create' then
+      begin
+        setwindowattr(awaywin,7,0);
+        minwin := createwindow('Away Center v1.01 (Minimized)',300,400,163,50);
+              setevent(minwin,1,'/runscript [awaywin] kill main');
+        backmin := creategadget(minwin,4,1,2,40,20);
+            setwindowtext(backmin,'Back');
+            setevent(backmin,1,'/runscript [awaywin] kill button min');
+        setupmin := creategadget(minwin,4,45,2,40,20);
+             setwindowtext(setupmin,'Setup');
+             setevent(setupmin,1,'/runscript [awaywin] setup create');
+        restore := creategadget(minwin,4,90,2,65,20);
+                setwindowtext(restore,'Restore');
+                setevent(restore,1,'/runscript [awaywin] minimize undo');
+      end;
+    if $msg = 'undo' then
+      begin
+        setwindowattr(awaywin,7,1);
+        setevent(minwin,1,'/display > -');
+        destroywindow(minwin);
+      end;
+  end;
+
+if $cmd = 'setup' then
+  begin
+    if $msg = 'create' then
+      begin
+        $plog1 := iniread($awycfg,'settings','plog',$check);
+        $rlog1 := iniread($awycfg,'settings','rlog',$check);
+        $anick := iniread($awycfg,'settings','awaynick',$check);
+        $quiet := iniread($awycfg,'settings','quiet',$check);
+        $anstats := iniread($awycfg,'settings','anstat',$check);
+        $atimer := iniread($awycfg,'settings','awaytimer',$check);
+
+        setupwin := createwindow('                 Away Center Setup',300,70,250,305);
+                setwindowattr(setupwin,7,0);
+        ok := creategadget(setupwin,4,50,250,50,25);
+          setwindowtext(ok,'OK');
+          setevent(ok,1,'/runscript [awaywin] setup OK');
+        cancel := creategadget(setupwin,4,150,250,50,25);
+              setwindowtext(cancel,'Cancel');
+              setevent(cancel,1,'/runscript [awaywin] setup cancel');
+        pagelog := creategadget(setupwin,2,1,20,200,10);
+               setwindowtext(pagelog,$pagelog);
+               if $plog1 = 'OFF' then
+                 setwindowattr(pagelog,6,0);
+        msglog := creategadget(setupwin,2,1,70,200,10);
+              setwindowtext(msglog,$msglog);
+              if $rlog1 = 'OFF' then
+                setwindowattr(msglog,6,0);
+        pagelabel := creategadget(setupwin,1,70,1,100,10);
+              setwindowtext(pagelabel,'Pager Log File');
+        msglabel := creategadget(setupwin,1,60,50,100,10);
+                setwindowtext(msglabel,'Message Log File');
+        setpager := creategadget(setupwin,4,205,20,35,20);
+                setwindowtext(setpager,$plog1);
+                setevent(setpager,1,'/runscript [awaywin] setup pager');
+        setrecord := creategadget(setupwin,4,205,70,35,20);
+                 setwindowtext(setrecord,$rlog1);
+                 setevent(setrecord,1,'/runscript [awaywin] setup record');
+        tzlabel := creategadget(setupwin,1,1,100,100,10);
+               setwindowtext(tzlabel,'Time Zone');
+        quietlabel := creategadget(setupwin,1,170,100,100,10);
+                  setwindowtext(quietlabel,'Quiet Away');
+        quiet := creategadget(setupwin,4,190,120,35,20);
+             setwindowtext(quiet,$quiet);
+             setevent(quiet,1,'/runscript [awaywin] setup quiet');
+        timezone := creategadget(setupwin,8,1,120,70,20);
+                setwindowtext(timezone,$timezone);
+                null := listappend(timezone,'PST');
+                null := listappend(timezone,'PDT');
+                null := listappend(timezone,'CST');
+                null := listappend(timezone,'CDT');
+                null := listappend(timezone,'EST');
+                null := listappend(timezone,'EDT');
+        atimerlabel := creategadget(setupwin,1,80,100,100,10);
+                  setwindowtext(atimerlabel,'Timer (mins)');
+        atimer := creategadget(setupwin,2,95,120,50,10);
+              temp := strtoint($atimer);
+              temp := temp/60;
+              $atimer := inttostr(temp);
+              setwindowtext(atimer,$atimer);
+        anlabel := creategadget(setupwin,1,20,150,100,10);
+               setwindowtext(anlabel,'Away Nick');
+        anick := creategadget(setupwin,2,1,170,200,10);
+             setwindowtext(anick,$anick);
+             if $anstats = 'OFF' then
+               setwindowattr(anick,6,0);
+        anickbtn := creategadget(setupwin,4,205,170,35,20);
+                setwindowtext(anickbtn,$anstats);
+                setevent(anickbtn,1,'/runscript [awaywin] setup astat');
+        plvllabel := creategadget(setupwin,1,10,200,100,10);
+                 setwindowtext(plvllabel,'Pager Events Lvl');
+        mlvllabel := creategadget(setupwin,1,130,200,100,10);
+                 setwindowtext(mlvllabel,'Msg Events Lvl');
+        plvl := creategadget(setupwin,2,10,220,100,10);
+            setwindowtext(plvl,$pagelvl);
+        mlvl := creategadget(setupwin,2,130,220,100,10);
+            setwindowtext(mlvl,$msglvl);
+        setwindowattr(setupwin,7,1);
+      end;
+    if $msg = 'pager' then
+      begin
+        if $plog1 = 'ON' then
+          begin
+            $plog1 := 'OFF';
+            setwindowattr(pagelog,6,0);
+            setwindowtext(setpager,$plog1);
+          end
+        else
+          begin
+            $plog1 := 'ON';
+            setwindowattr(pagelog,6,1);
+            setwindowtext(setpager,$plog1);
+          end;
+      end;
+    if $msg = 'record' then
+      begin
+        if $rlog1 = 'ON' then
+          begin
+            $rlog1 := 'OFF';
+            setwindowattr(msglog,6,0);
+            setwindowtext(setrecord,$rlog1);
+          end
+        else
+          begin
+            $rlog1 := 'ON';
+            setwindowattr(msglog,6,1);
+            setwindowtext(setrecord,$rlog1);
+          end;
+      end;
+    if $msg = 'quiet' then
+      begin
+        if $quiet = 'ON' then
+          begin
+            $quiet := 'OFF';
+            setwindowtext(quiet,$quiet);
+          end
+        else
+          begin
+            $quiet := 'ON';
+            setwindowtext(quiet,$quiet);
+          end;
+      end;
+    if $msg = 'astat' then
+      begin
+        if $anstats = 'ON' then
+          begin
+            $anstats := 'OFF';
+            setwindowattr(anick,6,0);
+            setwindowtext(anickbtn,$anstats);
+          end
+        else
+          begin
+            $anstats := 'ON';
+            setwindowattr(anick,6,1);
+            setwindowtext(anickbtn,$anstats);
+          end;
+      end;
+    if $msg = 'OK' then
+      begin
+        $anick := getwindowtext(anick);
+        $timezone := getwindowtext(timezone);
+        $pagelog := getwindowtext(pagelog);
+        $msglog := getwindowtext(msglog);
+        $pagelvl := getwindowtext(plvl);
+        $msglvl := getwindowtext(mlvl);
+        $atimer := getwindowtext(atimer);
+        temp := strtoint($atimer);
+        temp := temp * 60;
+        $atimer := inttostr(temp);
+        iniwrite($awycfg,'settings','awaytimer',$atimer);
+        iniwrite($awycfg,'settings','awaynick',$anick);
+        iniwrite($awycfg,'settings','tz',$timezone);
+        iniwrite($awycfg,'settings','pagerlog',$pagelog);
+        iniwrite($awycfg,'settings','messagelog',$msglog);
+        iniwrite($awycfg,'settings','anstat',$anstats);
+        iniwrite($awycfg,'settings','rlog',$rlog1);
+        iniwrite($awycfg,'settings','plog',$plog1);
+        iniwrite($awycfg,'settings','quiet',$quiet);
+        iniwrite($awycfg,'settings','pagerlevel',$pagelvl);
+        iniwrite($awycfg,'settings','messagelevel',$msglvl);
+        destroywindow(setupwin);
+      end;
+    if $msg = 'cancel' then
+      destroywindow(setupwin);
+  end;

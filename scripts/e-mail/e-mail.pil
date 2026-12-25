@@ -1,0 +1,116 @@
+{E-Mail Pro v1.0a by Rogue2 (rogue2@usa.net)
+ ----------------------------------------------------------------
+ This script is designed to work with Pirch
+ v0.92 or higher. For more scripts, bots, 
+ addons and PILs, go to:
+ 
+ http://www.rtis.com/ryan/pirch.htm
+  
+When you send your mail, be sure to accept
+ the DCC Chat if you don't have auto-accept
+ enabled.
+ 
+ To run the script, type: /runscript [e-mail] start
+ 
+ This script is partially based on pirchmail.pil by 
+ bind.
+}
+$ver := 'v1.0a';
+$cmd := $1;
+$inipath := $pirchpath + 'e-mail.ini';
+if $cmd ='start' then begin
+		Main := createwindow('E-Mail Pro ' + $ver + ' by Rogue2',100,100,535,350);
+	Text1 := creategadget(main,2,5,23,125,20);		{SMTP Server}
+		Label1 := creategadget(main,1,5,10,80,10);
+		setwindowtext(Label1,'SMTP Server IP:');
+		$smtpip := iniread($inipath,'userinfo','SMTP','206.61.16.10');
+		setwindowtext(text1,$smtpip);
+	Text2 := creategadget(main,2,5,58,125,20);		{From}
+		Label2 := creategadget(main,1,5,45,80,10);
+		setwindowtext(Label2,'From:');
+	Text3 := creategadget(main,2,5,93,125,20);		{To}
+		Label3 := creategadget(main,1,5,80,80,10);
+		setwindowtext(Label3,'To:');
+	Text4 := creategadget(main,2,5,128,125,20);		{Topic}
+		Label4 := creategadget(main,1,5,115,80,20);
+		setwindowtext(Label4,'Topic of Message:');
+	Text5 := creategadget(main,3,145,22,375,300);		{Message Text}
+		Label5 := creategadget(main,1,145,7,170,10);
+		setwindowtext(Label5,'Type message here:');
+	Send := creategadget(main,4,5,160,125,20);		{Send E-Mail Button}
+		setwindowtext(send,'Send E-Mail');
+		setevent(send,1,'/runscript [e-mail] normal');
+	Anonymous := creategadget(main,4,5,183,125,20);		{Anonymous Send Button}
+		setwindowtext(anonymous,'Anonymous Send');
+		setevent(anonymous,1,'/runscript [e-mail] anonymous');
+	About := creategadget(main,4,5,206,125,20);		{About Button}
+		setwindowtext(about,'About');
+		setevent(about,1,'/runscript [e-mail] about');
+end;
+if $cmd='normal' then begin
+	iniwrite($inipath,'userinfo','SMTP',getwindowtext(Text1));
+	$from:=getwindowtext(Text2);
+	$fullip:=getwindowtext(Text1);
+	$to:=getwindowtext(Text3);
+	$subject:=getwindowtext(Text4);
+	$message:=getwindowtext(Text5);
+	$ipaddr := iptolongip($fullip);
+	mailsend := createwindow('Sending mail...',90,100,210,90);
+	Label6 := creategadget(mailsend,1,10,19,80,20);
+	setwindowtext(Label6,'Sending E-Mail...');
+	command('/ctcp ',$me,' DCC CHAT chat ',$ipaddr,' 25');
+	command('/timer MAIL1 1 10 /dccmsg ',$me,' helo ',$ipaddr,' ');
+	command('/timer MAIL2 1 11 /dccmsg ',$me,' MAIL from:',$from,' ');
+	command('/timer MAIL3 1 12 /dccmsg ',$me,' RCPT to: ',$to,' ');
+	command('/timer MAIL4 1 13 /dccmsg ',$me,' DATA');
+	command('/timer MAIL5 1 14 /dccmsg ',$me,' Subject: ',$subject,' ');
+	command('/timer MAIL6 1 15 /dccmsg ',$me,' Date: ',$date,' ');
+	command('/timer MAIL7 1 16 /dccmsg ',$me,' From: ',$from,' ');
+	command('/timer MAIL8 1 17 /dccmsg ',$me,' To: ',$to,' ');
+	command('/timer MAIL9 1 18 /dccmsg ',$me,' ',$message,' ');
+	command('/timer MAIL10 1 19 /dccmsg ',$me,' .');
+	command('/timer MAIL11 1 20 /dccmsg ',$me,' QUIT');
+	command('/timer MAIL12 1 21 /close DCC-',$me,' ');
+	command('/timer MAIL13 1 22 /runscript [e-mail] done');
+	destroywindow(main);
+end;
+if $cmd='anonymous' then begin
+	iniwrite($inipath,'userinfo','SMTP',getwindowtext(Text1));
+	$from:=getwindowtext(Text2);
+	$fullip:=getwindowtext(Text1);
+	$to:=getwindowtext(Text3);
+	$subject:=getwindowtext(Text4);
+	$message:=getwindowtext(Text5);
+	$ipaddr := iptolongip($fullip);
+	mailsend := createwindow('Sending mail...',90,100,210,90);
+	Label6 := creategadget(mailsend,1,10,19,80,20);
+	setwindowtext(Label6,'Sending E-Mail...');
+	command('/ctcp ',$me,' DCC CHAT chat ',$ipaddr,' 25');
+	command('/timer MAIL1 1 10 /dccmsg ',$me,' helo ',$ipaddr,' ');
+	command('/timer MAIL2 1 11 /dccmsg ',$me,' MAIL from:',$from,' ');
+	command('/timer MAIL3 1 12 /dccmsg ',$me,' RCPT to: ',$to,' ');
+	command('/timer MAIL4 1 13 /dccmsg ',$me,' DATA');
+	command('/timer MAIL5 1 14 /dccmsg ',$me,' Subject: ',$subject,' ');
+	command('/timer MAIL6 1 15 /dccmsg ',$me,' Date: ',$date,' ');
+	command('/timer MAIL7 1 16 /dccmsg ',$me,' From: ',$from,' ');
+	command('/timer MAIL8 1 17 /dccmsg ',$me,' To: ',$to,' ');
+	command('/timer MAIL9 1 18 /dccmsg ',$me,' ',$message,' ');
+	command('/timer MAIL10 1 19 /dccmsg ',$me,' .');
+	command('/timer MAIL11 1 20 /dccmsg ',$me,' QUIT');
+	command('/timer MAIL12 1 21 /close DCC-',$me,' ');
+	command('/timer MAIL13 1 22 /runscript [e-mail] done');
+	destroywindow(main);
+end;
+if $cmd='about' then begin
+	aboutwin := createwindow('About E-Mail Pro',90,100,110,90);
+	Label8 := creategadget(aboutwin,1,10,19,80,10);
+	setwindowtext(Label8,'E-Mail Pro ' + $ver);
+	Label9 := creategadget(aboutwin,1,10,31,80,10);
+	setwindowtext(Label9,'by Rogue2');
+end;
+if $cmd='done' then begin
+	destroywindow(mailsend);
+	mailsent := createwindow('Mail Sent',90,100,210,90);
+	Label10 := creategadget(mailsent,1,10,19,80,20);
+	setwindowtext(label10,'E-Mail sent succesfully.');
+end;

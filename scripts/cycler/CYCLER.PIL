@@ -1,0 +1,130 @@
+{
+	Color Cycler script by matthewg (matthewg@interport.net)
+	Usage: /runscript [cycler] Color1 Color2 Text
+	To choose a random color, use 'random' for Color1 and\or Color2
+	To have the background remain steady and cycle 2 colors in the foreground, type /runscript [cycler] FGColor1 FGColor2 Constant1 BGColor Text
+	To do the same thing but have the background cycle, /runscript [cycler] BGColor1 BGColor2 Constant2 FGColor Text
+	To not cycle at all, /runscript [cycler] FGColor BGColor constant3 text
+	I SEVERELY RECOMMEND MAKING ALIASSES!!! email matthewg@interport.net or msg matthewg on Undernet for help.
+}
+	$kewl := '';
+	temp := 0;
+	$cl := $1;
+	$lc := $2;
+	$cc := $4;
+If $1 = 'random' then
+begin
+	$cl := inttostr(random(15));
+	temp := 1;
+end
+If $2 = 'random' then
+begin
+	$lc := inttostr(random(15));
+	temp :=  temp + 1;
+end;
+if $3 = 'constant1' then 
+begin
+If $4 = 'random' then
+begin
+	$cc := inttostr(random(15));
+	temp :=  temp + 1;
+end;
+	constant := 1;
+end
+else if $3 = 'constant2' then
+begin
+If $4 = 'random' then
+begin
+	$cc := inttostr(random(15));
+	temp :=  temp + 1;
+end;
+	constant := 2;
+end
+else if $3 = 'constant3' then
+begin
+	constant := 3;
+end
+else
+begin
+	constant := 0;
+	$cc := ''
+end
+if temp <> 0 then
+begin
+	while ($cl = $lc) or ($cl = $cc) or ($lc = $cc) do
+	begin
+		if temp = 1 then
+			$cl := inttostr(random(15))
+		else
+		begin
+			$cl := inttostr(random(15));
+			$lc := inttostr(random(15));
+		end;
+end;
+end;
+if constant = 0 then
+begin
+	$notkewl := *3;
+	$notkewl := '' + $notkewl + '';
+	n := 1;
+	for x := 1 to strlen($notkewl) do
+		begin
+		$t := strcopy($notkewl,x,1);
+		if n = 1 then
+			begin
+				n := 0;
+				$kewl := $kewl + '' + $cl + ',' + $lc + $t;
+			end
+		else
+			begin
+				n := 1;
+				$kewl := $kewl + '' + $lc + ',' + $cl + $t;
+			end;
+		end;
+end
+else if constant = 1 then
+begin
+	$notkewl := *5;
+	$notkewl := '' + $notkewl + '';
+	n := 1;
+	for x := 1 to strlen($notkewl) do
+	begin
+		$t :=  strcopy($notkewl,x,1);
+		if n = 1 then
+		begin
+			n := 0;
+			$kewl := $kewl + '' + $lc + ',' + $cc + $t;
+		end
+		else
+		begin
+			n := 1;
+			$kewl := $kewl + '' + $cl + ',' + $cc + $t;
+		end
+	end;
+end
+else if constant = 2 then
+begin
+	$notkewl := *5;
+	$notkewl := '' + $notkewl + '';
+	n := 1;
+	for x := 1 to strlen($notkewl) do 
+	begin
+		$t := strcopy($notkewl,x,1);
+		if n = 1 then
+		begin
+			n := 0;
+			$kewl := $kewl + '' + $cc + ',' + $lc + $t;
+		end
+		else
+		begin
+			n := 1;
+			$kewl := $kewl + '' + $cc + ',' + $cl + $t;
+		end;
+	end;
+end
+else if constant = 3 then
+begin
+	$notkewl := *4;
+	$kewl := '' + $cl + ',' + $lc + $notkewl;
+end;
+command($kewl);

@@ -1,0 +1,79 @@
+------------.
+Elite War(Card Game) Script
+------------.
+by darKfrOg (c) 1996
+I will not explain how to install my script
+
+make an Alias called [WAR]
+In it put 
+{ The War Card Game v.8 by: darKfrOg 
+Not the best way to do it.. but since this is my first pil script here it goes
+}
+$nick := $2;
+$chan := $1;
+card1 := random(13);
+command('/msg ',$chan,' ',$nick,' has drawn a ',\3,card1,\3,' from the deck  ');
+command('/define player1card=',card1);
+command('/define player1=',$nick);
+-
+make an Alias called [WAR2]
+In it put 
+{ The War Card Game v.8 by: darKfrOg 
+Not the best way to do it.. but since this is my first pil script here it goes
+}
+$nick := $2;
+$chan := $1;
+card2 := random(13);
+command('/msg ',$chan,' ',$nick,' has drawn a ',\3,card2,\3,' from the deck  ');
+command('/define player2card=',card2);
+command('/define player2=',$nick);
+command('/runscript [compare] ',$chan);
+-
+make an Alias called [COMPARE]
+in it put
+{  
+Name: War Card Game Version .8 
+ Author: darKfrOg
+}
+$chan := $1;
+$p1 := $player1;
+$p2 := $player2;
+$p1card := $player1card;
+$p2card := $player2card;
+begin
+	if $p1card = $p2card  then
+	               command('/msg ',$chan,' ',$p1,' and ',$p2,' both drew a ',$p1card,' from the deck');
+if $p1card > $p2card  then
+		command('/msg ',$chan,' ',$p1,' has a larger card then ',$p2,'.',$p1,' has won this round of War');
+if $p1card < $p2card  then
+		command('/msg ',$chan,' ',$p1,' has a smaller card then ',$p2,'.',$p2,' has won this round of War');
+end;
+command('/enable 300');
+command('/msg ',$chan,' The stats for that game were ',$p1,' drew a ',$p1card,' - ',$p2,' drew a ',$p2card,'');
+command('/msg ',$chan,' To play again type !leetwar ');
+command('/undefine player1');
+command('/undefine player2');
+command('/undefine player1card');
+command('/undefine player2card');
+command('/disable 200');
+command('/disable 100');
+-
+make an alias called war8
+in it put
+\2 The game war has started!! \2
+\3 To draw a card type !draw \3
+/enable 100
+-
+next need to make events
+In level 100 
+User Level List: *!*@*
+ON TEXT:!draw:#:/runscript [war] # $nick | /enable 200 | /disable 100
+-
+Level 200 
+User level:*!*@*
+ON TEXT:!draw:#:/runscript [war2] # $nick
+-
+In level 300 put
+User Level *!*@*
+ON TEXT:!leetwar:#:/war8 | /disable 300
+

@@ -1,0 +1,54 @@
+{Channel Watcher by Brian32, install this pil, and create and aliase to start it place this in the aliase: /runscript [channelwather] }
+{Also, you must create an event level 010-ChanMon and place the event below in it. }
+{ ON TEXT:*:#:/runscript [CHANNELWATCHER] ADD $nick # *1 }
+$params := *1;
+$cmd := strtoken($params);
+
+if not channelwatcherstatus then
+	begin
+	Design:=CreateWindow('Channel Watcher',3,43,510,142);
+	SetWindowAttr(Design,12,2);
+	SetEvent(design,1,'/runscript [Channelwatcher] WINCLOSED');
+	ListBox1:=CreateGadget(Design,7,0,0,502,89);
+	Close:=CreateGadget(Design,4,0,90,250,25);
+	SetWindowText(Close,'Close');
+	SetEvent(Close,1,'/runscript [channelwatcher] close');
+	About:=CreateGadget(Design,4,251,90,251,25);
+	SetWindowText(About,'About');
+	SetEvent(About,1,'/runscript [channelwatcher] about');
+	channelwatcherstatus := 1;
+	command('/enable 010 ');
+	end;
+
+if strupper($cmd) = 'ADD' then
+	begin
+		$speaker := strtoken($params);
+		$location := strtoken($params);
+		linecount := linecount + 1;
+		if not listinsert(ListBox1,1,'In '+$location+', '+$speaker+' said: '+$params) then
+			begin
+			writeln('Channelwatcher - unable to ADD line to list');
+			linecount := (linecount - 1);
+			end;
+	
+	end;
+
+if strupper($cmd) = 'WINCLOSED' then
+	begin
+	channelwatcherstatus := 2;
+	end;
+
+if strupper($cmd) = 'CLOSE' then
+begin
+	channelwatcherstatus := 0;
+	SetEvent(Design,1,'/');
+	destroywindow(Design);
+	command('/disable 010 ');
+end;
+if strupper($cmd) = 'ABOUT' then
+begin
+	Aboutwin:=CreateWindow('About',0,0,197,50);
+	SetWindowAttr(Aboutwin,12,2);
+	Memo1:=CreateGadget(Aboutwin,3,0,0,188,30);
+	SetWindowText(Memo1,'Channel Watcher by Brian32.');
+end;

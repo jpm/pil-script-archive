@@ -1,0 +1,38 @@
+{temp) {Usage:	ON NOTICE:!DCCSEND:*:/runscript [tsend] start $nick $filename
+	ON CTCPREPLY:VERSION:/runscript [tsend] send}
+$temp := *1;
+$cmd := strtoken($temp);
+{--------------------------------------------------------}
+$path := 'c:\pirch\sounds\';
+{--------------------------------------------------------}
+if $cmd = 'start' then
+	begin
+	$nick := strtoken($temp);
+	$soundfile := strtoken($temp);
+	command('/ctcp ',$nick,' version ');
+	end
+else 
+if $cmd = 'send' then
+begin
+	$nick :=strtoken($temp);
+	$file := $path + $soundfile;
+	$pattern := '*0.85:';
+	$pattern2 := '*0.90:';
+	$pattern3 := '*0.90a';
+	$pattern4 := '*0.87:';
+$pattern5 :='*0.92:*';
+	if strmatch($pattern,$temp)  or strmatch($pattern2,$temp) or strmatch($pattern3,$temp) or strmatch ($pattern4,$temp) or strmatch($pattern5,$temp) then
+	begin	
+		command('/dcc tsend ',$nick,' ',$file);
+		command('/verbose notice ',$nick,' TDCC activated');
+		command('/adduser -q' ,' 410 ',$nick,' 2');
+		writeln('TDCC ');
+	end
+	else 	
+	begin
+		command('/dcc send ',$nick,' ',$file);
+		command('/verbose notice ',$nick,' DCC Transfer Engaged');
+		command('/adduser -q' ,' 405 ',$nick,' 2');
+		writeln('DCC ');
+	end
+end

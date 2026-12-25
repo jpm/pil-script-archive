@@ -1,0 +1,64 @@
+{
+NotePad.PIL By: Quick 
+-
+A NotePad for Pirch.. Kinda handy when you need to edit files, or make new ones.
+-
+}
+$ver := '1.0';
+if StrUpper($1)='CREATE' then
+begin
+	main:=CreateWindow('NotePad ' + $ver + ' for Pirch',183,204,612,405);
+		setwindowattr(main,12,1);
+	Button1:=CreateGadget(main,4,568,0,37,25);
+		setwindowtext(Button1,'E&xit');
+		setevent(Button1,1,'/runscript [notepad] quit');
+	Button2:=CreateGadget(main,4,0,0,37,25);
+		setwindowtext(Button2,'&Save');
+		setevent(Button2,1,'/runscript [notepad] save');
+	Button3:=CreateGadget(main,4,37,0,37,25);
+		setwindowtext(Button3,'&Load');
+		setevent(Button3,1,'/runscript [notepad] load');
+	Combo1:=CreateGadget(main,8,78,0,446,21);
+		Dummy:=listappend(Combo1,'c:\');
+		Dummy:=listappend(Combo1,'d:\');
+		Dummy:=listappend(Combo1,'a:\');
+	Memo1:=CreateGadget(main,3,0,28,606,352);
+	Button4:=CreateGadget(main,4,531,0,37,25);
+		setwindowtext(Button4,'&Clear');
+		setevent(Button4,1,'/runscript [notepad] clear');
+end;
+if StrUpper($1)='LOAD' then
+begin
+	$txtfile := getwindowtext(Combo1);
+	index := loadfromfile(Memo1,$txtfile);
+end;
+if StrUpper($1)='SAVE' then
+begin
+	$txtfile := getwindowtext(Combo1);
+	index := savetofile(Memo1,$txtfile);
+	command('/runscript [notepad] saved');
+	setwindowtext(Combo1,$txtfile);
+end;
+if StrUpper($1)='QUIT' then
+begin
+	destroywindow(main);
+end;
+if StrUpper($1)='QUIT1' then
+begin
+	destroywindow(main1);
+	destroywindow(main2);
+end;
+if StrUpper($1)='CLEAR' then
+begin
+	setwindowtext(Memo1,'');
+end;
+if StrUpper($1)='SAVED' then
+begin
+	main1:=CreateWindow('Saved!',372,243,136,69);
+		setwindowattr(main1,12,1);
+	Label1:=CreateGadget(main1,1,19,0,98,13);
+		setwindowtext(Label1,'Your file was saved.');
+	OK :=CreateGadget(main1,4,29,16,75,24);
+		setwindowtext(OK,'&OK');
+		setevent(OK,1,'/runscript [notepad] quit1');
+end;

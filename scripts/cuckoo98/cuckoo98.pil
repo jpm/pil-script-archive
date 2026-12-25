@@ -1,0 +1,72 @@
+{
+CUCKOO98.PIL v1.0 by Kiddin 
+Part of scrip†ease for Pirch98
+scriptease@netlimit.com
+
+Info :
+	Cuckoo PIL informs you and people what time is every hour and plays cuckoo.wav
+
+
+Usage format : 
+	/runscript [cuckoo98]
+	
+
+Tip: 
+	o Use /runscript [cuckoo98] command as an autoexec command. 
+	o Move cuckoo.wav into Pirch's sound folder.
+
+////////////////////////////////////////////////////////////////////////////////////////}
+
+begin;
+
+
+	when := unixtime;
+	$msg := '';
+
+	second := when mod 60;
+
+	when := when - second;
+	when := when / 60;
+	minute := when mod 60;
+
+	when := when - minute;
+	when := when / 60;
+	hour := when mod 12;
+	
+	minleft := 60 - minute - 1;
+	secleft := 60 - second;
+
+	nextcuckoo := (minleft * 60) + secleft;
+
+
+
+
+	command('/timer cuckoo -1 ',nextcuckoo,' /runscript [cuckoo98]');
+
+	if hour = 0 then hour := 12;
+	for i := 1 to hour do begin
+		$i := inttostr(i);
+		$msg := $msg + '' + $i + ' CUCKOO ';
+	end;
+	
+	$msg := '    ' + $msg;
+
+	if  minute = 0 and second = 0 then begin 
+		command('// /define mychans= $+ $dde  PIRCH IRC_CHANNELS');
+
+
+		$allchn:=$mychans;
+		while not($allchn='') do begin
+			$chn:=strtoken($allchn);
+			command('/sound ' + $chn + ' cuckoo.wav Time is ' + inttostr(hour) + ' o`clock' );
+
+		end;
+		command('/achan ',$msg,' 1,0 Time is ',hour,' o`clock!');
+
+
+
+
+	end;
+
+end;
+{////////////////////////////////////////////////////////////////////////////////////////////}

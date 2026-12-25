@@ -1,0 +1,63 @@
+{ NewSeen.pil v1.5 by QuietStrm.  
+Make sure NEWSEEN.PIL, NEWFOUND.PIL, NEWSEEN.INI, and BADWORD.INI are located in you PIRCH directory.
+usage: See NewSeen.txt for instructions on usage.}
+{---------- DO NOT CHANGE ANYTHING BELOW THIS LINE ----------}
+$path :=$pirchpath+'newseen\';
+{---------- COMMON ----------}
+$cmd :=$1;
+{********** Adding Routine **********}
+if strupper($cmd) = 'ADD' then
+begin
+	$mynick :=$2;
+	$mydate := $3;
+	$mytime := $4;
+	$mytimezone :=$5;
+	$mydress :=$6;
+	$mychan :=$7;
+	$info :=$8;
+	if not fileexists($path+'seen.ini') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path,'SEEN.INI NOT FOUND');
+		halt;
+	end;
+	filenum := strtoint(iniread($path+'seen.ini', 'Channel', $mychan, '0'));
+	for w:= 1 to filenum do
+	begin
+		if not fileexists($path+$mychan+inttostr(w)+ '.ini') then
+		begin
+			command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path, $mychan, filenum, '.ini NOT FOUND');
+			halt;
+		end;
+	end;
+index := strpos('[',$mynick);
+While index = 1 do
+	begin
+	strdel($mynick,index,1);
+	index := strpos('[',$mynick);
+	end;
+curnum := 1;
+while curnum <= filenum do
+	begin
+	$mydata :=$info + ' ' + $mychan + ' ' + $mydate + ' ' + $mytime + ' ' + $mytimezone + ' '+ $mydress;
+	$curfile := $path + $mychan + inttostr(curnum) + '.ini';
+	$tmp := iniread($curfile, 'Tracked', $mynick, 'Not Found');
+	if $tmp <> 'Not Found' then
+		begin
+		iniwrite($curfile, 'Tracked', $mynick, $mydata);
+		halt;
+		end
+	else if curnum = filenum then
+		begin
+		if filesize($curfile) >= 62500 then
+			begin
+			iniwrite($path+'seen.ini', 'CHANNEL', $mychan, inttostr(filenum + 1));
+			$curfile := $path+$mychan+inttostr(filenum + 1) + '.ini';
+			iniwrite($curfile, 'File', 'Number', '1');
+			iniwrite($curfile, 'TRACKED', '', '');
+			end;
+		iniwrite($curfile, 'Tracked', $mynick, $mydata);
+		halt;
+		end;
+	curnum := curnum + 1;
+	end;
+end;

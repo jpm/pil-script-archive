@@ -1,0 +1,24 @@
+{Based on Eliter talker made by bbb 8/18/96}
+{made by dot}
+{usage  /runscript [vowel] <text>}
+$lado := '';
+$snuggle := *1 ;
+bbb:=1;
+$cutie:= '';
+while bbb<(strlen($snuggle)+1) do
+begin
+	$lado:= strcopy ($snuggle,bbb,1);
+	bbb:= bbb+1;
+	if $lado = 'a' then
+	$lado:= \3+\31+'a'+\31+\3;
+	if $lado = 'e' then
+		$lado:= \31+\3+'e'+\3+\31;
+	if $lado = 'i' then
+		$lado:= \31+\2+'i'+\2+\31;
+	if $lado = 'o' then
+		$lado:= \31+\22+'o'+\22+\31;
+	if $lado = 'u' then
+		$lado:= \22+\31+\22+'u'+\22+\31+\22;	
+	$cutie:= $cutie + $lado;
+end;
+command('/msg ',$audience,' ',$cutie);

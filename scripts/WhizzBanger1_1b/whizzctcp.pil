@@ -1,0 +1,12 @@
+{Written by markv, modified by WhizzBang at Whizz Bang Productions
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$ctcpMsg := *1;
+$nick := StrToken($ctcpMsg);
+$ctcpCode := StrToken($ctcpMsg);
+if $ctcpCode = 'PING' then begin
+	Command('/display > ',$activeWin,' ',\13,'[',$nick,' PING Response] ',UnixTime-StrToInt($ctcpMsg),' seconds');
+	{Command('/notice ',$nick,' [',$nick,' PING Response] ',UnixTime-StrToInt($ctcpMsg),' seconds');}
+end else begin
+	Command('/display > ',$activeWin,' ',\13,'[',$nick,' ',$ctcpCode,' Response] ',$ctcpMsg);
+end;

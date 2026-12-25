@@ -1,0 +1,476 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 11/26/96.
+-If you have any problems and/or comments, please e-mail WhizzBanger at whiz@wwd.net
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-You can download other scripts and software at http://www.wwd.net/user/whiz
+-
+Usage: Add the following alias called WNS ---> /runscript [whizznickserv] nick create #
+-
+then type /wns $nick create <channelname>
+-
+or put it in a popup like this ---> WhizzNickServ:/runscript [whizznickserv] $me create #
+-
+There are several files that this script needs to access, they are
+-
+Wnicks.txt - This file is for your nicks, you must have at least one nick in the file.
+password.txt - This file is for your passwords, you must have at least one password in the file.
+tools.ini - This file will take care of itself, but must exist.
+-
+If your Pirch is in a different directory than "c:\Pirch32\" then change the $filepath variable 5 lines below.
+}
+$nick := $1;
+$cmd := $2;
+$chan := $3;
+$filePath := 'c:\Pirch32\';
+	{commands}
+$create := 'create';
+$toggleAutoIdent := 'toggleautoident';
+$autoIdentify := 'Auto-Identify';
+$noIdentify := 'No Identify';
+$changeNick := 'changenick';
+$identify := 'identify';
+$register := 'register';
+$setPassword := 'setpassword';
+$setKillOn := 'setkillon';
+$setKillOff := 'setkilloff';
+$setURL := 'seturl';
+$delURL := 'delurl';
+$getMask := 'getmask';
+$listAccess := 'listaccess';
+$addAccess := 'addaccess';
+$delAccess := 'delaccess';
+$recover := 'recover';
+$ghost := 'ghost';
+$dropNick := 'dropnick';
+$info := 'info';
+$miscInfo := 'miscinfo';
+$listNicks := 'listnicks';
+$accessLevel := 'accesslevel';
+	{Nickserv buttons sizes}
+dBW := 95;
+dBH := 20;
+dBHS := 5;
+dBVS := 5;
+	{main window coords}
+mainWinLeft := 5;
+mainWinTop := 5;
+mainWinWidth := 600;
+mainWinHeight := 275;
+	{personal box coords}
+persBoxType := 10;
+persBoxLeft := 4;
+persBoxTop := 4;
+persBoxWidth := mainWinWidth - 14;
+persBoxHeight := 185;
+	{nickText coords - tie to persBox}
+nickTextType := 1 {label}
+nickTextLeft := 28;
+nickTextTop := 4;
+nickTextWidth := 26;
+nickTextHeight := dBH;
+	{nick combobox coords - tie to nickText}
+nickListPaneType := 8; {drop down combo box}
+nickListPaneLeft := nickTextLeft + nickTextWidth + dBHS;
+nickListPaneTop := nickTextTop;
+nickListPaneWidth := 120;
+nickListPaneHeight := dBH;
+	{change nick control coords - tie to nickListPane}
+changeNickButtonType := 4; {button}
+$changeNickButtonLabel := 'Change Nick';
+changeNickButtonLeft := nickListPaneLeft + nickListPaneWidth + dBHS;
+changeNickButtonTop := nickListPaneTop;
+changeNickButtonWidth := dBW;
+changeNickButtonHeight := dBH;
+	{auto-identify check box - tie to changeNick}
+identButtonType := 4; {button}
+identButtonLeft := changeNickbuttonLeft + dBW + dBHS;
+identButtonTop := nickListPaneTop;
+identButtonWidth := dBW;
+identButtonHeight := dBH;
+		{Register - tie to Identify}
+registerButtonType := 4; {button}
+$registerButtonLabel := 'Register';
+registerButtonLeft := identButtonLeft + dBW + dBHS;
+registerButtonTop := nickListPaneTop;
+registerButtonWidth := dBW;
+registerButtonHeight := dBH;
+		{Kill On - tie to register}
+killOnButtonType := 4; {button}
+$killOnButtonLabel := 'Turn Kill On';
+killOnButtonLeft := registerButtonLeft + dBW + dBHS;
+killOnButtonTop := nickListPaneTop;
+killOnButtonWidth := dBW;
+killOnButtonHeight := dBH;
+	{passwords text coords - tie to pers and nicksText}
+passwordsTextType := 1 {label}
+$passwordsLabel := 'Passwords:';
+passwordsTextLeft := 4;
+passwordsTextTop := changeNickButtonTop + dBH + dBVS;
+passwordsTextWidth := 50;
+passwordsTextHeight := dBH;
+	{passwords list pane coords - tie to passwords text coords}
+passwordsListPaneType := 8; {drop down combo box}
+passwordsListPaneLeft := passwordsTextLeft + passwordsTextWidth + dBHS;
+passwordsListPaneTop := passwordsTextTop;
+passwordsListPaneWidth := 120;
+passwordsListPaneHeight := dBH;
+		{Change Password - tie to passwordListPane}
+changePasswordButtonType := 4; {button}
+$changePasswordButtonLabel := 'Change Password';
+changePasswordButtonLeft := passwordsListPaneLeft + passwordsListPaneWidth + dBHS;
+changePasswordButtonTop := passwordsListPaneTop;
+changePasswordButtonWidth := dBW;
+changePasswordButtonHeight := dBH;
+		{Identify - tie to changePassword}
+identifyButtonType := 4; {button}
+$identifyButtonLabel := 'Identify';
+identifyButtonLeft := changePasswordButtonLeft + dBW + dBHS;
+identifyButtonTop := changePasswordButtonTop;
+identifyButtonWidth := dBW;
+identifyButtonHeight := dBH;
+		{Info - tie to identify}
+infoButtonType := 4; {button}
+$infoButtonLabel := 'Nick Info';
+infoButtonLeft :=  identifyButtonLeft + dBW + dBHS;
+infoButtonTop := identifyButtonTop;
+infoButtonWidth := dBW;
+infoButtonHeight := dBH;
+		{Kill Off - tie to info}
+killOffButtonType := 4; {button}
+$killOffButtonLabel := 'Turn Kill Off';
+killOffButtonLeft := infoButtonLeft + dBW + dBHS;
+killOffButtonTop := infoButtonTop;
+killOffButtonWidth := dBW;
+killOffButtonHeight := dBH;
+	{url box coords - tie to passwordsText}
+urlBoxType := 10;
+urlBoxLeft := dBHS;
+urlBoxTop := passwordsTextTop + dBH + dBVS;
+urlBoxWidth :=  persBoxWidth - 12;
+urlBoxHeight := dBH + dBHS + dBHS + dBHS;
+		{addURL - tie to urlBox}
+addURLButtonType := 4; {button}
+$addURLButtonLabel := 'Set URL/Email';
+addURLButtonLeft := dBHS;
+addURLButtonTop := dBVS;
+addURLButtonWidth := dBW;
+addURLButtonHeight := dBH;
+		{delURL - tie to addURLButtonLeft and  addURLButtonTop}
+delURLButtonType := 4; {button}
+$delURLButtonLabel := 'Delete URL/Email';
+delURLButtonLeft := addURLButtonLeft + dBW + dBHS;
+delURLButtonTop := addURLButtonTop;
+delURLButtonWidth := dBW;
+delURLButtonHeight := dBH;
+		{urlPane - tie to delURL}
+urlPaneType := 8; {drop down combo box}
+urlPaneLeft := delURLButtonLeft + dBW + dBHS;
+urlPaneTop := dBVS;
+urlPaneWidth := 205;
+urlPaneHeight := dBH;
+		{Access}
+			{Access box coords - tie to URL box coords}
+accessBoxType := 10;
+accessBoxLeft := dBHS;
+accessBoxTop := urlBoxTop + urlBoxHeight + dBVS;
+accessBoxWidth := persBoxWidth - 12;
+accessBoxHeight := (dBH * 3) + (dBVS * 4) + 4;
+			{accessText - tie to horiz center and accessBoxTop}
+accessTextType := 1; {label}
+$accessTextLabel := 'Access for ';
+accessTextLeft := 210;
+accessTextTop := dBVS;
+accessTextWidth := 150;
+accessTextHeight := dBH;
+			{accessText - tie to horiz center and accessBoxTop}
+accessNickTextType := 1; {label}
+$accessNickTextLabel := 'Nicks:';
+accessNickTextLeft := dBHS;
+accessNickTextTop := accessTextTop + dBH + dBVS;
+accessNickTextWidth := 26;
+accessNickTextHeight := dBH;
+			{access nicks - tie to accessBoxLeft and accessText}
+accessNickListPaneType := 8; {drop down combo box}
+accessNickListPaneLeft := accessNickTextLeft + accessNickTextWidth + dBHS;
+accessNickListPaneTop := accessNickTextTop;
+accessNickListPaneWidth := 120;
+accessNickListPaneHeight := dBH;
+			{access masks - tie to accessNickListPane}
+accessMasksListPaneType := 8; {drop down combo box}
+accessMasksListPaneLeft := accessNickListPaneLeft + accessNickListPaneWidth + dBHS;
+accessMasksListPaneTop := accessNickListPaneTop;
+accessMasksListPaneWidth := 180;
+accessMasksListPaneHeight := dBH;
+			{getMask - tie to accessMasksListPane}
+getMaskButtonType := 4; {button}
+$getMaskButtonLabel := 'Get Mask';
+getMaskButtonLeft := accessMasksListPaneLeft + accessMasksListPaneWidth + dBHS;
+getMaskButtonTop := accessNickListPaneTop;
+getMaskButtonWidth := dBW;
+getMaskButtonHeight := dBH;
+			{masksPane - tie to accessMasksListPane}
+masksListPaneType := 8; {drop down combo box}
+masksListPaneLeft := getMaskButtonLeft + dBW + dBHS;
+masksListPaneTop := accessNickListPaneTop;
+masksListPaneWidth := 120;
+masksListPaneHeight := dBH;
+			{listAccess - tie to left of center}
+listAccessButtonType := 4; {button}
+$listAccessButtonLabel := 'List Access';
+listAccessButtonLeft := 120;
+listAccessButtonTop := accessNickListPaneTop + dBH + dBVS;
+listAccessButtonWidth := dBW;
+listAccessButtonHeight := dBH;
+			{addAccess - tie to listAccess}
+addAccessButtonType := 4; {button}
+$addAccessButtonLabel := 'Add Access';
+addAccessButtonLeft := listAccessButtonLeft + dBW + dBHS;
+addAccessButtonTop := listAccessButtonTop;
+addAccessButtonWidth := dBW;
+addAccessButtonHeight := dBH;
+			{delAccess - tie to delURLButtonLeft}
+delAccessButtonType := 4; {button}
+$delAccessButtonLabel := 'Delete Access';
+delAccessButtonLeft := addAccessButtonLeft + dBW + dBHS;
+delAccessButtonTop := addAccessButtonTop;
+delAccessButtonWidth := dBW;
+delAccessButtonHeight := dBH;
+		{Miscellaneous Box}
+			{Miscellaneous box coords - tie to Access box coords}
+miscBoxType := 10;
+miscBoxLeft := dBHS;
+miscBoxTop := persBoxTop + persBoxHeight + dBHS;
+miscBoxWidth := mainWinWidth - 14;
+miscBoxHeight := (dBH * 2) + (dBHS * 3);
+			{misc nicks text}
+miscNickTextType := 1; {label}
+$miscNickTextLabel := 'Nicks:';
+miscNickTextLeft := 200;
+miscNickTextTop := dBVS;
+miscNickTextWidth := 26;
+miscNickTextHeight := dBH;
+			{misc nicks - tie to miscBoxLeft}
+miscNickListPaneType := 8; {drop down combo box}
+miscNickListPaneLeft := miscNickTextLeft + miscNicktextWidth + dBHS;
+miscNickListPaneTop := dBVS;
+miscNickListPaneWidth := 120;
+miscNickListPaneHeight := dBH;
+			{miscInfo - tie to miscNickListPane}
+miscInfoButtonType := 4; {button}
+$miscInfoButtonLabel := 'Nick Info';
+miscInfoButtonLeft :=  40;
+miscInfoButtonTop := miscNickListPaneTop + dBH + dBHS;
+miscInfoButtonWidth := dBW;
+miscInfoButtonHeight := dBH;
+			{ghost - tie to miscNickListPane}
+ghostButtonType := 4; {button}
+$ghostButtonLabel := 'Kill Ghosted Nick';
+ghostButtonLeft :=  miscInfoButtonLeft + dBW + dBHS;
+ghostButtonTop := miscInfoButtonTop;
+ghostButtonWidth := dBW;
+ghostButtonHeight := dBH;
+		{recover - tie to ghost}
+recoverButtonType := 4; {button}
+$recoverButtonLabel := 'Recover Nick';
+recoverButtonLeft :=  ghostButtonleft + dBW + dBHS;
+recoverButtonTop := miscInfoButtonTop;
+recoverButtonWidth := dBW;
+recoverButtonHeight := dBH;
+		{dropnick - tie to recover}
+dropNickButtonType := 4; {button}
+$dropNickButtonLabel := 'Drop Nick';
+dropNickButtonLeft :=  recoverButtonLeft + dBW + dBHS;
+dropNickButtonTop := miscInfoButtonTop;
+dropNickButtonWidth := dBW;
+dropNickButtonHeight := dBH;
+		{accessLevel - tie to dropNick}
+accessLevelButtonType := 4; {button}
+$accessLevelButtonLabel := 'Access Level';
+accessLevelButtonLeft :=  dropNickButtonLeft + dBW + dBHS;
+accessLevelButtonTop := miscInfoButtonTop;
+accessLevelButtonWidth := dBW;
+accessLevelButtonHeight := dBH;
+if $cmd = $create then begin {set everything up}
+	$t := 'WhizzBanger DALnet Nick Services for: ' + $chan;
+		{create main window}
+	mainWin := CreateWindow($t,mainWinLeft,mainWinTop,mainWinWidth,mainWinHeight);
+	SetEvent(mainWin,1,'/runscript [whizznickserv] close');
+		{create personal box}
+	persBox := CreateGadget(mainWin,persBoxType,persBoxLeft,persBoxTop,persBoxWidth,persBoxHeight);
+		{nick changer}
+	nickText := CreateGadget(persBox,nickTextType,nickTextLeft,nickTextTop,nickTextWidth,nickTextHeight);
+	SetWindowText(nickText,'Nicks:');
+	nickListPane := CreateGadget(persBox,nickListPaneType,nickListPaneLeft,nickListPaneTop,nickListPaneWidth,nickListPaneHeight);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($filePath + 'Wnicks.txt',resNum,$s) then begin
+			resNum := resNum+1;
+			if $s <> $nick then begin
+				index := ListAppend(nickListPane,$s);
+			end;
+		end else
+			z := false;
+	end;
+	SetWindowText(nickListPane,$nick);
+	control := CreateGadget(persBox,changeNickButtonType,changeNickButtonLeft,changeNickButtonTop,changeNickButtonWidth,changeNickButtonHeight);
+	SetWindowText(control,$changeNickButtonLabel);
+	SetEvent(control,1,'/runscript [whizznickserv] ' + $nick + ' ' + $changeNick + ' ' + $chan);
+		{auto identify checkbox}
+	identButton := CreateGadget(persBox,identButtonType,identButtonLeft,identButtonTop,identButtonWidth,identButtonHeight);
+	SetWindowText(identButton,$autoIdentify);
+	SetEvent(identButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $toggleAutoIdent + ' ' + $chan);
+		{Register}
+	registerButton := CreateGadget(persBox,registerButtonType,registerButtonLeft,registerButtonTop,registerButtonWidth,registerButtonHeight);
+	SetWindowText(registerButton,$registerButtonLabel);
+	SetEvent(registerButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $register + ' ' + $chan) ;
+		{Kill On}
+	killOnButton := CreateGadget(persBox,killOnButtonType,killOnButtonLeft,killOnButtonTop,killOnButtonWidth,killOnButtonHeight);
+	SetWindowText(killOnButton,$killOnButtonLabel);
+	SetEvent(killOnButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $setKillOn + ' ' + $chan) ;
+		{passwords}
+	passwordsText := CreateGadget(persBox,passwordsTextType,passwordsTextLeft,passwordsTextTop,passwordsTextWidth,passwordsTextHeight);
+	SetWindowText(passwordsText,$passwordsLabel);
+	passwordsListPane := CreateGadget(persBox,passwordsListPaneType,passwordsListPaneLeft,passwordsListPaneTop,passwordsListPaneWidth,passwordsListPaneHeight);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($filePath + 'password.txt',resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(passwordsListPane,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(passwordsListPane,IniRead($filepath + 'tools.ini','NickServ','Password','NoPassword'));
+		{Change Password}
+	changePasswordButton := CreateGadget(persBox,changePasswordButtonType,changePasswordButtonLeft,changePasswordButtonTop,changePasswordButtonWidth,changePasswordButtonHeight);
+	SetWindowText(changePasswordButton,$changePasswordButtonLabel);
+	SetEvent(changePasswordButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $setPassword + ' ' + $chan) ;
+		{Identify}
+	identifyButton := CreateGadget(persBox,identifyButtonType,identifyButtonLeft,identifyButtonTop,identifyButtonWidth,identifyButtonHeight);
+	SetWindowText(identifyButton,$identifyButtonLabel);
+	SetEvent(identifyButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $identify +' ' + $chan) ;
+		{info}
+	infoButton := CreateGadget(persBox,infoButtonType,infoButtonLeft,infoButtonTop,infoButtonWidth,infoButtonHeight);
+	SetWindowText(infoButton,$infoButtonLabel);
+	SetEvent(infoButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $info + ' ' + $chan) ;
+		{Kill Off}
+	killOffButton := CreateGadget(persBox,killOffButtonType,killOffButtonLeft,killOffButtonTop,killOffButtonWidth,killOffButtonHeight);
+	SetWindowText(killOffButton,$killOffButtonLabel);
+	SetEvent(killOffButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $setKillOff + ' ' + $chan) ;
+		{urlBox}
+	urlBox := CreateGadget(persBox,urlBoxType,urlBoxLeft,urlBoxTop,urlBoxWidth,urlBoxHeight);
+		{Add URL}
+	addURLButton := CreateGadget(urlBox,addURLButtonType,addURLButtonLeft,addURLButtonTop,addURLButtonWidth,addURLButtonHeight);
+	SetWindowText(addURLButton,$addURLButtonLabel);
+	SetEvent(addURLButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $setURL + ' ' + $chan) ;
+		{Del URL}
+	delURLButton := CreateGadget(urlBox,delURLButtonType,delURLButtonLeft,delURLButtonTop,delURLButtonWidth,delURLButtonHeight);
+	SetWindowText(delURLButton,$delURLButtonLabel);
+	SetEvent(delURLButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $delURL + ' ' + $chan) ;
+		{urlPane}
+	urlPane := CreateGadget(urlBox,urlPaneType,urlPaneLeft,urlPaneTop,urlPaneWidth,urlPaneHeight);
+	SetWindowText(urlPane,IniRead($filepath + 'tools.ini','NickServ','URL','NoURL'));
+		{accessBox}
+	accessBox := CreateGadget(persBox,accessBoxType,accessBoxLeft,accessBoxTop,accessBoxWidth,accessBoxHeight);
+		{accessText}
+	accessText := CreateGadget(accessBox,accessTextType,accessTextLeft,accessTextTop,accessTextButtonWidth, accessTextButtonHeight);
+	SetWindowText(accessText,$accessTextLabel + GetWindowText(nickListPane));
+		{accessNickText}
+	accessNickText := CreateGadget(accessBox,accessNickTextType,accessNickTextLeft,accessNickTextTop,accessNickTextWidth,accessNickTextHeight);
+	SetWindowText(accessNickText,$accessNickTextLabel);
+		{accessNickListPane}
+	accessNickListPane := CreateGadget(accessBox,accessNickListPaneType,accessNickListPaneLeft,accessNickListPaneTop,accessNickListPaneWidth,accessNickListPaneHeight);
+	SetWindowText(accessaccessNickListPane,'NONICK');
+{some todo here}
+		{accessMasksListPane}
+	accessMasksListPane := CreateGadget(accessBox,accessMasksListPaneType,accessMasksListPaneLeft,accessMasksListPaneTop,accessMasksListPaneWidth,accessMasksListPaneHeight);
+		{GetMask}
+	getMaskButton := CreateGadget(accessBox,getMaskButtonType,getMaskButtonLeft,getMaskButtonTop,getMaskButtonWidth,getMaskButtonHeight);
+	SetWindowText(getMaskButton,$getMaskButtonLabel);
+	SetEvent(getMaskButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $getMask + ' ' + $chan) ;
+		{masksListPane}
+	masksListPane := CreateGadget(accessBox,MasksListPaneType,masksListPaneLeft,masksListPaneTop,masksListPaneWidth,masksListPaneHeight);
+		{listAccess}
+	listAccessButton := CreateGadget(accessBox,listAccessButtonType,listAccessButtonLeft,listAccessButtonTop,listAccessButtonWidth,listAccessButtonHeight);
+	SetWindowText(listAccessButton,$listAccessButtonLabel);
+	SetEvent(listAccessButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $listAccess + ' ' + $chan) ;
+		{addAccess}
+	addAccessButton := CreateGadget(accessBox,addAccessButtonType,addAccessButtonLeft,addAccessButtonTop,addAccessButtonWidth,addAccessButtonHeight);
+	SetWindowText(addAccessButton,$addAccessButtonLabel);
+	SetEvent(addAccessButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $addAccess + ' ' + $chan) ;
+		{delAccess}
+	delAccessButton := CreateGadget(accessBox,delAccessButtonType,delAccessButtonLeft,delAccessButtonTop,delAccessButtonWidth,delAccessButtonHeight);
+	SetWindowText(delAccessButton,$delAccessButtonLabel);
+	SetEvent(delAccessButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $delAccess + ' ' + $chan) ;
+		{miscBox}
+	miscBox := CreateGadget(mainWin,miscBoxType,miscBoxLeft,miscBoxTop,miscBoxWidth,miscBoxHeight);
+		{miscNicktext}
+	miscNickText := CreateGadget(miscBox,miscNickTextType,miscNickTextLeft,miscNickTextTop,miscNickTextWidth,miscNickTextHeight);
+	SetWindowText(miscNickText,$miscNickTextLabel);
+		{miscNickListPane}
+	miscNickListPane := CreateGadget(miscBox,miscNickListPaneType,miscNickListPaneLeft,miscNickListPaneTop,miscNickListPaneWidth,miscNickListPaneHeight);
+		{miscInfo}
+	miscInfoButton := CreateGadget(miscBox,miscInfoButtonType,miscInfoButtonLeft,miscInfoButtonTop,miscInfoButtonWidth,miscInfoButtonHeight);
+	SetWindowText(miscInfoButton,$miscInfoButtonLabel);
+	SetEvent(miscInfoButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $miscInfo + ' ' + $chan) ;
+		{ghost}
+	ghostButton := CreateGadget(miscBox,ghostButtonType,ghostButtonLeft,ghostButtonTop,ghostButtonWidth,ghostButtonHeight);
+	SetWindowText(ghostButton,$ghostButtonLabel);
+	SetEvent(ghostButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $ghost + ' ' + $chan) ;
+		{recover}
+	recoverButton := CreateGadget(miscBox,recoverButtonType,recoverButtonLeft,recoverButtonTop,recoverButtonWidth,recoverButtonHeight);
+	SetWindowText(recoverButton,$recoverButtonLabel);
+	SetEvent(recoverButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $recover + ' ' + $chan) ;
+		{dropNick}
+	dropNickButton := CreateGadget(miscBox,dropNickButtonType,dropNickButtonLeft,dropNickButtonTop,dropNickButtonWidth,dropNickButtonHeight);
+	SetWindowText(dropNickButton,$dropNickButtonLabel);
+	SetEvent(dropNickButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $dropNick + ' ' + $chan) ;
+		{accessLevel}
+	accessLevelButton := CreateGadget(miscBox,accessLevelButtonType,accessLevelButtonLeft,accessLevelButtonTop,accessLevelButtonWidth,accessLevelButtonHeight);
+	SetWindowText(accessLevelButton,$accessLevelButtonLabel);
+	SetEvent(accessLevelButton,1,'/runscript [whizznickserv] ' + $nick + ' ' + $accessLevel + ' ' + $chan) ;
+		{Refresh}
+end else if $cmd = 'close' then begin
+	IniWrite($filepath + 'tools.ini','WhizzNickServ','Password',GetWindowText(passwordsListPane));
+end else if $cmd = 'changenick' then begin
+	command('/nick ' ,GetWindowText(nickListPane));
+	if GetWindowText(identButton) = 'Auto-Identify' then
+		command('/msg nickserv identify ' + GetWindowText(nickListPane) + ' ' + GetWindowText(passwordsListPane));
+	SetWindowText(accessText,$accessTextLabel + GetWindowText(nickListPane));
+end else if $cmd = $toggleAutoIdent then begin
+	if GetWindowText(identButton) = $autoIdentify then begin
+		SetWindowText(identButton,$noIdentify);
+	end else begin
+		SetWindowText(identButton,$autoIdentify);
+	end;
+end else if $cmd = $identify then begin
+	command('/msg nickserv identify ' + GetWindowText(nickListPane) + ' ' + GetWindowText(passwordsListPane));
+end else if $cmd = $register then begin
+	command('/msg nickserv register ' + GetWindowText(passwordsListPane));
+end else if $cmd = $setPassword then begin
+	command('/msg nickserv set passwd ' + GetWindowText(passwordsListPane));
+end else if $cmd = $setKillOn then begin
+	command('/msg nickserv set kill on');
+end else if $cmd = $setKillOff then begin
+	command('/msg nickserv set kill off');
+end else if $cmd = $seturl then begin
+	command('/msg nickserv set url ' + GetWindowText(urlPane));
+end else if $cmd = $delURL then begin
+	command('/msg nickserv set url');
+	ListClear(urlPane);
+	IniWrite($filepath + 'tools.ini','WhizzNickServ','URL','NOURL');
+end else if $cmd = $listAccess then begin
+	command('/msg nickserv access list ' + getWindowText(nickListPane));
+end else if $cmd = $addAccess then begin
+	command('/msg nickserv access add');
+end else if $cmd = $delAccess then begin
+	command('/msg nickserv access del');
+end else if $cmd = $recover then begin
+	command('/msg nickserv recover ' + GetWindowText(nickListPane) + ' ' + GetWindowText(passwordsListPane));
+end else if $cmd = $ghost then begin
+	command('/msg nickserv ghost ' + GetWindowText(nickListPane) + ' ' + GetWindowText(passwordsListPane));
+end else if $cmd = $dropNick then begin
+	command('/msg nickserv drop ' + GetWindowText(nickListPane));
+end else if $cmd = $info then begin
+	command('/msg nickserv info ' + GetWindowText(nickListPane));
+end;

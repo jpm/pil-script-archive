@@ -1,0 +1,10 @@
+{add this event in to 000 ON SOUND:*.mp3;*mp2:*:/runscript [mp3t] $1 }
+{change $program to were your player is}
+$filename := $1;
+$program := 'E:\virc\Winamp-115\Winamp.exe';
+$fullname := whereis($filename,$soundpath);
+size := filesize($fullname);
+if $fullname <> '' then
+begin
+	command('/run ',$program,' ',$fullname);
+end;

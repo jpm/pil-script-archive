@@ -1,0 +1,24 @@
+{Chooses a random line from a text file and displays it 
+as 'goodbye message' when you log off..
+
+You need a 'bye' alias which says something like /runscript [bye]
+and when you want to sign off, just type /bye
+
+Specify filename of the textfile below
+
+ 1997 Ove Nipen, (oven@bgnett.no)
+
+}
+
+begin
+	$filename := 'c:\temp\bye.txt';
+	if fileexists($filename) then
+		begin
+			if fileread($filename,0,$bye) then
+				command('/quit',' ',$bye)
+			else
+				writeln('failed to read line');
+		end
+	else
+		writeln('file (',$filename,') does not exist');
+end;

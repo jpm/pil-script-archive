@@ -1,0 +1,36 @@
+{
+Load To Combo Routine by Order
+This pils shows you an example of how to take a list of items from an ini file and load them
+into a ComboBox.    This is needed sense loadfromfile does not work with comboboxes.
+Enjoy and spread as needed
+usage:
+/runscript [LTCR] start
+}
+$cmd := *1;
+$inifile := $pirchpath + 'ipaddresses.ini'
+{------------------------------------------------------------------}
+begin
+if $cmd ='start' then 
+{------------------------------------------------------------------}
+begin
+MainWin := createwindow('Load To Combo Routine by Order',50,50,300,75);
+Label := creategadget(MainWin,1,10,10,5,5);
+setwindowtext(Label,'Server IP:');
+{------------------------------------------------------------------}
+Combo := creategadget(MainWin,8,60,7,200,60);
+begin
+	$total := iniread($inifile ,'Servers','Total',$error);
+	pretotal := strtoint($total);
+	total := (pretotal - 1);
+		for g := 0 to total do
+		begin
+			t := (g + 1);
+			$t := inttostr(t);
+			$servip := iniread($inifile,$t,'IP',$error);
+			appendtolist := listappend(Combo,$servip);
+		end;	
+end;			
+setwindowtext(Combo,$defualt);
+{------------------------------------------------------------------}
+end;
+end;

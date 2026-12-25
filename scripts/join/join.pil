@@ -1,0 +1,53 @@
+{SunScript 4 JoinNotifyBox}
+{http://www.adorable.com/sunscript}
+{ /runscript [join] start nickname time channel}
+{events required}
+{ ON JOIN:#:/runscript [join] update $nick # $time I /runscript [join] sound }
+{if you need help go to ................}
+{http://www.adorable.com/sunscript}
+{theres a help file in every zip}
+{NOTE between $time and runscript.. is a regular bar.. not a "i" like stated.. cause i couldnt put a regular bar :) }
+$woowoo := $1;
+$nick2 := $2;
+$chan2 := $3;
+$time2 := $4;
+if strupper($woowoo) = 'START' then
+begin
+darling:=createwindow('SunScript JoinNotifyBox',370,65,160,108);
+yikesname:=creategadget(darling,2,77,2,75,20);
+yikeschan:=creategadget(darling,2,77,23,75,20);
+yikestime:=creategadget(darling,2,77,44,75,20);
+yikessound:=creategadget(darling,2,77,65,75,20);
+name9:=creategadget(darling,1,1,4,68,20);
+name10:=creategadget(darling,1,1,25,68,20);
+name11:=creategadget(darling,1,1,46,68,20);
+name12:=creategadget(darling,1,1,67,68,20);
+setwindowattr(yikesname,2,14000380);
+setwindowattr(yikesname,1,0);
+setwindowattr(yikestime,2,14000380);
+setwindowattr(yikestime,1,0);
+setwindowattr(yikeschan,2,14000380);
+setwindowattr(yikeschan,1,0);
+setwindowattr(yikessound,2,14000380);
+setwindowattr(yikessound,1,0);
+setwindowtext(name9,'Persons Name:');
+setwindowtext(name10,'Channel Joined:');
+setwindowtext(name11,'Time Joined:');
+setwindowtext(name12,'Sound:');
+setwindowtext(yikesname,'Nickname');
+setwindowtext(yikestime,'The Time');
+setwindowtext(yikeschan,'The Channel');
+end;
+if strupper($woowoo) = 'UPDATE' then
+begin
+setwindowtext(yikesname,$nick2);
+setwindowtext(yikestime,$time2);
+setwindowtext(yikeschan,$chan2);
+end;
+if strupper($woowoo) ='SOUND' then
+begin
+$ini:=$pirchpath+'pirch32.ini';
+$spath:=iniread($ini,'Sound','SoundPath','no sound path!!!');
+$sname:=getwindowtext(yikessound);
+command('/playmedia ',$spath,'\',$sname);
+end;

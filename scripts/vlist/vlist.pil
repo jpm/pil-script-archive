@@ -1,0 +1,32 @@
+{=======vlist.pil  v. 2.0 ====== written by MtnMan ===2/07/96=======
+Usage: /vl <list mask>  This pil script is useful for displaying
+a verbose listing to the server window instead of the list box
+Examples: /vl #pirch  (will show the listing for just #pirch
+/vl >50 (will show the listing of all channels with over 50 members)
+------------Ceate alias VL----------------------------------------------------------
+/callback 321 [vlist]
+/callback 322 [vlist]
+/callback 323 [vlist]
+/verbose list $1
+------------------------------------------------------------------------------------
+}
+$msg := *1
+$serv := strtoken($msg);
+$cmd := strtoken($msg);
+if $cmd = '322' then
+begin
+	$nick := strtoken($msg);
+	$cn := strtoken($msg);
+	$count := strtoken($msg);
+	strdel($msg,1,1); 
+	writeln(\16,'5',$cn,'  (',$count,')   ',$msg);
+end
+else if $cmd = '323' then
+begin
+	command('/beep');
+	writeln(char(16),'Channel names list is complete');
+	writeln('-');
+	command('/callback -d 321');
+	command('/callback -d 322');
+	command('/callback -d 323');
+end;

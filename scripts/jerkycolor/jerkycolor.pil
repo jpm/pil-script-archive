@@ -1,0 +1,12 @@
+{usage: /runscript [JerkyColor] <message>}
+$target := '';
+$source := *1 ;
+for i:= 1 to strlen($source) do
+	Begin
+	$s := inttostr(random(15));
+	$t := inttostr(random(15));
+	if $s = $t then $s:=inttostr(random(15));
+	$target  := $target + '' + $s + ',' + $t + strcopy($source,i,1);
+	End;
+	
+command('/msg ',$audience,' ',$target,'       That Says: ',$Source); 

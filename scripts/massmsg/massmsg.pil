@@ -1,0 +1,26 @@
+{Mass Msg - Send a message to all highlighted nicks.
+A good way to do a Mass Msg,  Doesnt send an individual msg for each user, will cut down on Excess Floods
+Usage: Add a popup .Message:/runscript [massmsg] # $$?="What text to mass message?"
+This script written by GTi
+}
+$chan := $1
+$msg := *2
+x := 0
+usercount := snickcount($chan);
+$usr := '';
+for i := 1 to usercount do
+begin
+	$s := snicklist($chan,i);
+	if  ($s <> $me) then
+begin
+$usr := $usr + $s + ',';
+x := x + 1;
+if x = 6 then
+begin
+command('/verbose privmsg ',$usr,' :',$msg);
+x := 0;
+$usr := '';
+end
+end
+end;
+command('/verbose privmsg ',$usr,' :',$msg);

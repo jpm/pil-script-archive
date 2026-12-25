@@ -1,0 +1,15 @@
+{
+PTIME.pil =======v .1 written by MtnMan 9/24/96==============
+Shows ping responses to a channel or window.  (you can use /ping #channel to ping the whole channel)
+------- Add to events -----------------------------------------------------------------------------
+ON CTCPREPLY:*:/runscript [ptime] $activewin $nick *1
+}
+$chan := $1
+$n := $2
+$cmd := $3
+if $cmd = 'PING' then
+begin
+	Secs := unixtime - strtoint($4);
+	command('/display > ',$chan,' [',$n,' PING Response]: ',Secs,' Seconds');
+	command('/msg ',$chan,' [',$n,' PING Response]: ',Secs,' Seconds');
+end;

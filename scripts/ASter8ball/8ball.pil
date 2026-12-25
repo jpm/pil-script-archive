@@ -1,0 +1,82 @@
+{ Pil is make so that you can play along too,made by ASter for pirch 98......
+Add the following event level 005-games, then put this in it:
+ON TEXT:8ball when*:#:/runscript [8ball] when $nick
+ON TEXT:8ball where*:#:/runscript [8ball] where $nick
+ON TEXT:8ball will*:#:/runscript [8ball] will $nick
+ON TEXT:8ball how*:#:/runscript [8ball] how $nick
+ON TEXT:8ball who*:#:/runscript [8ball] who $nick
+ON TEXT:8ball Do*:#:/runscript [8ball] Do $nick
+ON TEXT:8ball can*:#:/runscript [8ball] can $nick
+ON INPUT:8ball when*:#:/runscript [8ball] when 
+ON INPUT:8ball where*:#:/runscript [8ball] where 
+ON INPUT:8ball will*:#:/runscript [8ball] will 
+ON INPUT:8ball how*:#:/runscript [8ball] how 
+ON INPUT:8ball who*:#:/runscript [8ball] who 
+ON INPUT:8ball Do*:#:/runscript [8ball] Do 
+ON INPUT:8ball can*:#:/runscript [8ball] can 
+next add popup,
+. 8 ball
+..ON:/enable 005 
+/runscript [8ball] on 
+/awin /eball
+..OFF:/disable 005 
+/runscript [8ball] off 
+/awin /esball
+last add aliases,
+eball:   2,0Magic 0,1( 8 )2,0 Ball Game 14is starting - 12Type1 8ball <your question>
+esball:   2,0Magic 0,1( 8 )2,0 Ball Game 14turned off and sent back to 12K-Mart14 for a refund..
+}
+
+$cmd := $1;
+$who2 := $2;
+{ -=- Change this path to the path of files on your computer -=- }
+$Do := 'c:\Battle\do.txt';
+$where := 'c:\Battle\where.txt';
+$when := 'c:\Battle\when.txt';
+$will := 'c:\Battle\will.txt';
+$who := 'c:\Battle\who.txt';
+$how := 'c:\Battle\how.txt';
+$can := 'c:\Battle\can.txt';
+if $cmd = 'on' then
+begin
+	command('/enable 005');
+end
+else if $cmd = 'off' then
+begin
+	command('/disable 005');
+end
+else if $cmd = 'when' then
+begin
+nothing:=fileread($when,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'where' then
+begin
+nothing:=fileread($where,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'will' then
+begin
+nothing:=fileread($will,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'how' then
+begin
+nothing:=fileread($how,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'who' then
+begin
+nothing:=fileread($who,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'can' then
+begin
+nothing:=fileread($can,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end
+else if $cmd = 'do' then
+begin
+nothing:=fileread($do,0,$answer);
+	command('/notice ',$who2,' ',$answer);
+end;

@@ -1,0 +1,334 @@
+{
+			Flood Protection v1.0
+			     by MyLcHr
+-
+Add the following events:
+ON NOTICE:*:*:/runscript [floodprot] notice $nick $address *1:-
+ON TEXT:*:#:/runscript [floodprot] channel $nick $address # *1
+ON ACTION:*:#:/runscript [floodprot] channel $nick $address # * $+ $nick *1
+ON PART:#:/runscript [floodprot] part $nick $address #
+ON QUIT:/runscript [floodprot] quit $nick $address #
+ON JOIN:#:/runscript [floodprot] joined # $nick 
+ON NICK:#:/runscript [floodprot] nick $newnick $address #
+-
+Script Commands:
+exempt <#chan> <*user@port.domain.com*>
+	<#chan> - Channel user is to be exempt from flood checks. (Required)
+	<user@port.domain.com> - Mask for user. May use wildcards. (Required)
+-
+Change the following to suit your system: 
+}
+{/---------------------------------------------------\}
+{*} $homedir := 'c:\mylchrcomm\' {*}
+{\---------------------------------------------------/}
+{
+-
+}
+$params := *1;
+$cmd := strtoken($params);
+begin {Exempt Check}
+	{writeln('-exempt check-');}
+	$excmd := $params;
+	$nick := strtoken($excmd);
+	$address := strtoken($excmd);
+	$chan := strtoken($excmd);
+	$floodini := $homedir + $chan + '.ini';
+	if $cmd = 'notice' then $floodini := $homedir + 'flood.ini';
+	$excount := iniread($floodini, 'Exempt', 'Count', 'notfound');
+	if $excount = 'notfound'  then begin
+		iniwrite($floodini, 'Exempt', 'Count', '0');
+	end
+	else if $excount <> '0' then begin
+		excount := strtoint($excount);
+		for i := 1 to excount do begin
+			$exmask := iniread($floodini, 'Exempt', inttostr(i), 'notfound');
+			if strmatch($exmask,$address) then exempt := true;
+		end;
+	end;
+	if isop($chan, $nick) then exempt := true;
+end;
+if $cmd = 'exempt' then begin
+	{writeln('-exempt cmd-');}
+	excount := excount + 1;
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$exmask := strtoken($params);
+	iniwrite($floodini, 'Exempt', inttostr(excount), $exmask);
+	iniwrite($floodini, 'Exempt', 'Count', inttostr(excount));
+	writeln('Usermask:', \2, $exmask,\2,' exempt in: ',\2,$chan);
+	halt;
+end;
+if $cmd = 'notice' and not exempt then begin
+	{writeln('-notice cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$ntime := inttostr(unixtime);
+	$notice := $params;
+	$floodini := $homedir + 'flood.ini';
+	$nltime := iniread($floodini, $address, 'NoticeTime', 'notfound');
+	if $nltime = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'Notice', $notice);
+		iniwrite($floodini, $address, 'NoticeTime', $ntime);
+		iniwrite($floodini, $address, 'NoticeCount', '1');
+		iniwrite($floodini, $address, 'NIgnore', 'False');
+		command('/display (->)', $nick ,': ', $notice);
+		halt;
+	end;
+	$ncount := iniread($floodini, $address, 'NoticeCount', 'notfound');
+	ncount := strtoint($ncount);
+	nltime := strtoint($nltime);
+	ntime := strtoint($ntime);
+	ndiff := ntime - nltime;
+	$ignore := iniread($floodini, $address, 'NIgnore', 'notfound');
+	if (ndiff <= 30) and (ncount > 4) then begin
+		{flood protection}
+		if $ignore = 'False' then begin
+			writeln('-- ',\2,'Notice Flood Protection',\2,' --');
+			writeln('Flooder Nick: ', $nick);
+			writeln('Flooder Address: ', $address);
+			writeln('Flood: ', $ncount, ' notices within 30 seconds');	
+			writeln('');
+			iniwrite($floodini, $address, 'NIgnore', 'True');
+			halt;
+		end
+		else halt;
+		
+	end;
+	if (ndiff > 30) and (ncount > 4) then begin
+		iniwrite($floodini, $address, 'NoticeCount', '1');
+	end;
+	iniwrite($floodini, $address, 'Nick', $nick);
+	iniwrite($floodini, $address, 'Notice', $notice);
+	iniwrite($floodini, $address, 'NoticeTime', $ntime);
+	iniwrite($floodini, $address, 'NoticeCount', inttostr(ncount + 1));
+	command('/display test ->',$nick,': ', $notice);
+end;
+{
+}
+if $cmd = 'channel' and not exempt then begin
+	{writeln('-channel cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$chtime := inttostr(unixtime);
+	$chtext := $params;
+	$chltime := iniread($floodini, $address, 'ChlTime', 'notfound');
+	if $chltime = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'ChanText', $chtext);
+		iniwrite($floodini, $address, 'ChlTime', $chtime);
+		iniwrite($floodini, $address, 'ChCount', '1');
+		halt;
+	end;
+	$chcount := iniread($floodini, $address, 'ChCount', 'notfound');
+	chcount := strtoint($chcount);
+	chltime := strtoint($chltime);
+	chtime := strtoint($chtime);
+	chdiff := chtime - chltime;
+	iniwrite($floodini, $address, 'Nick', $nick);
+	$chltext := iniread($floodini, $address, 'ChanText', 'notfound');
+	iniwrite($floodini, $address, 'ChanText', $chtext);
+	if (chdiff <= 10) and (chcount = 5) then begin
+		{flood protection}
+		writeln('-- ',\2,'Channel Flood Protection',\2,' --');
+		writeln('Flooder Nick: ', $nick);
+		writeln('Flooder Address: ', $address);
+		writeln('Flood: ', $chcount, ' channel messages to ',$chan,' within 10 seconds');	
+		writeln('');
+		if isop($chan, $me) and not isop($chan, $nick) then begin
+			command('/kick ', $chan,' ', $nick,' ',\2, 'Channel Flood', \2, ') (5 
+messages within 10 seconds');
+		end;
+		iniwrite($floodini, $address, 'ChCount', '0');
+		halt;
+		end;
+	if $chltext = $chtext and (isop($chan, $me) and not isop($chan, $nick)) then begin
+		$repeat := iniread($floodini, $address, 'Repeat', 'notfound');
+		if $repeat = 'notfound' then iniwrite($floodini, $address, 'Repeat', '1')
+		else begin
+			repeat := strtoint($repeat);
+			repeat := repeat + 1;
+			if (repeat >= 2) then begin
+				command('/kick ', $chan,' ', $nick,' ',\2, 'Repeating Sucks!!', \2, ') 
+(',$chtext);
+				iniwrite($floodini, $address, 'ChCount', '0');
+				iniwrite($floodini, $address, 'Repeat', '0');
+				halt;
+			end;
+			iniwrite($floodini, $address, 'Repeat', inttostr(repeat))
+		end;
+	end;
+	if (chdiff > 10) then begin
+		iniwrite($floodini, $address, 'ChCount', '1');
+		iniwrite($floodini, $address, 'ChlTime', $chtime);
+		halt;
+	end;
+	iniwrite($floodini, $address, 'ChCount', inttostr(chcount + 1));
+end;
+{
+}
+if $cmd = 'nick' and not exempt then begin
+	{writeln('-nick cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$nktime := inttostr(unixtime);
+	$nkltime := iniread($floodini, $address, 'NickTime', 'notfound');
+	$nkcount := iniread($floodini, $address, 'NickCount', 'notfound');
+	if $nkcount = 'notfound' then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		halt;
+	end;
+	nkcount := strtoint($nkcount);
+	nktime := strtoint($nktime);
+	nkltime := strtoint($nkltime);
+	nkdiff := nktime - nkltime;
+	if (nkdiff <= 3) and (nkcount >= 2) then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		command('/kick ',$chan,' ',$nick,' ',\2,'Nick Flood',\2,') (2 nick changes within 3 
+seconds)');
+		halt;
+	end;
+	if (nkdiff > 3) then begin
+		iniwrite($floodini, $address, 'Nick', $nick);
+		iniwrite($floodini, $address, 'NickCount', '1');
+		iniwrite($floodini, $address, 'NickTime', $nktime);
+		halt;
+	end;
+end;
+{
+}
+if $cmd = 'part' then begin
+	{writeln('-part cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$ptime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'PTime', $ptime);
+end;
+{
+}
+if $cmd = 'quit' then begin
+	{writeln('-quit cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$qtime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'QTime', $qtime);
+end;
+{
+}
+if $cmd = 'join' then begin
+	{writeln('-join cmd-');}
+	$nick := strtoken($params);
+	$address := strtoken($params);
+	$chan := strtoken($params);
+	$floodini := $homedir + $chan + '.ini';
+	$jtime := inttostr(unixtime);
+	iniwrite($floodini, $address, 'ChCount', '0');
+	iniwrite($floodini, $address, 'JTime', $jtime);
+end;
+{
+}
+{For Online PIL help, try your luck in Webmaster in #PiRcH-ScRiPtErZ @ 6:00pm-9:30pm (GMT) 
+Bug Report can be send to me through ICQ--UIN: 2125601 or e-mail: mylchr@enterprise.net
+}
+$allparms := *1;
+$cmd := strtoken($allparms);
+$chan := strtoken($allparms);
+$snick := strtoken($allparms);
+$ini := $pirchpath + 'Jflood.ini';
+$interval := '10'; { Set time(seconds) interval allowed for each join of a channel so that its not counted as a jump of a channel}
+$limit := '2'; {Give warning to offender after the preset limit number of channel jumps }
+$banmask := '2' ; {Set ban mask types (0=User, 1=IdentPortServer, 2=IdentServer, 3=PortServer, 4=NickOnly, 5=serverOnly)}
+bantime := 400; {Set Ban Time in Seconds}
+{ 
+}
+If $cmd='joined' then begin
+	$chkdate := iniread($ini,'CHK','DATE','0');
+	If $chkdate<>$date then command('/filedel -q ',$ini,'');
+		command('/writeini ',$ini,' CHK DATE ',$date,' ');
+		$check := iniread($ini,$chan,$snick,'notfound');
+		If $check='notfound' then attempt := 1 else attempt := strtoint($check)+1;			
+		$attempt := inttostr(attempt);
+		limit := strtoint($limit);
+		limited := limit-1;
+		$limited := inttostr(limited);
+		$lastchan := $chan;
+		$lastnick := $snick;
+		Iniwrite($ini,$chan,$snick,$attempt);
+		$check2 := iniread($ini,$chan,$snick,'notfound');
+		check2 := strtoint($check2);
+		check3 := check2 -1 ;
+		$check3 := inttostr(check3);
+		$checked := $check;
+		$limited1 := $limited;
+		If $check = $limited then begin
+			command('/notice ',$snick,' Will U stop doing that?!?!.... Another jumping of ',$chan,' will cause you to be Banned !!!! ');
+			command('/timer ',$snick,' die ');
+		end; 
+		If $check3<>$limit then begin
+			command('/timer ',$snick,' 1 ',$interval,' /runscript [floodprot] erase ');
+		end else begin
+			$checkban := iniread($ini,$chan,$snick+'_offend','notfound');
+			If $checkban='notfound' then countban := 1 else countban := strtoint($checkban)+1;
+			$countban := inttostr(countban);			
+			If $countban<>'3' then iniwrite($ini,$chan,$snick+'_offend',$countban)
+			else If $countban='3' then command('/remini ',$ini,' ',$chan,' ',$snick,'_offend ');
+			command('/ban ',$chan,' ',$snick,' ',$banmask,' ');
+			$bantime1 := inttostr(bantime);
+			$bantime2 := inttostr(bantime * 2);
+			$bantime3 := inttostr(bantime * 6);
+			$minute1 := inttostr(bantime/60);
+			$minute2 := inttostr(bantime * 2/60);
+			$minute3 := inttostr(bantime * 6/60);
+			$second1 := inttostr(bantime mod 60);
+			$second2 := inttostr(bantime * 2 mod 60);
+			$second3 := inttostr(bantime * 6 mod 60);
+			If $countban = '1' then begin
+				command('/timer unban',$snick,' 1 ',$bantime1,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' I warned you!!!...  1st temp ban penalty for jumping of ',$chan,' ');
+				If $second1<>'0' then command('/notice ',$snick,' I warned you!!!... You are banned for ',$minute1,' minutes ',$second1,' seconds ! ')
+				else command('/notice ',$snick,' I warned you!!!...  You are banned for ',$minute1,' minutes ! ');
+				command('/kick ',$chan,' ',$snick,' I warned you!!!...  No Jumping Allowed !!! ');		
+			end else If $countban = '2' then begin
+				command('/timer unban',$snick,' 1 ',$bantime2,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' I warned you!!!... 2nd temp ban penalty for jumping of ',$chan,' ');
+				If $second2<>'0' then command('/notice ',$snick,' You are ban for ',$minute2,' minutes ',$second2,' seconds ! ')
+				else command('/notice ',$snick,' I warned you!!!... You are banned for ',$minute2,' minutes ! ');
+				command('/kick ',$chan,' ',$snick,' I warned you!!!... Try again and you will be ban from ',$chan,' for good !!! ');		
+			end else If $countban = '3' then begin
+				command('/timer unban',$snick,' 1 ',$bantime3,' /unban ',$chan,' ',$snick,' ',$banmask,' ');
+				command('/notice ',$snick,' 3rd temp ban penalty for jumping of ',$chan,' ');
+				If $second3<>'0' then begin
+					command('/notice ',$snick,'I warned you!!!...  You are banned for ',$minute3,' minutes ',$second3,' seconds ! ');
+					command('/kick ',$chan,' ',$snick,'I hope you Enjoy your ',$minute3,' mins ',$second3,' secs ban from ',$chan,' !!! ');		
+				end else begin
+					command('/notice ',$snick,' I warned you!!!... You are banned for ',$minute3,' minutes ! ');
+					command('/kick ',$chan,' ',$snick,'I hope you Enjoy your ',$minute3,' minutes ban from ',$chan,' !!! ');		
+				end;
+			end;
+		command('/timer ',$snick,' 1 ',$interval,' /runscript [floodprot] erase ');
+	end;
+	
+end;
+{ }
+If $cmd='erase' then begin
+	If $checked=$limited1 then begin
+		command('/timer remove',$lastnick,' 1 120 /remini ',$ini,' ',$lastchan,' ',$lastnick,' ');
+		halt;
+	end;
+	command('/remini ',$ini,' ',$lastchan,' ',$lastnick,' ');
+attempt := 1;
+end;

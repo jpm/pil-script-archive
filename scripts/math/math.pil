@@ -1,0 +1,70 @@
+{
+====================================
+functions for Floating point calculations
+by Jellowe [083000]
+====================================
+Include this in your own script by using the
+'$i' directive. EG: '{$i [math]<rightcurlybracket>'
+====================================
+http://users.fdn.com/~kirkland
+====================================
+}
+
+function FAdd(TNum1, TNum2: string): string;
+var	Val1, Val2 : variant;
+	l1, l2, r1, r2, sum, aval1, aval2: string;
+	index, greater, declen1, declen2: value;
+begin
+	Val1		:= TNum1;
+	Val2		:= TNum2;
+	aval1	:= Val1;
+	aval2	:= Val2;
+	if StrPos('.',aval1) then DecLen1:=StrLen(StrCopy(aval1,StrPos('.',aval1)+1,StrLen(aval1)));
+	if StrPos('.',aval2) then DecLen2:=StrLen(StrCopy(aval2,StrPos('.',aval2)+1,StrLen(aval2)));
+	StrDel(aval1,StrPos('.',aval1),1);
+	StrDel(aval2,StrPos('.',aval2),1);
+	if DecLen1 < DecLen2 then
+	begin
+		for a:=1 to DecLen2-DecLen1 do aval1:=aval1+'0';
+		Greater:=DecLen2;
+	end
+	else if DecLen1 > DecLen2 then
+	begin
+		for a:=1 to DecLen1-DecLen2 do aval2:=aval2+'0';
+		Greater:=DecLen1;
+	end
+	else Greater:=DecLen1;
+	sum:=IntToStr(StrToInt(aval1)+StrToInt(aval2));
+	if (DecLen1 or DecLen2) then StrIns('.',sum,StrLen(sum)-Greater+1);
+	FAdd := sum;
+end;
+
+function FSub(TNum1, TNum2: string): string;
+var	Val1, Val2 : variant;
+begin
+	Val1		:= TNum1;
+	Val2		:= TNum2;
+	FSub	:= Val1 - Val2;
+end;
+
+function FMul(TNum1, TNum2: string): string;
+var	Val1, Val2 : variant;
+begin
+	Val1		:= TNum1;
+	Val2		:= TNum2;
+	FMul	:= Val1 * Val2;
+end;
+
+function FDiv(TNum1, TNum2: string): string;
+var	Val1, Val2 : variant;
+begin
+	Val1		:= TNum1;
+	Val2		:= TNum2;
+	FDiv	:= Val1 / Val2;
+end;
+
+
+
+
+{}
+

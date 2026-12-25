@@ -1,0 +1,527 @@
+{
+this is TextPlayer© pil by Budman & Aixa
+Ver 1.04  11/10/97
+useage       
+popup      textplayer:/runscript [textplayer] create
+alias         TP   and insert into alias TP  /runscript [textplayer] create
+events
+ON TEXT:*@budman*:*:/dcc send $nick c:\text\ $+ *2     <---or your directory
+ON TEXT:* @budman*:*:/dcc send $nick c:\text\ $+ *3    <---or your directory
+changing budman to your nick
+*************************************************************
+NOTICE 
+a nick has to be selected for the texp player to insert
+a nick into it. It will play but not add the nick
+*************************************************************
+need help find me here
+#pirch-popups                  undernet
+#koachsworkshop           microsoft
+#pirch / #chatcircuit        irc.mscomm.com:6667
+**************************************************************
+Please read the readme text file along with the help
+file for any questions you may have
+budman   
+}
+{*********************************************}
+{ the line below can be altered to allow you to keep text files
+where they are currently }
+$tpath := 'c:\text\';
+{ ********************************************}
+$ne := $netid ;
+$se := $server ;
+$ho := $host ;
+$ch := $activewin ;
+$chan :=$activewin;
+for i := 1 to snickcount($chan)do
+$name:= snicklist($chan,i);
+$cmd := $1;
+$params := *2;
+$helpfile := $pirchpath+'textplayer.hlp';
+$ad :='4TextPlayer© for 10Pirch4 by Budman & Aixa is available at';
+$add :='3 http://www.geocities.com/SiliconValley/Heights/4350/player.html';
+$stop :='4              Play Stopped';
+if strupper($cmd) = 'CREATE' then
+begin
+ttag := 0;
+$batfn := $pirchpath+'txtlist.bat';
+$txtlist := '"'+$pirchpath+'txtlist.txt"';
+$txtsort := '"'+$pirchpath+'txtsort.txt"';
+$txtbat := 'dir "'+$tpath+'*.txt" /b /l > '+$txtlist;
+$txtbat1 := 'sort '+$txtlist+ ' > '+$txtsort;
+txtplayer := createwindow('TextPlayer by ßudman & Aixa   '+$ch,380,63,300,152);
+setwindowattr(txtplayer,12,2);
+list := creategadget(txtplayer,7,0,0,245,100);
+setwindowattr(list,3,5);
+txtbat1 := creategadget(txtplayer,7,0,0,100,30);
+setwindowattr(txtbat1,7,0);
+id := listappend(txtbat1,'@Echo off');
+id := listappend(txtbat1,$txtbat);
+id := listappend(txtbat1,$txtbat1);
+id := listappend(txtbat1,'exit');
+bat := savetofile(txtbat1,$batfn);
+command('/run '+$batfn);
+for x := 1 to 27000 do breathe;
+txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');
+count := listcount(list);
+if count = 0 then txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');
+txtpanl := creategadget(txtplayer,10,265,20,89,162);
+setwindowattr(txtpanl,3,4);
+playbtn := creategadget(txtpanl,4,0,2,85,18);
+setwindowtext(playbtn,'Play File');
+setevent(playbtn,1,'/runscript [textplayer] PLAY $snick ');
+playbtn2 := creategadget(txtpanl,4,0,22,85,18);
+setwindowtext(playbtn2,'Stop Play');
+setevent(playbtn2,1,'/runscript [textplayer] Stop');
+playbtn3 := creategadget(txtpanl,4,0,42,85,18);
+setwindowtext(playbtn3,'Minimize Payer');
+setevent(playbtn3,1,'/runscript [textplayer] MINI');
+playbtn7 := creategadget(txtpanl,4,0,62,85,18);
+setwindowtext(playbtn7,'Refresh');
+setevent(playbtn7,1,'/runscript [textplayer] REFRESH');
+playbtn4 := creategadget(txtpanl,4,0,82,40,18);
+setwindowtext(playbtn4,'Close');
+setevent(playbtn4,1,'/runscript [textplayer] CLOSE');
+playbtn8 := creategadget(txtpanl,4,43,82,41,18);
+setwindowtext(playbtn8,'Edit');
+setevent(playbtn8,1,'/runscript [textplayer] EDIT' );
+playbtn5 := creategadget(txtpanl,4,0,102,40,18);
+setwindowtext(playbtn5,'Help');
+setevent(playbtn5,1,'/execute '+$helpfile);
+playbtn6 := creategadget(txtpanl,4,43,102,41,18);
+setwindowtext(playbtn6,'Ad');
+setevent(playbtn6,1,'/runscript [textplayer] ADD');
+end;
+if strupper($cmd) = 'ADD' then
+begin
+Command('/msg ',' ',$chan,' ',$ad);
+Command('/display > ',' ',$chan,' <',$me,'>',$ad); 
+Command('/msg ',' ',$chan,' ',$add);
+Command('/display > ',' ',$chan,' <',$me,'>',$add); 
+end;
+if strupper($cmd) = 'STOP' then
+begin
+Command('/msg ',' ',$chan,' ',$stop);
+Command('/display > ',' ',$chan,' <',$me,'>',$stop);
+halt
+end
+else
+if StrUpper($cmd)='MINI' then begin
+setwindowattr(txtplayer,7,0);
+Player:=CreateWindow('Text Player',600,20,85,45);
+SetWindowAttr(Player,12,5);
+Button1:=CreateGadget(Player,4,1,0,75,19);
+SetWindowText(Button1,'Maximize');
+SetEvent(Button1,1,'/runscript [textplayer] MAX');
+end;
+if StrUpper($cmd)='MAX' then begin
+setwindowattr(txtplayer,7,1);
+destroywindow(Player);
+end;
+if strupper($cmd) = 'REFRESH' then
+begin
+listclear(txtlist);
+command('/run '+$batfn);
+for x := 1 to 27000 do breathe;
+txtlist := loadfromfile(list,$pirchpath+'txtsort.txt');
+end;
+if strupper($cmd) = 'CLOSE' then
+begin
+destroywindow(txtplayer);
+end
+else 
+if strupper($cmd) = 'PLAY' then
+begin
+select := listselection(list);
+if select > 0 then
+begin
+$text := listget(list,select);
+$fullname := whereis($text,$tpath);
+if fileexists($fullname) then
+begin
+size := filesize($fullname);
+$sz := inttostr(size);
+if strlen($sz) >0 then
+$sz := $sz + ' bytes'
+else
+end;
+Command('/msg ',' ',$chan,' ','4,0TextPlayer  ','12 «13 ',$text,'12 » «13 ',$sz,'12 » «13 ',$chan,'12 »');
+Command('/display > ',' ',$chan,' <',$me,'>','4,0TextPlayer  ','12 «13 ',$text,'12 » «13 ',$sz,'12 » «13 ',$chan,'12 »');
+$en :='4,0Ý1 4,0Ý0 4 Paste to channel window for copy of this file';
+$defmsg :='@'+$me+' '+$text;
+linenum := 0;
+if fileexists($fullname) then begin
+while not done do begin
+linenum := linenum+1;
+if fileread($fullname,linenum,$s) then begin
+while strpos('$1',$s) do begin
+startpos := strpos('$1',$s);
+strdel($s,startpos,2);
+$name := $name ;
+if strlen($name) =1 then
+$name:='    '+$name+'    ';
+if strlen($name) =2 then
+$name:='   '+$name+'    ';
+if strlen($name) =3 then
+$name:='   '+$name+'   ';
+if strlen($name) =4 then
+$name:='  '+$name+'   ';
+if strlen($name) =5 then
+$name:='  '+$name+'  ';
+if strlen($name) =6 then
+$name:=' '+$name+'  ';
+if strlen($name) =7 then
+$name:=' '+$name+' ';
+if strlen($name) =8 then
+$name:=''+$name+' ';
+if strlen($name) =9 then
+$name:=''+$name+'';
+strins($name,$s,startpos);
+end;
+while strpos('$ch',$s) do begin
+startpos := strpos('$ch',$s);
+strdel($s,startpos,3);
+$chnl := $ch ;
+if strlen($chnl) =1 then
+$chnl:='       '+$chnl+'       ';
+if strlen($chnl) =2 then
+$chnl:='      '+$chnl+'       ';
+if strlen($chnl) =3 then
+$chnl:='      '+$chnl+'      ';
+if strlen($chnl) =4 then
+$chnl:='     '+$chnl+'      ';
+if strlen($chnl) =5 then
+$chnl:='     '+$chnl+'     ';
+if strlen($chnl) =6 then
+$chnl:='    '+$chnl+'     ';
+if strlen($chnl) =7 then
+$chnl:='    '+$chnl+'    ';
+if strlen($chnl) =8 then
+$chnl:='   '+$chnl+'    ';
+if strlen($chnl) =9 then
+$chnl:='   '+$chnl+'   ';
+if strlen($chnl) =10 then
+$chnl:='  '+$chnl+'   ';
+if strlen($chnl) =11 then
+$chnl:='  '+$chnl+'  ';
+if strlen($chnl) =12 then
+$chnl:=' '+$chnl+'  ';
+if strlen($chnl) =13 then
+$chnl:=' '+$chnl+' ';
+if strlen($chnl) =14 then
+$chnl:=''+$chnl+' ';
+if strlen($chnl) =15 then
+$chnl:=''+$chnl+'';
+strins( $chnl ,$s,startpos);
+end;
+while strpos('$date',$s) do begin
+startpos := strpos('$date',$s);
+strdel($s,startpos,5);
+$date1 := $date ;
+if strlen($date1) =1 then
+$date1:='   '+$date1+'    ';
+if strlen($date1) =2 then
+$date1:='   '+$date1+'   ';
+if strlen($date1) =3 then
+$date1:='  '+$date1+'   ';
+if strlen($date1) =4 then
+$date1:='  '+$date1+'  ';
+if strlen($date1) =5 then
+$date1:=' '+$date1+'  ';
+if strlen($date1) =6 then
+$date1:=' '+$date1+' ';
+if strlen($date1) =7 then
+$date1:=''+$date1+' ';
+if strlen($date1) =8 then
+$date1:=''+$date1+'';
+strins( $date1 ,$s,startpos);
+end;
+while strpos('$ip',$s) do begin
+startpos := strpos('$ip',$s);
+strdel($s,startpos,5);
+strins( $ip ,$s,startpos);
+end;
+while strpos('$day',$s) do begin
+startpos := strpos('$day',$s);
+strdel($s,startpos,5);
+$day1 := $day ;
+if strlen($day1) =1 then
+$day1:='    '+$day1+'    ';
+if strlen($day1) =2 then
+$day1:='   '+$day1+'    ';
+if strlen($day1) =3 then
+$day1:='   '+$day1+'   ';
+if strlen($day1) =4 then
+$day1:='  '+$day1+'   ';
+if strlen($day1) =5 then
+$day1:='  '+$day1+'  ';
+if strlen($day1) =6 then
+$day1:=' '+$day1+'  ';
+if strlen($day1) =7 then
+$day1:=' '+$day1+' ';
+if strlen($day1) =8 then
+$day1:=''+$day1+' ';
+if strlen($day1) =9 then
+$day1:=''+$day1+'';
+strins( $day1 ,$s,startpos);
+end;
+while strpos('$time',$s) do begin
+startpos := strpos('$time',$s);
+strdel($s,startpos,5);
+$time1 := $time ;
+if strlen($time1) =1 then
+$time1:='     '+$time1+'     ';
+if strlen($time1) =2 then
+$time1:='    '+$time1+'     ';
+if strlen($time1) =3 then
+$time1:='    '+$time1+'    ';
+if strlen($time1) =4 then
+$time1:='   '+$time1+'    ';
+if strlen($time1) =5 then
+$time1:='   '+$time1+'   ';
+if strlen($time1) =6 then
+$time1:='  '+$time1+'   ';
+if strlen($time1) =7 then
+$time1:='  '+$time1+'  ';
+if strlen($time1) =8 then
+$time1:=' '+$time1+'  ';
+if strlen($time1) =9 then
+$time1:=' '+$time1+' ';
+if strlen($time1) =10 then
+$time1:=''+$time1+' ';
+if strlen($time1) =11 then
+$time1:=''+$time1+'';
+strins( $time1 ,$s,startpos);
+end;
+while strpos('$me',$s) do begin
+startpos := strpos('$me',$s);
+strdel($s,startpos,3);
+$local := $me ;
+if strlen($local) =1 then
+$local:='    '+$local+'    ';
+if strlen($local) =2 then
+$local:='   '+$local+'    ';
+if strlen($local) =3 then
+$local:='   '+$local+'   ';
+if strlen($local) =4 then
+$local:='  '+$local+'   ';
+if strlen($local) =5 then
+$local:='  '+$local+'  ';
+if strlen($local) =6 then
+$local:=' '+$local+'  ';
+if strlen($local) =7 then
+$local:=' '+$local+' ';
+if strlen($local) =8 then
+$local:=''+$local+' ';
+if strlen($local) =9 then
+$local:=''+$local+'';
+strins( $local ,$s,startpos);
+end;
+while strpos('$ho',$s) do begin
+startpos := strpos('$ho',$s);
+strdel($s,startpos,3);
+strins( $ho ,$s,startpos);
+end;
+while strpos('$se',$s) do begin
+startpos := strpos('$se',$s);
+strdel($s,startpos,3);
+strins( $se ,$s,startpos);
+end;
+while strpos('$ne',$s) do begin
+startpos := strpos('$ne',$s);
+strdel($s,startpos,3);
+strins( $ne ,$s,startpos);
+end;
+while strpos('$v1',$s) do begin
+startpos := strpos('$v1',$s);
+strdel($s,startpos,3);
+i:=1;
+$source := ($name) ;
+if strlen($source) =1 then
+$source:='    '+$source+'    ';
+if strlen($source) =2 then
+$source:='   '+$source+'    ';
+if strlen($source) =3 then
+$source:='   '+$source+'   ';
+if strlen($source) =4 then
+$source:='  '+$source+'   ';
+if strlen($source) =5 then
+$source:='  '+$source+'  ';
+if strlen($source) =6 then
+$source:=' '+$source+'  ';
+if strlen($source) =7 then
+$source:=' '+$source+' ';
+if strlen($source) =8 then
+$source:=''+$source+' ';
+if strlen($source) =9 then
+$source:=''+$source+'';
+$v1:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v1 ,$s,startpos);
+end;
+while strpos('$v2',$s) do begin
+startpos := strpos('$v2',$s);
+strdel($s,startpos,3);
+$v2:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v2 ,$s,startpos);
+end;
+while strpos('$v3',$s) do begin
+startpos := strpos('$v3',$s);
+strdel($s,startpos,3);
+$v3:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v3 ,$s,startpos);
+end;
+while strpos('$v4',$s) do begin
+startpos := strpos('$v4',$s);
+strdel($s,startpos,3);
+$v4:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v4 ,$s,startpos);
+end;
+while strpos('$v1',$s) do begin
+startpos := strpos('$v1',$s);
+strdel($s,startpos,3);
+$v1:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v1 ,$s,startpos);
+end;
+while strpos('$v5',$s) do begin
+startpos := strpos('$v5',$s);
+strdel($s,startpos,3);
+$v5:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v5 ,$s,startpos);
+end;
+while strpos('$v6',$s) do begin
+startpos := strpos('$v6',$s);
+strdel($s,startpos,3);
+$v6:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v6 ,$s,startpos);
+end;
+while strpos('$v7',$s) do begin
+startpos := strpos('$v7',$s);
+strdel($s,startpos,3);
+$v7:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v7 ,$s,startpos);
+end;
+while strpos('$v8',$s) do begin
+startpos := strpos('$v8',$s);
+strdel($s,startpos,3);
+$v8:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v8 ,$s,startpos);
+end;
+while strpos('$v9',$s) do begin
+startpos := strpos('$v9',$s);
+strdel($s,startpos,3);
+$v9:= ''+StrCopy($source,i,1)+'';
+i:=i+1;
+strins( $v9 ,$s,startpos);
+end;
+while strpos('$en',$s) do begin
+startpos := strpos('$en',$s);
+strdel($s,startpos,3);
+strins( $en ,$s,startpos);
+Command('/msg ',' ',$chan,' ',$defmsg1);
+Command('/display > ',' ',$chan,' <',$me,'>',$defmsg1); 
+end;
+while strpos('%az',$s) do begin
+startpos := strpos('%az',$s);
+strdel($s,startpos,3);
+$name :='   '+$name+'   ';
+strins( $name ,$s,startpos);
+end;
+while strpos('%mz',$s) do begin
+startpos := strpos('%mz',$s);
+strdel($s,startpos,3);
+strins( $me ,$s,startpos);
+end;
+while strpos('%cz',$s) do begin
+startpos := strpos('%cz',$s);
+strdel($s,startpos,3);
+strins( $ch ,$s,startpos);
+end;
+while strpos('%dz',$s) do begin
+startpos := strpos('%dz',$s);
+strdel($s,startpos,3);
+strins( $da ,$s,startpos);
+end;
+while strpos('%tz',$s) do begin
+startpos := strpos('%tz',$s);
+strdel($s,startpos,3);
+strins( $ti ,$s,startpos);
+end;
+while strpos('/say',$s) do begin
+startpos := strpos('/say',$s);
+strdel($s,startpos,4);
+strins( $sa,$s,startpos);
+end;
+while strpos('%AZ',$s) do begin
+startpos := strpos('%AZ',$s);
+strdel($s,startpos,3);
+$name :='   '+$name+'   ';
+strins( $name ,$s,startpos);
+end;
+while strpos('%MZ',$s) do begin
+startpos := strpos('%MZ',$s);
+strdel($s,startpos,3);
+strins( $me ,$s,startpos);
+end;
+while strpos('%CZ',$s) do begin
+startpos := strpos('%CZ',$s);
+strdel($s,startpos,3);
+strins( $ch ,$s,startpos);
+end;
+while strpos('%DZ',$s) do begin
+startpos := strpos('%DZ',$s);
+strdel($s,startpos,3);
+strins( $da ,$s,startpos);
+end;
+while strpos('%TZ',$s) do begin
+startpos := strpos('%TZ',$s);
+strdel($s,startpos,3);
+strins( $ti ,$s,startpos);
+end;
+while strpos('/SAY',$s) do begin
+startpos := strpos('/SAY',$s);
+strdel($s,startpos,4);
+strins( $sa,$s,startpos);
+end;
+while strpos('$so',$s) do begin
+startpos := strpos('$so',$s);
+strdel($s,startpos,3);
+command('/sound '+$ch+$s);
+$s :='4 Now playing                 12«13'+$s+'12 »';
+end;
+for s := 1 to 90000 do breathe ;
+Command('/msg ',' ',$chan,' ',$s);
+Command('/display > ',' ',$chan,' <',$me,'>',$s); 
+end
+else halt;
+end;
+end;
+end;
+end
+{
+© Copyright 1997 By Budman and Aixa. All rights reserved.
+No part may be reproduced without the Author(s) permission
+budman aka steve farrington
+Aixa aka mary lehto
+}
+if strupper($cmd) = 'EDIT' then
+begin
+{
+command('/run notepad.exe'); 
+}
+select := listselection(list);
+if select > 0 then
+begin
+$text :='';
+$text := listget(list,select);
+$fullname := whereis($text,$tpath);
+command('/execute '+$fullname);
+end;
+end;

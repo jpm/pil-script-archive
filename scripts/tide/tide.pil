@@ -1,0 +1,494 @@
+{
+Tide by SpunOne (v. 1.1.0)
+This script is intended to filter, reformat and redirect nearly all server notices.  Almost everything in here is specific to the needs of
+DALnet IRC Operators, but there is a little bit of code for EFNet opers too.  If you're not an oper, you won't use much of this script, 
+but it will clean up your server window quite a bit. (it makes umode +s tolerable & useful on DALnet)
+Please read the following lines very carefully.  There are many options in here that will give you the ability to do some
+customization of this script without too much effort.
+
+Greets to:
+sunflowrr: for always giving me feedback & neat new ideas, and her approval (or disapproval) of cosmetic stuff.
+Lorimar: for his mad scripting skills
+rox: for some feedback on this script
+binary: for writing the original filter script for pirch way back when.  I don't know how it worked, but it did! :)
+StudNo1: for finally using my script and giving me some much needed feedback. (the mywin thing is his idea)
+questions, comments, suggestions?  email: spunone@dal.net
+Okay, here we go! :)
+
+
+==========Required Event============
+ON SNOTICE:*:/runscript [TIDE] *1:-
+===================================
+========required alias=======
+name the alias F6
+--alias command--
+/kline $klflud :[ $+ $time $+ \ $+ $date $+ ] Flooding
+==========Optional Alias==============
+note: This alias will automatically open up *all* default windows. (with default names)
+If you don't open these windows, information will default to the server window.
+
+--alias commands--
+/newwindow CHATOPS
+/newwindow GLOBOPS
+/newwindow FLOOD
+/newwindow CLONES
+/newwindow KILLS
+/newwindow LOCAL
+/newwindow HELP
+/newwindow ROUTING
+/newwindow AKILLS
+/newwindow SERVER
+
+
+now you get to set some personal preferences, YAY!
+}
+{do you want to see the full hosts of people that are killed? YES or NO}
+$killtrig := 'NO';
+{do you want to see kills that contain *clon* (clone kills) YES or NO}
+$clonetrig := 'NO';
+{do you want all messages timestamped? (can be cut&pasted) YES or NO}
+$timetrig := 'NO';
+{define your chatops display tag here (default is \18) }
+$chatoptag :=\18;
+{define your local flood tag here (default is \10) }
+$floodtag :=\10;
+{define your helpop tag here (default is \9) }
+$helpoptag :=\9;
+{define your locops tag here (default is \5) }
+$locoptag :=\5;
+{define your tag for "everthing else" here (default is \9) }
+$maintag :=\9;
+{define the minimum number of clones to trigger the display of clone notices (0 shows all notices) }
+clonetrig :=20;
+{do you your kills & akills sent to seperate windows from others?  YES or NO}
+$mystuff := 'NO';
+{if you answered "YES" to the last question, then what is the name of *your* KILL window?}
+$mykillwin := 'MYKILLWIN';
+{also, what is the name of your akill window?}
+$myakillwin := 'MYAKILLWIN';
+{=======this is where you can change default window names=======}
+$chatopwin :='CHATOPS'; {chatops}
+$globopwin :='GLOBOPS'; {globops}
+$floodwin :='FLOOD'; {local flood notices}
+$clonewin :='CLONES'; {global clone messages}
+$killwin :='KILLS'; {local & global kills}
+$locopwin :='LOCAL'; {locops}
+$helpopwin :='HELP'; {helpops}
+$routingwin :='ROUTING'; {splits, links, squits, etc.}
+$akillwin :='AKILLS'; {akills}
+$mainwin :='SERVER'; {everything else}
+{=====Main variables (you should probably leave these alone)==========}
+$srvinfo := *1;
+$lsrvinfo := STRlower(*1);
+if $timetrig = 'YES' then 
+$timestamp := '('+$time+'/'+$date+') ' {if you want to change the look of the timestamp, this is the place}
+else
+$timestamp :=' ';
+clonenum :=strtoint($8);
+if $mystuff = 'YES' then begin
+	if strpos($me,$srvinfo)>0 then begin
+	$killwin := $mykillwin;
+	$akillwin := $myakillwin;
+	end;
+end;
+{=====optional filtering goes here. only comment out lines if you want them to show up=====}
+	if strpos ('notice -- connect failure',$lsrvinfo)>0 then begin
+	halt;
+	end;
+	if strpos ('notice -- ip# mismatch',$lsrvinfo)>0 then begin
+	halt;
+	end;
+	if strpos ('nick change collision from',$lsrvinfo)>0 then begin
+	halt;
+	end;
+	if strpos ('mode for unknown',$lsrvinfo)>0 then begin
+	halt;
+	end;
+	if strpos ('desynched from services',$lsrvinfo)>0 then begin
+	halt;
+	end;
+	if strpos ('nick collision on',$lsrvinfo)>0 then begin
+	halt;
+	end;
+{=====now the main filtering starts.  you may do cosmetic hacking from this point on, but proceed with caution=====}
+	if strpos('*** global -- from',$lsrvinfo)>0 then begin
+		if strpos('*** global -- from operserv: removed timed autokill',$lsrvinfo)>0 then begin
+		command('/display > ',$akillwin,' ',$maintag,'[AK-]',$timestamp,'OperServ Removed timed autokill from ',$9,'');
+		halt;
+		end;
+		if strpos('removed autokill',$srvinfo)>0 then begin
+		command('/display > ',$akillwin,' ',$maintag,'[AK-]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos ('added autokill',$lsrvinfo)>0 then begin
+		command('/display > ',$akillwin,' ',$maintag,'[AK+]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('used getpass command on',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',$6,' getpassed ',$11,'');
+		halt;
+		end;
+		if $6='No' and $7='response' and $8='from' then begin
+			$hub:=$5;
+			$leaf:=$9;
+			strdel($hub,strpos(':',$hub),1);
+			strdel($leaf,strpos('[',$leaf),30);
+		command('/display > ',$routingwin,' ',$maintag,'[SPLIT]',$timestamp,'(H) ',$hub,' <--X--> (L) ',$leaf,' (closing link)');
+		halt;
+		end;
+		if $6='Link' and $7='with' and $9='established.' then begin
+			$hub:=$5;
+			$leaf:=$8;
+			strdel($hub,strpos(':',$hub),10);
+			strdel($leaf,strpos('[',$leaf),30);
+		command('/display > ',$routingwin,' ',$maintag,'[LINK]',$timestamp,'(H) ',$hub,' -->X<-- (L) ',$leaf,'');
+		halt;
+		end;
+		if strpos('closed the connection',$lsrvinfo)>0 then begin
+			$hub:=$5;
+			$leaf:=$7;
+			strdel($hub,strpos(':',$hub),1);
+			strdel($leaf,strpos('[',$leaf),30);
+		command('/display > ',$routingwin,' ',$maintag,'[SPLIT]',$timestamp,'(H) ',$hub,' <--X--> (L) ',$leaf,' (server closed the connection)');
+		halt;
+		end;
+		if strpos('global -- from services.dal.net: possible clones:',$lsrvinfo)>0 then begin
+		if clonenum >= clonetrig then
+		command('/display > ',$clonewin,' ',$maintag,'[C]',$timestamp,'',$8,' ',*9,'');
+		halt;
+		end;
+		if $5='services.dal.net:' and $7='retriggered' then begin
+		command('/display > ',$mainwin,' ',$maintag,'[R]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('services is being flooded by',$lsrvinfo)>0 then begin
+		$fludolt:=$11;
+		strdel($fludolt,strpos('!',$fludolt),100);
+		command('/display > ',$mainwin,' ',$maintag,'[F]',$timestamp,'Services is being flooded by ',$fludolt,'');
+		halt;
+		end;
+		if strpos('services is being severely attacked by',$lsrvinfo)>0 then begin
+		$fludolt:=$12;
+		strdel($fludolt,strpos('!',$fludolt),100);
+		command('/display > ',$mainwin,' ',$maintag,'[F]',$timestamp,'Services is being flooded by ',$fludolt,' (severe)');
+		halt;
+		end;
+		$person:=$5;
+		strdel($person,strpos(':',$person),1);
+		if strpos('completed config write',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'Services completed config ',*8,'');
+		halt;
+		end;
+		if strpos('completed nickserv expire',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('used samode',$lsrvinfo)>0 then begin
+		$doltserver:=$5;
+		strdel($doltserver,strpos(':',$doltserver),1);
+		command('/display > ',$mainwin,' ',$maintag,'[SA]',$timestamp,'(',$doltserver,') ',*6,'');
+		halt;
+		end;
+		if strpos('used mode cmd on',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[cmd]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('completed chanserv expire',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('remote connect',$lsrvinfo)>0 then begin
+		$doltserver:=$5;
+		strdel($doltserver,strpos(':',$doltserver),1);
+		command('/display > ',$routingwin,' ',$maintag,'[Remote Link]',$timestamp,'(',$doltserver,') ',*6,'');
+		halt;
+		end;
+		if strpos('error from',$lsrvinfo)>0 then begin
+		$hub:=$5;
+		$leaf:=$8;
+		strdel($hub,strpos(':',$hub),1);
+		strdel($leaf,strpos('[',$leaf),30);
+		command('/display > ',$routingwin,' ',$maintag,'[SPLIT]',$timestamp,'(H) ',$hub,' <--X--> (L) ',$leaf,' ',*13,'');
+		halt;
+		end;
+		if strpos ('just masskicked #',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('completed track expire',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'Services ',*6,'');
+		halt;
+		end;
+		if strpos('failed oper attempt by',$lsrvinfo)>0 then begin
+		$doltserver:=$5;
+		strdel($doltserver,strpos(':',$doltserver),1);
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'(',$doltserver,') ',*6,'');
+		halt;
+		end;
+		if strpos('used drop command on',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if $6='Received' and $7='SQUIT' and $9='from' then begin
+		$squiter:=$10;
+		{strdel($squiter,strpos('[',$squiter),99);} {unquote to remove host of the person squitting}
+		command('/display > ',$routingwin,' ',$maintag,'[SQUIT]',$timestamp,'Received SQUIT ',$8,' from ',$squiter,' ',*11,'');
+		halt;
+		end;  
+		if strpos('shutting down by command of',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[SHUTDOWN]',$timestamp,'Services is shutting ',*7,'');
+		halt;
+		end;
+		if strpos('completed memoserv',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'Services completed ',*7,'');
+		halt;
+		end;
+		if strpos('removed jupe for',$lsrvinfo)>0 then begin
+		command('/display > ',$routingwin,' ',$maintag,'[JUPE-]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('added jupe for',$lsrvinfo)>0 then begin
+		command('/display > ',$routingwin,' ',$maintag,'[JUPE+]',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('wipes aop list of',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*6,'');
+		halt;
+		end;
+		command('/display > ',$globopwin,' ',$maintag,'[G]',$timestamp,'<',$person,'> ',*6,'');
+	halt;
+	end;
+	if strpos('*** chatops -- from',$lsrvinfo)>0 then begin
+		$person := $5;
+		$chatmsg := *6;
+			strdel($person,strpos(':',$person),1);
+			command('/display > ',$chatopwin,' ',$chatoptag,'[CO]',$timestamp,'<',$person,'> ',$chatmsg,''); {change \18 to \9 if you want the normal display tag}
+	halt;
+	end;
+	if strpos('*** flood --',$lsrvinfo)>0 then begin
+	$fluder:=$4;
+	$fludmask:=addressmask($fluder,3);
+	strdel($fludmask,strpos('*',$fludmask),2);
+	command('/define klflud=',$fludmask,'');
+	command('/display > ',$floodwin,' ',$floodtag,'[FLOOD]',$timestamp,'',*4,' (Press F6 to K-Line ',$fludmask,')');
+	halt;
+	end;
+	if strpos('*** notice --',$lsrvinfo)>0 then begin
+		if strpos('is now operator',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[O]',$timestamp,'',$4,' ',$5,' is now wearing a target. ',$9,'');            
+		halt;
+		end;
+		if strpos('received kill message for',$lsrvinfo)>0 then begin
+			if strpos('.',$10) then
+			halt;
+			if $10='NickServ' then
+			halt;
+			if $clonetrig = 'NO' then
+			if strpos('clon',$lsrvinfo)>0 then 
+			halt; 
+		$killvictim := $8;
+		$oper := $10;
+		$killmsg :=*13;
+			if $killtrig = 'NO' then begin
+			strdel($killvictim,strpos('!',$killvictim),999); 
+			command('/display > ',$killwin,' ',$maintag,'[K]',$timestamp,'',$oper,' killed ',$killvictim,' ',$killmsg,''); 
+			halt;
+			end;
+			if $killtrig = 'YES' then 
+			command('/display > ',$killwin,' ',$maintag,'[K]',$timestamp,'',$oper,' killed ',$killvictim,' ',$killmsg,''); 
+			halt;
+		halt;
+		end;
+		if strpos('added a temp k:line for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line+]',$timestamp,'',*4,''); 
+		halt;
+		end;
+		if strpos('removed temp k:line',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line-]',$timestamp,'',*4,''); 
+		halt;
+		end;
+		if strpos('added temporary',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[tK-Line+]',$timestamp,' ',*4,'');
+		halt;
+		end;
+		if strpos('added k-line for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line+]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('has removed the k-line for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line-]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if $4='STATS' and $6='requested' and $7='by' then begin
+		command('/display > ',$mainwin,' ',$maintag,'[STATS ',$5,']',$timestamp,'',*6,'');
+		halt;
+		end;
+		if strpos('notice -- forbidding q-lined nick',$lsrvinfo)>0 then begin
+		$qdolt:=$9;
+		strdel($qdolt,strpos('[',$dolt),50);
+		command('/display > ',$mainwin,' ',$maintag,'[Q]',$timestamp,'Forbidding Q-Lined nick ',$7,' from ',$qdolt,'');
+		halt;
+		end;
+		if strpos('q-lined nick',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[Q]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('k-line active for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line!]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('kill line active for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[K-Line!]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('*** notice -- received squit',$lsrvinfo)>0 then begin
+		$squitdolt:=$8;
+		strdel($squitdolt,strpos('[',$squitdolt),50);
+		command('/display > ',$activewin,' ',$maintag,'[SQUIT]',$timestamp,'Received SQUIT for (H) ',$6,' from ',$squitdolt,' ',*9,'');
+		halt;
+		end;
+		if $4='Link' and $5='with' and $7='established.' then begin
+		$linkhub:=$6;
+		strdel($linkhub,strpos('[',$linkhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'(H) ',$linkhub,' -->X<-- (L) (local) established.');
+		halt;
+		end;
+		if strpos('/whois activated',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[WHOIS]',$timestamp,'requested by ',*9,'');
+		halt;
+		end;
+		if strpos('added d-line for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[D-LINE+]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('d-line active for',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[D-LINE!]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('notice -- links',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[LINKS]',$timestamp,'',*5,'');
+		halt;
+		end;
+		if strpos('notice -- admin',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[ADMIN]',$timestamp,'',*5,'');
+		halt;
+		end;
+		if strpos('write error to',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'Write error to (H) ',$splithub,' (closing link)');
+		halt;
+		end;
+		if strpos('*** notice -- error :from',$lsrvinfo)>0 then begin
+		$hub := $6;
+		$leaf := $10;
+		strdel($hub,strpos('[',$hub),50);
+		strdel($leaf,strpos('[',$leaf),50);
+		command('/display > ',$routingwin,' ',$maintag,'[SPLIT]',$timestamp,'(H) ',$hub,' <--X--> (L) ',$leaf,' ',*11,'');
+		halt;
+		end;
+		if strpos('*** notice -- connection to',$lsrvinfo)>0 then begin
+		$linkhub:=$6;
+		strdel($linkhub,strpos('[',$linkhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'Connection to (H) ',$linkhub,' activated');
+		halt;
+		end;
+		if strpos('*** notice -- server',$lsrvinfo)>0 then begin
+		$splithub:=$5;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'(H) ',$splithub,' ',*6,'');
+		halt;
+		end;
+		if strpos('no response from',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'No response from (H) ',$splithub,' (closing link)');
+		halt;
+		end;
+		if strpos('lost connection to',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'Lost Connection to (H) ',$splithub,' (',*8,')');
+		halt;
+		end;
+		if strpos('was connected for',$lsrvinfo)>0 then begin
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT INFO]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if $4='Link' and $5='with' and $7='established:' then begin
+		$conhub:=$6;
+		strdel($conhub,strpos('[',$conhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'Link with (H) ',$conhub,' ',*7,'');
+		halt;
+		end;
+		if strpos('failed oper attempt',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[i]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('allocate fd for auth on',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[ERROR!]',$timestamp,'',*4,'');
+		halt;
+		end;
+		if strpos('all connections in use',$lsrvinfo)>0 then begin
+		command('/display > ',$mainwin,' ',$maintag,'[Server Full]',$timestamp,'',*4,'');
+		halt;
+		end;
+		command('/display > ',$mainwin,' ',$maintag,'[N]',$timestamp,'',*4,'');
+	halt;
+	end;
+	if strpos('*** locops',$lsrvinfo)>0 then begin
+	if $4='Link' and $5='with' and $7='established.' then begin
+		$linkhub:=$6;
+		strdel($linkhub,strpos('[',$linkhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'(H) ',$linkhub,' -->X<-- (L) (local) established.');
+		halt;
+		end;
+	if strpos('write error to',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'Write error to (H) ',$splithub,' (closing link)');
+		halt;
+		end;
+	if strpos('connection to',$lsrvinfo)>0 then begin
+		$linkhub:=$6;
+		strdel($linkhub,strpos('[',$linkhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'Connection to (H) ',$linkhub,' activated');
+		halt;
+		end;
+		if strpos('*** locops -- server',$lsrvinfo)>0 then begin
+		$splithub:=$5;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'(H) ',$splithub,' ',*6,'');
+		halt;
+		end;
+		if strpos('no response from',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'No response from (H) ',$splithub,' (closing link)');
+		halt;
+		end;
+		if strpos('lost connection to',$lsrvinfo)>0 then begin
+		$splithub:=$7;
+		strdel($splithub,strpos('[',$splithub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL SPLIT]',$timestamp,'Lost Connection to (H) ',$splithub,' (',*8,')');
+		halt;
+		end;
+		if $4='Link' and $5='with' and $7='established:' then begin
+		$conhub:=$6;
+		strdel($conhub,strpos('[',$conhub),50);
+		command('/display > ',$activewin,' ',$maintag,'[LOCAL LINK]',$timestamp,'Link with (H) ',$conhub,' ',*7,'');
+		halt;
+		end;
+	$localdolt:=$5;
+	strdel($localdolt,strpos(':',$localdolt),1);
+	command('/display > ',$locopwin,' ',$locoptag,'[Local]',$timestamp,'<',$localdolt,'> ',*6,'');
+	halt;
+	end;
+	if strpos('*** helpop --',$lsrvinfo)>0 then begin
+	$helpdolt:=$5;
+	strdel($helpdolt,strpos(':',$helpdolt),1);
+	command('/display > ',$helpopwin,' ',$helpoptag,'[Help]',$timestamp,'<',$helpdolt,'> ',*6,'');
+	halt;
+	end;
+command('/display > ',$mainwin,' ',$maintag,'',*1,'');
+{holy crap, am I really finished?!!}

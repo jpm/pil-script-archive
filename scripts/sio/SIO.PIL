@@ -1,0 +1,19 @@
+{Op Text Enhancer For Your Eyes by OpenCore/ZoneM}
+{Needed Events for Version 1.0 (this one):
+ON TEXT:*:#:/runscript [sio] TEXT # $nick *1 :-
+ON ACTION:*:#:/runscript [sio] ACTION # $nick *1 :-
+}
+$cmd := $1;
+$chan := $2;
+$nick := $3;
+$say := *4;
+if strupper($cmd) = 'TEXT' then
+begin
+	if isop($chan,$nick) then Command('/Display > ',$Chan,' ',\10,'1<',$nick,'> ',$say);
+	if not isop($chan,$nick) then Command('/Display > ',$Chan,' <',$nick,'> ',$say);
+end;
+if strupper($cmd) = 'ACTION' then
+begin
+	if isop($chan,$nick) then Command('/Display > ',$Chan,' ',\10,'10',$nick,' ',$say);
+	if not isop($chan,$nick) then Command('/Display > ',$Chan,' ',\14+$nick,' ',$say);
+end;

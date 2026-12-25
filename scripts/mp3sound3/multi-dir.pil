@@ -1,0 +1,310 @@
+{required event lines are as follows
+ON NOTICE:!TSEND*:*:/runscript [multi-dir] send $nick *1 *2
+ON NOTICE:!DCCTSEND*:*:/runscript [multi-dir] send $nick *1 *2
+ON TEXT:!wildcats1*:*:/runscript [multi-dir] send $nick *1 *2
+ON NOTICE:!DCCSEND*:*:/runscript [multi-dir] SEND $nick *1 *2
+ON DCCSENT:*.*:/runscript [multi-dir] SENT 2 <~~~~~this is ya max send setting
+ON DCCSENDFAIL:*.*:/runscript [multi-dir] SENT 2 <~~~~~~~~so is this max send setting
+}
+{============== IF you arent REAL GOOD at pils then DONT touch ANYTHING below here ==}
+$cmd := $1;
+$info := *1;
+$line := *2;
+$word1 := strtoken($line);
+$word2 := strtoken($line);
+$word3 := strtoken($line);
+$code := strtoken($info);
+$dud :='error';
+$active := $activewin;
+$queparams := *2;
+$params := *2;
+$sounds := $soundpath;
+$tag := '11,2multi-dir pil for pirch32 & 98';
+$writefile := $pirchpath + 'multi.ini';
+$sends := $pirchpath+'filesends.txt';
+$quefile :=$pirchpath+'quedfiles.txt';
+begin
+	command('/display > ',$active,$cmd,' ',$word1,' ',$word3);
+	if $cmd ='setup' then
+		begin
+			$titlesetup := 'Multi-Directory Ver 0.5     Designed By Dragin' ;
+			setupwinid := createwindow($titlesetup,150,92,246,252);
+			setevent(winid,1,'/runscript [multi-dir] close');
+			drwinid := creategadget(setupwinid,1,8,5,95,18);
+			setwindowtext(drwinid,'File Locations');
+			addbutton := creategadget(setupwinid,4,135,40,95,18);
+			setevent(addbutton,1,'/runscript [MULTI-DIR] add');
+			setwindowtext(addbutton,'Add Directory');		
+			dirwinid := creategadget(setupwinid,1,8,20,95,18);
+			setwindowtext(dirwinid,'EXAMPLE: F:\sound\avi1');
+			subdirwinid := creategadget(setupwinid,1,8,45,95,18);
+			setwindowtext(subdirwinid,'Add Directories');
+			subwinid := creategadget(setupwinid,2,5,60,230,18);
+			listwinid := creategadget(setupwinid,3,5,85,230,120);
+			savebutton := creategadget(setupwinid,4,5,208,113,18);
+			setevent(savebutton,1,'/runscript [MULTI-DIR] save');
+			setwindowtext(savebutton,'Save Settings');
+			exitbutton := creategadget(setupwinid,4,123,208,113,18);
+			setevent(exitbutton,1,'/runscript [MULTI-DIR] exit');
+			setwindowtext(exitbutton,'EXIT');
+			if fileexists($writefile) then
+				begin
+					$s := iniread($writefile,'DIRS','lines',$dud);
+						s := strtoint($s);
+						$l := inttostr(s);
+						for x := 1 to s do
+							begin
+								$l := inttostr(x);
+								$dir := iniread($writefile,'DIRS',$l,$dud);
+								dirbox := listinsert(listwinid,1,$dir);
+							end;
+				end;
+		end;
+	if $cmd ='add' then
+		begin
+			$text := getwindowtext(subwinid);
+			command('/display >',' ',$active,' ','add',' ',$text);
+			dirbox := listinsert(listwinid,1,$text);
+			setwindowtext(subwinid,'');
+		end;
+	if $cmd ='save' then
+		begin
+			a := listcount(listwinid);
+			$a := inttostr(a);
+				if a <> 0 then
+					begin
+						if fileexists($writefile) then
+							begin
+								command('/run delete',' ',$writefile);
+							end;
+								iniwrite($writefile,'DIRS','lines',$a);
+									for w := 1 to a do
+										begin
+											$w := inttostr(w);
+											$line := listget(listwinid,w);
+											iniwrite($writefile,'DIRS',$w,$line);
+										end;
+					end;
+		end;
+	if $cmd ='exit' then 
+		begin
+			destroywindow(setupwinid);
+		end;
+	if $cmd ='send' then
+	if dcclimit < 1 then dcclimit:=3;
+		begin
+			$lines := iniread($writefile,'DIRS','lines',$dud);
+			a :=strtoint($lines);
+				for b := 1 to a do
+					begin
+						$b :=inttostr(b);
+						$dir :=iniread($writefile,'DIRS',$b,$testdir);
+						$test := $dir + $word3;
+						 	if $dir <> $dud then
+								begin
+									if fileexists($test) then
+										begin																						$line := *3;
+											if $word3 <> '*.*' then begin
+											$whatsend := $test;
+											$whosend := $word1;
+											if $whatsend > '' then
+											if strpos('!TSEND',strupper(*3)) > 0 then
+											begin
+												if dccsending >= dcclimit then 
+												begin
+													command('/verbose notice ',$whosend,' :',\3,12,'Sorry, system is busy. Your request for ',\3,4,$word3,\3,12,' has been placed in a queue and will be sent shortly. ',$tag);
+													$dccqueue:= $dccqueue+$whosend+' '+$test+' ';
+													command('/runscript[multi-dir] ADDQUE $whosend $word3');
+													halt;
+												end
+												else
+													command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word3),' ',\2,'is on the way! ',$tag);
+													command('/dcc tsend ',$whosend,' ',$test);
+													iniwrite($writefile,'SENDS',$whosend,$test);
+													dccsending:= dccsending + 1;
+													halt;
+												end
+												else if strupper($word2) = '!DCCSEND' then
+												begin
+												if dccsending >= dcclimit then 
+												begin
+													command('/verbose notice ',$whosend,' :',\3,12,'Sorry, system is busy. Your request for ',\3,4,$word3,\3,12,' has been placed in a queue and will be sent shortly. ',$tag);
+													$dccqueue:= $dccqueue+$whosend+' '+$test+' ';
+													command('/runscript[multi-dir] ADDQUE $whosend $word3');
+													halt;
+												end
+												else
+													command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word3),\2,' is on the way!',$tag);
+													command('/dcc send ',$whosend,' ',$test);
+													iniwrite($writefile,'SENDS',$whosend,$test);
+													dccsending:= dccsending + 1;
+												end
+												else if strupper($word2) = '!' + strupper($me) then
+												begin
+												if dccsending >= dcclimit then 
+												begin
+													command('/verbose notice ',$whosend,' :',\2,\3,12,'Sorry, system is busy. Your request for ',\3,4,$word3,\3,12,' has been placed in a queue and will be sent shortly. ',$tag);
+													$dccqueue:= $dccqueue+$whosend+' '+$test+' ';
+													command('/runscript[multi-dir] ADDQUE $whosend $word3');
+													quead := filewrite($quefile,0,$dccqueue);													halt;
+												end
+												else
+													$sending := $whosend+$test;
+													command('/verbose notice ',$whosend,' :',\2,\3,12,strupper($word3),\2,' is on the way!',$tag);
+													command('/dcc send ',$whosend,' ',$test);
+													sended := filewrite($sends,0,$sending);
+													dccsending:= dccsending + 1;
+												end;
+											end;
+										end;
+								end;
+					end;
+		end;
+if dcclimit < 1 then dcclimit:=3;
+if $cmd = 'SENT' then
+begin
+	dcclimit:= Strtoint($2);
+	if dccsending > 0 and $3 <> 'searchfail' then dccsending := dccsending - 1;
+	if not searching then
+	begin
+		if $dccqueue > ' ' then
+		begin
+			$queuewho:=strtoken($dccqueue);
+			$queuefile:=strtoken($dccqueue);
+			command('/runscript [multi-dir] CHECK');
+		end;
+	end;
+end
+else if $cmd = 'CHECK' then
+begin
+	qindex :=$quewho+$quewhat;
+	searching:=true;
+	found:=false;
+	for n := 1 to nickcount($activewin) do
+	begin
+		$chnick:= nicklist($activewin,n);
+		if $chnick = $queuewho then
+		begin
+			$queuewhat := whereis($queuefile,$dir);
+			if $queuewhat > '' then 
+			begin
+				dccsending := dccsending + 1;
+				command('/verbose notice ',$queuewho,' :',\2,\3,12,strupper($queuefile),\2,' is on the way! (queued request)',$tag);
+				command('/dcc send ',$queuewho,' ',$queuewhat);
+				command('/display > ',$activewin,' ',\16,'12DCC Sending queued request for 4',strlower($queuefile),'12 to 4',$queuewho,'',$tag);
+				qupdate := listdelete(quelistbox,qindex);
+			end;
+		searching:=false;
+		found:=true;
+		halt;
+		end;
+	end;
+	command('/callback 352 [multi-dir]');
+	command('/callback 315 [multi-dir]');
+	command('/who ',$queuewho);
+end
+else if $code = '352' then
+begin
+	for b:= 1 to 6 do $searchwho:=strtoken($info);
+	$queuewhat := whereis($queuefile,$dir);
+	if $queuewho = $searchwho and $queuewhat > '' then 
+	begin
+		found:=true;
+		dccsending := dccsending + 1;
+		command('/verbose notice ',$queuewho,' :',\2,\3,12,strupper($queuefile),\2,' is on the way! (queued request)',$tag);
+		command('/dcc send ',$queuewho,' ',$queuewhat);
+		command('/display > ',$activewin,' ',\16,'12DCC Sending queued request for 4',strlower($queuefile),'12 to 4',$queuewho,'',$tag);
+	end;
+end
+else if $code = '315' then
+begin
+	command('/callback -d 352');
+	command('/callback -d 315');
+	searching := false;
+	if not found and dccsending < dcclimit then command('/runscript [multi-dir] sent ',Inttostr(dcclimit),' searchfail');
+end;
+if $cmd = 'badd' then
+	begin
+		$badd := strtoken($params)+' played by '+strtoken($params)+' in '+strtoken($params);
+		bufferindex := filewrite($pirchpath+'pastplayed.txt',1,$badd);
+	end;
+if $cmd = 'SEEQUE' then
+begin
+	Design:=CreateWindow('QUESEE by wildcats1',14,15,291,259);
+	SetWindowAttr(Design,12,2);
+	SetWindowText(design,'QUESEE');
+	quelistbox:=CreateGadget(Design,7,0,17,282,129);	
+	queload := loadfromfile(quelistbox,$pirchpath+'quedfiles.txt');
+	Button1:=CreateGadget(Design,4,0,156,141,25);
+	SetWindowText(Button1,'REMOVE');
+	SetEvent(Button1,1,'/runscript [multi-dir] QUEDELETE');
+	Button2:=CreateGadget(Design,4,0,181,141,25);
+	SetWindowText(Button2,'SENDIT');
+	SetEvent(Button2,1,'/runscript [multi-dir] SENDIT');
+	Button3:=CreateGadget(Design,4,142,181,141,25);
+	SetWindowText(Button3,'CLOSE');
+	SetEvent(Button3,1,'/runscript [multi-dir] KILL');
+	Button4:=CreateGadget(Design,4,142,156,141,25);
+	SetWindowText(Button4,'Minimize');
+	SetEvent(Button4,1,'/runscript [multi-dir] MIN');
+end;
+if $cmd = 'ADDQUE' then
+begin
+	if listcount(quelistbox) > quelimit then
+		ok := listdelete(quelistbox,listcount(quelistbox));
+	$add := strtoken($queparams)+' waiting for '+strtoken($queparams);
+	index := listinsert(quelistbox,1,$add);
+end;
+if $cmd = 'QUEDELETE' then
+begin
+		index := listselection(quelistbox);
+		if index > 0 then
+		begin
+			$s := listget(queelistbox,index);
+			ok := listdelete(quelistbox,index);
+		end
+		else
+			begin
+			command('/display > ',$activewin,' ',\16,'4has to be a qued file THERE to delete it' ,$tag);
+			halt;
+		end
+end;
+if $cmd = 'SENDIT' then
+begin
+		findex := listselection(quelistbox);
+		if findex > 0 then
+		begin
+		command('/dcc send ',$findex,' ',$tag);
+		command('/display > ',$activewin,' ',\16,'12DCC Sending queued request for 4',strlower($queuefile),'12 to 4',$queuewho,'',$tag);
+		dccsending:= dccsending + 1;
+		halt;
+		end
+		else
+			begin
+			command('/display > ',$activewin,' ',\16,'4has to be a file THERE to send it' ,$tag);
+			halt;
+			end
+end;
+if $cmd = 'MIN' then
+begin
+	SetWindowAttr(design,7,0);
+	quemin:=CreateWindow('quebox',20,20,85,40);
+	SetWindowAttr(quemin,7,1);
+	Button5:=CreateGadget(quemin,4,0,0,80,20);
+	SetWindowText(Button5,'max');
+	SetEvent(Button5,1,'/runscript [multi-dir] MAX');
+end;
+if $cmd = 'MAX' then
+begin
+	setwindowattr(quemin,7,0);
+	command('/runscript [multi-dir] SEEQUE');
+end;
+if $cmd = 'KILL' then
+	begin
+	destroywindow(design);
+end;
+{if $cmd = 'STATS' then
+	begin
+	command('/playfile $chan, $pirchpath+'sends.txt');
+	end}
+end

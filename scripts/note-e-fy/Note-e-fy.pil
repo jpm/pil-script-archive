@@ -1,0 +1,293 @@
+{NOTE-E-FY pil written by D Stevens (samis) version 1
+this pil will play a different sound for each person in your notify list. 
+It requires a event level seperate from other events. With this line in the event:
+ON NOTIFY:/runscript [note-e-fy] notify $nick
+I set it to use level 060-Notify  If this dosn't suit you, change the line below:}
+{-----------------------------------------------------------------------------------------------------------}
+$level := '060-Notify';
+{-----------------------------------------------------------------------------------------------------------} 
+{DO NOT add users to the level ... the pil will do this..
+use the pil for all changes you want to the event level... to make life easier put this popup in
+the channel main pane
+Note_E_Fy:/runscript [NOTE-E-FY] create
+don't put it in the server window  NOTE-E-FY needs to be run from a channel
+it will only add nicks if they are in the channel}
+{-----------------------------------------------------------------------------------------------------------} 
+$cmd := $1;
+$path := $pirchpath;
+$inifile := 'notefy.ini';
+$lpath := $path + $inifile;
+$dud := 'XXX';
+$no := 'No_Sound';
+$wcard := '*@*';
+$spc := ' ';
+mask := 4;
+$levelshort := strcopy($level,1,3);
+$enable := iniread($lpath,'enable','enable',$dud);	
+	if $enable = $dud then begin
+	$enable := 'OFF';
+	iniwrite($lpath,'enable','enable',$enable);
+	end
+if $cmd = 'create' then
+begin
+	$chan := $audience;
+	if winid <> 0 then 
+	begin
+		writeln('NOTE - E - FY  window already open');
+		halt;
+	end;
+	$title := 'Sound Notifyer running from ' + $audience;
+	winid := createwindow($title,300,82,350,160);
+	setevent(winid,1,'/runscript [note-e-fy] close');
+	groupbox := creategadget(winid,9,2,2,75,75);
+	setwindowattr(groupbox,3,5);
+	dropboxtitle := creategadget(groupbox,1,10,10,120,20);
+	setwindowtext(dropboxtitle,'Nick Name');
+	listboxtitle := creategadget(groupbox,1,210,10,120,20);
+	setwindowtext(listboxtitle,'Notify Sound');
+	editbox := creategadget(groupbox,2,10,30,120,20);
+	dropbox := creategadget(groupbox,7,10,50,120,75);
+	soundbox := creategadget(groupbox,2,210,30,120,20);
+	setwindowtext(soundbox,'No_Sound');
+	addnick := creategadget(groupbox,4,131,30,78,20);
+	setevent(addnick,1,'/runscript [note-e-fy] addnick');
+	setwindowtext(addnick,'Add Nick');
+	delitem := creategadget(groupbox,4,131,50,78,20);
+	setevent(delitem,1,'/runscript [note-e-fy] delitem');
+	setwindowtext(delitem,'Delete Nick');
+	play := creategadget(groupbox,4,171,70,38,20);
+	setevent(play,1,'/runscript [note-e-fy] play');
+	setwindowtext(play,'Play');
+	dsplay := creategadget(groupbox,4,131,70,39,20);
+	setevent(dsplay,1,'/runscript [note-e-fy] dsplay');
+	setwindowtext(dsplay,'Display');
+	update := creategadget(groupbox,4,131,90,78,37);
+	setevent(update,1,'/runscript [note-e-fy] update');
+	setwindowtext(update,'UPDATE');
+	enabletext := creategadget(groupbox,1,260,110,120,20);
+	setwindowtext(enabletext,'Enabled');
+	check := creategadget(groupbox,4,305,107,30,20);
+	setwindowtext(check,$enable);
+	setevent(check,1,'/runscript [note-e-fy] enable');
+	$nbr := iniread($lpath,'users','usercount',$dud);
+	start := 1;
+	if $nbr <> $dud then
+	begin
+		start := 0;
+		num := strtoint($nbr);
+		for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$lnk := iniread($lpath,$level,$nam,$dud);
+				$nk := strtoken($lnk);
+				if strmatch($wcard,$nk) then
+				begin
+					length := strlen($nk);
+					$snk := strcopy($nk,1,length-4);
+					$nk := $snk;
+				end;	
+				index := listappend(dropbox,$nk);
+			end;
+	end;
+end
+else if winid <> 0 then
+begin
+	if $cmd = 'update' then
+	begin
+		ncknbr := listselection(dropbox);
+		if ncknbr < 1 then
+			begin
+				$title := '==================  ERROR MESSAGE ==================';
+				errorwin := createwindow($title,300,82,350,160);
+				errormsg := creategadget(errorwin,1,80,50,120,20);
+				setwindowtext(errormsg,'High Light a Nick Name First');
+			end
+			else
+			begin
+				$tmp := iniread($lpath,$level,'user' + inttostr(ncknbr),$dud);
+				$nk := strtoken($tmp);
+				$note := getwindowtext(soundbox);
+				if ( $note <> '' ) and ( $note <> 'No_Sound' ) then 
+					begin
+						iniwrite($lpath,$level,'user' + inttostr(ncknbr),$nk + $spc + $note);
+						$nbr := iniread($lpath,'users','usercount',$dud);
+						if $nbr <> $dud then
+							begin
+								num := strtoint($nbr);
+								for x := 1 to num do
+								begin
+									$nam := 'user' + inttostr(x);
+									$tmp := iniread($lpath,$level,$nam,$dud);
+									$nk := strtoken($tmp);
+								end;
+							end;
+					end;
+			end;
+	end;
+	if $cmd = 'play' then
+	begin
+		$note := getwindowtext(soundbox);
+		if ( $note <> '' ) and ( $note <> 'No_Sound' ) then 
+		begin
+			command('/playmedia ',$note);
+		end;
+	end;
+	if $cmd = 'dsplay' then
+	begin
+		ncknbr := listselection(dropbox);
+		if ncknbr < 1 then
+			begin
+				$title := '==================  ERROR MESSAGE ==================';
+				errorwin := createwindow($title,300,82,350,160);
+				errormsg := creategadget(errorwin,1,80,50,120,20);
+				setwindowtext(errormsg,'High Light a Nick Name First');
+			end
+			else
+			begin
+				$tmp := iniread($lpath,$level,'user' + inttostr(ncknbr),$dud);
+				$nk := strtoken($tmp);
+				setwindowtext(soundbox,$tmp);
+			end;
+	end;
+	if $cmd = 'close' then
+	begin
+		winid := 0;
+		writeln(\1,'NOTE - NOTIFY is shutdown');
+	end;
+	if $cmd = 'addnick' then
+	begin
+		$nbr := iniread($lpath,'users','usercount',$dud);
+		if ($nbr <> $dud) or (start = 1) then
+		begin
+			num := strtoint($nbr);
+			$new := strupper(getwindowtext(editbox));
+			for x := 1 to num do
+			begin
+				flag := 0;
+				test := 0;
+				$nam := 'user' + inttostr(x);
+				$tmp := strupper(iniread($lpath,$level,$nam,$dud));
+				$nk := strtoken($tmp);
+				if $new = $nk then 
+					begin
+						flag := 1;
+						$title := '==================  ERROR MESSAGE ==================';
+						errorwin := createwindow($title,300,82,350,160);
+						errormsg := creategadget(errorwin,1,80,50,120,20);
+						setwindowtext(errormsg,'Nick Name exists pick another name');
+					end;
+			end;
+			if ( flag = 0 ) and ( $new <> '' ) then
+			begin
+				ncount := nickcount($chan);
+				for x := 1 to ncount do
+				begin
+					$test := strupper(nicklist($chan,x));
+					if $new = $test then
+					begin
+						num := num + 1;
+						$nam := 'user' + inttostr(num);
+						command('/adduser',' ',$levelshort,' ',$new,' ',mask);
+						iniwrite($lpath,'users','usercount',inttostr(num));
+						iniwrite($lpath,$level,$nam,$new + $spc + $no);
+						test := 1;
+					end;
+				end;
+				if (test = 0) and (x = ncount) then 
+				begin
+					$title := '==================  ERROR MESSAGE ==================';
+					errorwin := createwindow($title,300,82,350,160);
+					errormsg := creategadget(errorwin,1,80,50,120,20);
+					setwindowtext(errormsg,'Nick MUST be in channel');
+				end;
+			end;
+		end;
+		listclear(dropbox);
+		$nbr := iniread($lpath,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+		for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$tmp := iniread($lpath,$level,$nam,$dud);
+				$nk := strtoken($tmp);
+				index := listappend(dropbox,$nk);
+			end;
+		end;
+	end;
+	if $cmd = 'delitem' then
+	begin
+		$nbr := iniread($lpath,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+			delnick := listselection(dropbox);
+			$dnick := iniread($lpath,$level,'user' + inttostr(delnick),$dud);
+			command('/remuser',' ',$levelshort,' ',strtoken($dnick),' ',mask);
+			$last := strupper(iniread($lpath,$level,'user' + $nbr,$dud));
+			if delnick <> num then
+			begin
+				iniwrite($lpath,$level,'user' + inttostr(delnick),$last);
+				iniwrite($lpath,$level,'user' + inttostr(num),'EMPTY');
+				num := num - 1;
+				iniwrite($lpath,'users','usercount',inttostr(num));
+			end
+			else
+			begin
+				iniwrite($lpath,$level,'user' + inttostr(num),'EMPTY');
+				num := num - 1;
+				iniwrite($lpath,'users','usercount',inttostr(num));
+			end;
+		end;
+		listclear(dropbox);
+		$nbr := iniread($lpath,'users','usercount',$dud);
+		if $nbr <> $dud then
+		begin
+			num := strtoint($nbr);
+			for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$tmp := iniread($lpath,$level,$nam,$dud);
+				$nk := strtoken($tmp);
+				index := listappend(dropbox,$nk);
+			end;
+		end;
+	end;
+	if $cmd = 'enable' then begin
+		if $enable = 'OFF' then
+		begin
+			$enable := 'ON';
+			iniwrite($lpath,'enable','enable',$enable);
+			setwindowtext(check,$enable);
+			command('/enable ',$level);
+		end
+		else
+		begin
+			$enable := 'OFF';
+			iniwrite($lpath,'enable','enable',$enable);
+			setwindowtext(check,$enable);
+			command('/disable ',$level);
+		end;
+	end;
+end;
+if $cmd = 'notify' then
+begin
+	$named := strupper($2);
+	$nbr := iniread($lpath,'users','usercount',$dud);
+	if $nbr <> $dud then
+	begin
+		num := strtoint($nbr);
+		for x := 1 to num do
+			begin
+				$nam := 'user' + inttostr(x);
+				$nk := iniread($lpath,$level,$nam,$dud);
+				$notenick := strtoken($nk);
+				if ($notenick = $named) and ($nk <> 'No_Sound') then
+				begin
+					command('/playmedia ',$nk);
+					halt;
+				end;
+			end;
+	end;
+end;

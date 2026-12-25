@@ -1,0 +1,258 @@
+{				   	            Online Encryption System Ver 0.33
+						    	            Alpha Test
+					                © Copyright 1999 by Jengas
+-
+Description:  This PIL was concieved and written in order to provide secure communications through an IRC medium by using
+	an encryption algorithm on a GUI text-based client.  The actual encryption algorithm ultilized in this PIL is not origional and
+	is not intended to be the end-algorithm for Ver 1.0.
+-
+Note: 	This PIL has been written as shareware, and is meant to be recieved as is.  Jengas hereby takes no responsibility 
+	whatsoever for the performance of this PIL.  Use of this PIL is completly at your own risk.  Jengas admits no liability 
+	for any damage this PIL may cause to your computer at this, or any future date.  Since this software has been produced by 
+	Jengas entirely without any consultation from the creators of pIRCh, please refrain from using their technical help.  
+	Though Bug Reports and/or Suggestions are welcome.
+-
+Events:  	ON NOTICE:-CTEN-*:*:/runscript [CTENCRYPT] NEW *2
+		ON NOTICE:-DECRYPT-*:*:/runscript [CTENCRYPT] DECRYPT $nick *3
+-
+Usage: /runscript [CTENCRYPT] new
+Created 8/12/99 by Cat Technology
+Last Update: ???
+}
+{-----------Note - Altering the code below this line may cause this PIL to damage your computer, or run improperly----------------------}
+{-----------Warning - Jengas will take no responsibility for damages caused to your computer due to PIL alteration----------------------}
+if StrUpper($1)='NEW' then
+begin
+	$mynick := $me;
+	$user1 := '-empty-';
+	$user2 := '-empty-';
+	$user3 := '-empty-';
+	$user4 := '-empty-';
+	$user5 := '-empty-';
+	$user6 := '-empty-';
+	$user7 := '-empty-';
+	$user8 := '-empty';
+	$user9 := '-empty-';
+	$user1 := $2;
+{	$user2 := $3;
+	$user3 := $4;
+	$user4 := $5;
+	$user5 := $6;
+	$user6 := $7;
+	$user7 := $8;
+	$user8 := $9;
+	$user9 := $10;}
+	$ChannelLine1 := 'Welcome to Online Encryption System Ver 0.1 - Alpha Test';
+	$ChannelLine2 := '© 1999 by Cat Technology';
+	Window := CreateWindow('Online Encryption Sytem Ver 0.1 - Alpha',50,100,700,350);
+	SetWindowAttr(Window,12,2);
+	UserListTitle := CreateGadget(Window,1,2,2,20,20);
+	SetWindowText(UserListTitle,'			Channel Text');
+	UserListPanel := CreateGadget(Window,9,2,3,100,267);
+	SetWindowText(UserListPanel,'User List');
+	UserList1 := CreateGadget(UserListPanel,3,5,15,90,20);
+	SetWindowText(UserList1,$mynick);
+	UserList2 := CreateGadget(UserListPanel,3,5,40,90,20);
+	SetWindowText(UserList2,$user1);
+	UserList3 := CreateGadget(UserListPanel,3,5,65,90,20);
+	SetWindowText(UserList3,$user2);
+	UserList4 := CreateGadget(UserListPanel,3,5,90,90,20);
+	SetWindowText(UserList4,$user3);
+	UserList5 := CreateGadget(UserListPanel,3,5,115,90,20);
+	SetWindowText(UserList5,$user4);
+	UserList6 := CreateGadget(UserListPanel,3,5,140,90,20);
+	SetWindowText(UserList6,$user5);
+	UserList7 := CreateGadget(UserListPanel,3,5,165,90,20);
+	SetWindowText(UserList7,$user6);
+	UserList8 := CreateGadget(UserListPanel,3,5,190,90,20);
+	SetWindowText(UserList8,$user7);
+	UserList9 := CreateGadget(UserListPanel,3,5,215,90,20);
+	SetWindowText(UserList9,$user8);
+	UserList10 := CreateGadget(UserListPanel,3,5,240,90,20);
+	SetWindowText(UserList10,$user9);
+	ChannelTextWindow := CreateGadget(Window,7,110,20,410,250);
+	ChannelLine1 := ListInsert(ChannelTextWindow,1,$ChannelLine1);
+	ChannelLine2 := ListInsert(ChannelTextWindow,2,$ChannelLine2);
+	LogOnWindow := CreateGadget(Window,9,530,3,155,310);
+	SetWindowText(LogOnWindow,'Options');
+	AddUserWindow := CreateGadget(LogOnWindow,1,5,20,90,20);
+	SetWindowText(AddUserWindow,'Add New User');
+	AddUserWindow := CreateGadget(LogOnWindow,3,5,35,90,20);
+	SetWindowText(AddUserWindow,'Nickname');
+	AddNickButton := CreateGadget(LogOnWindow,4,100,35,45,20);
+	SetWindowText(AddNickButton,'Add');
+	SetEvent(AddNickButton,1,'/runscript [CTENCRYPT] ADDNICK');
+	SetKeyTitle := CreateGadget(LogOnWindow,1,5,70,90,20);
+	SetWindowText(SetKeyTitle,'Set Encryption Key');
+	SetKeyWindow := CreateGadget(LogOnWindow,8,5,85,90,20);
+	SetWindowText(SetKeyWindow,'10');
+	Index := ListAppend(SetKeyWindow,'15');
+	Index := ListAppend(SetKeyWindow,'20');	
+	Index := ListAppend(SetKeyWindow,'25');	
+	Index := ListAppend(SetKeyWindow,'30');
+	Index := ListAppend(SetKeyWindow,'35');
+	Index := ListAppend(SetKeyWindow,'40');
+	Index := ListAppend(SetKeyWindow,'45');	
+	Index := ListAppend(SetKeyWindow,'50');
+	Index := ListAppend(SetKeyWindow,'55');
+	Index := ListAppend(SetKeyWindow,'60');
+	Index := ListAppend(SetKeyWindow,'65');
+	Index := ListAppend(SetKeyWindow,'70');
+	Index := ListAppend(SetKeyWindow,'75');
+	Index := ListAppend(SetKeyWindow,'80');
+	Index := ListAppend(SetKeyWindow,'85');
+	Index := ListAppend(SetKeyWindow,'100');
+	Index := ListAppend(SetKeyWindow,'110');
+	Index := ListAppend(SetKeyWindow,'120');
+	Index := ListAppend(SetKeyWindow,'127');
+	Index := ListAppend(SetKeyWindow,'128');
+	Index := ListAppend(SetKeyWindow,'129');
+	Index := ListAppend(SetKeyWindow,'130');
+	Index := ListAppend(SetKeyWindow,'205');
+	Index := ListAppend(SetKeyWindow,'210');
+	Index := ListAppend(SetKeyWindow,'220');
+	Index := ListAppend(SetKeyWindow,'300');
+	Index := ListAppend(SetKeyWindow,'310');
+	Index := ListAppend(SetKeyWindow,'320');
+	Index := ListAppend(SetKeyWindow,'500');
+	MessageTextPanel := CreateGadget(Window,1,2,275,20,20);
+	SetWindowText(MessageTextPanel,' Enter Message Text Here:');
+	TextSendWindow := CreateGadget(Window,3,2,295,450,20);
+	SetWindowText(TextSendWindow,'send some data');	
+	SendButton := CreateGadget(Window,4,460,295,60,20);
+	SetWindowText(SendButton,'Send');
+	SetEvent(SendButton,1,'/runscript [CTENCRYPT] ENCRYPT');
+	ExitButton := CreateGadget(LogOnWindow,4,35,270,83,25);
+	SetWindowText(ExitButton,'Exit');
+	SetEvent(ExitButton,1,'/runscript [CTENCRYPT] STOP');
+end;
+if StrUpper($1)='ADDNICK' then
+begin
+	$newnick := GetWindowText(AddUserWindow);
+	if $user1 = '-empty-' then
+	begin
+		$user1 := $newnick;
+		Command('/notice ',$user1,' -cten- ',$me);
+		SetWindowText(UserList2,$user1);
+		halt
+	end;
+	if $user2 = '-empty-' then
+	begin
+		$user2 := $newnick;
+		Command('/notice ',$user2,' -cten- ',$me);
+		SetWindowText(UserList3,$user2);
+		halt
+	end;
+	if $user3 = '-empty-' then
+	begin
+		$user3 := $newnick;
+		Command('/notice ',$user3,' -cten- ',$me);
+		SetWindowText(UserList4,$user3);
+		halt
+	end;
+	if $user4 = '-empty-' then
+	begin
+		$user4 := $newnick;
+		Command('/notice ',$user4,' -cten- ',$me);
+		SetWindowText(UserList5,$user4);
+		halt
+	end;
+	if $user5 = '-empty-' then
+	begin
+		$user5 := $newnick;
+		Command('/notice ',$user5,' -cten- ',$me);
+		SetWindowText(UserList6,$user5);
+		halt
+	end;
+	if $user6 = '-empty-' then
+	begin
+		$user6 := $newnick;
+		Command('/notice ',$user6,' -cten- ',$me);
+		SetWindowText(UserList7,$user6);
+		halt
+	end;
+	if $user7 = '-empty-' then
+	begin
+		$user7 := $newnick;
+		Command('/notice ',$user7,' -cten- ',$me);
+		SetWindowText(UserList8,$user7);
+		halt
+	end;
+	if $user8 = '-empty-' then
+	begin
+		$user8 := $newnick;
+		Command('/notice ',$user8,' -cten- ',$me);
+		SetWindowText(UserList9,$user8);
+		halt
+	end;
+	if $user9 = '-empty-' then
+	begin
+		$user9 := $newnick;
+		Command('/notice ',$user9,' -cten- ',$me);
+		SetWindowText(UserList10,$user9);
+		halt
+	end;
+end;
+if StrUpper($1)='STOP' then
+begin
+	DestroyWindow(Window);
+end;
+if StrUpper($1)='ENCRYPT' then
+begin
+	$ckey := GetWindowText(SetKeyWindow);
+	Key := StrToInt($ckey);
+	$encryptext := GetWindowText(TextSendWindow);
+	if $encryptext = '' then
+	begin
+		halt
+	end;
+	SetWindowText(TextSendWindow,'');	
+	$source := $encryptext;
+	$target := '';
+	for i := 1 to strlen($source) do
+	begin
+		$c := strcopy($source,i,1);
+		if ord($c) > 32 then
+			$c := char(ord($c)+key); 
+		$target := $target + $c
+	end;
+	$ChannelLineEnd1 := $me + '>' + $encryptext;
+	ChannelLineEnd := ListAppend(ChannelTextWindow,$ChannelLineEnd1);	
+	if $user1 <> '-empty-' then
+		Command('/notice ',$user1,' -DECRYPT-   ',$me,'   ',$target);
+	if $user2 <> '-empty-' then
+		Command('/notice ',$user2,' -DECRYPT-   ',$me,'   ',$target);
+	if $user3 <> '-empty-' then
+		Command('/notice ',$user3,' -DECRYPT-   ',$me,'   ',$target);
+	if $user4 <> '-empty-' then
+		Command('/notice ',$user4,' -DECRYPT-   ',$me,'   ',$target);
+	if $user5 <> '-empty-' then
+		Command('/notice ',$user5,' -DECRYPT-   ',$me,'   ',$target);
+	if $user6 <> '-empty-' then
+		Command('/notice ',$user6,' -DECRYPT-   ',$me,'   ',$target);
+	if $user7 <> '-empty-' then
+		Command('/notice ',$user7,' -DECRYPT-   ',$me,'   ',$target);
+	if $user8 <> '-empty-' then
+		Command('/notice ',$user8,' -DECRYPT-   ',$me,'   ',$target);
+	if $user9 <> '-empty-' then
+		Command('/notice ',$user9,' -DECRYPT-   ',$me,'   ',$target);
+end;
+if StrUpper($1)='DECRYPT' then
+begin
+	$ckey := GetWindowText(SetKeyWindow);
+	Key := StrToInt($ckey);
+	$SNick := $2;
+	$decryptext := *3;
+	$source := $decryptext;
+	$target := '';
+	for i := 1 to strlen($source) do
+	begin
+		$c := strcopy($source,i,1);
+		if ord($c) > 32 then
+			$c := char(ord($c)-key); 
+		$target := $target + $c;
+	end;
+	$ChannelLineEnd1 := $SNick + '> ' + $target;
+	ChannelLineEnd := ListAppend(ChannelTextWindow,$ChannelLineEnd1);	
+end;
+

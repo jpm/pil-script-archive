@@ -1,0 +1,56 @@
+{Flyby swatter by spanner , written 23rd June 1998
+This pil script is for use by ops who are bothered by ppl joining and parting
+rapidly. The time between joins & parts is configurable as is the ban time.
+The pil is set to work with the bot K9 at the moment but the line to change is indicated
+if you want to use it with X , W , chanserv or any other channel bots.
+Comments etc to spanner@pirch.simplenet.com
+http://pirch.simplenet.com/index.shtml
+}
+{This pil is dedicated to a friend lost - things just aren't the same without you.
+I'm sure you know who you are .....}
+{
+Required events in 000
+@ON JOIN:#yourchannel:/runscript [flyby] $nick JOIN #
+@ON PART:#yourchannel:/runscript [flyby] $nick PART #
+PS make sure you dont have any other ON JOIN or ON PART events conflicting
+}
+{Known issues = if users /quit instead of parting then entries are left in ini file.
+Solution - Delete the ini files every so often before logging on or at end of session}
+{------------------------------------------------------------------------}
+{Start of pil script}
+begin
+{------------------------------------------------------------------------}
+{do NOT change these variables}
+$nickname := $1;   
+$mod := $2;
+$chan := $3;
+$filen := $pirchpath + $chan +'.ini'; {ini files are stored in pirch dir in #channelname.ini format}
+{------------------------------------------------------------------------}
+{set these variables to your own preferences}
+timediff := 30; {in seconds}
+bantime := 30; {in minutes}
+{------------------------------------------------------------------------}
+{DO NOT CHANGE ANYTHING BELOW THIS LINE UNLESS YOU KNOW WHAT YOU ARE DOING}
+{------------------------------------------------------------------------}
+if ($mod = 'JOIN') then
+begin
+	timenum := unixtime;
+	$timenum := inttostr(timenum);	
+	iniwrite($filen,$nickname,'time',$timenum);
+	command('/notice ',$nickname,' Welcome to ',$chan,' please note that if you leave within ',timediff,' seconds you will be banned for ',bantime,' minutes for a flyby');
+end;
+if ($mod = 'PART') then
+begin
+	timenow := unixtime;
+	$jointime := iniread($filen,$nickname,'time','0');
+	timethen := strtoint($jointime);
+	diff := timenow - timethen;
+	if (diff <= timediff) AND (diff > 0) then
+		begin
+		command('/notice ',$nickname,' You are now banned from ',$chan,' for ',bantime,' mins as a result of your flyby');
+		{CHANGE THE FOLLOWING LINE TO USE WITH OTHER BOTS}
+		command('/msg K9 ban ',$chan,' ',$nickname,' ',bantime,' FLYBY caught by flyby swatter');
+		end;
+	command('/remini ',$filen,' ',$nickname);
+end;
+end;

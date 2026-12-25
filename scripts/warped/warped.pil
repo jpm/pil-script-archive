@@ -1,0 +1,1348 @@
+{
+To run this PIL, you need to setup an ALIAS or just manually type:
+/runscript [warped] create
+-----------------------------
+If you want to run it on AUTOEXEC and keep it out of the way:
+/runscript [warped] create
+/runscript [warped] shrink
+------------------------------
+An event number 031 (Logging) is needed to get all logging info with User Level of *!*@*
+ON BAN:*:*:/runscript [warped] LOG LOGGED $nick $victim $banmask #
+ON CLONES:*:*:/runscript [warped] LOG CLONES $nick $clonemask
+ON DEOP:*:*:/runscript [warped] LOG DEOP $nick $address $victim #
+ON DEOPED:*:/runscript [warped] LOG DEOPED $nick $address #
+ON KICK:*:*:/runscript [warped] LOG KICK $nick $address $victim #
+ON KICKED:*:/runscript [warped] LOG KICK $nick $address #
+ON OP:*:*:/runscript [warped] LOG OP $nick $address $opnick #
+ON OPED:*:/runscript [warped] LOG OPED $nick $address #
+ON SERVERDEOP:*:/runscript [warped] LOG SERVERDEOP $address $victim #
+ON SERVEROP:*:/runscript [warped] LOG SERVEROP $address $nick #
+ON SERVERDEOPED:*:/runscript [warped] LOG SERVERDEOP $address #
+ON SERVEROPED:*:*:/runscript [warped] LOG SERVEROP $address #
+------------------------------
+An event number 032 (text capturing) is needed with Level user list of *!*@*:
+ON TEXT:*HILBE*:#:/runscript [warped] CAPTURE INCHAN $nick *1
+ON TEXT:*:?:/runscript [warped] CAPTURE MSG $nick *1 
+/close $nick
+---------->make sure to put the character above the '\'  before the /close part!!
+---------->make sure where HILBE is you change to the nick you want it to recognize...its sensative
+------------------------------
+You also need to create an EVENT number 033 (anti idling) with Level user list of *!*@* and add:
+ON INPUT:*:/runscript [warped] idle wakeup
+------------------------------
+Another event is needed number 034 (away anti idling) with Level user list of *!*@*:
+ON INPUT:*:/runscript [warped] away wakeup
+------------------------------
+You must put the following under the UNKNOWNS event:
+ON NOTIFY:/runscript [warped] queue online $nick
+ON JOIN:*:/runscript [warped] SHITLIST JOIN $nick # $address
+ON TEXT:.OP *:?:/runscript [warped] autoop op $nick *2 $address 
+/close $nick
+ON TEXT:.PASS *:?:/runscript [warped] autoop set *2 $nick $address 
+/close $nick
+ON TEXT:.PASSCHANGE *:?:/runscript [warped] autoop change $2 $3 $address 
+/close $nick
+ON TEXT:.HELP*:?:/runscript [warped] autoop HELP $nick 
+/close $nick
+ON TEXT:.VOICE *:?:/runscript [warped] autovoice voice $nick *2 $address 
+/close $nick
+ON TEXT:.VOICEPASS *:?:/runscript [warped] autovoice set *2 $nick $address 
+/close $nick
+ON TEXT:.VOICEPASSCHANGE *:?:/runscript [warped] autovoice change  $2 $3 $address 
+/close $nick
+ON TEXT:.VOICEHELP*:?:/runscript [warped] autovoice HELP $nick 
+/close $nick
+PAGE:/runscript [warped] PAGER PAGING $nick *1
+---------->MAKE SURE ALL HAVE THE LINE (above the "\" on the keyboard) BEFORE THE /close $nick!
+---------->Sorry but the PIL wont let me put that character in without wrapping the text!
+------------------------------
+You need to make sure there is a file called AUTOOP.INI, AUTOVOIC.INI, CHANMSG.TXT, and PRIVMSG.TXT in your pirch directory.
+------------------------------
+If you want to have a custom SOUND played when you are paged....
+If you want a custom JOKE file to be said....
+If you want a different log file name, change it....
+Go to the Global Variables Below and edit the drive and directory!
+------------------------------
+Any bugs or suggestions...email me!
+chris_hilbert@ibm.net
+}
+{----------Global Variables----------}
+$pagersound:=$pirchpath+'PAGER.WAV';	{ Another example would be $pagersound:='C:\wavdirectory\soundfile.wav' }
+$jokefile:=$pirchpath+'INSULTS.TXT';
+$logfile:=$pirchpath+'WARPED.LOG';
+$queuefile:=$pirchpath+'MSGQUEUE.INI';
+$NameSaidFile:=$pirchpath+'CHANMSG.TXT';
+$PrivateMessageFile:=$pirchpath+'PRIVMSG.TXT';
+{----------Main Program----------}
+if StrUpper($1)='CREATE' then
+begin
+	if StrUpper($2)='REFRESH' then
+	begin
+		SetWindowAttr(ShrinkBox,7,0);
+		SetWindowAttr(Warped,7,1);
+		halt;
+	end;
+	if WarpedRunning=1 then
+	begin
+		writeln('Already running WarpedPIRCH.');
+		halt;
+	end;
+	writeln('WarpedPIRCH v1.02');
+	writeln('Released - December 97');
+	writeln('All coding done by Hilbe');
+	writeln('Email chris_hilbert@ibm.net to report any bugs');
+	Command('/set title WarpedPIRCH v1.02');
+	WarpedRunning:=1;
+	Command('/disable 031');
+	Command('/disable 032');
+	Command('/disable 033');
+	Command('/disable 034');
+	Warped:=CreateWindow('WarpedPIRCH v1.02 for '+$me,250,75,540,400);
+	SetWindowAttr(Warped,12,1);
+	AwayReason:=CreateGadget(Warped,2,81,2,241,21);
+	SetWindowText(Reason,'Away Reason');
+	AntiIdleCheck:=CreateGadget(Warped,5,300,35,227,17);
+	SetWindowText(AntiIdleCheck,'Anti Idle Away');
+	AutoAwayCheck:=CreateGadget(Warped,5,175,35,112,17);
+	SetWindowText(AutoAwayCheck,'Auto Away Enabled');
+	AnnounceCheck:=CreateGadget(Warped,5,240,60,140,17);
+	SetWindowText(AnnounceCheck,'Announce To Channels');
+	AutoSaveTextCheck:=CreateGadget(Warped,5,240,80,140,17);
+	SetWindowText(AutoSaveTextCheck,'Auto Save Text Captures');
+	SaveCaptureButton:=CreateGadget(Warped,4,3,78,75,20);
+	SetWindowText(SaveCaptureButton,'Save Captures');
+	LoadCaptureButton:=CreateGadget(Warped,4,78,78,75,20);
+	SetWindowText(LoadCaptureButton,'Load Captures');
+	EditCaptureButton:=CreateGadget(Warped,4,153,78,75,20);
+	SetWindowText(EditCaptureButton,'Edit Captures');
+	AwayButton:=CreateGadget(Warped,4,2,0,75,25);
+	SetWindowText(AwayButton,'Away');
+	BackButton:=CreateGadget(Warped,4,327,0,75,25);
+	SetWindowText(BackButton,'Back');
+	MessagesTextScroller:=CreateGadget(Warped,7,5,260,395,110);
+	NameSaidTextScroller:=CreateGadget(Warped,7,5,125,395,110);
+	Mention:=CreateGadget(Warped,1,5,110,200,13);
+	SetWindowText(mention,'Your nickname mentioned in channels:');
+	DeleteSelected:=CreateGadget(Warped,4,200,100,50,25);
+	SetWindowText(DeleteSelected,'Delete');
+	ClearChannelMentions:=CreateGadget(Warped,4,250,100,50,25);
+	SetWindowText(ClearChannelMentions,'Clear All');
+	SaveChannelMentions:=CreateGadget(Warped,4,300,100,50,25);
+	SetWindowText(SaveChannelMentions,'Save');
+	SendChannelMentions:=CreateGadget(Warped,4,350,100,50,25);
+	SetWindowText(SendChannelMentions,'Send');
+	Messages:=CreateGadget(Warped,1,5,245,200,13);
+	SetWindowText(Messages,'Private Messages/DCC:');
+	DeleteSelectedMSG:=CreateGadget(Warped,4,200,235,50,25);
+	SetWindowText(DeleteSelectedMSG,'Delete');
+	ClearMSGMentions:=CreateGadget(Warped,4,250,235,50,25);
+	SetWindowText(ClearMSGMentions,'Clear All');
+	SaveMSGMentions:=CreateGadget(Warped,4,300,235,50,25);
+	SetWindowText(SaveMSGMentions,'Save');
+	SendMSGMentions:=CreateGadget(Warped,4,350,235,50,25);
+	SetWindowText(SendMSGMentions,'Send');
+	PagerToggle:=CreateGadget(Warped,4,3,58,75,20);
+	SetWindowText(PagerToggle,'Pager ON');
+	LogToggle:=CreateGadget(Warped,4,78,58,75,20);
+	SetWindowText(LogToggle,'Log ON');
+	LogEditor:=CreateGadget(Warped,4,153,58,75,20);
+	SetWindowText(LogEditor,'Edit Log');
+	SetWindowAttr(AnnounceCheck,8,1);
+	FloodButton:=CreateGadget(Warped,4,410,0,122,25);
+	SetWindowText(FloodButton,'Flood User ON');
+	RandomJokeButton:=CreateGadget(Warped,4,410,200,122,25);
+	SetWindowText(RandomJokeButton,'Random Joke');
+	AntiIdleButton:=CreateGadget(Warped,4,410,25,122,25);
+	SetWindowText(AntiIdleButton,'Anti-Idle ON');
+	LeaveAllChannels:=CreateGadget(Warped,4,410,75,122,25);
+	SetWindowText(LeaveAllChannels,'Leave All Channels');
+	AddOPButton:=CreateGadget(Warped,4,410,100,122,25);
+	SetWindowText(AddOPButton,'Add User to OP List');
+	EditOPButton:=CreateGadget(Warped,4,410,125,122,25);
+	SetWindowText(EditOPButton,'Edit Users in OP List');
+	AddVoiceButton:=CreateGadget(Warped,4,410,150,122,25);
+	SetWindowText(AddVoiceButton,'Add User to +V List');
+	EditVoiceButton:=CreateGadget(Warped,4,410,175,122,25);
+	SetWindowText(EditVoiceButton,'Edit Users in +V List');
+	CTCPToggleButton:=CreateGadget(Warped,4,410,50,122,25);
+	SetWindowText(CTCPToggleButton,'CTCP OFF');
+	ShitListUser:=CreateGadget(Warped,4,410,250,122,25);
+	SetWindowText(ShitListUser,'Add User to Shit List');
+	EditShitList:=CreateGadget(Warped,4,410,275,122,25);
+	SetWindowText(EditShitList,'Edit Shit List');
+	ShrinkButton:=CreateGadget(Warped,4,410,350,122,25);
+	SetWindowText(ShrinkButton,'Shrink WarpedPIRCH');
+	MessageQueueToggle:=CreateGadget(Warped,4,410,300,122,25);
+	SetWindowText(MessageQueueToggle,'Message Queue OFF');
+	MessageQueueButton:=CreateGadget(Warped,4,410,325,122,25);
+	SetWindowText(MessageQueueButton,'Add\Remove Queues');
+	AwayNick:=CreateGadget(Warped,2,94,32,75,20);
+	SetWindowText(AwayNick,$me+'AWAY');
+	AwayNickButton:=CreateGadget(Warped,1,9,36,85,13);
+	SetWindowText(AwayNickButton,'Away Nickname:');
+	TextCaptureButton:=CreateGadget(Warped,4,410,225,122,25);
+	SetWindowText(TextCaptureButton,'Text Capture ON');
+	SetEvent(AwayButton,1,'/runscript [warped] AWAY');
+	SetEvent(BackButton,1,'/runscript [warped] BACK');
+	SetEvent(FloodButton,1,'/runscript [warped] FLOOD ON');
+	SetEvent(RandomJokeButton,1,'/runscript [warped] JOKE');
+	SetEvent(AntiIdleButton,1,'/runscript [warped] IDLE ON');
+	SetEvent(LeaveAllChannels,1,'/runscript [warped] LEAVE');
+	SetEvent(Warped,1,'/runscript [warped] CLOSE');
+	SetEvent(LogEditor,1,'/runscript [warped] TEXT LOG');
+	SetEvent(AddOpButton,1,'/runscript [warped] AUTOOP ADD GETINFO');
+	SetEvent(EditOpButton,1,'/runscript [warped] TEXT AUTOOP');
+	SetEvent(AddVoiceButton,1,'/runscript [warped] AUTOVOICE ADD GETINFO');
+	SetEvent(EditVoiceButton,1,'/runscript [warped] TEXT AUTOVOICE');
+	SetEvent(CTCPToggleButton,1,'/runscript [warped] CTCP OFF');
+	SetEvent(CTCPOffButton,1,'/runscript [warped] CTCP OFF');
+	SetEvent(ShrinkButton,1,'/runscript [warped] SHRINK');
+	SetEvent(ClearMSGMentions,1,'/runscript [warped] CAPTURE CLEAR MSG');
+	SetEvent(DeleteSelectedMSG,1,'/runscript [warped] CAPTURE DELETE MSG');
+	SetEvent(ClearChannelMentions,1,'/runscript [warped] CAPTURE CLEAR INCHAN');
+	SetEvent(DeleteSelected,1,'/runscript [warped] CAPTURE DELETE INCHAN');
+	SetEvent(SaveChannelMentions,1,'/runscript [warped] CAPTURE SAVE INCHAN');
+	SetEvent(SaveMSGMentions,1,'/runscript [warped] CAPTURE SAVE MSG');
+	SetEvent(SendChannelMentions,1,'/runscript [warped] CAPTURE SEND INCHAN');
+	SetEvent(SendMSGMentions,1,'/runscript [warped] CAPTURE SEND MSG');
+	SetEvent(TextCaptureButton,1,'/runscript [warped] CAPTURE TOGGLE ON');
+	SetEvent(PagerToggle,1,'/runscript [warped] PAGER ON');
+	SetEvent(LogToggle,1,'/runscript [warped] LOG ON');
+	SetEvent(ShitListUser,1,'/runscript [warped] SHITLIST GETINFO');
+	SetEvent(EditShitList,1,'/runscript [warped] TEXT SHITLIST');
+	SetEvent(MessageQueueToggle,1,'/runscript [warped] QUEUE OFF');
+	SetEvent(MessageQueueButton,1,'/runscript [warped] QUEUE ADD GETINFO');
+	SetEvent(SaveCaptureButton,1,'/runscript [warped] CAPTURE SAVEFILE');
+	SetEvent(LoadCaptureButton,1,'/runscript [warped] CAPTURE LOADFILE');
+	SetEvent(EditCaptureButton,1,'/runscript [warped] TEXT CAPTURE');
+	Command('/timer autoaway -1 180 /runscript [warped] IDLE AWAY');
+	Command('/set ctcp on');
+	$TextCaptureStatus:='OFF';
+	$QueueStatus:='ON';
+	$PagerSetting:='OFF';
+	$LogSetting:='OFF';
+	TextEditorSetting:=1;
+end;
+{----------Away Processing----------}
+if StrUpper($1) = 'AWAY' then
+begin
+	$OldNickname:=$me;
+	$AwayNickname:=GetWindowText(AwayNick);
+	Command('/nick '+$AwayNickname);
+	$AwayTime:=$time;
+	$Reason:=GetWindowText(AwayReason);
+	if $Reason='' then
+		$Reason:='No reason given...';
+	Command('/away ('+ $AwayTime+')'+$Reason);
+	if GetWindowAttr(AnnounceCheck,8)=1 then
+		Command('/achan /me is currently away 12[Reason:  4'+$Reason+'12 ] Since ('+$AwayTime+') Log [4'+$LogSetting+'12] Pager [4'+$PagerSetting+'12] WarpedPIRCH v1.02 by Hilbe');
+	if GetWindowAttr(AntiIdleCheck,8)=1 then
+	begin
+		if $Reason='No reason given...' then
+			$Reason:='Idle for 3 minutes';
+		Command('/timer antiidle -1 180 /achan /me is currently away 12[Reason:  4'+$Reason+'12 ] Since ('+$AwayTime+') Log [4'+$LogSetting+'12] Pager [4'+$PagerSetting+'12] WarpedPIRCH v1.02 by Hilbe');
+		Command('/enable 034');
+	end;
+	if StrUpper($2)='WAKEUP' then
+	begin
+		Command('/timer antiidle die');
+		Command('/disable 034');
+		Command('/achan /me is no longer idle 12WarpedPIRCH v1.02 by Hilbe');
+	end;
+end;
+if StrUpper($1)='BACK' then
+begin
+	Command('/nick '+$OldNickname);
+	Command('/away');
+	Command('/disable 033');
+	Command('/disable 034');
+	Command('/achan /me is 4BACK!!');
+end;
+{----------Anti-Idler----------}
+if StrUpper($1)='IDLE' then
+begin
+	if StrUpper($2)='ON' then
+	begin
+		Command('/enable 033');
+		Command('/timer antiidle -1 180 /achan /me is using 12WarpedPIRCH v1.02 by Hilbe');
+	end;
+	if StrUpper($2)='WAKEUP' then
+	begin
+		
+		Command('/timer autoawayidle die');
+		Command('/timer antiidle die');
+		Command('/timer antiidle -1 180 /achan /me is using 12WarpedPIRCH v1.02 by Hilbe');
+		
+	end;
+	if StrUpper($2)='OFF' then
+	begin
+		Command('/timer antiidle die');
+		Command('/timer  autoawayidle die');
+		Command('/disable 033');
+	end;
+	if StrUpper($2)='AUTOAWAY' then
+	begin
+		if GetWindowAttr(AutoAwayCheck,8)=1 then
+		begin
+			Command('/enable 033');
+			$AutoAwayTime:=$time;
+			$Reason:='Auto away after 3 minutes idle';
+			Command('/away '+$Reason+'('+$AutoAwayTime+')');
+			if GetWindowAttr(AnnounceCheck,8)=1 then
+				Command('/achan /me is currently away 12[Reason:  4'+$Reason+'12 ] Since ('+$AwayTime+') Log [4'+$LogSetting+'12] Pager [4'+$PagerSetting+'12] WarpedPIRCH v1.02 by Hilbe');
+			if GetWindowAttr(AntiIdleCheck,8)=1 then
+				Command('/timer autoawayidle -1 180 /achan /me is currently away 12[Reason:  4'+$Reason+'12 ] Since ('+$AwayTime+') Log [4'+$LogSetting+'12] Pager [4'+$PagerSetting+'12] WarpedPIRCH v1.02 by Hilbe');
+		end;
+	end;
+end;
+{----------Auto Oping and Password Setting----------}
+if StrUpper($1)='AUTOOP' then
+begin
+	$autoopfilename:=$pirchpath+'AUTOOP.INI';
+	if StrUpper($2)='ADD' then
+	begin
+		if StrUpper($3)='GETINFO' then
+		begin
+			AutoOpBox:=CreateWindow('WarpedPIRCH v1.02',280,105,250,150);
+			SetWindowAttr(AutoOpBox,12,2);
+			AutoOpNickText:=CreateGadget(AutoOpBox,1,0,0,283,20);
+			AutoOpChannelText:=CreateGadget(AutoOpBox,1,0,50,283,20);
+			SetWindowText(AutoOpNickText,'Nickname for autoop:');
+			SetWindowText(AutoOpChannelText,'Channel to be oped on:');
+			AutoOpNickBox:=CreateGadget(AutoOpBox,2,5,20,115,25);
+			AutoOpChannelBox:=CreateGadget(AutoOpBox,2,5,65,225,25);
+			AutoOpAddButton:=CreateGadget(AutoOpBox,4,5,95,115,25);
+			SetWindowText(AutoOpAddButton,'Add User');
+			AutoOpEditingButton:=CreateGadget(AutoOpBox,4,120,95,115,25);
+			SetWindowText(AutoOpEditingButton,'Edit Autoop List');
+			SetEvent(AutoOpAddButton,1,'/runscript [warped] AUTOOP ADD GOTINFO');
+			SetEvent(AutoOpEditingButton,1,'/runscript [warped] TEXT AUTOOP');
+		end;
+		if StrUpper($3)='GOTINFO' then
+		begin	
+			$OpNickName:=GetWindowText(AutoOpNickBox);
+			$OpChannel:=GetWindowText(AutoOpChannelBox);
+			DestroyWindow(AutoOpBox);
+			if $opnickname='' then
+			begin
+				writeln('Error:  No name entered!');
+				halt;
+			end;
+			if $opchannel='' then
+			begin
+				writeln('Error:  No channel entered!');
+				halt;
+			end;
+			Command('/userhost '+$OpNickName+' > /runscript [warped] AUTOOP ADD ALLDONE *! $+ $ident $+ @ $+ *. $+ $domain');
+		end;	
+		if StrUpper($3)='ALLDONE' then
+		begin
+			$OpUserIdent:=$4;
+			if FileExists($autoopfilename) then
+			begin	
+				if isop($opChannel,$opNickName) then	
+				begin
+					iniwrite($autoopfilename,$OpUserIdent,'UserName',$OpNickName);
+					iniwrite($autoopfilename,$OpUserIdent,'Channel',$OpChannel);
+					Command('/notice '+$opNickName+' You have been added to my OP list, for a list of commands - /MSG '+$me+' .HELP');
+					writeln('Successfully added to OP list, waiting for password to be set.');
+				end;
+			end
+			else	
+				writeln('Error:  You need to create a AUTOOP.INI in you PIRCH directory!');
+		end;
+	end;
+	if StrUpper($2)='SET' then
+	begin
+		$OpUserIdent:=AddressMask($5,2);
+		$OpNickName:=$4;
+		$OpPassword:=$3;
+		if FileExists($autoopfilename) then
+		begin	
+		$PWChecker:=iniread($autoopfilename,$OpUserIdent,'Password','Password does not exist.');
+		if $PWChecker='Password does not exist.' then
+			begin		
+				iniwrite($autoopfilename,$OpUserIdent,'Password',$OpPassword);
+				Command('/notice '+$NickName+' Your password has been set to '+$OpPassword);
+			end;
+		end
+		else
+			writeln('Error:  You need to create a AUTOOP.INI in you PIRCH directory!')
+	end;
+	if StrUpper($2)='OP' then
+	begin
+		if FileExists($autoopfilename) then
+		begin
+			$OpUserIdent:=AddressMask($5,2);
+			$OpNickName:=$3;
+			$OpPassword:=$4;
+			if $4='' then
+			begin
+				Command('/msg '+$OpNickName+' You did not enter your password, please try again.');
+				halt;
+			end;
+			$inipassword:=iniread($autoopfilename,$OpUserIdent,'Password','Error');
+			if $OpPassword=$inipassword then
+			begin
+					$OpChannel:=iniread($autoopfilename,$OpUserIdent,'Channel','Error');
+					Command('/mode '+$OpChannel+' +o '+$OpNickName);
+			end;
+		end
+		else
+			writeln('Error:  You need to create a AUTOOP.INI in you PIRCH directory!')
+	end;
+	if StrUpper($2)='CHANGE' then
+	begin
+		$OpUserIdent:=AddressMask($5,2);
+		$OldPassword:=$3;
+		$NewPassword:=$4;
+		$inipassword:=iniread($autoopfilename,$OpUserIdent,'Password','Error');
+		if $OldPassword=$inipassword then
+			iniwrite($autoopfilename,$OpUserIdent,'Password',$NewPassword);
+	end;
+	if StrUpper($2)='HELP' then
+	begin
+		Command('/msg '+$3+' If you are added, all commands executed in private messages!');
+		Command('/msg '+$3+' To set your password type:');
+		Command('/msg '+$3+' .PASS <password>');
+		Command('/msg '+$3+' To op yourself after setting a password:');
+		Command('/msg '+$3+' .OP <password>');
+		Command('/msg '+$3+' To reset your password type:');
+		Command('/msg '+$3+' .PASSCHANGE <oldpass> <newpass>');
+	end;
+end;
+{----------Auto Voice and Password Setting----------}
+if StrUpper($1)='AUTOVOICE' then
+begin
+	$voicefilename:=$pirchpath+'AUTOVOIC.INI';
+	if StrUpper($2)='ADD' then
+	begin
+		if StrUpper($3)='GETINFO' then
+		begin
+			VoiceBox:=CreateWindow('WarpedPIRCH v1.02',280,105,250,150);
+			SetWindowAttr(VoiceBox,12,2);
+			VoiceNickText:=CreateGadget(VoiceBox,1,0,0,283,20);
+			VoiceChannelText:=CreateGadget(VoiceBox,1,0,50,283,20);
+			SetWindowText(VoiceNickText,'Nickname for autovoice:');
+			SetWindowText(VoiceChannelText,'Channel to be voiced on:');
+			VoiceNickBox:=CreateGadget(VoiceBox,2,5,20,115,25);
+			VoiceChannelBox:=CreateGadget(VoiceBox,2,5,65,225,25);
+			VoiceAddButton:=CreateGadget(VoiceBox,4,5,95,115,25);
+			SetWindowText(VoiceAddButton,'Add User');
+			VoiceEditingButton:=CreateGadget(VoiceBox,4,120,95,115,25);
+			SetWindowText(VoiceEditingButton,'Edit Autovoice List');
+			SetEvent(VoiceAddButton,1,'/runscript [warped] AUTOVOICE ADD GOTINFO');
+			SetEvent(VoiceEditingButton,1,'/runscript [warped] TEXT AUTOVOICE');
+		end;
+		if StrUpper($3)='GOTINFO' then
+		begin	
+			$VoiceNickName:=GetWindowText(VoiceNickBox);
+			$VoiceChannel:=GetWindowText(VoiceChannelBox);
+			DestroyWindow(VoiceBox);
+			if $voicenickname='' then
+			begin
+				writeln('Error:  No name entered!');
+				halt;
+			end;
+			if $voicechannel='' then
+			begin
+				writeln('Error:  No channel entered!');
+				halt;
+			end;
+			Command('/userhost '+$VoiceNickName+' > /runscript [warped] AUTOVOICE ADD ALLDONE *! $+ $ident $+ @ $+ *. $+ $domain');
+		end;	
+		if StrUpper($3)='ALLDONE' then
+		begin
+			$VoiceUserIdent:=$4;
+			if FileExists($voicefilename) then
+			begin	
+				if hasvoice($VoiceChannel,$VoiceNickName) then	
+				begin
+					iniwrite($voicefilename,$VoiceUserIdent,'UserName',$VoiceNickName);
+					iniwrite($voicefilename,$VoiceUserIdent,'Channel',$VoiceChannel);
+					Command('/notice '+$VoiceNickName+' You have been added to my VOICE list, for a list of commands - /MSG '+$me+' .VOICEHELP');
+					writeln('Successfully added to VOICE list, waiting for password to be set.');
+				end;
+			end
+			else	
+				writeln('Error:  You need to create a AUTOVOIC.INI in you PIRCH directory!')
+		end;	
+	end;
+	if StrUpper($2)='SET' then
+	begin
+		$VoiceUserIdent:=AddressMask($5,2);
+		$VoiceNickName:=$4;
+		$VoicePassword:=$3;
+		if FileExists($voicefilename) then
+		begin	
+			$PWChecker:=iniread($voicefilename,$VoiceUserIdent,'Password','Password does not exist.');
+			if $PWChecker='Password does not exist.' then
+			begin
+				iniwrite($voicefilename,$VoiceUserIdent,'Password',$VoicePassword);
+				Command('/notice '+$VoiceNickName+' Your password has been set to '+$VoicePassword);
+			end;
+		end
+		else
+			writeln('Error:  You need to create a AUTOVOIC.INI in you PIRCH directory!')
+	end;
+	if StrUpper($2)='VOICE' then
+	begin
+		if FileExists($voicefilename) then
+		begin
+			$VoiceUserIdent:=AddressMask($5,2);
+			$VoiceNickName:=$3;
+			$VoicePassword:=$4;
+			if $4='' then
+			begin
+				Command('/msg '+$VoiceNickName+' You did not enter your password, please try again.');
+				halt;
+			end;
+			$inipassword:=iniread($voicefilename,$VoiceUserIdent,'Password','Error');
+			if $VoicePassword=$inipassword then
+			begin
+					$VoiceChannel:=iniread($voicefilename,$VoiceUserIdent,'Channel','Error');
+					Command('/mode '+$VoiceChannel+' +v '+$VoiceNickName);
+			end;
+		end
+		else
+			writeln('Error:  You need to create a AUTOVOIC.INI in you PIRCH directory!')
+	end;
+	if StrUpper($2)='CHANGE' then
+	begin
+		$VoiceUserIdent:=AddressMask($5,2);
+		$OldPassword:=$3;
+		$NewPassword:=$4;
+		$inipassword:=iniread($voicefilename,$VoiceUserIdent,'Password','Error');
+		if $OldPassword=$inipassword then
+			iniwrite($voicefilename,$VoiceUserIdent,'Password',$NewPassword);
+	end;
+	if StrUpper($2)='HELP' then
+	begin
+		Command('/msg '+$3+' If you are added, all commands executed in private messages!');
+		Command('/msg '+$3+' To set your password type:');
+		Command('/msg '+$3+' .VOICEPASS <password>');
+		Command('/msg '+$3+' To op yourself after setting a password:');
+		Command('/msg '+$3+' .VOICE <password>');
+		Command('/msg '+$3+' To reset your password type:');
+		Command('/msg '+$3+' .VOICEPASSCHANGE <oldpass> <newpass>');
+	end;
+end;
+{----------Flood User Scripting---------}
+if StrUpper($1)='FLOOD' then
+begin
+	if StrUpper($2)='ON' then
+	begin
+		SetWindowText(FloodButton,'Flood User OFF');
+		SetEvent(FloodButton,1,'/runscript [warped] FLOOD OFF');
+		FloodNickBox:=CreateWindow('WarpedPIRCH v1.02',280,105,291,122);
+		SetWindowAttr(FloodNickBox,12,2);
+		FloodText:=CreateGadget(FloodNickBox,1,0,0,283,20);
+		SetWindowText(FloodText,'Nickname to flood:');
+		FloodBox:=CreateGadget(FloodNickBox,2,66,30,150,24);
+		FloodButton:=CreateGadget(FloodNickBox,4,83,63,115,25);
+		SetWindowText(FloodButton,'Flood User');
+		SetEvent(FloodButton,1,'/runscript [warped] FLOOD USER');
+		if StrUpper($3)='USER' then
+		begin
+			$UserToFlood:=GetWindowText(FloodBox);
+			DestroyWindow(FlooNickBox);
+			writeln('Flooding of '+$UserToFlood+' is now on.');
+			Command('/timer flood'+$UserToFlood+' -1 5 /ctcp '+$UserToFlood+' CLIENTINFO');
+		end;
+	end;
+	if StrUpper($2)='OFF' then
+	begin
+		SetWindowText(FloodButton,'Flood User ON');
+		SetEvent(FloodButton,1,'/runscript [warped] FLOOD ON');
+		Command('/timer flood'+$UserToFlood+' die');
+		writeln('Flooding of '+$UserToFlood+' is now off.');
+	end;
+end;
+{----------CTCP Toggle----------}
+If StrUpper($1)='CTCP' then
+begin
+	if StrUpper($2)='OFF' then
+	begin
+		Command('/set ctcp off');
+		Command('/flush');
+		SetWindowText(CTCPToggleButton,'CTCP ON');
+		SetEvent(CTCPToggleButton,1,'/runscript [warped] CTCP ON');
+	end;
+	if StrUpper($2)='ON' then
+	begin
+		Command('/set ctcp on');
+		SetWindowText(CTCPToggleButton,'CTCP OFF');
+		SetEvent(CTCPToggleButton,1,'/runscript [warped] CTCP OFF');
+	end;
+end;
+{---------Shrinking Mechanism----------}
+if StrUpper($1)='SHRINK'then
+begin
+	SetWindowAttr(Warped,7,0);
+	ShrinkBox:=CreateWindow('Warped',1,1,100,50);
+	SetWindowAttr(ShrinkBox,12,1);
+	EnlargeButton:=CreateGadget(ShrinkBox,4,1,1,100,20);
+	SetWindowText(EnlargeButton,'More Details');
+	SetEvent(ShrinkBox,1,'/runscript [warped] CLOSE');
+	SetEvent(EnlargeButton,1,'/runscript [warped] CREATE REFRESH');
+end;
+{----------Text Editor----------}
+If StrUpper($1)='TEXT' then
+begin
+	if StrUpper($2)='OFF' then
+	begin
+		TextEditorSetting:=1;
+		halt;
+	end;
+	if StrUpper($2)='CAPTURE' then
+	begin
+		$editfilename1:=$namesaidfile;
+		$editfilename2:=$privatemessagefile;
+		$TextEditorMode:='SPLIT';
+	end;
+	if StrUpper($2)='AUTOOP' then
+	begin
+		$editfilename:=$pirchpath+'AUTOOP.INI';
+		$TextEditorMode:='CREATE';
+	end;
+	if StrUpper($2)='AUTOVOICE' then
+	begin
+		$editfilename:=$pirchpath+'AUTOVOIC.INI';
+		$TextEditorMode:='CREATE';
+	end;
+	if StrUpper($2)='LOG' then
+	begin
+		$editfilename:=$logfile;
+		$TextEditorMode:='CREATE';
+	end;
+	if StrUpper($2)='SHITLIST' then
+	begin
+		$editfilename:=$pirchpath+'SHITLIST.INI';
+		$TextEditorMode:='CREATE';
+	end;
+	if StrUpper($2)='QUEUE' then
+	begin
+		$editfilename:=$queuefilename;
+		$TextEditorMode:='CREATE';
+	end;
+	if StrUpper($3)='SAVE' then
+	begin
+		$editfilename:=$2;
+		if savetofile(TextToEdit,$editfilename) then
+			writeln('File saved. ('+$editfilename+')');
+		DestroyWindow(TextEditor);
+		halt;
+	end;
+	if StrUpper($3)='CLEAR' then
+	begin
+		$editfilename:=$2;
+		SetWindowText(TextToEdit,'');
+		halt;
+	end;
+	if StrUpper($3)='MULTILOAD' then
+	begin
+		if $4='1' then
+		begin
+			$LoadFile1:=GetWindowText(LoadedFilePath1);
+			if loadfromfile(TextToEdit1,$LoadFile1) then
+				writeln('File '+$LoadFile2+' loaded.');
+		end;
+		if $4='2' then
+		begin		
+			$LoadFile2:=GetWindowText(LoadedFilePath2);
+			if loadfromfile(TextToEdit2,$LoadFile2) then
+				writeln('File '+$LoadFile2+' loaded.');
+		end;
+		halt;
+	end;
+	if StrUpper($3)='MULTISAVE' then
+	begin
+		if $4='1' then
+		begin
+			$SaveFile1:=GetWindowText(LoadedFilePath1);
+			if savetofile(TextToEdit1,$savefile1) then
+				writeln('File saved. ('+$savefile1+')');
+		end;
+		if $4='2' then
+		begin
+			$SaveFile2:=GetWindowText(LoadedFilePath2);
+			if savetofile(TextToEdit2,$savefile2) then
+				writeln('File saved. ('+$savefile2+')');
+		end;
+		DestroyWindow(TextEditor);
+		halt;
+	end;
+	if StrUpper($3)='MULTICLEAR' then
+	begin
+		if $4='1' then
+			SetWindowText(TextToEdit1,'');
+		if $4='2' then
+			SetWindowText(TextToEdit2,'');
+		halt;
+	end;
+	if StrUpper($2)='OPEN' then
+	begin
+		$editfilename:=GetWindowText(LoadedFilePath);
+		TextEditorSetting:=1;
+		$TextEditorMode:='FILL';
+	end;
+	if TextEditorSetting=1 then
+	begin
+		if StrUpper($TextEditorMode)='SPLIT' then
+		begin
+			TextEditorSetting:=0;
+			$TextEditorMode:='';
+			TextEditor:=CreateWindow('WarpedPIRCH Text Editor',200,100,350,350);
+			SetWindowAttr(TextEditor,12,1);
+			TextToEdit1:=creategadget(TextEditor,3,1,25,350,125);
+			TextToEdit2:=creategadget(TextEditor,3,1,175,350,125);
+			SaveButton1:=CreateGadget(TextEditor,4,0,150,116,25);
+			SetWindowText(SaveButton1,'Save File');
+			OpenButton1:=CreateGadget(TextEditor,4,116,150,116,25);
+			SetWindowText(OpenButton1,'Open File');
+			ClearButton1:=CreateGadget(TextEditor,4,232,150,116,25);
+			SetWindowText(ClearButton1,'Clear All Text');
+			SaveButton2:=CreateGadget(TextEditor,4,0,300,116,25);
+			SetWindowText(SaveButton2,'Save File');
+			OpenButton2:=CreateGadget(TextEditor,4,116,300,116,25);
+			SetWindowText(OpenButton2,'Open File');
+			ClearButton2:=CreateGadget(TextEditor,4,232,300,116,25);
+			SetWindowText(ClearButton2,'Clear All Text');
+			LoadedFilePath1:=CreateGadget(TextEditor,2,1,1,150,20);
+			SetWindowText(LoadedFilePath1,$editfilename1);
+			LoadedFilePath2:=CreateGadget(TextEditor,2,195,1,150,20);
+			SetWindowText(LoadedFilePath2,$editfilename2);
+			if loadfromfile(TextToEdit1,$editfilename1) then
+				writeln('File loaded.('+$editfilename1+')');
+			if loadfromfile(TextToEdit2,$editfilename2) then
+				writeln('File loaded.('+$editfilename2+')');
+			SetEvent(SaveButton1,1,'/runscript [warped] TEXT '+$editfilename1+' MULTISAVE 1');
+			SetEvent(ClearButton1,1,'/runscript [warped] TEXT '+$editfilename1+' MULTICLEAR 1');
+			SetEvent(OpenButton1,1,'/runscript [warped] TEXT '+$editfilename1+' MULTILOAD 1');
+			SetEvent(SaveButton2,1,'/runscript [warped] TEXT '+$editfilename2+' MULTISAVE 2');
+			SetEvent(ClearButton2,1,'/runscript [warped] TEXT '+$editfilename2+' MULTICLEAR 2');
+			SetEvent(OpenButton2,1,'/runscript [warped] TEXT '+$editfilename2+' MULTILOAD 2');
+			SetEvent(TextEditor,1,'/runscript [warped] TEXT OFF');
+		end;
+		if StrUpper($TextEditorMode)='CREATE' then
+		begin
+			TextEditorSetting:=0;
+			$TextEditorMode:='';
+			TextEditor:=CreateWindow('WarpedPIRCH Text Editor',200,100,350,350);
+			SetWindowAttr(TextEditor,12,1);
+			TextToEdit:=creategadget(TextEditor,3,1,25,350,275);
+			OpenButton:=CreateGadget(TextEditor,4,200,0,145,23);
+			SetWindowText(OpenButton,'Open');
+			SaveButton:=CreateGadget(TextEditor,4,0,300,175,25);
+			SetWindowText(SaveButton,'Save File');
+			ClearButton:=CreateGadget(TextEditor,4,175,300,175,25);
+			SetWindowText(ClearButton,'Clear All Text');
+			LoadedFilePath:=CreateGadget(TextEditor,2,1,1,200,20);
+			SetWindowText(LoadedFilePath,$editfilename);
+			if loadfromfile(TextToEdit,$editfilename) then
+				writeln('File loaded.('+$editfilename+')');
+			SetEvent(SaveButton,1,'/runscript [warped] TEXT '+$editfilename+' SAVE');
+			SetEvent(ClearButton,1,'/runscript [warped] TEXT '+$editfilename+' CLEAR');
+			SetEvent(OpenButton,1,'/runscript [warped] TEXT OPEN');
+			SetEvent(TextEditor,1,'/runscript [warped] TEXT OFF');
+		end;
+		if StrUpper($TextEditorMode)='FILL' then
+		begin
+			SetWindowText(LoadedFilePath,$editfilename);
+			if loadfromfile(TextToEdit,$editfilename) then
+				writeln('File loaded.('+$editfilename+')');
+			SetEvent(SaveButton,1,'/runscript [warped] TEXT '+$editfilename+' SAVE');
+			SetEvent(ClearButton,1,'/runscript [warped] TEXT '+$editfilename+' CLEAR');
+			SetEvent(OpenButton,1,'/runscript [warped] TEXT OPEN');
+			SetEvent(TextEditor,1,'/runscript [warped] TEXT OFF');
+		end;
+	end
+	else
+		writeln('You can only edit one text file at a time.');
+end;
+{----------Top of the line Motorola Pager----------}
+if StrUpper($1)='PAGER' then
+begin
+	If StrUpper($2)='ON' then
+	begin
+		$PagerSetting:='ON';
+		SetWindowText(PagerToggle,'Pager OFF');
+		SetEvent(PagerToggle,1,'/runscript [warped] PAGER OFF');
+	end;
+	If StrUpper($2)='OFF' then
+	begin
+		$PagerSetting:='OFF';
+		SetWindowText(PagerToggle,'Pager ON');
+		SetEvent(PagerToggle,1,'/runscript [warped] PAGER ON');
+	end;
+	If $PagerSetting='ON' then
+	begin
+		if StrUpper($2)='PAGING' then
+		begin
+			Command('/playmedia '+$pagersound);
+			$Text:=$time+' PAGED <'+$3+'> '+*4;
+			if ListAppend(MessagesTextScroller,$Text) then
+		end;
+	end;
+	If $PagerSetting='OFF' then
+		if StrUpper($2)='PAGING' then
+			Command('/msg '+$3+' My pager is currently not turned on.');
+end;
+{----------Loging----------}
+if StrUpper($1)='LOG' then
+begin
+	If StrUpper($2)='ON' then
+	begin
+		$LogSetting:='ON';
+		SetWindowText(LogToggle,'Log OFF');
+		SetEvent(LogToggle,1,'/runscript [warped] LOG OFF');
+		Command('/enable 031');
+	end;
+	If StrUpper($2)='OFF' then
+	begin
+		$LogSetting:='OFF';
+		SetWindowText(LogToggle,'Log ON');
+		SetEvent(LogToggle,1,'/runscript [warped] LOG ON');
+		Command('/disable 031');
+	end;
+	If $LogSetting='ON' then
+	begin
+		if StrUpper($2)='BANNED' then
+		begin
+			$logtext:=$time+' '+$3+' banned '+$4+'('+$5+') on '+$6;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='CLONES' then
+		begin
+			$logtext:=$time+' '+$3+' was a clone on '+$4;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='DEOP' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') deoped '+$5+' on '+$6;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='DEOPED' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') deopped you on '+$5;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='KICK' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') kicked '+$5+' from '+$6;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='KICKED' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') kicked you from '+$5;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='OP' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') oped '+$5+' on '+$6;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='OPED' then
+		begin
+			$logtext:=$time+' '+$3+'('+$4+') oped you on '+$5;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;
+		if StrUpper($2)='SERVERDEOP' then
+		begin
+			$logtext:=$time+' Server ('+$3+') deoped '+$4+' on '+$5;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;			
+		if StrUpper($2)='SERVEROP' then
+		begin
+			$logtext:=$time+' Server ('+$3+') oped '+$4+' on '+$5;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;			
+		if StrUpper($2)='SERVERDEOPED' then
+		begin
+			$logtext:=$time+' Server ('+$3+') deoped you on '+$4;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;			
+		if StrUpper($2)='SERVEROPED' then
+		begin
+			$logtext:=$time+' Server ('+$3+') oped you on'+$4;
+			if filewrite($logfile,1,$logtext) then
+				writeln('Logging...');
+		end;			
+	end;
+end;
+{----------Leave All Channels----------}
+if StrUpper($1)='LEAVE' then
+begin
+	Command('/achan /part');
+end;
+{----------Text Capturing----------}
+if StrUpper($1)='CAPTURE' then
+begin
+	if StrUpper($2)='TOGGLE' then
+	begin
+		if StrUpper($3)='ON' then
+		begin
+			Command('/enable 032');
+			SetWindowText(TextCaptureButton,'Text Capture OFF');
+			SetEvent(TextCaptureButton,1,'/runscript [warped] CAPTURE TOGGLE OFF');
+			$TextCaptureStatus:='ON';
+		end;
+		if StrUpper($3)='OFF' then
+		begin
+			Command('/disable 032');
+			SetWindowText(TextCaptureButton,'Text Capture ON');
+			SetEvent(TextCaptureButton,1,'/runscript [warped] CAPTURE TOGGLE ON');
+			$TextCaptureStatus:='OFF';
+		end;
+	end;
+	if StrUpper($2)='INCHAN' then
+	begin
+		if $TextCaptureStatus='ON' then
+		begin
+			$ChanNickName:=$3;
+			$ChanText:=*4;
+			for textcolorcount:=1 to 17 do
+			begin
+				textcolor:=17-textcolorcount;
+				for backgroundcount:=1 to 17 do
+				begin
+					backgroundcolor:=17-backgroundcount;
+					ColorComboPosition:=strpos(''+inttostr(textcolor)+','+inttostr(backgroundcolor),$ChanText);
+					while ColorComboPosition<>0 do
+					begin
+						if textcolor>9 then
+						begin
+							if backgroundcolor>9 then
+							begin
+								strdel($ChanText,ColorComboPosition,6);
+								ColorComboPosition:=strpos(''+inttostr(textcolor)+','+inttostr(backgroundcolor),$ChanText);
+							end
+							else
+							begin
+								strdel($ChanText,ColorComboPosition,5);
+								ColorComboPosition:=strpos(''+inttostr(textcolor)+','+inttostr(backgroundcolor),$ChanText);
+							end
+						end
+						else
+						begin
+							if backgroundcolor>9 then
+							begin
+								strdel($ChanText,ColorComboPosition,5);
+								ColorComboPosition:=strpos(''+inttostr(textcolor)+','+inttostr(backgroundcolor),$ChanText);
+							end
+							else
+							begin
+								strdel($ChanText,ColorComboPosition,4);
+								ColorComboPosition:=strpos(''+inttostr(textcolor)+','+inttostr(backgroundcolor),$ChanText);
+							end;
+						end;
+					end;
+				end;
+			end;
+			for ColorTextOnlyCount:=1 to 17 do
+			begin
+				colortextonly:=17-colortextonlycount;
+				ColorTextOnlyPosition:=strpos(''+inttostr(ColorTextOnly),$ChanText);
+				while ColorTextOnlyPosition<>0 do
+				begin
+					if ColorTextOnly>9 then
+					begin
+						strdel($ChanText,ColorTextOnlyPosition,3);
+						ColorTextOnlyPosition:=strpos(''+inttostr(ColorTextOnly),$ChanText);
+					end
+					else
+					begin			
+						strdel($ChanText,ColorTextOnlyPosition,2);
+						ColorTextOnlyPosition:=strpos(''+inttostr(ColorTextOnly),$ChanText);
+					end;
+				end;
+			end;
+			ColorCodePosition:=strpos('',$ChanText);
+			while ColorCodePosition<>0 do
+			begin
+				strdel($ChanText,ColorCodePosition,1);		
+				ColorCodePosition:=strpos('',$ChanText);
+			end;
+			BoldPosition:=strpos('',$ChanText);
+			while BoldPosition<>0 do
+			begin
+				strdel($ChanText,BoldPosition,1);		
+				BoldPosition:=strpos('',$ChanText);
+			end;
+			ItalicPosition:=strpos('',$ChanText);
+			while ItalicPosition<>0 do
+			begin
+				strdel($ChanText,ItalicPosition,1);		
+				ItalicPosition:=strpos('',$ChanText);
+			end;
+			UnderlinePosition:=strpos('',$ChanText);
+			while UnderlinePosition<>0 do
+			begin
+				strdel($ChanText,UnderlinePosition,1);		
+				UnderlinePosition:=strpos('',$ChanText);
+			end;
+			while strlen($ChanText)>40 do
+			begin
+				$FirstPart:=$time+' <'+$ChanNickName+'> '+StrCopy($ChanText,1,40);
+				if ListAppend(NameSaidTextScroller,$FirstPart) then
+				begin
+					strdel($ChanText,1,40);
+					if GetWindowAttr(AutoSaveTextCheck,8)=1 then
+						if filewrite($NickSaidFile,0,$FirstPart) then
+							writeln('Saving captured text.');
+				end;
+			end;		
+			$Text:=$time+' <'+$ChanNickName+'> '+$ChanText;
+			if ListAppend(NameSaidTextScroller,$Text) then
+			begin
+				if GetWindowAttr(AutoSaveTextCheck,8)=1 then
+					if filewrite($NickSaidFile,0,$Text) then
+						writeln('Saving captured text.');
+			end;
+		end;	
+	end;
+	if StrUpper($2)='MSG' then
+	begin
+	if $TextCaptureStatus='ON' then
+	begin
+			$MsgNickName:=$3;
+			$MSGText:=*4;
+			for msgtextcolorcount:=1 to 17 do
+			begin
+				msgtextcolor:=17-msgtextcolorcount;
+				for msgbackgroundcount:=1 to 17 do
+				begin
+					msgbackgroundcolor:=17-msgbackgroundcount;
+					MsgColorComboPosition:=strpos(''+inttostr(msgtextcolor)+','+inttostr(msgbackgroundcolor),$MsgText);
+					while MsgColorComboPosition<>0 do
+					begin
+						if msgtextcolor>9 then
+						begin
+							if msgbackgroundcolor>9 then
+							begin
+								strdel($MsgText,MsgColorComboPosition,6);
+								MsgColorComboPosition:=strpos(''+inttostr(msgtextcolor)+','+inttostr(msgbackgroundcolor),$MsgText);
+							end
+							else
+							begin
+								strdel($MsgText,MsgColorComboPosition,5);
+								MsgColorComboPosition:=strpos(''+inttostr(msgtextcolor)+','+inttostr(msgbackgroundcolor),$MsgText);
+							end
+						end
+						else
+						begin
+							if msgbackgroundcolor>9 then
+							begin
+								strdel($MsgText,MsgColorComboPosition,5);
+								MsgColorComboPosition:=strpos(''+inttostr(msgtextcolor)+','+inttostr(msgbackgroundcolor),$MsgText);
+							end
+							else
+							begin
+								strdel($MsgText,MsgColorComboPosition,4);
+								MsgColorComboPosition:=strpos(''+inttostr(msgtextcolor)+','+inttostr(msgbackgroundcolor),$MsgText);
+							end;
+						end;
+					end;
+				end;
+			end;
+			for MsgColorTextOnlyCount:=1 to 17 do
+			begin
+				msgcolortextonly:=17-msgcolortextonlycount;
+				MsgColorTextOnlyPosition:=strpos(''+inttostr(MsgColorTextOnly),$MsgText);
+				while MsgColorTextOnlyPosition<>0 do
+				begin
+					if MsgColorTextOnly>9 then
+					begin
+						strdel($MsgText,MsgColorTextOnlyPosition,3);
+						MsgColorTextOnlyPosition:=strpos(''+inttostr(MsgColorTextOnly),$MsgText);
+					end
+					else
+					begin			
+						strdel($MsgText,MsgColorTextOnlyPosition,2);
+						MsgColorTextOnlyPosition:=strpos(''+inttostr(MsgColorTextOnly),$MsgText);
+					end;
+				end;
+			end;
+			MsgColorCodePosition:=strpos('',$MsgText);
+			while MsgColorCodePosition<>0 do
+			begin
+				strdel($MsgText,MsgColorCodePosition,1);		
+				MsgColorCodePosition:=strpos('',$MsgText);
+			end;
+			MsgBoldPosition:=strpos('',$MsgText);
+			while MsgBoldPosition<>0 do
+			begin
+				strdel($MsgText,MsgBoldPosition,1);		
+				MsgBoldPosition:=strpos('',$MsgText);
+			end;
+			MsgItalicPosition:=strpos('',$MsgText);
+			while MsgItalicPosition<>0 do
+			begin	
+				strdel($MsgText,MsgItalicPosition,1);		
+				MsgItalicPosition:=strpos('',$MsgText);
+			end;
+			MsgUnderlinePosition:=strpos('',$MsgText);
+			while MsgUnderlinePosition<>0 do
+			begin
+				strdel($MsgText,MsgUnderlinePosition,1);		
+				MsgUnderlinePosition:=strpos('',$MsgText);
+			end;
+			while strlen($MsgText)>40 do
+			begin
+				$MsgFirstPart:=$time+' <'+$MsgNickName+'> '+StrCopy($MsgText,1,40);
+				if ListAppend(MessagesTextScroller,$MsgFirstPart) then
+					strdel($MsgText,1,40);
+					if GetWindowAttr(AutoSaveTextCheck,8)=1 then
+						if filewrite($PrivateMessageFile,0,$MsgFirtstPart) then
+			end;		
+			$Text:=$time+' <'+$MsgNickName+'> '+$MsgText;
+			if ListAppend(MessagesTextScroller,$Text) then
+			begin
+				if GetWindowAttr(AutoSaveTextCheck,8)=1 then
+					if filewrite($PrivateMessageFile,0,$Text) then
+			end;
+		end;
+	end;
+	if StrUpper($2)='CLEAR' then
+	begin
+		if StrUpper($3)='INCHAN' then
+			listclear(NameSaidTextScroller);
+		if Strupper($3)='MSG' then
+			listclear(MessagesTextScroller);
+	end;
+	If StrUpper($2)='DELETE' then
+	begin
+		if StrUpper($3)='INCHAN' then
+			if listdelete(NameSaidTextScroller,listselection(NameSaidTextScroller)) then
+				writeln('Selected line deleted.');
+		if StrUpper($3)='MSG' then		
+			if listdelete(MessagesTextScroller,listselection(MessagesTextScroller)) then
+				writeln('Selected line deleted.');
+	end;
+	if StrUpper($2)='SAVE' then
+	begin
+		if StrUpper($3)='INCHAN' then
+			if savetofile(NameSaidTextScroller,$pirchpath+'channel.txt') then
+				writeln('Saved file CHANNEL.TXT');
+		if StrUpper($3)='MSG' then		
+			if savetofile(MessagesTextScroller,$pirchpath+'messages.txt') then
+				writeln('Saved file MESSAGES.TXT');
+	end;
+	if StrUpper($2)='SEND' then
+	begin
+		if StrUpper($3)='INCHAN' then
+		begin		
+			if StrUpper($4)='GOTINFO' then
+			begin
+				$GotChannel:=GetWindowText(ChannelBlank);
+				$SelectedText:=listget(NameSaidTextScroller,listselection(NameSaidTextScroller));
+				DestroyWindow(SendToChannelBox);
+				Command('/msg '+$GotChannel+' '+$SelectedText);
+			end
+			else
+				SendToChannelBox:=CreateWindow('WarpedPIRCH v1.0',280,105,291,122);
+				SetWindowAttr(SendToChannelBox,12,2);
+				SendText:=CreateGadget(SendToChannelBox,1,0,0,283,20);
+				SetWindowText(SendText,'Channel to send the selected:');
+				ChannelBlank:=CreateGadget(SendToChannelBox,2,66,30,150,24);
+				SendButton:=CreateGadget(SendToChannelBox,4,83,63,115,25);
+				SetWindowText(SendButton,'Send Text');
+				SetEvent(SendButton,1,'/runscript [warped] CAPTURE SEND INCHAN GOTINFO');
+		end;
+		if StrUpper($3)='MSG' then
+		begin		
+			if StrUpper($4)='GOTINFO' then
+			begin
+				$GotChannel:=GetWindowText(ChannelBlank);
+				$SelectedMessage:=listget(MessagesTextScroller,listselection(MessagesTextScroller));
+				DestroyWindow(SendToChannelBox);
+				Command('/msg '+$GotChannel+' '+$SelectedMessage);
+			end
+			else
+				SendToChannelBox:=CreateWindow('WarpedPIRCH v1.02',280,105,291,122);
+				SetWindowAttr(SendToChannelBox,12,2);
+				SendText:=CreateGadget(SendToChannelBox,1,0,0,283,20);
+				SetWindowText(SendText,'Channel to send the selected:');
+				ChannelBlank:=CreateGadget(SendToChannelBox,2,66,30,150,24);
+				SendButton:=CreateGadget(SendToChannelBox,4,83,63,115,25);
+				SetWindowText(SendButton,'Send Text');
+				SetEvent(SendButton,1,'/runscript [warped] CAPTURE SEND MSG GOTINFO');
+		end;
+	end;
+	if StrUpper($2)='SAVEFILE' then
+	begin
+		if SaveToFile(NameSaidTextScroller,$NameSaidFile) then
+			Writeln('Name said in channels - captured text - saved.');
+		if SaveToFile(MessagesTextScroller,$PrivateMessageFile) then
+			Writeln('Private messages - captured text - saved.');
+	end;
+	if StrUpper($2)='LOADFILE' then
+	begin
+		if fileexists($namesaidfile) then
+			if LoadFromFile(NameSaidTextScroller,$NameSaidFile) then
+				Writeln('Name said in channels - captured text - loaded.');
+		if fileexists($privatemessagefile) then
+			if LoadFromFile(MessagesTextScroller,$PrivateMessageFile) then
+				Writeln('Private messages - captured text - load.');
+	end;
+end;
+{----------Shitlist----------}
+if StrUpper($1)='SHITLIST' then
+begin
+	if StrUpper($2)='GETINFO' then
+	begin
+		SetWindowAttr(ShitListBox,12,2);
+		ShitListNickText:=CreateGadget(ShitListBox,1,0,0,283,20);
+		ShitListChannelText:=CreateGadget(ShitListBox,1,0,50,283,20);
+		SetWindowText(ShitListNickText,'Nickname to shitlist:');
+		SetWindowText(ShitListChannelText,'Channel to be shitlisted on:');
+		ShitListNickBox:=CreateGadget(ShitListBox,2,5,20,115,25);
+		ShitListChannelBox:=CreateGadget(ShitListBox,2,5,65,225,25);
+		ShitListAddButton:=CreateGadget(ShitListBox,4,5,95,115,25);
+		SetWindowText(ShitListAddButton,'Add User');
+		ShitListEditingButton:=CreateGadget(ShitListBox,4,120,95,115,25);
+		SetWindowText(ShitListEditingButton,'Edit Shitlist');
+		SetEvent(ShitListAddButton,1,'/runscript [warped] SHITLIST GOTINFO ADD');
+		SetEvent(ShitListEditingButton,1,'/runscript [warped] TEXT SHITLIST');
+	end;
+	if StrUpper($2)='GOTINFO' then
+	begin
+		$SLNickName:=GetWindowText(ShitListNickBox);
+		$SLChannel:=GetWindowText(ShitListChannel);
+		DestroyWindow(ShitListBox);
+		SetEvent(ShitListButton,1,'/userhost '+$SLNickName+' > /runscript [warped] SHITLIST DONE *! $+ $ident $+ @ $+ *. $+ $domain');
+	end;
+	if StrUpper($2)='DONE' then
+	begin
+		$SLUserIdent:=$3;
+		$shitlistfilename:=$pirchpath+'SHITLIST.INI';
+		iniwrite($shitlistfilename,$SLChannel,'UserName',$SLNickName);
+		iniwrite($shitlistfilename,$SLChannel,'Ident',$SLUserIdent);
+		Command('/notice '+$SLNickName+' You have been added to my shitlist, if you would like to be removed - /MSG me and ask!');
+		writeln('Successfully added to SHITLIST.');
+	end;
+	If StrUpper($2)='JOINED' then
+	begin
+		$shitlistfilename:=$pirchpath+'SHITLIST.INI';
+		$JoinedNickName:=$3;
+		$JoinedChannel:=$4;
+		$JoinedUser:=AddressMask($5,2);
+		$ShitListedUser:=iniread($shitlistfilename,$JoinedChannel,$JoinedUser,'Not in list.');
+		If $ShitListedUser<>'Not in list.' then
+		begin
+			Command('/notice '+$JoinedChannel+' 4Shitlisted user 3['+$JoinedNickName+']4 has joined '+$JoinedChannel); 
+			Command('/kick '+$JoinedChannel+' '+$JoinedNickName+' Shitlisted User');
+			Command('/ban '+$JoinedChannel+' '+$JoinedNickname+' 2');
+		end;
+	end;
+end;
+{----------Joke Loader----------}
+if StrUpper($1)='JOKE' then
+begin		
+	if fileexists($jokefile) then
+	begin
+		$joke := $read;
+		if fileread($jokefile,-1,$joke) then
+		begin
+			Command('/achan 12',$joke);		
+		end;
+	end	
+	else
+		writeln('Your file of jokes is invalid.  ('+$jokefile+')');
+end;
+{----------Message Queue---------}
+if StrUpper($1)='QUEUE' then
+begin
+	If StrUpper($2)='ON' then
+	begin
+		SetWindowText(MessageQueueToggle,'Message Queue OFF');
+		SetEvent(MessageQueueToggle,1,'/runscript [warped] queue off');
+		$QueueStatus:='ON';
+	end;
+	if StrUpper($2)='OFF' then
+	begin
+		SetWindowText(MessageQueueToggle,'Message Queue ON');
+		SetEvent(MessageQueueToggle,1,'/runscript [warped] queue on');
+		$QueueStatus:='OFF';
+	end;
+	if StrUpper($2)='ONLINE' then
+	begin
+		if StrUpper($QueueStatus)='ON' then
+		begin
+			$OnlineUser:=$3;
+			$TextForUser:=iniread($queuefile,'Message Queue',$OnlineUser,'Does not exist.');
+			if $TextForUser='Does not exist.' then
+				writeln('Error:  the user is not in your queue file, or the file is missing.');
+			Command('/msg '+$OnlineUser+' '+$TextForUser+'12<4Message Queue12> WarpedPIRCH');
+			Command('/remuser 000 '+$OnlineUser+' 4');
+			Command('/notify -d '+$OnlineUser);
+			Command('/save');
+			iniwrite($queuefile,'Message Queue',$OnlineUser,'Done');
+		end;
+	end;
+	if StrUpper($2)='ADD' then
+	begin
+		if StrUpper($3)='GETINFO' then
+		begin
+			QueueBox:=CreateWindow('WarpedPIRCH v1.02',280,105,250,150);
+			SetWindowAttr(QueueBox,12,2);
+			QueueNickText:=CreateGadget(QueueBox,1,0,0,283,20);
+			QueueTextText:=CreateGadget(QueueBox,1,0,50,283,20);
+			SetWindowText(QueueNickText,'Nickname for message queue:');
+			SetWindowText(QueueTextText,'Message for message queue:');
+			QueueNickBox:=CreateGadget(QueueBox,2,5,20,115,25);
+			QueueTextBox:=CreateGadget(QueueBox,2,5,65,225,25);
+			QueueAddButton:=CreateGadget(QueueBox,4,5,95,115,25);
+			SetWindowText(QueueAddButton,'Add User');
+			QueueRemoveButton:=CreateGadget(QueueBox,4,120,95,115,25);
+			SetWindowText(QueueRemoveButton,'Remove User');
+			SetEvent(QueueAddButton,1,'/runscript [warped] QUEUE ADD GOTINFO ADD');
+			SetEvent(QueueRemoveButton,1,'/runscript [warped] QUEUE ADD GOTINFO REMOVE');
+		end;
+		if StrUpper($3)='GOTINFO' then
+		begin
+			$QueueUserNickName:=GetWindowText(QueueNickBox);
+			$QueueUserText:=GetWindowText(QueueTextBox);
+			DestroyWindow(QueueBox);
+			if StrUpper($4)='ADD' then
+			begin
+				Command('/adduser 000 '+$QueueUserNickName);
+				iniwrite($queuefile,'Message Queue',$QueueUserNickName,$QueueUserText);
+				Command('/set notify on');
+				Command('/notify '+$QueueUserNickName);
+			end;
+			if StrUpper($4)='REMOVE' then
+			begin
+				Command('/remuser 000 '+$QueueUserNickName);
+				Command('/notify -d '+$QueueUserNickName);
+				Command('/save');
+				iniwrite($queuefile,'Message Queue',$QueueUserNickName,'Removed');			
+			end;
+		end;
+	end;
+end;
+{----------Close WarpedPIRCH----------}
+if StrUpper($1)='CLOSE' then
+begin
+	WarpedRunning:=0;
+	Command('/set ctcp on');
+	Command('/timer onlinecheck die');
+	Command('/timer autoaway die');
+	Command('/timer antiidle die');
+	Command('/disable 031');
+	Command('/disable 032');
+	Command('/disable 033');
+	Command('/disable 034');
+	Command('/set title  ');
+end;

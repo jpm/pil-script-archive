@@ -1,0 +1,19 @@
+{=-=-= Selective Autoget v. 1.0 written by Gigetto =-=-=
+This script will let you catch sound files selecting your 
+'File does not exist: file.wav played by nick' line from 
+server window. Add the following line to the server popup 
+Ask selected sound:/runscript [asksound] $cliptext
+}
+begin;
+	$msg := *1;
+	$pattern := 'File does not exist*';
+	if strmatch ($pattern,$msg) then begin
+		writeln(\4,' Asking for selected file');
+		$req := '/notice '+$8+' !DCCSEND '+$5+' !TSEND '+\3+'2 Thanx.. I am missing that one!';
+		command($req);
+		$msg := '';
+		$pattern := '';
+		halt;
+		end;
+	writeln(\15,'Invalid Entry in notepad');
+end;

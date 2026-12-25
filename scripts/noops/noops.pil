@@ -1,0 +1,30 @@
+{This program will allow you to talk in
+a channel without the ops knowing
+about it. I thought the non-ops should
+have a chan-wallops command too :)
+add an alias: nonops /runscript [nonops] *1
+then just type /nonops <whatever here>
+}
+$words := *1;
+if $words = '' then halt;
+$chan := $audience;
+ops := 0;
+for i := 1 to nickcount($chan) do
+	begin
+		nchan := nickcount($chan);
+		$op := nicklist($chan, i);
+		if isop($chan, $op) then
+		begin
+			ops := ops + 1;
+		end;
+	end;
+begin
+nonops := ops + 1;
+	begin
+		for a := nonops to nickcount($chan) do
+			begin
+				$n := nicklist($chan, a);
+				command('/verbose NOTICE ',$n,' :[NonOps:',$chan,'] ',$words);
+			end;
+	end;
+end;

@@ -1,0 +1,21 @@
+{Coin flipper by EvilSlash required events ON TEXT:!flip*:#:/runscript [flip] $2 $nick #}
+{Intructions and slight modification by spanner}
+{To play type !flip heads or !flip tails}
+begin
+$nickname := $2;
+$flipchan := $3;
+$cmd := strlower($1);
+coin := random(2)+1;
+end;
+if ($cmd='heads') and (coin=1) then begin
+command('/msg ',$flipchan,' 4 ',$nickname,' flips the coin it lands on Heads! ohh joy ',$nickname,' wins the coin toss ');
+end;
+if ($cmd='heads') and (coin=2) then begin
+command('/msg ',$flipchan,' 4 ',$nickname,' flips the coin and it lands on Tails! ',$nickname,' loses the coin toss')
+end;
+if ($cmd='tails') and (coin=1) then begin
+command('/msg ',$flipchan,' 4 ',$nickname,' flips the coin and it lands on Tails ',$nickname,' wins the coin toss ');
+end;
+if ($cmd='tails') and (coin=2) then begin
+command('/msg ',$flipchan,' 3 ',$nickname,' flips the coin and it lands on Heads! ',$nickname,' loses the coin toss ');
+end;

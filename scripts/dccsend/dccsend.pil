@@ -1,0 +1,114 @@
+
+{)---------------------------------(º¤Dcc Sender¤º)---------------------------------(
+By:              ^Jonesy
+Mail:            jonesy@thewatercooler.com
+About:         Dcc Sender with a few options
+Usage:        /runscript [dccsend] start
+)----------------------------------(º¤Dcc Sender¤º)---------------------------------(}
+
+$cmd := strlower($1);
+
+if $cmd = 'start' then begin
+for i := 1 to snickcount($activewin)do
+$nick := nicklist($activewin,i);
+	dccsender:=createwindow('Dcc Sender.',244,32,309,216);
+		setwindowattr(dccsender,12,2);
+
+	dccbg:=creategadget(dccsender,10,0,0,301,189);
+		setwindowattr(dccbg,1,0);
+
+	dcctol:=creategadget(dccbg,1,3,4,27,13);
+		setwindowtext(dcctol,'To:');
+		setwindowattr(dcctol,1,0);
+		setwindowattr(dcctol,2,12632256);
+
+	toeb:=creategadget(dccbg,2,4,18,145,21);
+		setwindowattr(toeb,1,8421504);
+		setwindowtext(toeb,$nick);
+
+	dccfilenamel:=creategadget(dccbg,1,5,44,54,13);
+		setwindowtext(dccfilenamel,'Filename:');
+		setwindowattr(dccfilenamel,1,0);
+		setwindowattr(dccfilenamel,2,12632256);
+
+	filenameeb:=creategadget(dccbg,2,5,58,144,21);
+		setwindowattr(filenameeb,1,8421504);
+
+	filesizel:=creategadget(dccbg,1,152,44,45,13);
+		setwindowtext(filesizel,'File Size:');
+		setwindowattr(filesizel,1,0);
+		setwindowattr(filesizel,2,12632256);
+
+	filesizeeb:=creategadget(dccbg,2,153,58,138,21);
+		setwindowattr(filesizeeb,1,8421504);
+
+	descriptionl:=creategadget(dccbg,1,5,83,100,13);
+		setwindowtext(descriptionl,'File Description:');
+		setwindowattr(descriptionl,1,0);
+		setwindowattr(descriptionl,2,12632256);
+
+	description:=creategadget(dccbg,3,5,98,144,49);
+		setwindowattr(description,1,8421504);
+
+	settingsp:=creategadget(dccbg,10,153,98,139,80);
+		setwindowattr(settingsp,1,8421504);
+
+	showsdcb:=creategadget(settingsp,5,2,40,129,17);
+		setwindowtext(showsdcb,'Show Size/Description');
+		setwindowattr(showsdcb,1,8421504);
+		setwindowattr(showsdcb,8,1);
+
+	sendb:=creategadget(dccbg,4,6,153,67,25);
+		setwindowtext(sendb,'&Send');
+		setevent(sendb,1,'/runscript [dccsend] send');
+
+	selectb:=creategadget(dccbg,4,76,153,73,25);
+		setwindowtext(selectb,'Select &File');
+		setevent(selectb,1,'/runscript [dccsend] select');
+
+	showstatscb:=creategadget(settingsp,5,2,58,133,17);
+		setwindowtext(showstatscb,'Close on send');
+		setwindowattr(showstatscb,1,8421504);
+		setwindowattr(showstatscb,8,1);
+
+	normaldccrb:=creategadget(settingsp,6,1,4,127,17);
+		setwindowtext(normaldccrb,'Normal Dcc Send');
+		setwindowattr(normaldccrb,1,8421504);
+		setwindowattr(normaldccrb,8,1);
+
+	tdccsend:=creategadget(settingsp,6,1,22,133,17);
+		setwindowtext(tdccsend,'Use TDCC send (Faster)');
+		setwindowattr(tdccsend,1,8421504);
+end;
+if $cmd = 'select' then begin
+	$dccfile := '';
+	if filequery('Choose your file...','C:\','All Files (*.*)'+char(124)+'*.*',$dccfile) then begin
+		setwindowtext(filenameeb,$dccfile);
+		fs := filesize($dccfile);
+			transfer := (fs mod 1000000 /10000 );
+			$transfer := inttostr(transfer);
+			if transfer < 10 then $transfer := '0'+$transfer;
+			$dfsize := inttostr(fs /1000000)+'.'+$transfer+' Mb';
+			if $dfsize = '0.00 Mb' then $dfsize := inttostr(fs)+' Kb';
+				setwindowtext(filesizeeb,$dfsize);
+				end;
+				end;
+				if $cmd = 'send' then 
+				if getwindowtext(toeb) = '' or getwindowtext(filenameeb) = '' then
+					msgbox := messagebox('You have not filled in all fields, please make sure you have a nickname and a file name in the specific boxes and try again.','Dcc Sender',16)
+					else begin
+						$description := getwindowtext(description);
+						if $description = '' then $description := 'None.';
+						$dccfile := getwindowtext(filenameeb);
+							strdel($dccfile,1,3);
+								repeat
+								if strpos('\',$dccfile) <> 0 then
+									strdel($dccfile,1, strpos('\',$dccfile));
+									until strpos('\',$dccfile) = 0;
+										if getwindowattr(showsdcb,8) = 1 then $stats := '('+getwindowtext(filesizeeb)+') Description: '+$description else $stats := '';
+										if getwindowattr(normaldccrb,8) = 1 then 
+										command('/dcc send '+getwindowtext(toeb)+' '+getwindowtext(filenameeb)) else
+										command('/dcc tsend '+getwindowtext(toeb)+' '+getwindowtext(filenameeb));
+										command('/notice '+getwindowtext(toeb)+' Do you accept '+$dccfile+' '+$stats);
+										if getwindowattr(showstatscb,8) = 1 then destroywindow(dccsender);
+									end;

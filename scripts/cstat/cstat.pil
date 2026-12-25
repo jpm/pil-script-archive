@@ -1,0 +1,34 @@
+{
+chat room stat program written by null
+add the following events
+ON JOIN:#:/runscript [cstat] join
+ON CLONES:#:/runscript [cstat] clone
+}
+if $1 = 'start' then begin
+tpeople := 0;
+ops := 0;
+clones := 0;
+end;
+if $1 = 'join' then begin 
+tpeople := tpeople + 1;
+end;
+if $1 = 'clone' then begin 
+clones := clones + 1;
+end;
+if $1 = 'view' then begin
+ops := 0;
+users := strtoint($members);
+for tot := 1 to users do
+begin
+$people := nicklist($audience,tot);
+if isop($audience,$people) then
+ops := ops + 1;
+end;
+command('/display  ');
+command('/display Chat room status:');
+command('/display Total Joins: ', tpeople);
+command('/display  Total # of clones: ', clones);
+command('/display  Members now: ', $members);
+command('/display  # of ops: ', ops);
+command('/display  ');
+end;

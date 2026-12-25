@@ -1,0 +1,165 @@
+{Quickurl.pil v 1.2 ====== written by MtnMan on 1/30/97==============
+Usage: /runscript [QUICKURL] create
+NOTE: YOU MUST PLACE THE FILE QUICKURL.INI IN YOUR PIRCH DIRECTORY
+}
+PILEdit         :=  2;
+PILButton       :=  4;
+PILListBox      :=  7;
+PILCombo        :=  8;
+$ver := '1.2';
+$inipath := $pirchpath;
+$inifile := $inipath + 'quickurl.ini';
+$cmd := $1;
+if not fileexists($inifile) then
+begin
+	command('/beep');
+	writeln(char(15),'You are missing the file ',$inifile,);
+	halt;
+end;
+if (strupper($cmd) = '') OR (strupper($cmd) = 'START') then 
+begin
+	command('/beep');
+	writeln(char(15),'You must type /runscript [QUICKURL] create to start the Quick URLs pil');
+	writeln('-');
+	halt;
+end
+else
+if strupper($cmd) = 'CREATE' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'Quick URLs window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow('Quick URLs v'+$ver+' by MtnMan',630,30,360,70);
+	setevent(winid,1,'/runscript [QUICKURL] close');
+	control := creategadget(winid,PiLCombo,3,3,175,20);
+	$inicount := iniread($inifile,'Titles','titlecount','not found');
+	for i := 1 to strtoint($inicount) do
+	begin
+		$listval := iniread($inifile,'Titles','title'+inttostr(i),'-');
+		index := listinsert(control,i,$listval);
+	end;
+	gobtn := creategadget(winid,PILButton,181,3,47,20);
+	setwindowtext(gobtn,'Go');
+	setevent(gobtn,1,'/runscript [QUICKURL] go');
+	addchbtn := creategadget(winid,PILButton,229,3,67,20);
+	setwindowtext(addchbtn,'Add/Change');
+	setevent(addchbtn,1,'/runscript [QUICKURL] addch');
+	grabbtn := creategadget(winid,PILButton,297,3,53,20);
+	setwindowtext(grabbtn,'Grab URL');
+	setevent(grabbtn,1,'/runscript [QUICKURL] grab');
+	helpbtn := creategadget(winid,PILButton,330,25,20,20);
+	setwindowtext(helpbtn,'?');
+	setevent(helpbtn,1,'/runscript [QUICKURL] help');
+	editline := creategadget(winid,PILEdit,3,25,324,20);
+	$www := getwindowtext(control);
+	if $www = '' then
+	begin
+		$wwwtitle := iniread($inifile,'Titles','title1','');
+		$wwwurl := iniread($inifile,$wwwtitle,'url','');
+		setwindowtext(control,$wwwtitle);
+		setwindowtext(editline,$wwwurl);
+	end
+	else	
+	begin
+		setwindowtext(control,'Missing Title');
+		setwindowtext(editline,'Missing URL');
+	end
+end
+else
+if strupper($cmd) = 'CLOSE' then
+begin
+	if helpid <> 0 then setwindowattr(helpid,7,0);
+	winid := 0;
+	writeln('-');
+	writeln(char(1),'Quick URLs has been shutdown');
+	writeln('-');
+	halt;
+end
+else if strupper($cmd) = 'GO' then
+begin
+	$www := getwindowtext(control);
+	$wwwurl := iniread($inifile,$www,'url','');
+	if $wwwurl <> '' then
+	begin
+		setwindowtext(editline,$wwwurl);
+		command('/loadurl ',$wwwurl);
+	end
+	else
+		setwindowtext(editline,'Missing URL in '+$inifile);
+end
+else if strupper($cmd) ='ADDCH' then
+begin
+	$www := getwindowtext(control);
+	$wwwurl := getwindowtext(editline);
+	search := listsearch(control,$www);
+	if search = 0 then
+	begin
+		index := listappend(control,$www);
+		count := listcount(control);
+		iniwrite($inifile,'Titles',	'title'+inttostr(count),$www);
+		iniwrite($inifile,'Titles',	'titlecount',inttostr(count));
+		iniwrite($inifile,$www,'url',$wwwurl);
+	end
+	else
+	begin
+		$wwwurl := getwindowtext(editline);
+		iniwrite($inifile,$www,'url',$wwwurl);
+	end;	
+	command('/display > ',$server,' ',\4,'2',$www,' -3 ',$wwwurl,'  has been added/changed to your Quick URLs')
+end
+else if strupper($cmd) = 'GRAB' then
+begin
+	writeln(\16,$activeurltitle,' - ',$activeurl,' has been added to the QuickURLs ini file');
+	writeln($activeurl);
+	setwindowtext(control,$activeurltitle);
+	setwindowtext(editline,$activeurl);
+	search := listsearch(control,$activeurltitle);
+	if search = 0 then
+	begin
+		index := listappend(control,$activeurltitle);
+		count := listcount(control);
+		iniwrite($inifile,'Titles',	'title'+inttostr(count),$activeurltitle);
+		iniwrite($inifile,'Titles',	'titlecount',inttostr(count));
+		iniwrite($inifile,$activeurltitle,'url',$activeurl);
+	end
+	else
+	begin
+		iniwrite($inifile,'Titles',	'title'+inttostr(search),$activeurltitle);
+		iniwrite($inifile,$activeurltitle,'url',$activeurl);
+	end;
+end
+else if strupper($cmd) = 'HELP' then
+begin
+	helpid := createwindow('Quick URLs v'+$ver+' Help',30,100,363,150);
+	setevent(helpid,1,'/runscript [QUICKURL] closehelp');
+	urlpanel := creategadget(helpid,10,0,0,363,21);
+	setwindowattr(urlpanel,3,1);
+	urlgad := creategadget(urlpanel,4,0,0,176,17);
+	setwindowtext(urlgad,'Go to my web page');
+	setevent(urlgad,1,'/loadurl http://www.colorado.net/~jwhitman/');
+	urlgad := creategadget(urlpanel,4,177,0,176,17);
+	setwindowtext(urlgad,'Send me email');
+	setevent(urlgad,1,'/loadurl mailto:jwhitman@brecknet.com');
+	hcontrol := creategadget(helpid,PILListBox,3,3,300,145);
+	setwindowattr(hcontrol,3,5);
+	$count := iniread($inifile,'QuickURLsHELP','helpcount','Error');
+	if $count <> 'Error' then
+	for i := 1 to strtoint($count) do
+	begin
+		$helplist := iniread($inifile,'QuickURLsHELP','line'+inttostr(i),'Help files missing from '+$inifile);
+		index := listinsert(hcontrol,i,$helplist);
+	end
+	else
+		index := listinsert(hcontrol,i,'Missing Help files in '+$inifile);
+end
+else
+if strupper($cmd) = 'CLOSEHELP' then 
+begin
+	setwindowattr(helpid,7,0);
+	helpid	:= 0;
+end
+else
+	writeln(char(15),'Quick URLs: Unknown command ('+$cmd+')  Check to make sure that you have the Quick URLs pil open.');

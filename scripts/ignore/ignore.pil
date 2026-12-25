@@ -1,0 +1,697 @@
+{SunScript Ignore-o-Matic© version 1.0}
+{Created by..  Dot and bbb}
+{To start Ignore-o-Matic type
+"/runscript [ignore] start"  Without quotes
+If you need more help please refer to the help file before
+writing,  If you did not get a help file or would like to view our
+other PIL Scripts our Script home page is located at
+http://www.adorable.com/sunscript
+}
+$uhhuh:=$1;
+$wouldu:=*2;
+if $uhhuh = 'adding' then
+begin
+if $reading <> '0' then
+begin
+loveme:=0;
+while loveme <> strtoint($reading) do
+begin
+loveme:=loveme+1;
+$zip:=inttostr(loveme);
+$winzip:='ig'+$zip;
+$pkzip:=iniread($yippie,'Ignore',$winzip,'None');
+appending:=listappend(msoffice,$pkzip);
+end;
+end;
+end;
+if strupper($uhhuh) = 'START' then
+begin
+$yippie:=$pirchpath+'Pirch32.ini';
+$yippie2:=$pirchpath+'ignore.ini';
+$reading:=iniread($yippie,'ignore','IgCount','0');
+$morereading:=iniread($yippie2,'ignore','yep','Manual');
+destroywindow(newwins);
+win97:=createwindow('Ignore-o-Matic© SunScript',0,15,360,176);
+neatob:=creategadget(win97,4,281,3,60,20);
+explore:=creategadget(win97,4,281,26,60,20);
+insert:=creategadget(win97,4,281,49,60,20);
+split:=creategadget(win97,4,281,72,60,20);
+anotherb:=creategadget(win97,4,281,95,60,20);
+toolsnstuff:=creategadget(win97,4,281,118,60,20);
+msoffice:=creategadget(win97,7,5,5,268,106);
+radioboring:=creategadget(win97,9,6,115,270,35);
+walketalke:=creategadget(radioboring,6,5,11,60,20);
+setwindowtext(walketalke,'Manual');
+hellothere:=creategadget(radioboring,6,105,11,85,20);
+setwindowtext(hellothere,'Select Nick');
+howareyou:=creategadget(radioboring,6,220,11,40,20);
+setwindowtext(howareyou,'Msg');
+setwindowtext(neatob,'Add');
+setwindowtext(explore,'Remove');
+setwindowtext(insert,'Enable');
+setwindowtext(split,'Hide');
+setwindowtext(anotherb,'Mask');
+setwindowtext(toolsnstuff,'About');
+command('/set title Sunscript Ignore-o-Matic');
+command('/runscript [ignore] adding');
+command('/runscript [ignore] adding2');
+setevent(explore,1,'/runscript [ignore] removing');
+setevent(neatob,1,'/runscript [ignore] ohhpleaseaddme');
+setevent(insert,1,'/runscript [ignore] yipe');
+setevent(anotherb,1,'/runscript [ignore] themask');
+setevent(toolsnstuff,1,'/runscript [ignore] about');
+setevent(win97,1,'/runscript [ignore] qtip');
+setevent(split,1,'/runscript [ignore] theme');
+if $morereading = 'Manual' then
+begin
+setwindowattr(walketalke,8,1);
+end;
+if $morereading = 'Select Nick' then
+begin
+setwindowattr(hellothere,8,1);
+end;
+if $morereading = 'Msg' then
+begin
+setwindowattr(howareyou,8,1);
+end;
+end;
+if $uhhuh='adding2' then
+begin
+$speedreading:=iniread($yippie,'ignore','igEnabled','1');
+if $speedreading='1' then
+begin
+setwindowtext(insert,'Disable');
+end;
+if $speedreading = '0' then
+begin
+setwindowtext(insert,'Enable');
+end;
+end;
+if $uhhuh = 'yipe' and getwindowtext(insert) = 'Disable' then
+begin
+setwindowtext(insert,'Enable');
+command('/set ignore off');
+end
+else if $uhhuh = 'yipe' and getwindowtext(insert) = 'Enable' then
+begin
+setwindowtext(insert,'Disable');
+command('/set ignore on');
+end;
+if $uhhuh = 'removing' then
+begin
+byby:=listselection(msoffice);
+$bybyby:=listget(msoffice,byby);
+bybyby2:=listdelete(msoffice,byby);
+command('/ignore -d ',$bybyby);
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '2' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 2');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '0' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 0');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '1' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 1');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '3' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 3');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '4' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 4');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(hellothere,8) = 1 and iniread($yippie2,'ignore','no','2') = '5' then
+begin
+ab:=0;
+$activestuff:=$activewin;
+number:=snickcount($activestuff);
+while ab <> number do
+begin
+ab:=ab+1;
+$yikesworks:=snicklist($activestuff,ab);
+command('/ignore ',$yikesworks,' 5');
+command('/userhost ',$yikesworks,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '2' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,2);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,2);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,2);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,2);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '0' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,0);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,0);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,0);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,0);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '1' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,1);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,1);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,1);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,1);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '3' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,3);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,3);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,3);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,3);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '4' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,4);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,4);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,4);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,4);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohmy' and iniread($yippie2,'ignore','no','2') = '5' then
+begin
+$kittycat:=strtoken($wouldu);
+$kittycat2:=strtoken($wouldu);
+$kittycat3:=strtoken($wouldu);
+$kittycat4:=strtoken($wouldu);
+$catmeow:=strcopy($kittycat4,1,1);
+if $catmeow = '1' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,5);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '2' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,5);
+wasntme:=listappend(msoffice,$okay);
+end
+else if $catmeow = '3' then
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat4+'.'+$kittycat3;
+$okay:=ADDRESSMASK($kittycat5,5);
+wasntme:=listappend(msoffice,$okay);
+end
+else
+begin
+$kittycat5:=$kittycat+'!'+$kittycat2+'@'+$kittycat3+'.'+$kittycat4;
+$okay:=ADDRESSMASK($kittycat5,5);
+wasntme:=listappend(msoffice,$okay);
+end
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='2' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 2');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='0' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 0');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='1' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 1');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='3' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 3');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='4' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 4');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(howareyou,8) = 1 and iniread($yippie2,'ignore','no','2')='5' then
+begin
+$workwear:=$activewin;
+command('/ignore ',$workwear,' 5');
+command('/userhost ',$workwear,' > /runscript [ignore] ohmy $nick $ident $port $domain');
+end;
+if $uhhuh = 'ohhpleaseaddme' and GetWindowAttr(walketalke,8) = 1 then
+begin
+tabs:=createwindow('SunScript Manual Add',0,190,317,81);
+phones:=creategadget(tabs,1,2,2,63,19);
+setwindowtext(phones,'Enter Mask');
+soundslike:=creategadget(tabs,2,4,22,169,19);
+setwindowattr(soundslike,2,16711935);
+setwindowattr(soundslike,1,0); 
+sliders:=creategadget(tabs,4,178,22,60,20);
+setwindowtext(sliders,'Add');
+setwindowattr(sliders,9,1);
+viewdoc:=creategadget(tabs,4,240,22,60,20);
+setwindowtext(viewdoc,'Cancel');
+setevent(viewdoc,1,'/runscript [ignore] newyears');
+setevent(sliders,1,'/runscript [ignore] newyearsparty');
+end;
+if $uhhuh = 'newyears' then
+begin
+destroywindow(tabs);
+end;
+if $uhhuh = 'newyearsparty' then
+begin
+$moretext:=getwindowtext(soundslike);
+command('/ignore ',$moretext);
+remote:=listappend(msoffice,$moretext);
+setwindowtext(soundslike,'');
+end;
+if $uhhuh = 'qtip' then
+begin
+if GetWindowAttr(walketalke,8) = 1 then
+begin
+iniwrite($yippie2,'ignore','yep','Manual');
+command('/set title');
+end
+else if GetWindowAttr(hellothere,8) = 1 then
+begin
+iniwrite($yippie2,'ignore','yep','Select Nick');
+command('/set title');
+end
+else if GetWindowAttr(howareyou,8) = 1 then
+begin
+iniwrite($yippie2,'ignore','yep','Msg');
+command('/set title');
+end
+end;
+if $uhhuh = 'theme' then
+begin
+destroywindow(win97);
+newwins:=createwindow('Hide',0,0,57,42);
+buttonrus:=creategadget(newwins,4,0,0,50,20);
+setwindowtext(buttonrus,'Max');
+setevent(buttonrus,1,'/runscript [ignore] start');
+end;
+if $uhhuh = 'themask' then
+begin
+dreaming:=createwindow('Ignore Type',0,190,210,160);
+kissfrom:=creategadget(dreaming,9,5,2,195,85);
+setwindowtext(kissfrom,'Ignore Types');
+cantbelieve:=creategadget(dreaming,6,13,15,70,20);
+setwindowtext(cantbelieve,'User');
+inmyroom:=creategadget(dreaming,6,13,39,95,20);
+setwindowtext(inmyroom,'IdentPortServer');
+eeks:=creategadget(dreaming,6,13,63,74,20);
+setwindowtext(eeks,'IdentServer');
+boldunderline:=creategadget(dreaming,6,117,15,75,20);
+setwindowtext(boldunderline,'PortServer');
+groovynet:=creategadget(dreaming,6,117,39,70,20);
+setwindowtext(groovynet,'NickOnly');
+dccbroke:=creategadget(dreaming,6,117,63,70,20);
+setwindowtext(dccbroke,'ServerOnly');
+celine:=creategadget(dreaming,4,40,95,60,20);
+setwindowtext(celine,'Change');
+dion:=creategadget(dreaming,4,100,95,60,20);
+setwindowtext(dion,'Cancel');
+setevent(celine,1,'/runscript [ignore] heyyou2');
+setevent(dion,1,'/runscript [ignore] heyyou22');
+$wowze:=iniread($yippie2,'ignore','no','2');
+if $wowze = '0' then
+begin
+setwindowattr(cantbelieve,8,1);
+end;
+if $wowze = '1' then
+begin
+setwindowattr(inmyroom,8,1);
+end;
+if $wowze = '2' then
+begin
+setwindowattr(eeks,8,1);
+end;
+if $wowze = '3' then
+begin
+setwindowattr(boldunderline,8,1);
+end;
+if $wowze = '4' then
+begin
+setwindowattr(groovynet,8,1);
+end;
+if $wowze = '5' then
+begin
+setwindowattr(dccbroke,8,1);
+end;
+end;
+if $uhhuh = 'heyyou2' then
+begin
+wherestheremote:=GetWindowAttr(cantbelieve,8);
+wherestheremote2:=GetWindowAttr(inmyroom,8);
+wherestheremote3:=GetWindowAttr(eeks,8);
+wherestheremote4:=GetWindowAttr(boldunderline,8);
+wherestheremote5:=GetWindowAttr(groovynet,8);
+wherestheremote6:=GetWindowAttr(dccbroke,8);
+if wherestheremote = 1 then
+begin
+iniwrite($yippie2,'ignore','no','0');
+end;
+if wherestheremote2 = 1 then
+begin
+iniwrite($yippie2,'ignore','no','1');
+end;
+if wherestheremote3 = 1 then
+begin
+iniwrite($yippie2,'ignore','no','2');
+end;
+if wherestheremote4 = 1 then
+begin
+iniwrite($yippie2,'ignore','no','3');
+end;
+if wherestheremote5 = 1 then
+begin
+iniwrite($yippie2,'ignore','no','4');
+end;
+if wherestheremote6 = 1 then
+begin
+iniwrite($yippie2,'ignore','no','5');
+end;
+destroywindow(dreaming);
+end;
+if $uhhuh = 'heyyou22' then
+begin
+destroywindow(dreaming);
+end;
+if strupper($uhhuh)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,218);
+aboutthansk:=creategadget(sunscript,2,63,10,140,20);
+setwindowtext(aboutthansk,'   SunScript Ignore-o-Matic '); 
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(aboutthansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+aboutyounme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutyounme,1,0);
+aboutsonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(aboutsonyspeakers,2,16711935);
+setwindowattr(aboutsonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+aboutloader:=creategadget(sunscript,4,75,121,120,20);
+setwindowtext(aboutloader,'Go to our web page!');
+setevent(aboutloader,1,'/loadurl http://www.adorable.com/sunscript');
+aboutmoving:=creategadget(sunscript,14,88,145,92,37);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer ignoresmile -1 .07 /runscript [ignore] woowoo');
+command('/timer ignoreabout23 -1 .07 /runscript [ignore] ewww');
+command('/timer aboutthings -1 .85 /runscript [ignore] aboutflorida');
+end;
+if strupper($uhhuh)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(aboutthansk,2,16711808);
+setwindowattr(anotherlabel,2,16711808);
+end;
+if abc=2 then
+begin
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [ignore] aboutstop');
+if strupper($uhhuh)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(aboutyounme,'         Version          ');
+setwindowtext(aboutsonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                            Dot and bbb');
+setwindowtext(aboutyounme,'                                   1.0    ');
+setwindowtext(aboutsonyspeakers,'                                1/5/97 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$aboutfeedme:=getwindowtext(aboutlovers);
+strdel($aboutfeedme,1,1);
+setwindowtext(aboutlovers,$aboutfeedme);
+$felllikethis:=getwindowtext(aboutyounme);
+strdel($felllikethis,1,1);
+setwindowtext(aboutyounme,$felllikethis);
+$aboutnec:=getwindowtext(aboutsonyspeakers);
+strdel($aboutnec,1,1);
+setwindowtext(aboutsonyspeakers,$aboutnec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$aboutfeedme3:=getwindowtext(aboutlovers);
+strdel($aboutfeedme3,1,1);
+setwindowtext(aboutlovers,$aboutfeedme3);
+$aboutbemyfault:=getwindowtext(aboutyounme);
+strdel($aboutbemyfault,1,1);
+setwindowtext(aboutyounme,$aboutbemyfault);
+$aboutneatoca:=getwindowtext(aboutsonyspeakers);
+strdel($aboutneatoca,1,1);
+setwindowtext(aboutsonyspeakers,$aboutneatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($uhhuh)='ABOUTSTOP' then 
+begin
+command('/timer ignoresmile die');
+command('/timer ignoreabout23 die');
+command('/timer aboutthings die');
+end;
+if strupper($uhhuh)='ABOUTFLORIDA' then 
+begin
+aboutsure:=aboutsure+1;
+if aboutsure = 1 then
+begin
+$aboutoneyear:=$pirchpath+'sun1.bmp';
+aboutmsie20:=loadfromfile(aboutmoving,$aboutoneyear);
+end
+else if aboutsure = 2 then
+begin
+$abouttwoyear:=$pirchpath+'sun2.bmp';
+aboutmsie30:=loadfromfile(aboutmoving,$abouttwoyear);
+aboutsure:=0;
+end
+end;

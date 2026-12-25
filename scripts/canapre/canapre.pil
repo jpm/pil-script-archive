@@ -1,0 +1,37 @@
+{[C][C]   Corbã Script   [C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C][C]
+[C]								  [C]
+[C]	Esta Pil foi feita pelo BiLL-BaSS. Se você for usá-la no seu script,	  [C]
+[C]	Mantenha os créditos. Se NÃO quiser que o meu nick vá no seu	  [C]
+[C]	Script, Construa a SUA própria Pil, se realmente se considera um	  [C]
+[C]	Scripter.							  [C]
+[C]		PIL:	SISTEMA CANAPRE 				  [C]
+[C]		Versão:	 Build 1.0 BETA				  [C]
+[C]								  [C]
+[C][C][C][C][C][C][C][C]     Mais um Script Gospel prá Você!    [C][C][C][C][C][C][C][C][C]}
+
+{**********MUDE aki***********}
+$candir:=$pirchpath+'canapre\';
+{*****NAO MUDE MAIS NADA******}
+	$funcao:=$1
+	$destino:=$2
+	$origem:=$pirchpath+'events.ini';
+	$canarq:=$candir+$destino+'.joi'
+if StrUpper($funcao)='AD' then begin
+	command('/filecopy ',$origem,' ',$canarq);
+	command('/write -C ',$canarq);
+	iniwrite($canarq,'CANAL','join',$destino);
+	command('/display O arquivo: 2' + $canarq + ' com informações do 4',$destino,' foi escrito com sucesso!');
+end;
+if StrUpper($funcao)='JOIN' then begin
+	command('/cp "Local" /runscript [canapre] entra');
+end;
+if StrUpper($funcao)='ENTRA' then begin
+	$entrar:=*2;
+	$entra:=iniread($entrar,'CANAL','join','ERRO');
+	breathe;
+	if $entra='ERRO' then
+	command('/display ERRO: 2,0Informações 4não disponíveis! Talvez você precise adicionar novamente o canal contido em 4',$destino,'2.')
+	else
+	command('/join ', $entra);
+	halt;
+end;

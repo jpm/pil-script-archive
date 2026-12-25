@@ -1,0 +1,1152 @@
+{ K9 Control version 2.0 by CWAIV					}
+{ Hope you like. . . to use add this aliase:				}
+{	K9C:/runscript [k9control] main				}
+{ Then, to start, type: /k9c						}
+$command := *1 ;
+$prog := strtoken($command);
+$var := strtoken($command);
+if $prog = 'main' then
+begin
+	win1 := createwindow('K9 Control Center by CWAIV',4,100,740,149);
+	setevent(win1,1,'/runscript [k9control] close');
+	setwindowattr(win1,11,0);
+	graphic1 := creategadget(win1,14,4,3,105,82);
+	graphicloaded := loadfromfile(graphic1, $pirchpath + 'k9.bmp');
+	graphic2 := creategadget(win1,14,6,89,105,82);
+	graphicloaded := loadfromfile(graphic2, $pirchpath + 'k9pirch.bmp');
+	button11 := creategadget(win1,4,114,2,100,20);
+	setwindowtext(button11,'Gain Authorization');
+	setevent(button11,1,'/runscript [k9control] auth');
+	button12 := creategadget(win1,4,114,22,100,20);
+	setwindowtext(button12,'Set Password');
+	setevent(button12,1,'/runscript [k9control] setpass');
+	button13 := creategadget(win1,4,114,42,100,20);
+	setwindowtext(button13,'Get Help');
+	setevent(button13,1,'/runscript [k9control] help');
+	button14 := creategadget(win1,4,114,62,100,20);
+	setwindowtext(button14,'View Access');
+	setevent(button14,1,'/runscript [k9control] access');
+	button15 := creategadget(win1,4,114,82,100,20);
+	setwindowtext(button15,'View Commands');
+	setevent(button15,1,'/runscript [k9control] commands');
+	button16 := creategadget(win1,4,114,102,100,20);
+	setwindowtext(button16,'Initialize Channel');
+	setevent(button16,1,'/runscript [k9control] initchan');
+	button21 := creategadget(win1,4,214,2,100,20);
+	setwindowtext(button21,'Get Banlist');
+	setevent(button21,1,'/runscript [k9control] banlist');
+	button22 := creategadget(win1,4,214,22,100,20);
+	setwindowtext(button22,'Kick Someone');
+	setevent(button22,1,'/runscript [k9control] kick');
+	button23 := creategadget(win1,4,214,42,100,20);
+	setwindowtext(button23,'K9s Comment');
+	setevent(button23,1,'/runscript [k9control] comment');
+	button24 := creategadget(win1,4,214,62,100,20);
+	setwindowtext(button24,'Ban Someone');
+	setevent(button24,1,'/runscript [k9control] ban');
+	button25 := creategadget(win1,4,214,82,100,20);
+	setwindowtext(button25,'Un-Ban Someone');
+	setevent(button25,1,'/runscript [k9control] unban');
+	button26 := creategadget(win1,4,214,102,100,20);
+	setwindowtext(button26,'Op Someone');
+	setevent(button26,1,'/runscript [k9control] op');
+	button31 := creategadget(win1,4,314,2,100,20);
+	setwindowtext(button31,'De-Op Someone');
+	setevent(button31,1,'/runscript [k9control] deop');
+	button32 := creategadget(win1,4,314,22,100,20);
+	setwindowtext(button32,'Invite Someone');
+	setevent(button32,1,'/runscript [k9control] invite');
+	button33 := creategadget(win1,4,314,42,100,20);
+	setwindowtext(button33,'Suspend Someone');
+	setevent(button33,1,'/runscript [k9control] suspend');
+	button34 := creategadget(win1,4,314,62,100,20);
+	setwindowtext(button34,'Change Topic');
+	setevent(button34,1,'/runscript [k9control] topic');
+	button35 := creategadget(win1,4,314,82,100,20);
+	setwindowtext(button35,'Add a User');
+	setevent(button35,1,'/runscript [k9control] adduser');
+	button36 := creategadget(win1,4,314,102,100,20);
+	setwindowtext(button36,'Remove a User');
+	setevent(button36,1,'/runscript [k9control] remuser');
+	button41 := creategadget(win1,4,414,2,100,20);
+	setwindowtext(button41,'Add a UserMask');
+	setevent(button41,1,'/runscript [k9control] addmask');
+	button42 := creategadget(win1,4,414,22,100,20);
+	setwindowtext(button42,'Undo a UserMask');
+	setevent(button42,1,'/runscript [k9control] remmask');
+	button43 := creategadget(win1,4,414,42,100,20);
+	setwindowtext(button43,'Auto-Op Someone');
+	setevent(button43,1,'/runscript [k9control] autoop');
+	button44 := creategadget(win1,4,414,62,100,20);
+	setwindowtext(button44,'Undo Auto-Op');
+	setevent(button44,1,'/runscript [k9control] unautoop');
+	button45 := creategadget(win1,4,414,82,100,20);
+	setwindowtext(button45,'Change Mode');
+	setevent(button45,1,'/runscript [k9control] mode');
+	button46 := creategadget(win1,4,414,102,100,20);
+	setwindowtext(button46,'Add Onjoin Line');
+	setevent(button46,1,'/runscript [k9control] addonjoin');
+	button51 := creategadget(win1,4,514,2,100,20);
+	setwindowtext(button51,'Remove Onjoin');
+	setevent(button51,1,'/runscript [k9control] remonjoin');
+	button52 := creategadget(win1,4,514,22,100,20);
+	setwindowtext(button52,'Make K9 Join');
+	setevent(button52,1,'/runscript [k9control] join');
+	button53 := creategadget(win1,4,514,42,100,20);
+	setwindowtext(button53,'Make K9 Leave');
+	setevent(button53,1,'/runscript [k9control] part');
+	button54 := creategadget(win1,4,514,62,100,20);
+	setwindowtext(button54,'Set Strict Topic');
+	setevent(button54,1,'/runscript [k9control] strictt');
+	button55 := creategadget(win1,4,514,82,100,20);
+	setwindowtext(button55,'Set Strict Mode');
+	setevent(button55,1,'/runscript [k9control] strictm');
+	button56 := creategadget(win1,4,514,102,100,20);
+	setwindowtext(button56,'About/Setup');
+	setevent(button56,1,'/runscript [k9control] about');
+	$defaultchan := iniread($pirchpath+'k9.ini','Preferences','DefChan','#pirch');
+	combo1 := creategadget(win1,8,615,2,117,20);
+	$channels := iniread($pirchpath + 'k9.ini','Preferences','Chans','');
+	$chan := strtoken($channels);
+	while $chan <> '' do begin
+		a := listinsert(combo1,1,$chan);
+		$chan := strtoken($channels);
+	end;
+	quit := 0;
+	setwindowtext(combo1,$defaultchan);
+	list1 := creategadget(win1,7,615,23,103,98);
+	buttonrefresh := creategadget(win1,4,718,23,13,98);
+	setevent(buttonrefresh,1,'/runscript [k9control] update');
+	setwindowattr(win1,12,2);
+	command('/runscript [k9control] update');
+	togglewin := createwindow('View',600,40,80,50);
+	togglebutton := creategadget(togglewin,4,2,2,70,25);
+	setwindowtext(togglebutton,'Hide K9');
+	setevent(togglebutton,1,'/runscript [k9control] toggle');
+	setevent(win1,1,'/runscript [k9control] quit win1');
+	setevent(togglewin,1,'/runscript [k9control] quit togglewin');
+end
+else if $prog = 'auth' then
+begin
+	if $var = '' then
+	begin
+		authwin := createwindow('Gain Authorization',100,120,300,122);
+		authlabel1 := creategadget(authwin,1,2,2,296,20);
+		setwindowtext(authlabel1,'Description:  Command to authorize your use of K9');
+		authlabel2 := creategadget(authwin,1,2,26,58,20);
+		setwindowtext(authlabel2,'Channel:');
+		authlabel3 := creategadget(authwin,1,2,51,58,20);
+		setwindowtext(authlabel3,'Password:');
+		authtext1 := creategadget(authwin,2,60,22,230,20);
+		setwindowtext(authtext1,getwindowtext(combo1));
+		authtext2 :=  creategadget(authwin,2,60,47,230,20);
+		authbutton1 := creategadget(authwin,4,50,77,100,20);
+		setwindowtext(authbutton1,'Gain Authorization');
+		setevent(authbutton1,1,'/runscript [k9control] auth ok');
+		authbutton2 := creategadget(authwin,4,150,77,100,20);
+		setwindowtext(authbutton2,'Cancel');
+		setevent(authbutton2,1,'/runscript [k9control] auth cancel');
+		setwindowattr(authbutton1,9,1);
+		setwindowattr(authbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9@k9.chatnet.org auth ' + getwindowtext(authtext1) + ' ' + getwindowtext(authtext2));
+		destroywindow(authwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(authwin);
+end
+else if $prog = 'setpass' then
+begin
+	if $var = '' then
+	begin
+		setpasswin := createwindow('Set Password',100,120,300,122);
+		setpasslabel1 := creategadget(setpasswin,1,2,2,296,20);
+		setwindowtext(setpasslabel1,'Description:  Sets the password used to gain access to K9');
+		setpasslabel2 := creategadget(setpasswin,1,2,26,58,20);
+		setwindowtext(setpasslabel2,'Channel:');
+		setpasslabel3 := creategadget(setpasswin,1,2,51,58,20);
+		setwindowtext(setpasslabel3,'Password:');
+		setpasstext1 := creategadget(setpasswin,2,60,22,230,20);
+		setwindowtext(setpasstext1,getwindowtext(combo1));
+		setpasstext2 :=  creategadget(setpasswin,2,60,47,230,20);
+		setpassbutton1 := creategadget(setpasswin,4,50,77,100,20);
+		setwindowtext(setpassbutton1,'Set Password');
+		setevent(setpassbutton1,1,'/runscript [k9control] setpass ok');
+		setpassbutton2 := creategadget(setpasswin,4,150,77,100,20);
+		setwindowtext(setpassbutton2,'Cancel');
+		setevent(setpassbutton2,1,'/runscript [k9control] setpass cancel');
+		setwindowattr(setpassbutton1,9,1);
+		setwindowattr(setpassbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 setpass ' + getwindowtext(setpasstext1) + ' ' + getwindowtext(setpasstext2));
+		destroywindow(setpasswin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(setpasswin);
+end
+else if $prog = 'help' then
+begin
+	if $var = '' then
+	begin
+		helpwin := createwindow('Get Help',100,120,300,97);
+		helplabel1 := creategadget(helpwin,1,2,2,296,20);
+		setwindowtext(helplabel1,'Description:  Gives you help on a command.');
+		helplabel2 := creategadget(helpwin,1,2,26,58,20);
+		setwindowtext(helplabel2,'Command:');
+		helptext1 := creategadget(helpwin,2,60,22,230,20);
+		helpbutton1 := creategadget(helpwin,4,50,52,100,20);
+		setwindowtext(helpbutton1,'Get Help');
+		setevent(helpbutton1,1,'/runscript [k9control] help ok');
+		helpbutton2 := creategadget(helpwin,4,150,52,100,20);
+		setwindowtext(helpbutton2,'Cancel');
+		setevent(helpbutton2,1,'/runscript [k9control] help cancel');
+		setwindowattr(helpbutton1,9,1);
+		setwindowattr(helpbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 help ' + getwindowtext(helptext1));
+		destroywindow(helpwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(helpwin);
+end
+else if $prog = 'access' then
+begin
+	if $var = '' then
+	begin
+		accesswin := createwindow('View Access',100,120,300,122);
+		accesslabel1 := creategadget(accesswin,1,2,2,296,20);
+		setwindowtext(accesslabel1,'Description:  Gets information about someone from K9.');
+		accesslabel2 := creategadget(accesswin,1,2,26,58,20);
+		setwindowtext(accesslabel2,'Channel:');
+		accesslabel3 := creategadget(accesswin,1,2,51,58,20);
+		setwindowtext(accesslabel3,'Nick:');
+		accesstext1 := creategadget(accesswin,2,60,22,230,20);
+		setwindowtext(accesstext1,getwindowtext(combo1));
+		accesstext2 :=  creategadget(accesswin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(accesstext2,listget(list1,listselection(list1)));
+		accessbutton1 := creategadget(accesswin,4,50,77,100,20);
+		setwindowtext(accessbutton1,'View Access');
+		setevent(accessbutton1,1,'/runscript [k9control] access ok');
+		accessbutton2 := creategadget(accesswin,4,150,77,100,20);
+		setwindowtext(accessbutton2,'Cancel');
+		setevent(accessbutton2,1,'/runscript [k9control] access cancel');
+		setwindowattr(accessbutton1,9,1);
+		setwindowattr(accessbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 access ' + getwindowtext(accesstext1) + ' ' + getwindowtext(accesstext2));
+		destroywindow(accesswin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(accesswin);
+end
+else if $prog = 'commands' then
+begin
+	if $var = '' then
+	begin
+		commandswin := createwindow('View Commands',100,120,300,97);
+		commandslabel1 := creategadget(commandswin,1,2,2,296,20);
+		setwindowtext(commandslabel1,'Description:  Gets a list of available commands from K9');
+		commandslabel2 := creategadget(commandswin,1,2,26,58,20);
+		setwindowtext(commandslabel2,'Channel:');
+		commandstext1 := creategadget(commandswin,2,60,22,230,20);
+		setwindowtext(commandstext1,getwindowtext(combo1));
+		commandsbutton1 := creategadget(commandswin,4,50,52,100,20);
+		setwindowtext(commandsbutton1,'View Commands');
+		setevent(commandsbutton1,1,'/runscript [k9control] commands ok');
+		commandsbutton2 := creategadget(commandswin,4,150,52,100,20);
+		setwindowtext(commandsbutton2,'Cancel');
+		setevent(commandsbutton2,1,'/runscript [k9control] commands cancel');
+		setwindowattr(commandsbutton1,9,1);
+		setwindowattr(commandsbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 commands ' + getwindowtext(commandstext1));
+		destroywindow(commandswin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(commandswin);
+end
+else if $prog = 'initchan' then
+begin
+	if $var = '' then
+	begin
+		initchanwin := createwindow('Initialize Channel',100,120,300,122);
+		initchanlabel1 := creategadget(initchanwin,1,2,2,296,20);
+		setwindowtext(initchanlabel1,'Description:  Initializes a channel with a password.');
+		initchanlabel2 := creategadget(initchanwin,1,2,26,58,20);
+		setwindowtext(initchanlabel2,'Channel:');
+		initchanlabel3 := creategadget(initchanwin,1,2,51,58,20);
+		setwindowtext(initchanlabel3,'Password:');
+		initchantext1 := creategadget(initchanwin,2,60,22,230,20);
+		setwindowtext(initchantext1,getwindowtext(combo1));
+		initchantext2 :=  creategadget(initchanwin,2,60,47,230,20);
+		initchanbutton1 := creategadget(initchanwin,4,50,77,100,20);
+		setwindowtext(initchanbutton1,'Initialize Channel');
+		setevent(initchanbutton1,1,'/runscript [k9control] initchan ok');
+		initchanbutton2 := creategadget(initchanwin,4,150,77,100,20);
+		setwindowtext(initchanbutton2,'Cancel');
+		setevent(initchanbutton2,1,'/runscript [k9control] initchan cancel');
+		setwindowattr(initchanbutton1,9,1);
+		setwindowattr(intichanbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 initchan ' + getwindowtext(initchantext1) + ' ' + getwindowtext(initchantext2));
+		destroywindow(initchanwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(initchanwin);
+end
+else if $prog = 'banlist' then
+begin
+	if $var = '' then
+	begin
+		banlistwin := createwindow('Get Banlist',100,120,300,97);
+		banlistlabel1 := creategadget(banlistwin,1,2,2,296,20);
+		setwindowtext(banlistlabel1,'Description:  Gets a list of the people banned on a channel');
+		banlistlabel2 := creategadget(banlistwin,1,2,26,58,20);
+		setwindowtext(banlistlabel2,'Channel:');
+		banlisttext1 := creategadget(banlistwin,2,60,22,230,20);
+		setwindowtext(banlisttext1,getwindowtext(combo1));
+		banlistbutton1 := creategadget(banlistwin,4,50,52,100,20);
+		setwindowtext(banlistbutton1,'Get Banlist');
+		setevent(banlistbutton1,1,'/runscript [k9control] banlist ok');
+		banlistbutton2 := creategadget(banlistwin,4,150,52,100,20);
+		setwindowtext(banlistbutton2,'Cancel');
+		setevent(banlistbutton2,1,'/runscript [k9control] banlist cancel');
+		setwindowattr(banlistbutton1,9,1);
+		setwindowattr(banlistbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 banlist ' + getwindowtext(banlisttext1));
+		destroywindow(banlistwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(banlistwin);
+end
+else if $prog = 'kick' then
+begin
+	if $var = '' then
+	begin
+		kickwin := createwindow('Kick Someone',100,120,300,122);
+		kicklabel1 := creategadget(kickwin,1,2,2,296,20);
+		setwindowtext(kicklabel1,'Description:  Kicks someone from a channel.');
+		kicklabel2 := creategadget(kickwin,1,2,26,58,20);
+		setwindowtext(kicklabel2,'Channel:');
+		kicklabel3 := creategadget(kickwin,1,2,51,58,20);
+		setwindowtext(kicklabel3,'Nick:');
+		kicktext1 := creategadget(kickwin,2,60,22,230,20);
+		setwindowtext(kicktext1,getwindowtext(combo1));
+		kicktext2 :=  creategadget(kickwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(kicktext2,listget(list1,listselection(list1)));
+		kickbutton1 := creategadget(kickwin,4,50,77,100,20);
+		setwindowtext(kickbutton1,'Kick Someone');
+		setevent(kickbutton1,1,'/runscript [k9control] kick ok');
+		kickbutton2 := creategadget(kickwin,4,150,77,100,20);
+		setwindowtext(kickbutton2,'Cancel');
+		setevent(kickbutton2,1,'/runscript [k9control] kick cancel');
+		setwindowattr(kickbutton1,9,1);
+		setwindowattr(kickbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 kick ' + getwindowtext(kicktext1) + ' ' + getwindowtext(kicktext2));
+		destroywindow(kickwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(kickwin);
+end
+else if $prog = 'comment' then
+begin
+	if $var = '' then
+	begin
+		commentwin := createwindow('Set Comment',100,120,300,122);
+		commentlabel1 := creategadget(commentwin,1,2,2,296,20);
+		setwindowtext(commentlabel1,'Description:  Sets what K9 says when you enter a channel');
+		commentlabel2 := creategadget(commentwin,1,2,26,58,20);
+		setwindowtext(commentlabel2,'Channel:');
+		commentlabel3 := creategadget(commentwin,1,2,51,58,20);
+		setwindowtext(commentlabel3,'Channel:');
+		commenttext1 := creategadget(commentwin,2,60,22,230,20);
+		setwindowtext(commenttext1,getwindowtext(combo1));
+		commenttext2 := creategadget(commentwin,2,60,47,230,20);
+		commentbutton1 := creategadget(commentwin,4,50,77,100,20);
+		setwindowtext(commentbutton1,'Set Comment');
+		setevent(commentbutton1,1,'/runscript [k9control] comment ok');
+		commentbutton2 := creategadget(commentwin,4,150,77,100,20);
+		setwindowtext(commentbutton2,'Cancel');
+		setevent(commentbutton2,1,'/runscript [k9control] comment cancel');
+		setwindowattr(commentbutton1,9,1);
+		setwindowattr(commentbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 comment ' + getwindowtext(commenttext1)+ ' ' + getwindowtext(commenttext2));
+		destroywindow(commentwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(commentwin);
+end
+else if $prog = 'ban' then
+begin
+	if $var = '' then
+	begin
+		banwin := createwindow('Ban someone',100,120,300,122);
+		banlabel1 := creategadget(banwin,1,2,2,296,20);
+		setwindowtext(banlabel1,'Description:  Bans someone from a channel');
+		banlabel2 := creategadget(banwin,1,2,26,58,20);
+		setwindowtext(banlabel2,'Channel:');
+		banlabel3 := creategadget(banwin,1,2,51,58,20);
+		setwindowtext(banlabel3,'Nick:');
+		bantext1 := creategadget(banwin,2,60,22,230,20);
+		setwindowtext(bantext1,getwindowtext(combo1));
+		bantext2 :=  creategadget(banwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(bantext2,listget(list1,listselection(list1)));
+		banbutton1 := creategadget(banwin,4,50,77,100,20);
+		setwindowtext(banbutton1,'Ban someone');
+		setevent(banbutton1,1,'/runscript [k9control] ban ok');
+		banbutton2 := creategadget(banwin,4,150,77,100,20);
+		setwindowtext(banbutton2,'Cancel');
+		setevent(banbutton2,1,'/runscript [k9control] ban cancel');
+		setwindowattr(banbutton1,9,1);
+		setwindowattr(banbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 ban ' + getwindowtext(bantext1) + ' ' + getwindowtext(bantext2));
+		destroywindow(banwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(banwin);
+end
+else if $prog = 'unban' then
+begin
+	if $var = '' then
+	begin
+		unbanwin := createwindow('Unban someone',100,120,300,122);
+		unbanlabel1 := creategadget(unbanwin,1,2,2,296,20);
+		setwindowtext(unbanlabel1,'Description:  Unbans someone from a channel');
+		unbanlabel2 := creategadget(unbanwin,1,2,26,58,20);
+		setwindowtext(unbanlabel2,'Channel:');
+		unbanlabel3 := creategadget(unbanwin,1,2,51,58,20);
+		setwindowtext(unbanlabel3,'Mask(*):');
+		unbantext1 := creategadget(unbanwin,2,60,22,230,20);
+		setwindowtext(unbantext1,getwindowtext(combo1));
+		unbantext2 :=  creategadget(unbanwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(unbantext2,listget(list1,listselection(list1)));
+		unbanbutton1 := creategadget(unbanwin,4,50,77,100,20);
+		setwindowtext(unbanbutton1,'Unban Someone');
+		setevent(unbanbutton1,1,'/runscript [k9control] unban ok');
+		unbanbutton2 := creategadget(unbanwin,4,150,77,100,20);
+		setwindowtext(unbanbutton2,'Cancel');
+		setevent(unbanbutton2,1,'/runscript [k9control] unban cancel');
+		setwindowattr(unbanbutton1,9,1);
+		setwindowattr(unbanbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 unban ' + getwindowtext(unbantext1) + ' ' + getwindowtext(unbantext2));
+		destroywindow(unbanwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(unbanwin);
+end
+else if $prog = 'op' then
+begin
+	if $var = '' then
+	begin
+		opwin := createwindow('Op Someone',100,120,300,122);
+		oplabel1 := creategadget(opwin,1,2,2,296,20);
+		setwindowtext(oplabel1,'Description:  Gives someone operator status in a channel.');
+		oplabel2 := creategadget(opwin,1,2,26,58,20);
+		setwindowtext(oplabel2,'Channel:');
+		oplabel3 := creategadget(opwin,1,2,51,58,20);
+		setwindowtext(oplabel3,'Nick:');
+		optext1 := creategadget(opwin,2,60,22,230,20);
+		setwindowtext(optext1,getwindowtext(combo1));
+		optext2 :=  creategadget(opwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(optext2,listget(list1,listselection(list1)));
+		opbutton1 := creategadget(opwin,4,50,77,100,20);
+		setwindowtext(opbutton1,'Op Someone');
+		setevent(opbutton1,1,'/runscript [k9control] op ok');
+		opbutton2 := creategadget(opwin,4,150,77,100,20);
+		setwindowtext(opbutton2,'Cancel');
+		setevent(opbutton2,1,'/runscript [k9control] op cancel');
+		setwindowattr(opbutton1,9,1);
+		setwindowattr(opbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 op ' + getwindowtext(optext1) + ' ' + getwindowtext(optext2));
+		destroywindow(opwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(opwin);
+end
+else if $prog = 'deop' then
+begin
+	if $var = '' then
+	begin
+		deopwin := createwindow('De-Op Someone',100,120,300,122);
+		deoplabel1 := creategadget(deopwin,1,2,2,296,20);
+		setwindowtext(deoplabel1,'Description:  Takes away operator status in a channel.');
+		deoplabel2 := creategadget(deopwin,1,2,26,58,20);
+		setwindowtext(deoplabel2,'Channel:');
+		deoplabel3 := creategadget(deopwin,1,2,51,58,20);
+		setwindowtext(deoplabel3,'Nick:');
+		deoptext1 := creategadget(deopwin,2,60,22,230,20);
+		setwindowtext(deoptext1,getwindowtext(combo1));
+		deoptext2 :=  creategadget(deopwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(deoptext2,listget(list1,listselection(list1)));
+		deopbutton1 := creategadget(deopwin,4,50,77,100,20);
+		setwindowtext(deopbutton1,'De-Op Someone');
+		setevent(deopbutton1,1,'/runscript [k9control] deop ok');
+		deopbutton2 := creategadget(deopwin,4,150,77,100,20);
+		setwindowtext(deopbutton2,'Cancel');
+		setevent(deopbutton2,1,'/runscript [k9control] deop cancel');
+		setwindowattr(deopbutton1,9,1);
+		setwindowattr(deopbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 deop ' + getwindowtext(deoptext1) + ' ' + getwindowtext(deoptext2));
+		destroywindow(deopwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(deopwin);
+end
+else if $prog = 'invite' then
+begin
+	if $var = '' then
+	begin
+		invitewin := createwindow('Invite Someone',100,120,300,122);
+		invitelabel1 := creategadget(invitewin,1,2,2,296,20);
+		setwindowtext(invitelabel1,'Description:  Makes K9 invite a person to a channel');
+		invitelabel2 := creategadget(invitewin,1,2,26,58,20);
+		setwindowtext(invitelabel2,'Channel:');
+		invitelabel3 := creategadget(invitewin,1,2,51,58,20);
+		setwindowtext(invitelabel3,'Nick:');
+		invitetext1 := creategadget(invitewin,2,60,22,230,20);
+		setwindowtext(invitetext1,getwindowtext(combo1));
+		invitetext2 :=  creategadget(invitewin,2,60,47,230,20);
+		invitebutton1 := creategadget(invitewin,4,50,77,100,20);
+		setwindowtext(invitebutton1,'Invite Someone');
+		setevent(invitebutton1,1,'/runscript [k9control] invite ok');
+		invitebutton2 := creategadget(invitewin,4,150,77,100,20);
+		setwindowtext(invitebutton2,'Cancel');
+		setevent(invitebutton2,1,'/runscript [k9control] invite cancel');
+		setwindowattr(invitebutton1,9,1);
+		setwindowattr(invitebutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 invite ' + getwindowtext(invitetext1) + ' ' + getwindowtext(invitetext2));
+		destroywindow(invitewin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(invitewin);
+end
+else if $prog = 'suspend' then
+begin
+	if $var = '' then
+	begin
+		suspendwin := createwindow('Win Title',100,120,300,122);
+		suspendlabel1 := creategadget(suspendwin,1,2,2,296,20);
+		setwindowtext(suspendlabel1,'Description:  Make K9 auto-kick someone from a channel.');
+		suspendlabel2 := creategadget(suspendwin,1,2,26,58,20);
+		setwindowtext(suspendlabel2,'Channel:');
+		suspendlabel3 := creategadget(suspendwin,1,2,51,58,20);
+		setwindowtext(suspendlabel3,'Nick:');
+		suspendtext1 := creategadget(suspendwin,2,60,22,230,20);
+		setwindowtext(suspendtext1,getwindowtext(combo1));
+		suspendtext2 :=  creategadget(suspendwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(suspendtext2,listget(list1,listselection(list1)));
+		suspendbutton1 := creategadget(suspendwin,4,50,77,100,20);
+		setwindowtext(suspendbutton1,'Suspend Someone');
+		setevent(suspendbutton1,1,'/runscript [k9control] suspend ok');
+		suspendbutton2 := creategadget(suspendwin,4,150,77,100,20);
+		setwindowtext(suspendbutton2,'Cancel');
+		setevent(suspendbutton2,1,'/runscript [k9control] suspend cancel');
+		setwindowattr(suspendbutton1,9,1);
+		setwindowattr(suspendbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 suspend ' + getwindowtext(suspendtext1) + ' ' + getwindowtext(suspendtext2));
+		destroywindow(suspendwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(suspendwin);
+end
+else if $prog = 'topic' then
+begin
+	if $var = '' then
+	begin
+		topicwin := createwindow('Set Topic',100,120,300,122);
+		topiclabel1 := creategadget(topicwin,1,2,2,296,20);
+		setwindowtext(topiclabel1,'Description:  Makes K9 the topic in a channel');
+		topiclabel2 := creategadget(topicwin,1,2,26,58,20);
+		setwindowtext(topiclabel2,'Channel:');
+		topiclabel3 := creategadget(topicwin,1,2,51,58,20);
+		setwindowtext(topiclabel3,'Topic:');
+		topictext1 := creategadget(topicwin,2,60,22,230,20);
+		setwindowtext(topictext1,getwindowtext(combo1));
+		topictext2 :=  creategadget(topicwin,2,60,47,230,20);
+		topicbutton1 := creategadget(topicwin,4,50,77,100,20);
+		setwindowtext(topicbutton1,'Set Topic');
+		setevent(topicbutton1,1,'/runscript [k9control] topic ok');
+		topicbutton2 := creategadget(topicwin,4,150,77,100,20);
+		setwindowtext(topicbutton2,'Cancel');
+		setevent(topicbutton2,1,'/runscript [k9control] topic cancel');
+		setwindowattr(topicbutton1,9,1);
+		setwindowattr(topicbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 topic ' + getwindowtext(topictext1) + ' ' + getwindowtext(topictext2));
+		destroywindow(topicwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(topicwin);
+end
+else if $prog = 'adduser' then
+begin
+	if $var = '' then
+	begin
+		adduserwin := createwindow('Add A User',100,120,300,147);
+		adduserlabel1 := creategadget(adduserwin,1,2,2,296,20);
+		setwindowtext(adduserlabel1,'Description:  Adds a user so they can use K9.');
+		adduserlabel2 := creategadget(adduserwin,1,2,26,58,20);
+		setwindowtext(adduserlabel2,'Channel:');
+		adduserlabel3 := creategadget(adduserwin,1,2,51,58,20);
+		setwindowtext(adduserlabel3,'Nick:');
+		adduserlabel4 := creategadget(adduserwin,1,2,76,58,20);
+		setwindowtext(adduserlabel4,'Level:');
+		addusertext1 := creategadget(adduserwin,2,60,22,230,20);
+		setwindowtext(addusertext1,getwindowtext(combo1));
+		addusertext2 := creategadget(adduserwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(addusertext2,listget(list1,listselection(list1)));
+		addusertext3 := creategadget(adduserwin,2,60,72,230,20);
+		setwindowtext(addusertext3,'0');
+		adduserbutton1 := creategadget(adduserwin,4,50,102,100,20);
+		setwindowtext(adduserbutton1,'Add a user');
+		setevent(adduserbutton1,1,'/runscript [k9control] adduser ok');
+		adduserbutton2 := creategadget(adduserwin,4,150,102,100,20);
+		setwindowtext(adduserbutton2,'Cancel');
+		setevent(adduserbutton2,1,'/runscript [k9control] adduser cancel');
+		setwindowattr(adduserbutton1,9,1);
+		setwindowattr(adduserbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 adduser ' + getwindowtext(addusertext1) + ' ' + getwindowtext(addusertext2) + ' ' + getwindowtext(addusertext3));
+		destroywindow(adduserwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(adduserwin);
+end
+else if $prog = 'remuser' then
+begin
+	if $var = '' then
+	begin
+		remuserwin := createwindow('Remove A User',100,120,300,122);
+		remuserlabel1 := creategadget(remuserwin,1,2,2,296,20);
+		setwindowtext(remuserlabel1,'Description:  Removes a person from K9s records.');
+		remuserlabel2 := creategadget(remuserwin,1,2,26,58,20);
+		setwindowtext(remuserlabel2,'Channel:');
+		remuserlabel3 := creategadget(remuserwin,1,2,51,58,20);
+		setwindowtext(remuserlabel3,'User #:');
+		remusertext1 := creategadget(remuserwin,2,60,22,230,20);
+		setwindowtext(remusertext1,getwindowtext(combo1));
+		remusertext2 :=  creategadget(remuserwin,2,60,47,230,20);
+		remuserbutton1 := creategadget(remuserwin,4,50,77,100,20);
+		setwindowtext(remuserbutton1,'Remove a User');
+		setevent(remuserbutton1,1,'/runscript [k9control] remuser ok');
+		remuserbutton2 := creategadget(remuserwin,4,150,77,100,20);
+		setwindowtext(remuserbutton2,'Cancel');
+		setevent(remuserbutton2,1,'/runscript [k9control] remuser cancel');
+		setwindowattr(remuserbutton1,9,1);
+		setwindowattr(remuserbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 remuser ' + getwindowtext(remusertext1) + ' ' + getwindowtext(remusertext2));
+		destroywindow(remuserwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(remuserwin);
+end
+else if $prog = 'addmask' then
+begin
+	if $var = '' then
+	begin
+		addmaskwin := createwindow('Add A UserMask',100,120,300,147);
+		addmasklabel1 := creategadget(addmaskwin,1,2,2,296,20);
+		setwindowtext(addmasklabel1,'Description:  Adds a UserMask to link two addys.');
+		addmasklabel2 := creategadget(addmaskwin,1,2,26,58,20);
+		setwindowtext(addmasklabel2,'Channel:');
+		addmasklabel3 := creategadget(addmaskwin,1,2,51,58,20);
+		setwindowtext(addmasklabel3,'User #:');
+		addmasklabel4 := creategadget(addmaskwin,1,2,76,58,20);
+		setwindowtext(addmasklabel4,'Nick:');
+		addmasktext1 := creategadget(addmaskwin,2,60,22,230,20);    
+		setwindowtext(addmasktext1,getwindowtext(combo1));
+		addmasktext2 := creategadget(addmaskwin,2,60,47,230,20);
+		addmasktext3 := creategadget(addmaskwin,2,60,72,230,20);
+		if listselection(list1) then
+		setwindowtext(addmasktext3,listget(list1,listselection(list1)));
+		addmaskbutton1 := creategadget(addmaskwin,4,50,102,100,20);
+		setwindowtext(addmaskbutton1,'Add A Usermask');
+		setevent(addmaskbutton1,1,'/runscript [k9control] addmask ok');
+		addmaskbutton2 := creategadget(addmaskwin,4,150,102,100,20);
+		setwindowtext(addmaskbutton2,'Cancel');
+		setevent(addmaskbutton2,1,'/runscript [k9control] addmask cancel');
+		setwindowattr(addmaskbutton1,9,1);
+		setwindowattr(addmaskbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 addmask ' + getwindowtext(addmasktext1) + ' ' + getwindowtext(addmasktext2) + ' ' + getwindowtext(addmasktext3));
+		destroywindow(addmaskwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(addmaskwin);
+end
+else if $prog = 'remmask' then
+begin
+	if $var = '' then
+	begin
+		remmaskwin := createwindow('Undo A UserMask',100,120,300,147);
+		remmasklabel1 := creategadget(remmaskwin,1,2,2,296,20);
+		setwindowtext(remmasklabel1,'Description:  Deletes a UserMask.');
+		remmasklabel2 := creategadget(remmaskwin,1,2,26,58,20);
+		setwindowtext(remmasklabel2,'Channel:');
+		remmasklabel3 := creategadget(remmaskwin,1,2,51,58,20);
+		setwindowtext(remmasklabel3,'User #:');
+		remmasklabel4 := creategadget(remmaskwin,1,2,76,58,20);
+		setwindowtext(remmasklabel4,'Mask:');
+		remmasktext1 := creategadget(remmaskwin,2,60,22,230,20);
+		setwindowtext(remmasktext1,getwindowtext(combo1));
+		remmasktext2 := creategadget(remmaskwin,2,60,47,230,20);
+		remmasktext3 := creategadget(remmaskwin,2,60,72,230,20);
+		remmaskbutton1 := creategadget(remmaskwin,4,50,102,100,20);
+		setwindowtext(remmaskbutton1,'Undo A Usermask');
+		setevent(remmaskbutton1,1,'/runscript [k9control] remmask ok');
+		remmaskbutton2 := creategadget(remmaskwin,4,150,102,100,20);
+		setwindowtext(remmaskbutton2,'Cancel');
+		setevent(remmaskbutton2,1,'/runscript [k9control] remmask cancel');
+		setwindowattr(remmaskbutton1,9,1);
+		setwindowattr(remmaskbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 remmask ' + getwindowtext(remmasktext1) + ' ' + getwindowtext(remmasktext2) + ' ' + getwindowtext(remmasktext3));
+		destroywindow(remmaskwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(remmaskwin);
+end
+else if $prog = 'autoop' then
+begin
+	if $var = '' then
+	begin
+		autoopwin := createwindow('AutoOp Someone',100,120,300,122);
+		autooplabel1 := creategadget(autoopwin,1,2,2,296,20);
+		setwindowtext(autooplabel1,'Description:  Makes K9 automatically Op someone.');
+		autooplabel2 := creategadget(autoopwin,1,2,26,58,20);
+		setwindowtext(autooplabel2,'Channel:');
+		autooplabel3 := creategadget(autoopwin,1,2,51,58,20);
+		setwindowtext(autooplabel3,'Nick:');
+		autooptext1 := creategadget(autoopwin,2,60,22,230,20);
+		setwindowtext(autooptext1,getwindowtext(combo1));
+		autooptext2 :=  creategadget(autoopwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(autooptext2,listget(list1,listselection(list1)));
+		autoopbutton1 := creategadget(autoopwin,4,50,77,100,20);
+		setwindowtext(autoopbutton1,'AutoOp Someone');
+		setevent(autoopbutton1,1,'/runscript [k9control] autoop ok');
+		autoopbutton2 := creategadget(autoopwin,4,150,77,100,20);
+		setwindowtext(autoopbutton2,'Cancel');
+		setevent(autoopbutton2,1,'/runscript [k9control] autoop cancel');
+		setwindowattr(autoopbutton1,9,1);
+		setwindowattr(autoopbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 autoop ' + getwindowtext(autooptext1) + ' ' + getwindowtext(autooptext2) + ' T');
+		destroywindow(autoopwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(autoopwin);
+end
+else if $prog = 'unautoop' then
+begin
+	if $var = '' then
+	begin
+		unautoopwin := createwindow('Undo AutoOp',100,120,300,122);
+		unautooplabel1 := creategadget(unautoopwin,1,2,2,296,20);
+		setwindowtext(unautooplabel1,'Description:  Takes away AutoOp.');
+		unautooplabel2 := creategadget(unautoopwin,1,2,26,58,20);
+		setwindowtext(unautooplabel2,'Channel:');
+		unautooplabel3 := creategadget(unautoopwin,1,2,51,58,20);
+		setwindowtext(unautooplabel3,'Nick:');
+		unautooptext1 := creategadget(unautoopwin,2,60,22,230,20);
+		setwindowtext(unautooptext1,getwindowtext(combo1));
+		unautooptext2 :=  creategadget(unautoopwin,2,60,47,230,20);
+		if listselection(list1) then
+		setwindowtext(unautooptext2,listget(list1,listselection(list1)));
+		unautoopbutton1 := creategadget(unautoopwin,4,50,77,100,20);
+		setwindowtext(unautoopbutton1,'Undo AutoOp');
+		setevent(unautoopbutton1,1,'/runscript [k9control] unautoop ok');
+		unautoopbutton2 := creategadget(unautoopwin,4,150,77,100,20);
+		setwindowtext(unautoopbutton2,'Cancel');
+		setevent(unautoopbutton2,1,'/runscript [k9control] unautoop cancel');
+		setwindowattr(unautoopbutton1,9,1);
+		setwindowattr(unautoopbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 autoop ' + getwindowtext(unautooptext1) + ' ' + getwindowtext(unautooptext2) + ' F');
+		destroywindow(unautoopwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(unautoopwin);
+end
+else if $prog = 'mode' then
+begin
+	if $var = '' then
+	begin
+		modewin := createwindow('Change Mode',100,120,300,122);
+		modelabel1 := creategadget(modewin,1,2,2,296,20);
+		setwindowtext(modelabel1,'Description:  Sets the mode for a channel.');
+		modelabel2 := creategadget(modewin,1,2,26,58,20);
+		setwindowtext(modelabel2,'Channel:');
+		modelabel3 := creategadget(modewin,1,2,51,58,20);
+		setwindowtext(modelabel3,'Mode:');
+		modetext1 := creategadget(modewin,2,60,22,230,20);
+		setwindowtext(modetext1,getwindowtext(combo1));
+		modetext2 :=  creategadget(modewin,2,60,47,230,20);
+		modebutton1 := creategadget(modewin,4,50,77,100,20);
+		setwindowtext(modebutton1,'Change Mode');
+		setevent(modebutton1,1,'/runscript [k9control] mode ok');
+		modebutton2 := creategadget(modewin,4,150,77,100,20);
+		setwindowtext(modebutton2,'Cancel');
+		setevent(modebutton2,1,'/runscript [k9control] mode cancel');
+		setwindowattr(modebutton1,9,1);
+		setwindowattr(modebutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 mode ' + getwindowtext(modetext1) + ' ' + getwindowtext(modetext2));
+		destroywindow(modewin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(modewin);
+end
+else if $prog = 'addonjoin' then
+begin
+	if $var = '' then
+	begin
+		addonjoinwin := createwindow('Add OnJoin',100,120,300,122);
+		addonjoinlabel1 := creategadget(addonjoinwin,1,2,2,296,20);
+		setwindowtext(addonjoinlabel1,'Description:  Adds a line to K9s join message.');
+		addonjoinlabel2 := creategadget(addonjoinwin,1,2,26,58,20);
+		setwindowtext(addonjoinlabel2,'Channel:');
+		addonjoinlabel3 := creategadget(addonjoinwin,1,2,51,58,20);
+		setwindowtext(addonjoinlabel3,'Message:');
+		addonjointext1 := creategadget(addonjoinwin,2,60,22,230,20);
+		setwindowtext(addonjointext1,getwindowtext(combo1));
+		addonjointext2 :=  creategadget(addonjoinwin,2,60,47,230,20);
+		addonjoinbutton1 := creategadget(addonjoinwin,4,50,77,100,20);
+		setwindowtext(addonjoinbutton1,'Add OnJoin');
+		setevent(addonjoinbutton1,1,'/runscript [k9control] addonjoin ok');
+		addonjoinbutton2 := creategadget(addonjoinwin,4,150,77,100,20);
+		setwindowtext(addonjoinbutton2,'Cancel');
+		setevent(addonjoinbutton2,1,'/runscript [k9control] addonjoin cancel');
+		setwindowattr(addonjoinbutton1,9,1);
+		setwindowattr(addonjoinbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 onjoin ' + getwindowtext(addonjointext1) + ' add ' + getwindowtext(addonjointext2));
+		destroywindow(addonjoinwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(addonjoinwin);
+end
+else if $prog = 'remonjoin' then
+begin
+	if $var = '' then
+	begin
+		remonjoinwin := createwindow('Remove OnJoin',100,120,300,97);
+		remonjoinlabel1 := creategadget(remonjoinwin,1,2,2,296,20);
+		setwindowtext(remonjoinlabel1,'Description:  Removes K9s join message.');
+		remonjoinlabel2 := creategadget(remonjoinwin,1,2,26,58,20);
+		setwindowtext(remonjoinlabel2,'Channel:');
+		remonjointext1 := creategadget(remonjoinwin,2,60,22,230,20);
+		setwindowtext(remonjointext1,getwindowtext(combo1));
+		remonjoinbutton1 := creategadget(remonjoinwin,4,50,52,100,20);
+		setwindowtext(remonjoinbutton1,'Remove OnJoin');
+		setevent(remonjoinbutton1,1,'/runscript [k9control] remonjoin ok');
+		remonjoinbutton2 := creategadget(remonjoinwin,4,150,52,100,20);
+		setwindowtext(remonjoinbutton2,'Cancel');
+		setevent(remonjoinbutton2,1,'/runscript [k9control] remonjoin cancel');
+		setwindowattr(remonjoinbutton1,9,1);
+		setwindowattr(remonjoinbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 onjoin ' + getwindowtext(remonjointext1) + ' clear');
+		destroywindow(remonjoinwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(remonjoinwin);
+end
+else if $prog = 'join' then
+begin
+	if $var = '' then
+	begin
+		joinwin := createwindow('Make K9 Join',100,120,300,97);
+		joinlabel1 := creategadget(joinwin,1,2,2,296,20);
+		setwindowtext(joinlabel1,'Description:  Makes K9 join.');
+		joinlabel2 := creategadget(joinwin,1,2,26,58,20);
+		setwindowtext(joinlabel2,'Channel:');
+		jointext1 := creategadget(joinwin,2,60,22,230,20);
+		setwindowtext(jointext1,getwindowtext(combo1));
+		joinbutton1 := creategadget(joinwin,4,50,52,100,20);
+		setwindowtext(joinbutton1,'Make K9 Join');
+		setevent(joinbutton1,1,'/runscript [k9control] join ok');
+		joinbutton2 := creategadget(joinwin,4,150,52,100,20);
+		setwindowtext(joinbutton2,'Cancel');
+		setevent(joinbutton2,1,'/runscript [k9control] join cancel');
+		setwindowattr(joinbutton1,9,1);
+		setwindowattr(joinbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 join ' + getwindowtext(jointext1));
+		destroywindow(joinwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(joinwin);
+end
+else if $prog = 'part' then
+begin
+	if $var = '' then
+	begin
+		partwin := createwindow('Make K9 Leave',100,120,300,97);
+		partlabel1 := creategadget(partwin,1,2,2,296,20);
+		setwindowtext(partlabel1,'Description:  Makes K9 leave.');
+		partlabel2 := creategadget(partwin,1,2,26,58,20);
+		setwindowtext(partlabel2,'Channel:');
+		parttext1 := creategadget(partwin,2,60,22,230,20);
+		setwindowtext(parttext1,getwindowtext(combo1));
+		partbutton1 := creategadget(partwin,4,50,52,100,20);
+		setwindowtext(partbutton1,'Make K9 Leave');
+		setevent(partbutton1,1,'/runscript [k9control] part ok');
+		partbutton2 := creategadget(partwin,4,150,52,100,20);
+		setwindowtext(partbutton2,'Cancel');
+		setevent(partbutton2,1,'/runscript [k9control] part cancel');
+		setwindowattr(partbutton1,9,1);
+		setwindowattr(partbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 part ' + getwindowtext(parttext1));
+		destroywindow(partwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(partwin);
+end
+else if $prog = 'strictt' then
+begin
+	if $var = '' then
+	begin
+		stricttwin := createwindow('Set Strict Topic',100,120,300,97);
+		stricttlabel1 := creategadget(stricttwin,1,2,2,296,20);
+		setwindowtext(stricttlabel1,'Description:  Makes K9 enforce a strict Topic.');
+		stricttlabel2 := creategadget(stricttwin,1,2,26,58,20);
+		setwindowtext(stricttlabel2,'Channel:');
+		strictttext1 := creategadget(stricttwin,2,60,22,230,20);
+		setwindowtext(strictttext1,getwindowtext(combo1));
+		stricttbutton1 := creategadget(stricttwin,4,50,52,100,20);
+		setwindowtext(stricttbutton1,'Set Strict Topic');
+		setevent(stricttbutton1,1,'/runscript [k9control] strictt ok');
+		stricttbutton2 := creategadget(stricttwin,4,150,52,100,20);
+		setwindowtext(stricttbutton2,'Cancel');
+		setevent(stricttbutton2,1,'/runscript [k9control] strictt cancel');
+		setwindowattr(stricttbutton1,9,1);
+		setwindowattr(stricttbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 strictt ' + getwindowtext(strictttext1) + ' T');
+		destroywindow(stricttwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(stricttwin);
+end
+else if $prog = 'strictm' then
+begin
+	if $var = '' then
+	begin
+		strictmwin := createwindow('Set Strict Mode',100,120,300,97);
+		strictmlabel1 := creategadget(strictmwin,1,2,2,296,20);
+		setwindowtext(strictmlabel1,'Description:  Makes K9 enforce a strict Mode.');
+		strictmlabel2 := creategadget(strictmwin,1,2,26,58,20);
+		setwindowtext(strictmlabel2,'Channel:');
+		strictmtext1 := creategadget(strictmwin,2,60,22,230,20);
+		setwindowtext(strictmtext1,getwindowtext(combo1));
+		strictmbutton1 := creategadget(strictmwin,4,50,52,100,20);
+		setwindowtext(strictmbutton1,'Set Strict Mode');
+		setevent(strictmbutton1,1,'/runscript [k9control] strictm ok');
+		strictmbutton2 := creategadget(strictmwin,4,150,52,100,20);
+		setwindowtext(strictmbutton2,'Cancel');
+		setevent(strictmbutton2,1,'/runscript [k9control] strictm cancel');
+		setwindowattr(strictmbutton1,9,1);
+		setwindowattr(strictmbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		command('/msg k9 strictm ' + getwindowtext(strictmtext1) + ' T');
+		destroywindow(strictmwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(strictmwin);
+end
+else if $prog = 'about' then
+begin
+	if $var = '' then
+	begin
+		aboutwin := createwindow('About K9 Control',100,120,300,163);
+		aboutlabel1 := creategadget(aboutwin,1,2,2,296,15);
+		setwindowtext(aboutlabel1,'K9 Control version 1.0  by CWAIV.');
+		aboutlabel2 := creategadget(aboutwin,1,2,17,296,15);
+		setwindowtext(aboutlabel2,'Copyright 1996 by Chuck Armour and Nexin, Inc.');
+		aboutlabel3 := creategadget(aboutwin,1,2,32,296,15);
+		setwindowtext(aboutlabel3,'All rights reserved.  That means dont be a Lamu.');
+		aboutlabel4 := creategadget(aboutwin,1,2,47,296,15);
+		setwindowtext(aboutlabel4,'Greets to: Everyone I Know -- Too many to list');
+		aboutlabel5 := creategadget(aboutwin,1,2,67,88,15);
+		setwindowtext(aboutlabel5,'Default Channel:');
+		abouttext1 :=  creategadget(aboutwin,2,86,62,204,20);
+		setwindowtext(abouttext1,$defaultchan);
+		aboutcombo := creategadget(aboutwin,8,86,87,204,20);
+		setwindowtext(aboutcombo,getwindowtext(combo1));
+		$channels := iniread($pirchpath + 'k9.ini','Preferences','Chans','');
+		$chan := strtoken($channels);
+		while $chan <> '' do begin
+			a := listinsert(aboutcombo,1,$chan);
+			$chan := strtoken($channels);
+		end;
+		aboutbutton0 := creategadget(aboutwin,4,2,88,80,20);
+		setwindowtext(aboutbutton0,'Delete');
+		setevent(aboutbutton0,1,'/runscript [k9control] about delete');
+		aboutbutton1 := creategadget(aboutwin,4,50,118,100,20);
+		setwindowtext(aboutbutton1,'OK');
+		setevent(aboutbutton1,1,'/runscript [k9control] about ok');
+		aboutbutton2 := creategadget(aboutwin,4,150,118,100,20);
+		setwindowtext(aboutbutton2,'Cancel');
+		setevent(aboutbutton2,1,'/runscript [k9control] about cancel');
+		setwindowattr(aboutbutton1,9,1);
+		setwindowattr(aboutbutton2,10,1);
+	end
+	else if $var = 'ok' then
+	begin
+		$defaultchan := getwindowtext(abouttext1);		
+		setwindowtext(combo1,$defaultchan);
+		iniwrite($pirchpath+'k9.ini','Preferences','DefChan',$defaultchan);
+		destroywindow(aboutwin);
+	end
+	else if $var = 'cancel' then
+		destroywindow(aboutwin)
+	else if $var = 'delete' then
+	begin
+		$tosave := '';
+		$todelete := listget(aboutcombo,listsearch(aboutcombo,getwindowtext(aboutcombo)));
+		$channels := iniread($pirchpath + 'k9.ini','Preferences','Chans','#pirch');
+		$chan := strtoken($channels);
+		while $chan <> '' do 
+		begin
+			if $chan <> $todelete then
+				$tosave := $tosave+$chan+' ';
+			$chan := strtoken($channels);
+		end;
+		iniwrite($pirchpath + 'k9.ini','Preferences','Chans',$tosave);
+		setwindowtext(combo1,$defaultchan);
+		setwindowtext(aboutcombo,$defaultchan);
+		command('/runscript [k9control] update');
+		listclear(aboutcombo);
+		$channels := iniread($pirchpath + 'k9.ini','Preferences','Chans','');
+		$chan := strtoken($channels);
+		while $chan <> '' do begin
+			a := listinsert(aboutcombo,1,$chan);
+			$chan := strtoken($channels);
+		end;
+		
+	end;
+end
+else if $prog = 'update' then
+begin
+	$channame := getwindowtext(combo1);
+	$chans := iniread($pirchpath + 'k9.ini','Preferences','Chans','#pirch');
+	if not listsearch(combo1,$channame) then
+	begin
+		$chans := $chans + ' ' + $channame;
+		iniwrite($pirchpath + 'k9.ini','Preferences','Chans',$chans);
+	end;
+	listclear(list1);
+	for i := 1 to nickcount($channame) do
+		inserted := listappend(list1,nicklist($channame,i));
+	listclear(combo1);
+	$channels := iniread($pirchpath + 'k9.ini','Preferences','Chans','#pirch');
+	$chan := strtoken($channels);
+	while $chan <> '' do begin
+		a := listinsert(combo1,1,$chan);
+		$chan := strtoken($channels);
+	end;
+end
+else if $prog = 'toggle' then
+begin
+	if getwindowattr(win1,7) then
+	begin
+		setwindowtext(togglebutton,'Show K9');
+		setwindowattr(win1,7,0);
+	end
+	else
+	begin
+		setwindowtext(togglebutton,'Hide K9');
+		setwindowattr(win1,7,1);
+	end;
+end
+else if $prog = 'quit' then
+begin
+	if $var = 'win1' then
+	begin
+		if quit <> 1 then
+			destroywindow(togglewin);
+	end;
+	 if $var = 'togglewin' then
+	begin
+		quit := 1;
+	end;
+end;
+{P.S. - as an ending note...I hate PIL!!!!  It doesn't support procedures!!!!!}

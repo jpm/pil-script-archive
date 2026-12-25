@@ -1,0 +1,35 @@
+{==============================================================================
+[nhearth.pil] written by catseye	  Based on : hearthug.pil written by MtnMan  This is my 14th PIL script
+Written at : 7.May.1997  Modified at : 21.June.1997
+Requires POPUPS ===> HEARTHUG : /runscript [nhearth] $$1
+This PIL will HUG the selected nickname with HEART in random colors. 
+===============================================================================}
+{ PIL script BEGINS below this line }
+$hugnick := *1;								{ Assign selected nickname to string }
+$target := '';								{ Initialize output string }
+$b := char(2);								{ CTRL-B }
+$s := char(18);								{ CTRL-S }
+$k := char(3);								{ CTRL-K }
+$heart := char(169);								{ Symbol HEART }
+for i := 1 to strlen($hugnick) do							{ Getting nickname length }
+begin
+	fcolor1 := random(14)+2;						{ Random nickname color }
+	fcolor2 := random(14)+2;						{ Random HEART foreground color }
+	fcolor3 := random(14)+2;						{ Random HEART background color }	
+	if fcolor1 = 8 then fcolor1 := 13;					{ Color yellow is hard to read, change to fuchsia }
+	if fcolor2 = fcolor3 then fcolor3 := fcolor3+2;
+	$c1 := inttostr(fcolor1);						{ Make nickname color to string }
+	$c2 := inttostr(fcolor2);						{ Make HEART foreground color to string }
+	$c3 := inttostr(fcolor3);						{ Make HEART background color to string }
+	$target := $target+$s+$k+$c2+','+$c3+$heart+$k+$s+$k+$c1+' '+strcopy($hugnick,i,1)+' '+$k;
+	{ Adding HEART between nickname }
+end;
+fcolor2 := random(14)+2;							{ Random HEART foreground color  again }
+fcolor3 := random(14)+2;							{ Random HEART background color  again }
+if fcolor2 = fcolor3 then fcolor3 := fcolor3+2;
+$c2 := inttostr(fcolor2);							{ Make HEART foreground color to string }
+$c3 := inttostr(fcolor3);							{ Make HEART background color to string }
+$target := $b+$target+$s+$k+$c2+','+$c3+$heart+$k+$s;				{ Make total output string }
+command('/verbose PRIVMSG ',$activewin,' :',$target);				{ Output procedure 1 }
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);				{ Output procedure 2 }
+{ END of PIL script }

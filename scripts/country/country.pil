@@ -1,0 +1,58 @@
+{ COUNTRY.PIL  v 1.0 ======= written by MtnMan ======11/3/96============================== }
+{ Usage: To determine the meanings of county extensions i.e.  .uk = United Kingdom }
+{ Execution: /runscript [country] <extension>   --- Extensions may be entered as .UK or UK }
+{ NOTE: You may also enter in an organization extension i.e.  COM or .COM }
+{ Future versions will allow you to just enter a nick }
+{ I decided to search coutries thru an .ini file instead of including it in the pil.  This will allow for easy updates. }
+{ IF YOU DO NOT WANT THE INFO SENT TO THE CHANNEL COMMENT OUT ALL COMMAND LINES }
+$path := $pirchpath + 'countries.ini';
+$country := $1;
+if strlen($country) > 4 then
+begin
+	writeln('You must enter in a two letter country code or three letter domain only');
+	command('/msg ',$audience,' You must enter a two letter country code or three letter domain only');
+end
+else if strlen($country) < 2 then
+begin
+	writeln('You must enter in a two letter country code or three letter domain only');
+	command('/msg ',$audience,' You must enter a two letter country code or three letter domain only');
+end
+else if strlen($country) = 2 then
+begin
+	$value := iniread($path,'countries',$country,'Country code not found');
+	writeln('The country code ',$country,', stands for ',$value);	
+	command('/msg ',$audience,' The country code ',$country,', stands for ',$value);	
+end
+else if strlen($country) = 4 then
+begin
+	$match := strcopy($country,1,1);
+	if $match = '.' then
+	begin
+		strdel($country,1,1);
+		$value := iniread($path,'countries',$country,'Country code not found');
+		writeln('The organization code ',$country,', stands for ',$value);	
+		command('/msg ',$audience,' The organization code ',$country,', stands for ',$value);	
+	end
+	else
+	begin
+		writeln('You must enter in a two letter country code or three letter domain only');
+		command('/msg ',$audience,' You must enter a two letter country code or three letter domain only');
+	end
+end
+else if strlen($country) = 3 then
+begin
+	$match := strcopy($country,1,1);
+	if $match = '.' then
+	begin
+		strdel($country,1,1);
+		$value := iniread($path,'countries',$country,'Country code not found');
+		writeln('The country code ',$country,', stands for ',$value);	
+		command('/msg ',$audience,' The country code ',$country,', stands for ',$value);	
+	end
+	else
+	begin
+		$value := iniread($path,'countries',$country,'Organization code not found');
+		writeln('The organization code ',$country,', stands for ',$value);	
+		command('/msg ',$audience,' The organization code ',$country,', stands for ',$value);	
+	end
+end;

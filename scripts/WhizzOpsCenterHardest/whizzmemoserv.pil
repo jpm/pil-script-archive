@@ -1,0 +1,54 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wNF:=$pirchPath+'Wopsctrlnicks.txt';
+$wTF:=$pirchPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=94;
+dBnHS:=2;
+dBnVS:=2;
+$floodL:='flood';
+$cBscL:='clonebasic';
+$cAdvL:='cloneadvanced';
+$cWBL:='clonewhizzbang';
+$lngML:='langmain';
+$lngPbL:='langpublic';
+$lngPvL:='langprivate';
+$lngKL:='langkick';
+$lngBTL:='langbantimed';
+$lngBML:='langbanmins';
+$lngBFL:='langbanforever';
+$flood:=IniRead($wTF,$q,$floodL,$off);
+$cBsc:=IniRead($wTF,$q,$cBscL,$off);
+$cAdv:=IniRead($wTF,$q,$cAdvL,$off);
+$cWB:=IniRead($wTF,$q,$cWBL,$off);
+$lngMn:=IniRead($wTF,$q,$lngML,$off);
+$lngPb:=IniRead($wTF,$q,$lngPbL,$off);
+$lngPv:=IniRead($wTF,$q,$lngPvL,$off);
+$lngK:=IniRead($wTF,$q,$lngKL,$off);
+$lngBT:=IniRead($wTF,$q,$lngBTL,$off);
+$lngBM:=IniRead($wTF,$q,$lngBML,'5');
+$lngBF:=IniRead($wTF,$q,$lngBFL,$off);
+if $cmd = 'create' then begin {set everything up}
+		{commands}
+	$listNicks := 'listnicks';
+		{Nickserv buttons sizes}
+	dBW := 95;
+	dBH := 20;
+	dBHS := 5;
+	dBVS := 5;
+		{consts}
+	button := 4;
+		{main window coords}
+	mainWnL := 5;
+	mainWnT := 5;
+	mainWnW := 600;
+end else if $cmd='notimplemented' then begin
+	Command('/display > '+$ch+' WhizzMemoServ (not implemented) will include all DALnet MemoServ commands');
+end;

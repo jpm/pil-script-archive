@@ -1,0 +1,461 @@
+{this version is a really early version of this pil.. This is just to illustrate the unlimited potential of pil when you use the window
+handles to access the windows.. have fun eLiXiR}
+$cmd := $1;
+{***************}
+if $cmd = 'start' then 
+begin
+{----Define Startup variables----}
+Steps := 1;
+$o := char(155);
+$CurrentWindow := '';
+Mainwindows := 0;
+Gadgets := 0;
+{---END STARTUP VARIABLES----}
+	if Mainwinid = 1 then command('/runscript [gui] error The PIL :GUI: has already been started')
+	else Mainwinid := 1;
+	command('/runscript [gui] setupmain');
+end;
+{---END INITIALIZATIONS---}
+{------Define Windows and buttons in main interface----(No Code handling)---}
+if $cmd = 'setupmain' then 
+begin
+	MainWin := createwindow('GUI Builder v.3 by: eLiXiR <---> Http://shell.idt.net/~elixir19 <---> A Dememted Reality² Production. ',1,1,810,155); setwindowattr(MainWin,12,2); setevent(MainWin,1,'/runscript [gui] exit');
+	Wingroup := creategadget(MainWin,9,1,1,112,96); setwindowtext(Wingroup,'Windows');
+	Winbuttonsgroup := creategadget(MainWin,9,115,93,542,33);
+	Wininfogroup := creategadget(MainWin,9,115,1,542,96); setwindowtext(Wininfogroup,'WIndow Information');
+	Exitbuttonsgroup := creategadget(MainWin,9,659,93,134,33);
+	Projectsgroup := creategadget(MainWin,9,659,1,134,96); setwindowtext(Projectsgroup,'Projects and prefs');
+	Winnames := creategadget(Wingroup,7,3,12,106,82);
+{--Row 1--}
+	Name := creategadget(Wininfogroup,1,5,18,5,5); setwindowtext(Name,'Name:');
+	Namebox := creategadget(Wininfogroup,2,40,12,80,20); setwindowtext(Namebox,'Mainwindow');
+	ID := creategadget(Wininfogroup,1,125,18,5,5); setwindowtext(ID,'ID#:');
+	IDbox := creategadget(Wininfogroup,2,158,12,80,20);
+	Type := creategadget(Wininfogroup,1,233,18,5,5); setwindowtext(Type,'Type:');
+	Typelist := creategadget(Wininfogroup,8,264,12,80,20); setwindowtext(Typelist,'Window');
+	Parent := creategadget(Wininfogroup,1,347,18,5,5); setwindowtext(Parent,'Parent:');
+	Parentlist := creategadget(Wininfogroup,8,384,12,80,20); setwindowtext(Parentlist,'None');
+		$Types := 'Label Edit Memo Button CheckBox RadioButton ListBox Combo Group Panel Card Grid TextScroller Window';
+		for i := 1 to 15 do junk := listappend(Typelist,strtoken($Types));
+{--Row 2--}
+	Text := creategadget(Wininfogroup,1,5,39,5,5); setwindowtext(Text,'Text:');
+	Textbox := creategadget(Wininfogroup,8,40,35,260,20); setwindowtext(Textbox,'Main window text');
+	Events := creategadget(Wininfogroup,1,302,39,5,5); setwindowtext(Events,'Events:');
+	Eventsbox := creategadget(Wininfogroup,8,340,35,199,20);
+{--RGB--Row 3--}
+	RedGB := creategadget(Wininfogroup,1,5,59,5,5); setwindowtext(RedGB,'R:          G:           B:');
+	Rbox := creategadget(Wininfogroup,2,18,57,25,18); setwindowtext(Rbox,'0');
+	Gbox := creategadget(Wininfogroup,2,60,57,25,18); setwindowtext(Gbox,'0');
+	Bbox := creategadget(Wininfogroup,2,102,57,25,18); setwindowtext(Bbox,'0');
+	Rmin := creategadget(Wininfogroup,4,20,76,10,10); setwindowtext(Rmin,'-'); setevent(Rmin,1,'/runscript [gui] color r -');
+	Rmax := creategadget(Wininfogroup,4,30,76,10,10); setwindowtext(Rmax,'+'); setevent(Rmax,1,'/runscript [gui] color r +');
+	Gmin := creategadget(Wininfogroup,4,62,76,10,10); setwindowtext(Gmin,'-'); setevent(Gmin,1,'/runscript [gui] color g -');
+	Gmax := creategadget(Wininfogroup,4,72,76,10,10); setwindowtext(Gmax,'+'); setevent(Gmax,1,'/runscript [gui] color g +');
+	Bmin := creategadget(Wininfogroup,4,104,76,10,10); setwindowtext(Bmin,'-'); setevent(Bmin,1,'/runscript [gui] color b -');
+	Bmax := creategadget(Wininfogroup,4,115,76,10,10); setwindowtext(Bmax,'+'); setevent(Bmax,1,'/runscript [gui] color b +');
+	Color := creategadget(Wininfogroup,1,134,59,5,5); setwindowtext(Color,'Color#:');
+	Colornumbox := creategadget(Wininfogroup,2,170,57,50,18);
+	Colorbox := creategadget(Wininfogroup,2,222,57,20,18); setwindowattr(Colorbox,1,rgb(0,0,0));
+{-----RGB END---------}
+{--X/Y/W/H--}
+	Size := creategadget(Wininfogroup,1,246,59,5,5); setwindowtext(Size,'X:          Y:          W:          H:          Steps:');
+	Xbox := creategadget(Wininfogroup,2,258,57,25,18); setwindowtext(Xbox,'1');
+	Ybox := creategadget(Wininfogroup,2,299,57,25,18); setwindowtext(Ybox,'170');
+	Wbox := creategadget(Wininfogroup,2,342,57,25,18); setwindowtext(Wbox,'100');
+	Hbox := creategadget(Wininfogroup,2,383,57,25,18); setwindowtext(Hbox,'100');
+	Stepsbox := creategadget(Wininfogroup,2,442,57,25,18); setwindowtext(Stepsbox,'1');
+	Xmin := creategadget(Wininfogroup,4,260,76,10,10); setwindowtext(Xmin,'-'); setevent(Xmin,1,'/runscript [gui] size x -');
+	Xmax := creategadget(Wininfogroup,4,270,76,10,10); setwindowtext(Xmax,'+'); setevent(Xmax,1,'/runscript [gui] size x +');
+	Ymin := creategadget(Wininfogroup,4,301,76,10,10); setwindowtext(Ymin,'-'); setevent(Ymin,1,'/runscript [gui] size y -');
+	Ymax := creategadget(Wininfogroup,4,310,76,10,10); setwindowtext(Ymax,'+'); setevent(Ymax,1,'/runscript [gui] size y +');
+	Wmin := creategadget(Wininfogroup,4,344,76,10,10); setwindowtext(Wmin,'-'); setevent(Wmin,1,'/runscript [gui] size w -');
+	Wmax := creategadget(Wininfogroup,4,354,76,10,10); setwindowtext(Wmax,'+'); setevent(Wmax,1,'/runscript [gui] size w +');
+	Hmin := creategadget(Wininfogroup,4,385,76,10,10); setwindowtext(Hmin,'-'); setevent(Hmin,1,'/runscript [gui] size h -');
+	Hmax := creategadget(Wininfogroup,4,395,76,10,10); setwindowtext(Hmax,'+'); setevent(Hmax,1,'/runscript [gui] size h +');
+{--X/Y/W/H--END--}
+{--Row 4---}
+	SelectButton := creategadget(MainWin,4,1,102,112,20); setwindowtext(SelectButton,'&Select Window'); setevent(SelectButton,1,'/runscript [gui] select');
+	UpdateButton := creategadget(Winbuttonsgroup,4,4,9,80,20); setwindowtext(UpdateButton,'&Update'); setevent(UpdateButton,1,'/runscript [gui] update');setwindowattr(UpdateButton,6,0);
+	AddButton := creategadget(Winbuttonsgroup,4,86,9,80,20); setwindowtext(AddButton,'&Add Window'); setevent(AddButton,1,'/runscript [gui] add');
+	DelButton := creategadget(Winbuttonsgroup,4,168,9,80,20); setwindowtext(DelButton,'&Del Window'); setevent(DelButton,1,'/runscript [gui] delete'); setwindowattr(DelButton,6,0);
+	ClearButton := creategadget(Winbuttonsgroup,4,250,9,80,20); setwindowtext(ClearButton,'&Clear Window'); setevent(ClearButton,1,'/runscript [gui] clear');
+	CodeButton := creategadget(Winbuttonsgroup,4,332,9,205,20); setwindowtext(CodeButton,'C&ode'); setevent(CodeButton,1,'/runscript [gui] codewin');
+	ExitButton := creategadget(Exitbuttonsgroup,4,4,9,126,20); setwindowtext(ExitButton,'&Exit GUI Builder'); setevent(ExitButton,1,'/runscript [gui] exit');
+{--END ROW 4 Definitions--}
+{--Project Group Definitions--)
+{--END PROJECT GROUP DEFINITIONS--}
+halt;
+end;
+{-----------------------------------------END WINDOW/BUTTONS SETUP--------------------------------------}
+if $cmd = 'update' then 
+begin
+	writeln('Update Routine');
+	$Uname := getwindowtext(Namebox); if $Uname = '' then command('/runscript [gui] error There is no name for this Window or Gadget. Please fill in the name.');
+	$Uparent := getwindowtext(Parentlist);
+	$Utext := getwindowtext(Textbox); if $Utext = '' then $Utext := 'none';
+	if strpos('·',$Utext) <> 0 then command('/runscript [gui] error The character > · < cannot be used in the Text or Events fields please eliminate this character from the Proper Fields.');
+	$Uevents := getwindowtext(Eventsbox);	if $Uevents = '' then $Uevents := 'none';
+	if strpos('·',$Uevents) <> 0 then command('/runscript [gui] error The character > · < cannot be used in the Text or Events fields please eliminate this character from the Proper Fields.');
+	$Utype := getwindowtext(Typelist); if $Utype = '' then command('/runscript [gui] error There is no type Suplied for this Gadget or window'); 
+	UType := listsearch(Typelist,$Utype);
+	if UType = 0 then command('/runscript [gui] error Hmm.. I can;t seem to find the Window or gadget type you specified..Or the "Type:" field is empty. I this is an error please contact me at > elixir19@idt.liberty.com ');
+	Uid := strtoint(getwindowtext(IDbox));
+	Ur := strtoint(getwindowtext(Rbox)); 
+	Ug := strtoint(getwindowtext(Gbox));
+	Ub := strtoint(getwindowtext(Bbox));
+	Ux := strtoint(getwindowtext(Xbox)); if getwindowtext(Xbox) = '' then command('/runscirpt [gui] error There is no X value supplied');
+	Uy := strtoint(getwindowtext(Ybox)); if getwindowtext(Ybox) = '' then command('/runscirpt [gui] error There is no Y value supplied');
+	Uw := strtoint(getwindowtext(Wbox)); if getwindowtext(Wbox) = '' then command('/runscirpt [gui] error There is no W value supplied');
+	Uh := strtoint(getwindowtext(Hbox)); if getwindowtext(Hbox) = '' then command('/runscirpt [gui] error There is no H value supplied');
+flag := 0;
+	for i := 1 to listcount(Winnames) do 
+	begin 
+		$junk := listget(Winnames,i);		
+		$junk := strtoken($junk);
+		if $junk = strupper($Uname) then flag := i;
+	end;
+	if flag <> 0 then 
+	begin
+		if Type = 15 then 
+		begin
+			result := listdelete(Winnames,flag);
+			result := listdelete(Parentlist,flag);
+			$Uouttext := $Uname + '                           ' + inttostr(Uid) + ' ' + $Utype + ' ' +$Uparent+ ' ' + inttostr(Ux) + ' ' + inttostr(Uy) + ' ' + inttostr(Uw) + ' ' + inttostr(Uh) + ' ' + inttostr(Ur) + ' ' + inttostr(Ug) + ' ' + inttostr(Ub) + ' ·'+$Utext+'· ' +'·'+$Uevents+'·';
+			pos := listinsert(Winnames,flag,$Uouttext);
+			pos := listinsert(Parentlist,flag,$Uouttext);
+			if $Utext <> 'none' then pos := listappend(Textbox,$Utext);
+			if $Uevents <> 'none' then pos := listappend(Eventsbox,$Uevents);
+			setwindowtext(IDbox,inttostr(Uid));
+			Selection := Uid;
+			SelectedWin := 1;
+		end;
+		if Type <> 15 then 
+		begin
+			$junk := '';
+			if $Uparent = '' then command('/runscript [gui] there is no Parent given for this Gadget.');
+			flag := 0;
+			for i := 1 to listcount(Winnames) do 
+			begin
+				$junk := listget(Winnames,i);
+				if $junk = $Uparent then flag := i;
+			end;
+			$junk := '';
+			if flag = 0 then command('/runscript [gui] error The Parent was not found.. if this is an error please contact me at > elixir19@idt.liberty.com')
+			else
+			begin
+				result := listdelete(Winnames,flag);
+				result := listdelete(Parentlist,flag);
+				$UTempParent := listget(Winnames,flag);
+				$junk := strtoken($UTempParent);
+				$junk := strtoken($UTempParent);
+				UParentID := strtoint($junk);
+				$Uparent := strtoken($Uparent);
+				$Uouttext := $Uname + '                           ' + inttostr(Uid) + ' ' + $Utype + ' ' +$Uparent+ ' ' + inttostr(Ux) + ' ' + inttostr(Uy) + ' ' + inttostr(Uw) + ' ' + inttostr(Uh) + ' ' + inttostr(Ur) + ' ' + inttostr(Ug) + ' ' + inttostr(Ub) + ' ·'+$Utext+'· ' +'·'+$Uevents+'·';
+	{Use Listinsert}		pos := listinsert(Winnames,flag,$Uouttext);
+				pos := listinsert(Parentlist,flag,$Uouttext);
+				if $Utext <> 'none' then pos := listappend(Textbox,$Utext);
+				if $Uevents <> 'none' then pos := listappend(Eventsbox,$Uevents);
+				setwindowtext(IDbox,inttostr(Uid));
+				Selection := Uid;
+				SelectedWin := 2;
+				SelectedType := UType;
+				SelectedParent := UParentID;
+				Gadgets := Gadgets + 1;
+				$junk := '';
+				$UTempParent := '';
+			end;
+		end;
+	end;
+end; 
+{---START Add Routine----}
+if $cmd = 'add' then 
+begin
+flag := 0;
+	writeln('Add routine');
+	$Aname := getwindowtext(Namebox); if $Aname = '' then command('/runscript [gui] error There is no name for this Window or Gadget. Please fill in the name.');
+	$Aparent := getwindowtext(Parentlist);
+	$Atext := getwindowtext(Textbox); if $Atext = '' then $Atext := 'none';
+	if strpos('·',$Atext) <> 0 then command('/runscript [gui] error The character > · < cannot be used in the Text or Events fields please eliminate this character from the Proper Fields.');
+	$Aevents := getwindowtext(Eventsbox);	if $Aevents = '' then $Aevents := 'none';
+	if strpos('·',$Aevents) <> 0 then command('/runscript [gui] error The character > · < cannot be used in the Text or Events fields please eliminate this character from the Proper Fields.');
+	$Atype := getwindowtext(Typelist); if $Atype = '' then command('/runscript [gui] error There is no type Suplied for this Gadget or window'); 
+	Type := listsearch(Typelist,$Atype);
+	if Type = 0 then command('/runscript [gui] error Hmm.. I can;t seem to find the Window or gadget type you specified..Or the "Type:" field is empty. I this is an error please contact me at > elixir19@idt.liberty.com ');
+	Ar := strtoint(getwindowtext(Rbox)); 
+	Ag := strtoint(getwindowtext(Gbox));
+	Ab := strtoint(getwindowtext(Bbox));
+	Ax := strtoint(getwindowtext(Xbox)); if getwindowtext(Xbox) = '' then command('/runscirpt [gui] error There is no X value supplied');
+	Ay := strtoint(getwindowtext(Ybox)); if getwindowtext(Ybox) = '' then command('/runscirpt [gui] error There is no Y value supplied');
+	Aw := strtoint(getwindowtext(Wbox)); if getwindowtext(Wbox) = '' then command('/runscirpt [gui] error There is no W value supplied');
+	Ah := strtoint(getwindowtext(Hbox)); if getwindowtext(Hbox) = '' then command('/runscirpt [gui] error There is no H value supplied');
+	flag := 0;
+	for i := 1 to listcount(Winnames) do 
+	begin 
+		$junk := listget(Winnames,i);		
+		$junk := strtoken($junk);
+		if strupper($junk) = strupper($Aname) then flag := 1;
+	end;
+	if flag = 1 then command('/runscript [gui] error That window Already exists. Please delete that window or change it`s name before you attempt to add this window under this name')
+	else
+	begin
+		if Type = 15 then 
+		begin
+			Window := createwindow($Atext,Ax,Ay,Aw,Ah);
+			if $Aevents <> 'none' then setevent(Window,1,$Aevents);
+			$Aouttext := $Aname + '                           ' + inttostr(Window) + ' ' + $Atype + ' ' +$Aparent+ ' ' + inttostr(Ax) + ' ' + inttostr(Ay) + ' ' + inttostr(Aw) + ' ' + inttostr(Ah) + ' ' + inttostr(Ar) + ' ' + inttostr(Ag) + ' ' + inttostr(Ab) + ' ·'+$Atext+'· ' +'·'+$Aevents+'·';				
+			writeln('Window Aouttext:  '+$Aouttext);
+			pos := listappend(Winnames,$Aouttext);
+			pos := listappend(Parentlist,$Aouttext);
+			if $Atext <> 'none' then pos := listappend(Textbox,$Atext);
+			if $Aevents <> 'none' then pos := listappend(Eventsbox,$Aevents);
+			setwindowtext(IDbox,inttostr(Window));
+			Selection := Window;
+			SelectedWin := 1;
+			setwindowattr(DelButton,6,1);
+			setwindowattr(UpdateButton,6,1);
+			Mainwindows := Mainwindows + 1;
+		end;
+		if Type <> 15 then 
+		begin
+			$junk := '';
+			if Mainwindows = 0 then command('/runscript [gui] error There are no main windows to Parent this Gadget, please make a window first');
+			if $Aparent = '' then command('/runscript [gui] there is no Parent given for this Gadget.');
+			flag := 0;
+			for i := 1 to listcount(Winnames) do 
+			begin
+				$junk := listget(Winnames,i);
+				if $junk = $Aparent then flag := i;
+			end;
+			$junk := '';
+			if flag = 0 then command('/runscript [gui] error The Parent was not found.. if this is an error please contact me at > elixir19@idt.liberty.com')
+			else
+			begin
+				
+				$TempParent := listget(Winnames,flag);
+				$junk := strtoken($TempParent);
+				$junk := strtoken($TempParent);
+				ParentID := strtoint($junk);
+				Gadget := creategadget(ParentID,Type,Ax,Ay,Aw,Ah);
+				$Aparent := strtoken($Aparent);
+				if $Atext <> 'none' then setwindowtext(Gadget,$Atext);
+				if $Aevents <> 'none' then setevent(Gadget,1,$Aevents);
+				if (Type = 1) OR (Type = 2) OR (Type = 3) OR (Type = 5) OR (Type = 6) OR (Type = 7) OR (Type = 10) then setwindowattr(Gadget,1,rgb(Ar,Ag,Ab));
+				$Aouttext := '';
+				$Aouttext := $Aname + '                           ' + inttostr(Gadget) + ' ' + $Atype + ' ' +$Aparent+ ' ' + inttostr(Ax) + ' ' + inttostr(Ay) + ' ' + inttostr(Aw) + ' ' + inttostr(Ah) + ' ' + inttostr(Ar) + ' ' + inttostr(Ag) + ' ' + inttostr(Ab) + ' ·'+$Atext+'· ' +'·'+$Aevents+'·';				
+			writeln('Gadget Aouttext:  '+$Aouttext);
+				pos := listappend(Winnames,$Aouttext);
+				pos := listappend(Parentlist,$Aouttext);
+				if $Atext <> 'none' then pos := listappend(Textbox,$Atext);
+				if $Aevents <> 'none' then pos := listappend(Eventsbox,$Aevents);
+				setwindowtext(IDbox,inttostr(Window));
+				Selection := Gadget;
+				SelectedWin := 2;
+				SelectedType := Type;
+				SelectedParent := ParentID;
+				Gadgets := Gadgets + 1;
+				$junk := '';
+				$TempParent := '';
+			end;
+		end;
+	end;
+end;
+{------END ADD ROUTINE----}
+{----Start Selection routine----}
+if $cmd = 'select' then 
+begin 
+	writeln('Selection routine');
+	Selection := 0;
+	SelectedParent := 0;
+	Spos := listselection(Winnames);
+	if Spos = 0 then halt;
+	$Sinfo := listget(Winnames,Spos);
+	$SelectionInfo := $Sinfo;
+writeln('Sinfo--> '+$Sinfo);
+	$Sname := strtoken($Sinfo);
+	Selection := strtoint(strtoken($Sinfo));
+	$STtype := strtoken($Sinfo);
+	Stype := listsearch(Typelist,$STtype);
+	if Stype = 0 then command('/runscript [gui] error Type error, Please change the type and try agian. If it still doesn`t work you can contact me at > elixir19@idt.liberty.com');	
+writeln('Stype:  '+inttostr(Stype));
+	if Stype = 15 then SelectedWin := 1
+	else 
+	begin
+		SelectedWin := 2;
+		SelectedType := Stype;
+	end;
+	$Sparent := strtoken($Sinfo);
+	flag := 0;
+writeln('Sparent:  '+$Sparent);	
+	if $Sparent <> 'None' then 
+	begin
+		for i := 1 to listcount(Winnames) do 
+		begin
+			$junk := listget(Winnames,i);
+			if $junk = $Sparent then flag := i;
+		end;
+	$StempParent := listget(Winnames,i);
+writeln('StempParent--> '+$StempParent);
+	$junk := strtoken($StempParent);
+	$junk := strtoken($StempParent);
+	SelectedParent := strtoint($junk);
+	end;
+writeln('SelectedParent: '+inttostr(SelectedParent));
+writeln('Selection: '+inttostr(Selection));
+	$Sparent := listget(Winnames,i);
+	Sx := strtoint(strtoken($Sinfo));
+	Sy := strtoint(strtoken($Sinfo));
+	Sw := strtoint(strtoken($Sinfo));
+	Sh := strtoint(strtoken($Sinfo));
+	Sr := strtoint(strtoken($Sinfo));
+	Sg := strtoint(strtoken($Sinfo));
+	Sb := strtoint(strtoken($Sinfo));
+	strdel($Sinfo,1,1);
+	pos := strpos('·',$Sinfo);
+	$Stext := strcopy($Sinfo,1,pos);
+	strdel($Stext,pos,1);
+	strdel($Sinfo,1,pos+1);
+	strdel($Sinfo,1,1);
+	pos := strpos('·',$Sinfo);
+	$Sevents := strcopy($Sinfo,1,pos);
+	strdel($Sevents,pos,1);
+	strdel($Sinfo,1,pos);
+	
+	setwindowtext(Namebox,$Sname);
+	setwindowtext(IDbox,inttostr(Selection));
+	setwindowtext(Typelist,$STtype);
+	if SelectedWin = 1 then $Sparent := 'None';
+	setwindowtext(Parentlist,$Sparent);
+	setwindowtext(Rbox,inttostr(Sr));
+	setwindowtext(Gbox,inttostr(Sg));
+	setwindowtext(Bbox,inttostr(Sb));
+	setwindowtext(Xbox,inttostr(Sx));
+	setwindowtext(Ybox,inttostr(Sy));
+	setwindowtext(Wbox,inttostr(Sw));
+	setwindowtext(Hbox,inttostr(Sh));
+	setwindowtext(Textbox,$Stext);
+	if $Sevents <> 'none' then Setwindowtext(Eventsbox,$Sevents);
+end;
+{--------END SELECTION ROUTINE---}	
+{--START Color Change routine--}
+if $cmd = 'color' then 
+begin
+	writeln('Color Change routine');
+	Steps := strtoint(getwindowtext(Stepsbox));
+	$cmd := *1;
+	$junk :=  strtoken($cmd);
+	$junk := strtoken($cmd);
+		if $junk = 'r' then Box := Rbox;
+		if $junk = 'g' then Box := Gbox;
+		if $junk = 'b' then Box := Bbox;
+	Colortemp := strtoint(getwindowtext(Box));
+		if $cmd = '-' then Colortemp := Colortemp - Steps;
+		if $cmd = '+' then Colortemp := Colortemp + Steps;
+	setwindowtext(Box,inttostr(Colortemp));
+	setwindowattr(Colorbox,1,rgb(strtoint(getwindowtext(Rbox)),strtoint(getwindowtext(Gbox)),strtoint(getwindowtext(Bbox))));
+{	Colornum := strtoint(getwindowtext(Rbox)) * strtoint(getwindowtext(Gbox))  strtoint(getwindowtext(Bbox));}
+	setwindowtext(Colornumbox,inttostr(Colornum));
+end;
+{--END COLOR ROUTINE---}
+{---START Size Routine---}
+if $cmd = 'size' then 
+begin
+	writeln('Size Routine');
+	Steps := strtoint(getwindowtext(Stepsbox));
+	if Mainwindows = 0 then halt;
+	$cmd := *1;
+	$junk := strtoken($cmd);
+	$junk := strtoken($cmd);
+		if $junk = 'x' then Sbox := Xbox;
+		if $junk = 'y' then Sbox := Ybox;
+		if $junk = 'w' then Sbox := Wbox;
+		if $junk = 'h' then Sbox := Hbox;
+	Snum := strtoint(getwindowtext(Sbox));
+		if $cmd = '+' then Snum := Snum + Steps;
+		if $cmd = '-' then Snum := Snum - Steps;
+	setwindowtext(Sbox,inttostr(Snum));
+	destroywindow(Selection);
+	if SelectedWin = 1 then
+	begin
+		SizeWin := createwindow('Beta GUI Builder',strtoint(getwindowtext(Xbox)),strtoint(getwindowtext(Ybox)),strtoint(getwindowtext(Wbox)),strtoint(getwindowtext(Hbox)));
+		setwindowtext(IDbox,'');
+		setwindowtext(IDbox,inttostr(SizeWin));
+		Selection := SizeWin;
+	end;
+	if SelectedWin = 2 then
+	begin
+		SizeWin := creategadget(SelectedParent,SelectedType,strtoint(getwindowtext(Xbox)),strtoint(getwindowtext(Ybox)),strtoint(getwindowtext(Wbox)),strtoint(getwindowtext(Hbox)));
+		setwindowtext(IDbox,'');
+		setwindowtext(IDbox,inttostr(SizeWin));
+		Selection := SizeWin;
+	end;
+end;
+{---END SIZE ROUTINE--
+{--START Del Routine---}
+if $cmd = 'delete' then 
+begin
+	writeln('Delete Routine');
+	Dpos := listselection(Winnames);
+	if Dpos = 0 then command('/runscript [gui] error Please select a Name from the Names list.');
+	$Dinfo := listget(Winnames,Dpos);
+	$junk := strtoken($Dinfo);
+	Dselection := strtoint(strtoken($Dinfo));
+	result := listdelete(Winnames,Dpos);
+	if result = 0 then command('/runscript [gui] error Could not delete the selected Item. Please try agian. If this problem persists Kill and restart the PIL and try agian.');
+	result := listdelete(Parentlist,Dpos);
+	destroywindow(Dselection);
+	command('/runscript [gui] clear');
+	halt;
+end;
+{--END DEL ROUTINE--}
+{--START Clear Routine---}
+if $cmd = 'clear' then 
+begin
+	writeln('Clear Routine');
+	setwindowtext(Namebox,'');
+	setwindowtext(IDbox,'');
+	setwindowtext(Typelist,'Label');
+	setwindowtext(Parentlist,'');
+	setwindowtext(Textbox,'');
+	setwindowtext(Eventsbox,'');
+	setwindowtext(Rbox,'0');
+	setwindowtext(Gbox,'0');
+	setwindowtext(Bbox,'0');
+	setwindowtext(Xbox,'0');
+	setwindowtext(Ybox,'0');
+	setwindowtext(Wbox,'0');
+	setwindowtext(Hbox,'0');
+	setwindowtext(Colornumbox,'0');
+	halt;
+end;
+{--END CLEAR ROUTINE--}
+{--START Exit Routine--}
+if $cmd = 'exit' then 
+begin
+	writeln('Exit routine');
+	if Mainwinid = 0 then halt;
+	destroywindow(MainWin);
+	Mainwinid := 0;
+	halt;
+end;
+{--END EXIT ROUTINE--}
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}
+if strupper($cmd) = 'ERROR' then 
+begin
+	$errormsg := *2;
+	ErrorWin := createwindow('Error',320 - (strlen($errormsg) * 2),200,strlen($errormsg) * 6,45);
+	ErrorTextWin := creategadget(ErrorWin,10,1,1,strlen($errormsg) * 6,20);
+	setwindowattr(ErrorTextWin,1,255); setwindowattr(ErrorTextWin,2,16777215);
+	setwindowtext(ErrorTextWin,$errormsg);
+	halt;
+end;
+if strupper($cmd) = 'GOOD' then 
+begin
+	$msg := *2;
+	GoodWin := createwindow('Good',320 - (strlen($msg) * 2),200,strlen($msg) * 6,45);
+	Panel2 := creategadget(GoodWin,10,1,1,strlen($msg) * 6,20);
+	setwindowattr(Panel2,1,65280);
+	setwindowattr(Panel2,2,0);
+	setwindowtext(Panel2,$msg);
+	halt;
+end;
+{----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------}

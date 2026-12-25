@@ -1,0 +1,635 @@
+{MP3Sound.pil v6.9===== adapted by Zewar96 === 11/26/97=========================	
+-=# YOU MUST MAKE SURE THAT YOU DON'T HAVE CONFLICTING ON NOSOUND EVENT LINES #=-
+-----------Required Alias and Events--------------------------------------------------
+Create an alias or popup called SON: /runscript [mp3sound1] create
+Create an alias or popup called SOFF: /runscript [mp3sound1] kill
+Required event: ON NOSOUND:*.*:*:/runscript [mp3sound1] add $filename $nick #
+Usage: to start the pil type /SON
+	to close the pil type /SOFF
+================= Credits ===========================
+This script originally came with Pirch as the sounder.pil.}
+{====== CHANGE ONLY the line where your $player is located =======}
+$cmd := $1;
+$params := *2;
+maxlistsize := 500;
+$player:='d:\winamp\winamp.exe'
+$ver:= '6.9';
+$defmsg := 'Enter in your own message here';
+$msg1 := \3+'6'+'That looks like a good one...';
+$msg2 := \3+'3'+'Thanks!! I'+char(39)+'ll take that one '+\3+'4'+':)';
+$msg3 := \3+'12'+'Hope ya don'+char(39)+'t mind';
+$soundrmsg := '  4MP3 12Sound10 for PIRCH';
+$dbatfn := $pirchpath+'mp3sound.bat';
+$batfn := '"'+$dbatfn+'"';
+$pirchdrive := strcopy($pirchpath,1,2);
+if (strupper($cmd) = '') OR (strupper($cmd) = 'START') then 
+begin
+	command('/beep');
+	writeln(char(15),'You must type /runscript [mp3sound1] create to start the MP3 Sound pil');
+	writeln('-');
+	halt;
+end
+else
+if strupper($cmd) = 'CREATE' then
+begin
+	if winid <> 0 then 
+	begin
+		command('/beep');
+		writeln(char(15),'MP3 Sound window already open');
+		writeln('-');
+		halt;
+	end;
+	winid := createwindow('MP3 Sound v'+$ver+' By Zewar96'  ,20,20,400,235); 
+	setwindowattr(winid,12,2);
+	setevent(winid,1,'/runscript [mp3sound1] kill');
+	editline := creategadget(winid,2,1,1,332,19);
+	setwindowtext(editline,$defmsg);
+	setwindowattr(editline,2,16777215);
+	setwindowattr(editline,1,0);
+	setwindowattr(editline,3,1);
+	buttonpanel := creategadget(winid,10,265,20,89,162);
+	setwindowattr(buttonpanel,3,4);
+	Filelistbox := creategadget(winid,7,110,120,264,171);
+	setwindowattr(filelistbox,3,5);
+	tag := 1;
+	ptag := 1;
+	control := creategadget(ButtonPanel,4,0,0,84,20);
+	setevent(control,1,'/runscript [mp3sound1] GETN');
+	setwindowtext(control,'Get &Privately');
+	control := creategadget(ButtonPanel,4,0,20,84,20);
+	setevent(control,1,'/runscript [mp3sound1] GETC');
+	setwindowtext(control,'Get in &Channel');
+	tgroup := creategadget(ButtonPanel,9,0,41,84,55);
+	setwindowtext(tgroup,'Msg Control');
+	tcontrol := creategadget(tgroup,8,2,14,81,20);
+	setwindowtext(tcontrol,'None');
+	t := listappend(tcontrol,'Manual');
+	t := listappend(tcontrol,'Looks Good');
+	t := listappend(tcontrol,'Thanks');
+	t := listappend(tcontrol,'Don'+char(39)+'t Have');
+{========== Color Buttons ==============================}
+	control := creategadget(tgroup,4,3,36,14,17);
+	setwindowtext(control,'&K');
+	setevent(control,1,'/runscript [mp3sound1] KCODE');
+	control := creategadget(tgroup,4,19,36,14,17);
+	setwindowtext(control,'&B');
+	setevent(control,1,'/runscript [mp3sound1] BCODE');
+	control := creategadget(tgroup,4,35,36,14,17);
+	setwindowtext(control,'&U');
+	setevent(control,1,'/runscript [mp3sound1] UCODE');
+	control := creategadget(tgroup,4,51,36,14,17);
+	setwindowtext(control,'&I');
+	setevent(control,1,'/runscript [mp3sound1] ICODE');
+	control := creategadget(tgroup,4,67,36,14,17);
+	setwindowtext(control,'&F');
+	setevent(control,1,'/runscript [mp3sound1] FCODE');
+{============== Other Buttons ============================}
+	control := creategadget(ButtonPanel,4,0,98,84,20);
+	setevent(control,1,'/runscript [mp3sound1] RETRY');
+	setwindowtext(control,'&Retry Window');
+	control := creategadget(ButtonPanel,4,0,119,42,20);
+	setevent(control,1,'/runscript [mp3sound1] CLEAR');
+	setwindowtext(control,'Clr &List');
+	control := creategadget(ButtonPanel,4,43,119,42,20);
+	setevent(control,1,'/runscript [mp3sound1] CLEARFILE');
+	setwindowtext(control,'Clr Fil&e');
+	control := creategadget(ButtonPanel,4,0,140,42,20);
+	setevent(control,1,'/runscript [mp3sound1] MIN');
+	setwindowtext(control,'&Min');
+	control := creategadget(ButtonPanel,4,43,140,42,20);
+	setevent(control,1,'/runscript [mp3sound1] HELP');
+	setwindowtext(control,'&Help');
+	RetryFileListBox := creategadget(winid,7,110,120,264,171);
+	setwindowattr(RetryFileListBox,7,0);
+	control := creategadget(ButtonPanel,4,0,160,85,20);
+	setevent(control,1,'/runscript [mp3sound1] PLAYBOX');
+	setwindowtext(control,'Pla&y Window');
+	if not fileexists($dbatfn) then
+	begin
+		batgad := creategadget(winid,7,10,10,40,40);
+		setwindowattr(batgad,7,0);
+		bid := listappend(batgad,'@Echo off');
+		bid := listappend(batgad,'if %1==/W goto wavsort');
+		bid := listappend(batgad,'if %1==/M goto midsort');
+		bid := listappend(batgad,'if %1==/A goto allsort');
+		bid := listappend(batgad,'if %1==/D goto dirsort');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,char(58)+'wavsort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$pirchpath+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~wavtemp.txt');
+		bid := listappend(batgad,'sort ~wavtemp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~wavtemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':midsort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$pirchpath+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~midtemp.txt');
+		bid := listappend(batgad,'sort ~midtemp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~midtemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':allsort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$pirchpath+'"');
+		bid := listappend(batgad,'dir %2 /a-d /b /l > ~alltemp.txt');
+		bid := listappend(batgad,'sort ~alltemp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~alltemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':dirsort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$pirchpath+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~dirtemp.txt');
+		bid := listappend(batgad,'sort ~dirtemp.txt > dirsort.txt');
+		bid := listappend(batgad,'del ~dirtemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':end');
+		bid := listappend(batgad,'exit');
+		bat := savetofile(batgad,$dbatfn);
+	end;
+end
+else if winid <> 0 then
+{============= Create Addl Message List ================}
+begin 
+	$tval := getwindowtext(tcontrol);
+	if $tval = 'None' then $tmsg := '';
+	if $tval = 'Manual' then
+	begin
+		$tmsg := getwindowtext(editline);
+		if $tmsg <> '' then $soundrmsg := '0,0  13MP310 Sound1310 for PIRCH';
+	end;
+	if $tval = 'Looks Good' then $tmsg := $msg1;
+	if $tval = 'Thanks' then $tmsg := $msg2;
+	if $tval = 'Don'+char(39)+'t Have' then $tmsg := $msg3;
+	if $tmsg = $defmsg then $tmsg := '';
+{======= Commands ========================================}
+	if strupper($cmd) = 'CLOSE' then
+	begin
+		win1id := 0;
+		winrid := 0;
+		winid := 0;
+		win1id := 0;
+		playid := 0;
+		if winrid <> 0 then destroywindow(winrid);
+		if playid <> 0 then destroywindow(playid);
+		writeln(\1,'MP3 Sound is shutdown');
+		writeln('-');
+		halt;
+		command('/runscript [mp3sound1] create');
+	end
+	else if strupper($cmd) = 'ADD' then
+	begin
+		if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+		$add := strtoken($params)+' played by '+strtoken($params)+' in '+strtoken($params);
+		search := listsearch(filelistbox,$add);
+		if search = 0 then
+		begin
+			index := listinsert(filelistbox,1,$add);
+		end
+		else
+			writeln(\4,'Duplicate file: ',$add);
+	end
+	else if strupper($cmd) = 'KCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'BCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'UCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'ICODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+	else if strupper($cmd) = 'FCODE' then
+	begin
+		$a:=getwindowtext(editline);
+		if ($a = $defmsg) OR ($a = '') then $text := '' else $text:=$a+'';
+		setwindowtext(editline,$text);
+	end
+{============= Get File Commands ===================}
+	else if strupper($cmd) = 'GETC' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			if tag = 1 then reindex := listappend(retrybox,$s);    
+			retryindex := listappend(RetryFileListBox,$s);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			command('/verbose PRIVMSG ',$chan,' :!',$nick,' ',$filename,' ',$tmsg,$soundrmsg);
+			command('/display > ',$chan,' ','<',$me,'> !',$nick,' ',$filename,' ',$tmsg,$soundrmsg);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'GETN' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			if tag = 1 then reindex := listappend(retrybox,$s);    
+			retryindex := listappend(RetryFileListBox,$s);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			command('/notice ',$nick,' !DCCSEND ',$filename,' !TSEND ',$tmsg,$soundrmsg);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'CLEAR' then
+	begin
+		listclear(filelistbox);
+	end
+	else if strupper($cmd) = 'CLEARFILE' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'KILL' then
+	begin
+		setwindowattr(winid,7,0);
+		if winrid <> 0 then setwindowattr(winrid,7,0);
+		if win1id <> 0 then setwindowattr(win1id,7,0);
+		if playid <> 0 then setwindowattr(playid,7,0);
+		command('/runscript [mp3sound1] CLOSE');
+	end
+	else if strupper($cmd) = 'HELP' then
+{============ HELP ====================}
+	begin
+		$help := 'mp3sound.hlp';
+		$helpfile := whereis($help,$pirchpath);
+		if fileexists($helpfile) then
+			command('/execute ',$helpfile)
+		else
+		begin
+			command('/beep');
+			writeln(char(15),'MP3 Sound Help file not found.  Please place the file MP3 Sound.hlp in your Pirch directory.');
+			writeln('-');
+			halt;
+		end;
+	end
+	else if strupper($cmd) = 'MIN' then
+	begin
+		setwindowattr(winid,7,0);
+		if winrid <> 0 then setwindowattr(winrid,7,0);
+		if playid <> 0 then setwindowattr(playid,7,0);
+		win1id := createwindow('MP3 Sound v'+$ver,20,20,85,40);
+		setevent(win1id,1,'/runscript [mp3sound1] KILL');
+		setwindowattr(win1id,7,1);
+		restwin := creategadget(win1id,4,0,0,80,19);
+		setwindowtext(restwin,'&Restore');
+		setevent(restwin,1,'/runscript [mp3sound1] RESTORE');
+	end
+else if strupper($cmd) = 'RESTORE' then
+	begin
+		if winrid <> 0 then setwindowattr(winrid,7,1);
+		if playid <> 0 then setwindowattr(playid,7,1);
+		setwindowattr(winid,7,1);
+		setwindowattr(win1id,7,0);
+	end
+	else if strupper($cmd) = 'RETRY' then
+	begin
+{===RETRY window========================================}
+		if tag = 0 then
+		begin
+			command('/beep');
+			writeln(char(15),'MP3 Sound Retry File list window already open');
+			writeln('-');
+		end
+		else
+		begin
+			tag := 0;
+			winrid := createwindow('MP3 Sound v'+$ver+' Retry   ',370,20,350,200); 
+			setevent(winrid,1,'/runscript [mp3sound1] RETRYX');
+			panel := creategadget(winrid,10,265,20,89,162);
+			setwindowattr(panel,3,4);
+			retrybox := creategadget(winrid,7,110,120,264,171);
+			setwindowattr(retrybox,3,5);
+			rcount := listcount(RetryFileListBox);
+			for q := 1 to rcount do
+			begin
+				$retryval := listget(RetryFileListBox,q);
+				rindex := listappend(retrybox,$retryval);
+			end;
+			rcontrol := creategadget(panel,4,0,0,84,20);
+			setevent(rcontrol,1,'/runscript [mp3sound1] retryn');
+			setwindowtext(rcontrol,'Get &Privately');
+			rcontrol := creategadget(panel,4,0,20,84,20);
+			setevent(rcontrol,1,'/runscript [mp3sound1] retryc');
+			setwindowtext(rcontrol,'Get in &Channel');
+			rcontrol := creategadget(panel,4,0,46,84,20);
+			setevent(rcontrol,1,'/runscript [mp3sound1] clearretry');
+			setwindowtext(rcontrol,'Clear List');
+		end;
+	end
+	else if strupper($cmd) = 'RETRYC' then
+	begin
+		index := listselection(retrybox);
+		if index > 0 then
+		begin
+			$s := listget(retrybox,index);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+				$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			command('/verbose PRIVMSG ',$chan,' :!',$nick,' ',$filename,' 5File Retry',$soundrmsg);
+			command('/display > ',$chan,' ','<',$me,'> !',$nick,' ',$filename,' 5File Retry',$soundrmsg);
+			ok := listdelete(retrybox,index);
+			rok := listdelete(RetryFileListBox,index);
+		end;
+	end
+	else if strupper($cmd) = 'RETRYN' then
+	begin
+		index := listselection(retrybox);
+		if index > 0 then
+		begin
+			$s := listget(retrybox,index);
+			$filename := strtoken($s);
+			for i := 1 to 2 do
+					$junk := strtoken($s);
+			$nick := strtoken($s);
+			command('/notice ',$nick,' !DCCSEND ',$filename,' !TSEND 5File Retry ',$soundrmsg);
+			ok := listdelete(retrybox,index);
+			rok := listdelete(RetryFileListBox,index);
+		end;
+	end
+	else if strupper($cmd) = 'CLEARRETRY' then
+	begin
+		listclear(RetryFileListBox);
+		listclear(retrybox);
+	end
+	else if strupper($cmd) = 'RETRYX' then
+	begin
+		tag := 1;
+		winrid := 0;
+	end
+	else if strupper($cmd) = 'PLAYBOX' then
+{== Setup Playfile Box ======================}
+	begin
+		if ptag = 0 then
+		begin
+			command('/beep');
+			writeln(char(15),'MP3 Sound Play Sound Window is already open');
+			writeln('-');
+		end
+		else
+		begin
+			command('/run ',$batfn,' /D "',$soundpath,'*."');
+			for y := 1 to 10000 do breathe;
+			ptag := 0;
+			playid := createwindow('MP3 Sound v'+$ver+' Play Window   ',421,40,350,220);
+			setwindowattr(playid,12,2);
+			setevent(playid,1,'/runscript [mp3sound1] PLAYX');
+			playlist := creategadget(playid,7,0,0,245,295);
+			setwindowattr(playlist,3,5);
+			batgad := creategadget(playid,7,0,0,100,30);
+			setwindowattr(batgad,7,0);
+			dirs := creategadget(playid,8,1,1,332,20);
+			setwindowattr(dirs,3,1);
+			setwindowtext(dirs,strlower($soundpath));
+			id := listappend(dirs,strlower($soundpath));
+{= Get subdirs ===========================}
+			listclear(batgad);
+			subdirloads := loadfromfile(batgad,$pirchpath+'dirsort.txt');
+			batcount := listcount(batgad);
+			for i := 1 to batcount do
+			begin
+				$dirlist := listget(batgad,i);
+				id := listappend(dirs,$soundpath+$dirlist+'\');
+			end;
+			playline := creategadget(playid,2,1,1,332,19);
+			setwindowattr(playline,2,16777215);
+			setwindowattr(playline,1,0);
+			setwindowattr(playline,3,2);
+			playpanel := creategadget(playid,10,265,20,89,162);
+			setwindowattr(playpanel,3,4);
+			stype := creategadget(playpanel,8,0,0,85,20);
+			setwindowtext(stype,'*.mp3');
+			id := listappend(stype,'*.wav');
+			id := listappend(stype,'*.mid');
+			id := listappend(stype,'*.mp3');
+			btn := creategadget(playpanel,4,0,21,85,20);
+			setwindowtext(btn,'Refresh');
+			setevent(btn,1,'/runscript [mp3sound1] REFRESH');
+			btn := creategadget(playpanel,4,0,41,85,20);
+			setwindowtext(btn,'Play File');
+			setevent(btn,1,'/runscript [mp3sound1] PLAY');
+			SetWindowAttr(Btn,9,1);
+			btn := creategadget(playpanel,4,0,61,85,20);
+			setwindowtext(btn,'Continuous Play');
+			setevent(btn,1,'/runscript [mp3sound1] PLAYRDM CONT');
+			btn := creategadget(playpanel,4,0,81,85,20);
+			setwindowtext(btn,'Play Random');
+			setevent(btn,1,'/runscript [mp3sound1] PLAYRDM');
+			btn := creategadget(playpanel,4,0,101,85,20);
+			setwindowtext(btn,'Clear Editline');
+			setevent(btn,1,'/runscript [mp3sound1] CLEAREDIT');
+			control := creategadget(playpanel,4,0,121,85,20);
+			setevent(control,1,'/runscript [mp3sound1] MIN');
+			setwindowtext(control,'&Min');
+			$dir := getwindowtext(dirs);
+			$filemask := getwindowtext(stype);
+			if $filemask = '*.mp3' then
+				command('/run ',$batfn,' /W "',$dir+$filemask,'"');
+			for x := 1 to 30000 do breathe;
+			wavlist := loadfromfile(playlist,$pirchpath+'sndsort.txt');
+			count := listcount(playlist);
+			if count = 0 then wavlist := loadfromfile(playlist,$pirchpath+'sndsort.txt');		end;
+	end
+	else if strupper($cmd) = 'PLAY' then
+	begin
+		findex := listselection(playlist);
+		if findex > 0 then
+		begin
+			$app:='OFF';
+			$sound := listget(playlist,findex);
+			$fullname := whereis($sound,$soundpath);
+			if fileexists($fullname) then
+			begin
+				size := filesize($fullname);
+				if size > 0 then
+				begin
+					$sz := inttostr(size);
+					if strlen($sz) <= 3 then
+						$sz := $sz + ' bytes'
+					else
+					if strlen($sz) = 4 then
+					begin
+						strdel($sz,2,3);
+						$sz := $sz + ' k';
+					end
+					else if strlen($sz) = 5 then
+					begin
+						strdel($sz,3,3);
+						$sz := $sz + ' k';
+					end
+					else if strlen($sz) = 6 then
+					begin
+						strdel($sz,4,3);
+						$sz := $sz + ' k';
+					end
+					else if strlen($sz) = 7 then
+					begin
+						strins(',',$sz,2);
+						strdel($sz,6,3);
+						$sz := $sz + ' k';
+					end;
+					$colorz := '12,12!10,10!5,15«'+' '+$sz+' »'+'10,10!12,12!';
+				end
+				else
+				begin
+					$sz := '';
+					$colorz := '';
+				end;				
+			end;
+			$txt := getwindowtext(playline);
+			command('/display > ',$activewin,' ',\11,$me,' ',$txt,' ','12[10',$sound,'12] ',$colorz,$soundrmsg);
+			command('/quote PRIVMSG ',$activewin,' :',\1,'SOUND ',$sound,' ',$txt,' ','12[10',$sound,'12] ',$colorz,$soundrmsg,\1);
+			if not strmatch('*.mp3',$sound) then
+command('/playmedia ',$sound)
+else 
+command('/runscript [mp3sound1] mp3 ',$sound);   
+			writeln(\12,'*',$activewin,'* SOUND');
+		end;
+	end
+else if strupper($cmd) = 'PLAYRDM' then
+	begin
+		$decide:=$params;
+	if $params <> 'CONT' then $app:='OFF'
+	   else $app:='ON';
+		pcount := listcount(playlist);
+		$rndsound := listget(playlist,random(pcount)+1);
+		$fullname := whereis($rndsound,$soundpath);
+		if fileexists($fullname) then
+		begin
+			size := filesize($fullname);
+			size1:=size;
+			if size > 0 then
+			begin
+				$sz := inttostr(size);
+				if strlen($sz) <= 3 then
+					$sz := $sz + ' bytes'
+				else
+				if strlen($sz) = 4 then
+				begin
+					strdel($sz,2,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 5 then
+				begin
+					strdel($sz,3,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 6 then
+				begin
+					strdel($sz,4,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 7 then
+				begin
+					strins(',',$sz,2);
+					strdel($sz,6,3);
+					$sz := $sz + ' k';
+				end;
+				$colorz := '12,12!10,10!5,15«'+' '+$sz+' »'+'10,10!12,12!';
+			end
+			else
+				$colorz := '';
+		end;
+		
+if (strupper($decide)) <>'CONT' then
+		$txt := 'plays a random sound'
+else 
+		$txt:='continuously playing a random sound';
+		command('/display > ',$activewin,' ',\11,$me,' ',$txt,' ','12[10',$rndsound,'12] ',$colorz,$soundrmsg);
+		command('/quote PRIVMSG ',$activewin,' :',\1,'SOUND ',$rndsound,' ',$txt,' ','12[10',$rndsound,'12] ',$colorz,$soundrmsg,\1);
+if (strupper($decide)) <> 'CONT' then
+begin
+		if not strmatch('*.mp3',$rndsound) then
+		   command('/playmedia ',$rndsound)
+		else 
+		   command('/runscript [mp3sound1] mp3 ',$rndsound);   
+		writeln(\12,'*',$activewin,'* SOUND');
+end
+else 
+begin
+	if not strmatch('*.mp3',$rndsound) then
+		   command('/playmedia ',$rndsound)
+		else 
+		   command('/runscript [mp3sound1] mp3 ',$rndsound);   
+		writeln(\12,'*',$activewin,'* SOUND');
+		size1:=size1/16000;
+		idle:=unixtime;
+		lastype:=unixtime;
+		temp:=lastype-idle;
+		while (temp < size1 and strupper($app) = 'ON') do
+		begin 
+			lastype:=unixtime;
+			temp:=lastype-idle;
+			for i:=1 to 1250000 do breathe;
+			if (temp >= size1) then command('/runscript [mp3sound1] PLAYRDM CONT');
+		end;
+	end;
+end
+else if strupper($cmd)= 'MP3' then
+	begin
+		$mp3name := whereis($params,$soundpath);
+		if $mp3name <> '' then
+		begin
+		     command('/run ', $player,' ',$mp3name);
+		end
+	end
+else if strupper($cmd) = 'REFRESH' then
+	begin
+		$dir := getwindowtext(dirs);
+		$filemask := getwindowtext(stype);
+		writeln('Refreshing file list with the file mask ',$filemask);
+		listclear(playlist);
+		if $filemask = '*.wav' then command('/run '+$batfn,' /W "'+$dir+$filemask+'"')
+		else if $filemask = '*.mid' then command('/run '+$batfn,' /M "'+$dir+$filemask+'"')
+		else if $filemask = '*.mp3' then command('/run '+$batfn,' /A "'+$dir+$filemask+'"')
+		else
+			writeln(\5,'File mask ',$filemask,' is not supported with MP3 Sound v',$ver);
+		for x := 1 to 30000 do breathe;
+		wavlist := loadfromfile(playlist,$pirchpath+'sndsort.txt');
+		count := listcount(playlist);
+		if count = 0 then wavlist := loadfromfile(playlist,$pirchpath+'sndsort.txt');
+	end
+	else if strupper($cmd) = 'PLAYX' then
+	begin
+		ptag := 1;
+		playid := 0;
+	end
+	else if strupper($cmd) = 'CLEAREDIT' then
+	begin
+		setwindowtext(playline,'');	
+	end
+	else
+	begin
+		writeln(char(15),'MP3 Sound: Unknown command ('+$cmd+')  Check to make sure that you have the MP3 Sound pil open.');
+	end;
+end;

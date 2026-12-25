@@ -1,0 +1,17 @@
+{Rainbowwords pil by cpw
+usage /runscript [rainbowwords] text}
+$target := '';
+$source := *1 ;
+$text:='startval'
+while $text<>'' do
+begin
+	$text:=strtoken($source);
+	color := random(14)+1;
+	if color=8 then color:=4;
+	if color=9 then color:=3;
+	if color=11 then color:=12;
+	$color := inttostr(color);
+	$target := $target+''+$color+$text+'  ';
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$target);
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);

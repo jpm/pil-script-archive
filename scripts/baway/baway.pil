@@ -1,0 +1,109 @@
+{Made by Timothy/BuzzLightBeer get more of my pil scripts @
+	http://buzzbin.simplenet.com
+About: Away Pil That Change you nick to what you want and changes it 
+back then ops you with chanserv K9 or whatever :-) then when you set 
+back it tells how long you been away
+How to use: /runscript [baway] create
+then you just hit away then back real eaZy to use
+What You need: and Event in a event line called pager
+ ON INCOMING:/runscript [baway] page $nick : *1}
+$halfnick := strcopy($me,1,4);
+$vver:='v0.5';
+if StrUpper($1)='CREATE' then
+begin
+	Away:=CreateWindow('Away ('+$vver+')',343,92,117,154);
+	SetWindowAttr(Away,12,4);
+	Box1:=CreateGadget(Away,10,0,0,102,41);
+	awayb:=CreateGadget(Box1,4,0,0,98,18);
+	SetWindowText(awayb,'away');
+	SetEvent(awayb,1,'/runscript [baway] away');
+	back:=CreateGadget(Box1,4,0,18,98,19);
+	SetWindowText(back,'back');
+	SetEvent(back,1,'/runscript [baway] back');
+	nick:=CreateGadget(Away,2,2,44,100,21);
+	SetWindowText(nick,$me);
+	awaynick:=CreateGadget(Away,2,2,66,100,21);
+	SetWindowText(awaynick,$halfnick+'-Away');
+	qu:=CreateGadget(Away,4,0,112,16,17);
+	SetWindowText(qu,'?');
+	SetEvent(qu,1,'/runscript [baway] qu');
+	res:=CreateGadget(Away,2,2,90,100,21);
+	Pager:=CreateGadget(Away,5,43,113,62,17);
+	SetWindowText(Pager,'Pager');
+	SetWindowAttr(Pager,8,0);
+end;
+if StrUpper($1)='QU' then
+begin
+	Help:=CreateWindow('help',459,92,122,154);
+	SetWindowAttr(Help,12,5);
+	text1:=CreateGadget(Help,1,2,2,81,13);
+	SetWindowText(text1,'<- To Set Away');
+	Text2:=CreateGadget(Help,1,2,20,81,13);
+	SetWindowText(Text2,'<- To Set Back');
+	Text3:=CreateGadget(Help,1,3,45,71,13);
+	SetWindowText(Text3,'<- Real Nick');
+	Text4:=CreateGadget(Help,1,3,67,79,13);
+	SetWindowText(Text4,'<- Away Nick');
+	Text5:=CreateGadget(Help,1,2,93,92,13);
+	SetWindowText(Text5,'<- Why Your away');
+end;
+if StrUpper($1)='AWAY' then
+begin
+$awtime:=$time;
+$anick:=GetWindowText(awaynick);
+$nick:=GetWindowText(nick);
+$why:=GetWindowText(res);
+if $why ='' then begin
+$why:='Just Because';
+end;
+if getwindowattr(Pager,8) = 1 then begin
+command('/runscript [baway] pager');  
+$pager:='On';
+end;
+if getwindowattr(Pager,8) = 0 then $pager:='Off';
+	command('/aserv /nick ',$anick);
+	command('/mode ',$activewin,' -o ',$me);
+	command('/achan /me  away set at 2·12[2 ',$awtime,' 12]2· Why: ',$why,' 12[2P/',$pager,'12]');
+	command('/aserv /away  Away Set ',$why,'');
+	command('/timer tell -1 600 /runscript [baway] tell');
+	command('/timer away -1 1 /runscript [baway] update ',$elapsed);
+	start := unixtime;
+	$start := unixtimetostr('h:nn:ss AM/PM',start);
+	away := 1;
+end;
+if StrUpper($1)='PAGER' then begin
+	Pagerr:=CreateWindow('Pages That You got',234,92,380,154);
+	SetWindowAttr(Pagerr,12,2);
+	PageList:=CreateGadget(Pagerr,7,0,1,371,126);
+	command('/enable pager');
+end;
+if StrUpper($1)='UPDATE' then begin
+	$elapsed := unixtimetostr('h:nn:ss',unixtime-start);
+end;
+if StrUpper($1)='TELL' then begin
+	Command('/achan /me Has been Away For: 2·12[2 ',$elapsed,' 12]2·');
+end;
+if StrUpper($1)='BACK' then begin
+	command('/aserv /nick ',$nick);
+	command('/aserv /away');
+	command('/achan /me  is Back Away For: 2·12[2 ',$elapsed,' 12]2·');
+	command('/timer tell die');
+	command('/timer away die');
+	command('/disable pager');
+if $netid='DALNET' then begin
+command('/msg chanserv op ',$activewin,' ',$nick);
+end;
+if $netid='NEWNET' then begin
+command('/msg chanserv op ',$activewin,' ',$nick);
+end;
+if $netid='CHATNET' then begin
+command('/msg ',$activewin,' K9 op');
+end;
+end;	
+if StrUpper($1)='PAGE' then begin
+$nik:=$2;
+$msg:=*1;
+	command('/close ',$nik);
+	x:=ListAppend(PageList,$msg);
+
+end;

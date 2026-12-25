@@ -1,0 +1,72 @@
+{JB.PIL (JukeBox) written by Nick Nolte April 13, 1997 for Phreakazoyd 2.5.  The new Jukebox.
+Allows you to play random sound files from your sound directory or choose a file to play.
+To set this up, you must:
+1. Run MS-DOS
+2. Change directories to your sound directory within pIRCh
+3. from your sound directory type dir /b *.mid > mid.txt   to place your midi filenames into a file used by JB.
+4. from your sound directory type dir /b *.wav > wav.txt to place your wav filenames in a file used by JB.
+5. type EXIT at the DOS Prompt to return to Windows.
+Your JukeBox should be ready to play.  
+Type /jb to play a random MIDI
+type /wav to play a random WAV
+or use the channel popups under [JukeBox Control] and select "Pick-A-Sound" a select a sound from
+the file dialogue box.
+©1997 Phreakazoyd}
+If Strupper($1)='MIDI' then
+begin
+$spath:= 'd:\sounds\midi\';
+$midisong:=' ';
+$miditxt:= $spath + 'mid.txt';
+If fileread($miditxt,L0,$midisong) = 1 then
+$filename:=$spath + $midisong;
+size:=filesize($filename);
+kilosize:=size/1024;
+command('/sound ',$audience,' ',$midisong,' 3 ', $me,' plays4 ', $midisong,'13 - a random 10file 12from 7the 1JukeBox, 3type !',$me,'10 ', $midisong,' 5to get this file! 3 ',kilosize,' 12kilobytes ');
+setwindowtext(fileplaying,$midisong);
+halt;
+end;
+If Strupper($1)='WAV' then
+begin
+$spath:= 'd:\sounds\favorites\';
+$wave:=' ';
+$wavtxt:= $spath + 'wav.txt';
+If fileread($wavtxt,L0,$wave) = 1 then
+$filename:=$spath + $wave;
+size:=filesize($filename);
+kilosize:=size/1024;
+command('/sound ',$audience,' ',$wave,' 3 ', $me,' plays4 ', $wave,'13 - a random 10file 12from 7the 1JukeBox, 3type !',$me,'10 ', $wave,' 5to get this file! 3 ',kilosize, ' 12 kilobytes ');
+halt;
+end;
+If Strupper($1)='DEFINED' then
+begin
+$tune:= $2;
+$song:=$2;
+len:=strlen($tune);
+strdel($tune,1,24);
+size:=filesize($song);
+kilosize:=size/1024;
+command('/sound ',$audience,' ',$song,' 3 ', $me,' plays4 ', $tune,'13 - a SELECTED 10file 12from 7the 1JukeBox, 3type !',$me,'10 ', $tune,' 5to get this file!3 ',kilosize, ' 12kilobytes ');
+halt;
+end;
+If Strupper($1)='MANAGE' then
+begin
+Sdeleter:=createwindow('Phreakazoyd SoundDeleter',0,100,200,75);
+Fileplaying:=creategadget(Sdeleter,2,0,0,193,22);
+DeletetheSong:=creategadget(Sdeleter,4,0,25,50,25);
+Setwindowtext(DeletetheSong,'Delete');
+setevent(Deletethesong,1,'/runscript [JB] deletefile');
+PlayAgain:=creategadget(Sdeleter,4,143,25,50,25);
+setwindowtext(Playagain,'Play');
+setevent(PlayAgain,1,'/runscript [JB] MIDI');
+end;
+If Strupper($1)='DELETEFILE' then
+begin
+$filetodel:=getwindowtext(FilePlaying);
+$filetodel:=$soundpath+$filetodel;
+command('/filedel ',$filetodel);
+end;
+If strupper($1)='ADDMIDI' then
+begin
+$nowplaying:=$2;
+setwindowtext(fileplaying,$nowplaying);
+end;

@@ -1,0 +1,590 @@
+{SunScript Screen Watcher,  Version 1.0}
+{Required Events:
+==============================================
+ON TEXT:*:#:/runscript [watcher] nothing regular $nick # *1
+ON ACTION:*:#:/runscript [watcher] nothing action $nick # *1
+ON JOIN:#:/runscript [watcher] nothing join $nick $address #
+ON PART:#:/runscript [watcher] nothing part $nick $address #
+ON QUIT:/runscript [watcher] nothing quit $nick $address # *1
+ON KICK:*:#:/runscript [watcher] nothing kick $nick # $victim
+ON BAN:*:#:/runscript [watcher] nothing ban $nick # $banmask
+ON OP:*:#:/runscript [watcher] nothing op $nick # $opnick
+ON DEOP:*:#:/runscript [watcher] nothing deop $nick # $victim
+ON TOPIC:#:/runscript [watcher] nothing topic $nick # $topic
+=================================================
+Make sure you dont have any ON XXXX events enabled while running this 
+script will cause conflicts.
+To start PIL Script type     "/runscript [watcher] start"  without quotes
+If you need anymore help.. please refer to the help file,  if you didnt get a help
+file or want to view our other pil scripts, you can at:   
+http://www.adorable.com/sunscript
+Created by:  Dot and bbb  }
+$watcher:=$1;
+$prodigysucks:=*2;
+if strupper($watcher) = 'START' then
+begin
+$kost:=$pirchpath+'watcher.ini';
+$wowtxt:=$pirchpath+'watcher.txt';
+destroywindow(watcherwin);
+iniwrite($kost,'watcher','system','On');
+watcherwin:=createwindow('Screen Watcher -SunScript©',100,0,505,280);
+itsallcoming:=creategadget(watcherwin,9,5,5,490,210);
+setwindowtext(itsallcoming,'Watching Window');
+backtomenow:=creategadget(itsallcoming,13,5,15,480,185);
+becauseyou:=creategadget(watcherwin,4,65,230,60,20);
+windynight:=creategadget(watcherwin,4,124,230,60,20);
+jewel:=creategadget(watcherwin,4,183,230,60,20);
+morejewel:=creategadget(watcherwin,4,242,230,60,20);
+nostraw:=creategadget(watcherwin,4,301,230,60,20);
+gotstraw:=creategadget(watcherwin,4,360,230,60,20);
+setwindowtext(windynight,'Clear');
+setwindowtext(becauseyou,'On/Off');
+setwindowtext(jewel,'Options');
+setwindowtext(morejewel,'View Log');
+setwindowtext(nostraw,'Hide');
+setwindowtext(gotstraw,'About');
+setevent(becauseyou,1,'/runscript [watcher] yikers');
+setevent(watcherwin,1,'/runscript [watcher] yikers2');
+setevent(windynight,1,'/runscript [watcher] yikers3');
+setevent(jewel,1,'/runscript [watcher] yikers4');
+setevent(morejewel,1,'/runscript [watcher] yikers5');
+setevent(nostraw,1,'/runscript [watcher] yikers6');
+setevent(gotstraw,1,'/runscript [watcher] about');
+end;
+if $watcher = 'ducttape' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','text','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:='<'+$room1+'>';
+$mouse3:=$room3;
+$mouse:=$mousepad+' '+\2+$mouse2+\2+' '+$mouse3;
+$mouseagain:=$mousepad+' '+$mouse2+' '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','text','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:='<'+$room1+'>';
+$mouse3:=$room3;
+$mouse:=$mousepad+' '+\2+$mouse2+\2+' '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape2' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','action','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:=\14+'['+$room2+']';
+$mousepad2:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse:=$mousepad+' '+\2+$mouse2+\2+' '+$mouse3;
+$mouseagain:=$mousepad2+' ACTION '+$mouse2+' '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape2' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','action','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:=\14+'['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse:=$mousepad+' '+\2+$mouse2+\2+' '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape3' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','join','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\2+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has joined '+$mouse3;
+$mouseagain:=$mouse4+' JOIN '+$mouse2+' '+$mousepad+' has joined '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape3' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','join','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\2+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has joined '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape4' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','part','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\3+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has left '+$mouse3;
+$mouseagain:=$mouse4+' PART '+$mouse2+' '+$mousepad+' has left '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape4' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','part','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\3+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has left '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape5' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','quit','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\7+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has quit IRC ';
+$mouseagain:=$mouse4+' QUIT '+$mouse2+' '+$mousepad+' has quit IRC ';
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape5' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','quit','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:='['+$room3+']';
+$mouse:=\7+$mouse4+' '+\2+$mouse2+\2+' '+$mousepad+' has quit IRC ';
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape6' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','kick','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then 
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\6+$mousepad+' '+\2+$mouse2+\2+' has kicked '+\2+$mouse3+\2+' from '+$mouse4;
+$mouseagain:=$mousepad+' KICK '+$mouse2+' has kicked '+$mouse3+' from '+$mouse4;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape6' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','kick','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then 
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\6+$mousepad+' '+\2+$mouse2+\2+' has kicked '+\2+$mouse3+\2+' from '+$mouse4;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape7' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','ban','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then 
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: +b '+$mouse3;
+$mouseagain:=$mousepad+' BAN '+$mouse2+' sets mode: +b '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape7' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','ban','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then 
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: +b '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape8' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','op','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: +o '+\2+$mouse3+\2;
+$mouseagain:=$mousepad+' OP '+$mouse2+' sets mode: +o '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape8' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','op','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: +o '+\2+$mouse3+\2;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape9' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','deop','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: -o '+\2+$mouse3+\2;
+$mouseagain:=$mousepad+' DEOP '+$mouse2+' sets mode: -o '+$mouse3;
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape9' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','deop','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' sets mode: -o '+\2+$mouse3+\2;
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+if $watcher = 'ducttape10' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','topic','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'On' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' changes topic to '+'"'+$mouse3+'"';
+$mouseagain:=$mousepad+' TOPIC '+$mouse2+' changes topic to '+'"'+$mouse3+'"';
+nothingnew:=listappend(backtomenow,$mouse);
+command ('/write -I1 ',$wowtxt,' ',$mouseagain);
+end;
+if $watcher = 'ducttape10' and iniread($kost,'watcher','system','On') = 'On' and iniread($kost,'watcher','topic','On') = 'On' and iniread($kost,'watcher','logging','Off') = 'Off' then
+begin
+$mousepad:='['+$room2+']';
+$mouse2:=$room1;
+$mouse3:=$room3;
+$mouse4:=$room2;
+$mouse:=\8+$mousepad+' '+\2+$mouse2+\2+' changes topic to '+'"'+$mouse3+'"';
+nothingnew:=listappend(backtomenow,$mouse);
+end;
+$commerical:=strtoken($prodigysucks);
+$micron:=*3;
+if strupper($commerical) = 'REGULAR' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=$micron;
+command('/runscript [watcher] ducttape')
+end;
+if strupper($commerical) = 'ACTION' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=$micron;
+command('/runscript [watcher] ducttape2')
+end;
+if strupper($commerical) = 'JOIN' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape3')
+end;
+if strupper($commerical) = 'PART' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape4')
+end;
+if strupper($commerical) = 'QUIT' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape5')
+end;
+if strupper($commerical) = 'KICK' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape6')
+end;
+if strupper($commerical) = 'BAN' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape7')
+end;
+if strupper($commerical) = 'OP' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape8')
+end;
+if strupper($commerical) = 'DEOP' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=strtoken($micron);
+command('/runscript [watcher] ducttape9')
+end;
+if strupper($commerical) = 'TOPIC' then 
+begin
+$room1:=strtoken($micron);
+$room2:=strtoken($micron);
+$room3:=$micron;
+command('/runscript [watcher] ducttape10')
+end;
+if $watcher = 'yikers' then
+begin
+$hmmm:=iniread($kost,'watcher','system','On');
+if $hmmm = 'On' then
+begin
+iniwrite($kost,'watcher','system','Off');
+end
+else iniwrite($kost,'watcher','system','On');
+end;
+if $watcher = 'yikers2' then
+begin
+iniwrite($kost,'watcher','system','Off');
+end;
+if $watcher = 'yikers3' then
+begin
+listclear(backtomenow);
+end;
+if $watcher = 'yikers4' then
+begin
+$herewego:=iniread($kost,'watcher','text','On');
+$herewego2:=iniread($kost,'watcher','join','On');
+$herewego3:=iniread($kost,'watcher','kick','On');
+$herewego4:=iniread($kost,'watcher','op','On');
+$herewego5:=iniread($kost,'watcher','topic','On');
+$herewego6:=iniread($kost,'watcher','logging','Off');
+ohhop2:=createwindow('Options for Watcher -SunScript',150,50,180,220);
+ohhop:=creategadget(ohhop2,9,10,3,150,140);
+newtime:=creategadget(ohhop,1,5,12,50,20);
+setwindowtext(newtime,'Text and Actions');
+everynite:=creategadget(ohhop,8,90,10,50,20);
+yep1:=listinsert(everynite,1,'On');
+yep2:=listinsert(everynite,2,'Off');
+setwindowtext(everynite,$herewego);
+justlilbit:=creategadget(ohhop,1,5,32,50,20);
+setwindowtext(justlilbit,'Joins/Parts/Quits');
+everynite2:=creategadget(ohhop,8,90,30,50,20);
+yep3:=listinsert(everynite2,1,'On');
+yep4:=listinsert(everynite2,2,'Off');
+setwindowtext(everynite2,$herewego2);
+rainwedding:=creategadget(ohhop,1,5,52,50,20);
+setwindowtext(rainwedding,'Ops and Deops');
+everynite3:=creategadget(ohhop,8,90,50,50,20);
+yep5:=listinsert(everynite3,1,'On');
+yep6:=listinsert(everynite3,2,'Off');
+setwindowtext(everynite3,$herewego3);
+wowmore:=creategadget(ohhop,1,5,72,50,20);
+setwindowtext(wowmore,'Kick and Ban');
+everynite4:=creategadget(ohhop,8,90,70,50,20);
+yep7:=listinsert(everynite4,1,'On');
+yep8:=listinsert(everynite4,2,'Off');
+setwindowtext(everynite4,$herewego4);
+dancefloor:=creategadget(ohhop,1,5,92,50,20);
+setwindowtext(dancefloor,'Topics');
+everynite5:=creategadget(ohhop,8,90,90,50,20);
+yep9:=listinsert(everynite5,1,'On');
+yep10:=listinsert(everynite5,2,'Off');
+setwindowtext(everynite5,$herewego5);
+ohhee:=creategadget(ohhop,1,5,112,50,20);
+setwindowtext(ohhee,'Logging');
+everynite6:=creategadget(ohhop,8,90,110,50,20);
+yep11:=listinsert(everynite6,1,'On');
+yep12:=listinsert(everynite6,2,'Off');
+setwindowtext(everynite6,$herewego6);
+insideout:=creategadget(ohhop2,4,2,160,43,20);
+setwindowtext(insideout,'Change');
+insideout2:=creategadget(ohhop2,4,44,160,43,20);
+setwindowtext(insideout2,'Default');
+insideout3:=creategadget(ohhop2,4,86,160,43,20);
+setwindowtext(insideout3,'Close');
+insideout4:=creategadget(ohhop2,4,128,160,43,20);
+setwindowtext(insideout4,'Help');
+setevent(insideout,1,'/runscript [watcher] boyfriend');
+setevent(insideout2,1,'/runscript [watcher] spotlight');
+setevent(insideout3,1,'/runscript [watcher] brightlite');
+setevent(insideout4,1,'/runscript [watcher] winternite');
+end;
+if $watcher = 'boyfriend' then
+begin
+$alotstuff:=getwindowtext(everynite);
+$alotstuff2:=getwindowtext(everynite2);
+$alotstuff3:=getwindowtext(everynite3);
+$alotstuff4:=getwindowtext(everynite4);
+$alotstuff5:=getwindowtext(everynite5);
+$alotstuff6:=getwindowtext(everynite6);
+iniwrite($kost,'watcher','text',$alotstuff);
+iniwrite($kost,'watcher','action',$alotstuff);
+iniwrite($kost,'watcher','join',$alotstuff2);
+iniwrite($kost,'watcher','part',$alotstuff2);
+iniwrite($kost,'watcher','quit',$alotstuff2);
+iniwrite($kost,'watcher','op',$alotstuff5);
+iniwrite($kost,'watcher','deop',$alotstuff4);
+iniwrite($kost,'watcher','kick',$alotstuff3);
+iniwrite($kost,'watcher','ban',$alotstuff3);
+iniwrite($kost,'watcher','topic',$alotstuff5);
+iniwrite($kost,'watcher','logging',$alotstuff6);
+destroywindow(ohhop2);
+end;
+if $watcher = 'spotlight' then
+begin
+iniwrite($kost,'watcher','text','On');
+iniwrite($kost,'watcher','action','On');
+iniwrite($kost,'watcher','join','On');
+iniwrite($kost,'watcher','part','On');
+iniwrite($kost,'watcher','quit','On');
+iniwrite($kost,'watcher','op','On');
+iniwrite($kost,'watcher','deop','On');
+iniwrite($kost,'watcher','kick','On');
+iniwrite($kost,'watcher','ban','On');
+iniwrite($kost,'watcher','topic','On');
+iniwrite($kost,'watcher','logging','Off');
+destroywindow(ohhop2);
+end;
+if $watcher = 'winternite' then
+begin
+helpmenow:=createwindow('Help for watcher options',150,100,290,220);
+helpmegad:=creategadget(helpmenow,13,1,5,280,300);
+helpap:=listappend(helpmegad,'1.'+\2+'Text/Action/Join/Part/Quit.. Etc.. '+\2+'These commands allow you to turn the view on or off in the screen watcher window');
+helpap2:=listappend(helpmegad,'2.'+\2+'Logging:'+\2+' Sets logging the screen watcher window on and off');
+helpap3:=listappend(helpmegad,'3.'+\2+'Change Button:'+\2+' If you made any changes.. you must press this button');
+helpap4:=listappend(helpmegad,'4.'+\2+'Default Button:'+\2+' Sets everything back to the default options');
+helpap5:=listappend(helpmegad,'5.'+\2+'Close Button:'+\2+' Closes options, doesnt save any thing');
+end;
+if $watcher = 'brightlite' then
+begin
+destroywindow(ohhop2);
+end;
+if $watcher = 'yikers5' then
+begin
+command('/run notepad ',$wowtxt);
+end;
+if $watcher = 'yikers6' then
+begin
+destroywindow(watcherwin);
+iniwrite($kost,'watcher','system','Off');
+watcherwin:=createwindow('Hide',0,0,63,43);
+moregad:=creategadget(watcherwin,4,0,0,60,20);
+setwindowtext(moregad,'Un-Hide');
+setevent(moregad,1,'/runscript [watcher] start');
+end;
+if strupper($watcher)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+aboutthansk:=creategadget(sunscript,2,63,10,140,20);
+setwindowtext(aboutthansk,' SunScript Screen Watcher'); 
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(aboutthansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+aboutyounme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutyounme,1,0);
+aboutsonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(aboutsonyspeakers,2,16711935);
+setwindowattr(aboutsonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer watchersmile -1 .07 /runscript [watcher] woowoo');
+command('/timer watcherabout23 -1 .07 /runscript [watcher] ewww');
+end;
+if strupper($watcher)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(aboutthansk,2,16711808);
+setwindowattr(anotherlabel,2,16711808);
+end;
+if abc=2 then
+begin
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [watcher] aboutstop');
+if strupper($watcher)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(aboutyounme,'         Version          ');
+setwindowtext(aboutsonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(aboutyounme,'                                   1.0 ');
+setwindowtext(aboutsonyspeakers,'                              12/21/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$aboutfeedme:=getwindowtext(aboutlovers);
+strdel($aboutfeedme,1,1);
+setwindowtext(aboutlovers,$aboutfeedme);
+$felllikethis:=getwindowtext(aboutyounme);
+strdel($felllikethis,1,1);
+setwindowtext(aboutyounme,$felllikethis);
+$aboutnec:=getwindowtext(aboutsonyspeakers);
+strdel($aboutnec,1,1);
+setwindowtext(aboutsonyspeakers,$aboutnec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$aboutfeedme3:=getwindowtext(aboutlovers);
+strdel($aboutfeedme3,1,1);
+setwindowtext(aboutlovers,$aboutfeedme3);
+$aboutbemyfault:=getwindowtext(aboutyounme);
+strdel($aboutbemyfault,1,1);
+setwindowtext(aboutyounme,$aboutbemyfault);
+$aboutneatoca:=getwindowtext(aboutsonyspeakers);
+strdel($aboutneatoca,1,1);
+setwindowtext(aboutsonyspeakers,$aboutneatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($watcher)='ABOUTSTOP' then 
+begin
+command('/timer watchersmile die');
+command('/timer watcherabout23 die');
+end;
+if strupper($watcher) = 'END' then
+begin
+iniwrite($kost,'watcher','system','Off');
+destroywindow(watcherwin);
+end;

@@ -1,0 +1,83 @@
+{
+Thanx go out to ]-[elix
+}
+if StrUpper($1)='CREATE' then
+begin
+	devedit:=CreateWindow('<(-:{Devil Edit}:-)> [Untitled]',206,10,308,223);
+	SetWindowAttr(devedit,12,3);
+	new:=CreateGadget(devedit,4,0,0,75,25);
+	SetWindowText(new,'New');
+	SetEvent(new,1,'/runscript [deviledit] new');
+	open:=CreateGadget(devedit,4,75,0,75,25);
+	SetWindowText(open,'Open');
+	SetEvent(open,1,'/runscript [deviledit] open');
+	save:=CreateGadget(devedit,4,150,0,75,25);
+	SetWindowText(save,'Save');
+	SetEvent(save,1,'/runscript [deviledit] save');
+	web:=CreateGadget(devedit,4,225,0,75,25);
+	SetWindowText(web,'Close');
+	SetEvent(web,1,'/runscript [deviledit] close');
+	edit:=CreateGadget(devedit,3,0,26,300,154);
+	SetWindowAttr(edit,1,0);
+	SetWindowAttr(edit,2,65280);
+end;
+$file := $pirchpath + 'deviledit.ini';
+$cmd := strupper($1);
+$stxt := getwindowtext(edit);
+if $cmd = 'CLOSE' then
+begin
+	destroywindow(devedit);
+	WriteLn('<(-:{Devil Edit}:-)> By ^Dogg^');
+end;
+if $cmd = 'NEW' then
+begin
+	setwindowtext(edit,'');
+	setwindowtext(devedit,'<(-:{Devil Edit}:-)> [Untitled]');
+end;
+if $cmd = 'SAVE' then
+begin
+	$ldir := iniread($file,'edit','save',$pirchpath);
+	save:=CreateWindow('<(-:{Devil Edit}:-)> Save',230,49,291,90);
+	SetWindowAttr(save,12,3);
+	Label1:=CreateGadget(save,1,13,0,257,13);
+	SetWindowText(Label1,'Enter the filename below to save as. (Include Path)');
+	filename:=CreateGadget(save,2,0,16,283,21);
+	SetWindowAttr(filename,1,0);
+	SetWindowAttr(filename,2,65280);
+	Button1:=CreateGadget(save,4,0,38,283,25);
+	SetWindowText(Button1,'Save The Current Ideas To Disk');
+	setwindowtext(filename,$ldir);
+	SetEvent(Button1,1,'/runscript [deviledit] saveb');
+end;
+if $cmd = 'SAVEB' then
+begin
+	$savef := getwindowtext(filename);
+	$newheader := '<(-:{Devil Edit}:-)> ['+$savef+']';
+	saveing := savetofile(edit,$savef);
+	setwindowtext(devedit,$newheader);
+	iniwrite($file,'edit','save',$savef);
+	destroywindow(save);
+end;
+if $cmd = 'OPEN' then
+begin
+	$lodir := iniread($file,'edit','open',$pirchpath);
+	open:=CreateWindow('<(-:{Devil Edit}:-)> Open',240,66,291,88);
+	SetWindowAttr(open,12,3);
+	Label1:=CreateGadget(open,1,0,0,226,13);
+	SetWindowText(Label1,'Enter the filename below to open (Include path).');
+	ofile:=CreateGadget(open,2,0,15,283,21);
+	SetWindowAttr(ofile,1,0);
+	SetWindowAttr(ofile,2,65280);
+	openb:=CreateGadget(open,4,0,36,283,25);
+	SetWindowText(openb,'Open');
+	SetEvent(openb,1,'/runscript [deviledit] openb');
+	setwindowtext(ofile,$lodir);
+end;
+if $cmd = 'OPENB' then
+begin
+	destroywindow(open);
+	$ofile := getwindowtext(ofile);
+	iniwrite($file,'edit','open',$ofile);
+	open := loadfromfile(edit,$ofile);
+	setwindowtext(devedit,'<(-:{Devil Idea}:-)> ['+$ofile+']');
+end;

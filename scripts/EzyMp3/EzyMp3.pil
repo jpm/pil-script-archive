@@ -1,0 +1,27 @@
+{EzyMp3 by Ghost`}
+{This pil was based on mps3.pil by AcEgHoSt,l modified it, gave it a better look (original one was REALLY bad)
+and present it to you.
+For the pil to work, add the following popup:
+Ezymp3:/runscript [ezymp3]  $-file "Pick a mp3 file" c:\pirch\media\mp3\*.mp3;*.mp2 #
+
+Or make an alias named ezymp3 and copy the following to the command field for it:
+/runscript [ezymp3]  $-file "Pick a mp3 file" c:\pirch\media\mp3\*.mp3;*.mp2 #
+Note: c:\pirch\media\mp3 is only an example dir. Change it to your own mp3 dir.
+
+Required event for autosend:(better put it in Unknowns Level)
+ON TEXT:@*:*:/dcc send $nick c:\pirch\media\mp3\ $+ $2   <--- Change also mp3 dir here
+Also change the (C:\Program Files\Winamp\Winamp.exe) to the dir where your mp3 player is
+IMPORTANT:Do not use parentheses in the song titles, otherwise you will get an error !!!
+} 
+$nick := $2;
+$filename := $1;
+$program := 'C:\Program Files\Winamp\Winamp.exe';
+$fullname := whereis($filename,$soundpath);
+size := filesize($fullname);
+if $fullname <> '' then
+begin
+	command('/run ',$program,' ',$fullname);
+command('/msg ',$nick,' 2Now Playing 10 -- ',$filename,' -- 15,15!14,14!11,2 «', size ,' Bytes» '+'14,14!15,15! 2Type 10@',$me,' ',$filename,' 2to get it. 15,15!14,14!11,2 « EzyMp3 » 14,14!15,15!');
+end
+else
+writeln(char(1),'Ignoring play request for ',$filename,' because you do not have it. To play in ',$nick);

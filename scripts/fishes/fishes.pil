@@ -1,0 +1,10 @@
+{Fishes pil by Corvonero
+usage /runscript [Pesci] text or make an alias
+like /runscript [fishes] $$?=TYPE IN THE AQUARIUM}
+$target := '';
+$source := *1 ;
+for i := 1 to strlen($source) do
+begin
+	$target := $target+\3+'4><))))°>'+\3+\3+'1'+strcopy($source,i,1)+\3;
+end;
+command('/msg ',$audience,' ',$target,\3,'4<°))))><');

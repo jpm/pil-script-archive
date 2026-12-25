@@ -1,0 +1,24 @@
+{
+BLAKRAIN.PIL == written by MtnMan == 1/15/97
+Usage: /runscript [blakrain] <text>
+Alias: BR:/runscript [blakrain] *1
+}
+$newtext:='';
+$a := *1;
+for i := 1 to strlen($a) do
+begin
+	$chartemp:=strcopy($a,i,1);
+	randcolor:=random(14)+1;
+	if randcolor=6 then randcolor:=8;
+	if randcolor=3 then randcolor:=9;
+	if randcolor=12 then randcolor:=11;
+	if randcolor=1 then randcolor:=0;
+	if randcolor=2 then randcolor:=13;
+	if randcolor=14 then randcolor:=0;
+	if randcolor=5 then randcolor:=4;
+	if randcolor=7 then randcolor:=9;
+	$randcolor:=inttostr(randcolor)+',1';
+	$newtext:=$newtext+''+$randcolor+$chartemp;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$newtext);
+command('/display > ',$activewin,' ','<',$me,'> ','',$newtext);

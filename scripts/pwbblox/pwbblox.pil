@@ -1,0 +1,186 @@
+{
+this is my PWBBLOX PIL
+based of my blox pil
+05/26/98
+*************************************************************
+POPUP LINE
+PWBBLOX:/runscript [PWBBLOX] $?="message"
+alias         PWBBLOX:/runscript [PWBBLOX] *1
+*************************************************************
+need help find me here
+Rockhill.sc.us.undernet.org:6667   #pirch-popups
+irc.msn.com:6667               #Koachsworksop
+irc.chatcircuit.com                           #chatcircuit
+**************************************************************
+WEBPAGE
+http://www.chatcircuit.com/pirchpopups/
+E-Mail budman@chatcircuit.com
+**************************************************************
+budman
+}
+$source := '' ;$source := *1 ;$display :='';$display2 :='';
+i:=1;
+while i<(strlen($source)+1) do
+begin
+	if i<(strlen($source)+1) then
+	begin
+$target:=strupper(strcopy($source,i,1));
+$targeta:='0,12 '+$target+' 1,1.';
+$targetb:='1,1 '+$target+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target2:=strupper(strcopy($source,i,1));
+$target2a:='12,0 '+$target2+' 1,1.';
+$target2b:='1,1 '+$target2+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target3:=strupper(strcopy($source,i,1));
+$target3a:='0,13 '+$target3+' 1,1.';
+$target3b:='1,1 '+$target3+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target4:=strupper(strcopy($source,i,1));
+$target4a:='13,0 '+$target4+' 1,1.';
+$target4b:='1,1 '+$target4+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target5:=strupper(strcopy($source,i,1));
+$target5a:='0,12 '+$target5+' 1,1.';
+$target5b:='1,1 '+$target5+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target6:=strupper(strcopy($source,i,1));
+$target6a:='12,0 '+$target6+' 1,1.';
+$target6b:='1,1 '+$target6+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target7:=strupper(strcopy($source,i,1));
+$target7a:='0,13 '+$target7+' 1,1.';
+$target7b:='1,1 '+$target7+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target8:=strupper(strcopy($source,i,1));
+$target8a:='13,0 '+$target8+' 1,1.';
+$target8b:='1,1 '+$target8+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target9:=strupper(strcopy($source,i,1));
+$target9a:='0,12 '+$target9+' 1,1.';
+$target9b:='1,1 '+$target9+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target10:=strupper(strcopy($source,i,1));
+$target10a:='12,0 '+$target10+' 1,1.';
+$target10b:='1,1 '+$target10+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target11:=strupper(strcopy($source,i,1));
+$target11a:='0,13 '+$target11+' 1,1.';
+$target11b:='1,1 '+$target11+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target12:=strupper(strcopy($source,i,1));
+$target12a:='13,0 '+$target12+' 1,1.';
+$target12b:='1,1 '+$target12+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target13:=strupper(strcopy($source,i,1));
+$target13a:='0,12 '+$target13+' 1,1.';
+$target13b:='1,1 '+$target13+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target14:=strupper(strcopy($source,i,1));
+$target14a:='13,0 '+$target14+' 1,1.';
+$target14b:='1,1 '+$target14+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target15:=strupper(strcopy($source,i,1));
+$target15a:='0,13 '+$target15+' 1,1.';
+$target15b:='1,1 '+$target15+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target16:=strupper(strcopy($source,i,1));
+$target16a:='12,0 '+$target16+' 1,1.';
+$target16b:='1,1 '+$target16+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target17:=strupper(strcopy($source,i,1));
+$target17a:='0,12 '+$target17+' 1,1.';
+$target17b:='1,1 '+$target17+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target18:=strupper(strcopy($source,i,1));
+$target18a:='13,0 '+$target18+' 1,1.';
+$target18b:='1,1 '+$target18+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target19:=strupper(strcopy($source,i,1));
+$target19a:='0,13 '+$target19+' 1,1.';
+$target19b:='1,1 '+$target19+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+$target20:=strupper(strcopy($source,i,1));
+$target20a:='12,0 '+$target20+' 1,1.';
+$target20b:='1,1 '+$target20+' 1,1.';
+		i := i + 1;
+	end;
+	if i<(strlen($source)+1) then
+	begin
+writeln('invalid length 20 characters maximum');
+halt;
+end;
+$display :='1,1.'+$targeta+$target2a+$target3a+$target4a+$target5a+$target6a+$target7a+$target8a+$target9a+$target10a+$target11a+$target12a+$target13a+$target14a+$target15a+$target16a+$target17a+$target18a+$target19a+$target20a;
+$display2 :='1,1.'+$targetb+$target2b+$target3b+$target4b+$target5b+$target6b+$target7b+$target8b+$target9b+$target10b+$target11b+$target12b+$target13b+$target14b+$target15b+$target16b+$target17b+$target18b+$target19b+$target20b;
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display);
+command('/display > ',$activewin,' ','<',$me,'> ',' ',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+command('/verbose PRIVMSG ',$activewin,' :',$display);
+command('/verbose PRIVMSG ',$activewin,' :',$display2);
+$target :='';$target2 :='';$target3 :='';$target4 :='';$target5 :='';$target6 :='';$target7 :='';$target8 :='';$target9 :='';$target10 :='';$target11 :='';$target12 :='';$target13 :='';$target14 :='';$target15 :='';$target16 :='';$target17 :='';$target18 :='';$target19 :='';$target20 :='';
+$targeta :='';$target2a :='';$target3a :='';$target4a :='';$target5a :='';$target6a :='';$target7a :='';$target8a :='';$target9a :='';$target10a :='';$target11a :='';$target12a :='';$target13a :='';$target14a :='';$target15a :='';$target16a :='';$target17a :='';$target18a :='';$target19a :='';$target20a :='';
+$targetb :='';$target2b :='';$target3b :='';$target4b :='';$target5b :='';$target6b :='';$target7b :='';$target8b :='';$target9b :='';$target10b :='';$target11b :='';$target12b :='';$target13b :='';$target14b :='';$target15b :='';$target16b :='';$target17b :='';$target18b :='';$target19b :='';$target20b :='';
+end
+{
+© Copyright 1998 By Budman . All rights reserved.
+No part may be reproduced without the Authors permission
+budman aka steve farrington
+}

@@ -1,0 +1,149 @@
+{Planner 1.0 was made by Taz1.  This PIL will allow the user to view the time,
+the date, the day, and a fun little color option. With this PIL the user may also
+take notes. If there are any comments please e-mail me at taz1@ida.net or you
+may find me at #Taz_Palace. To run this script, make a separate alias called
+planner and put the following command: /runscript [planner] start. Also a popup
+may be made. In your popup menu put:  planner:/runscript [planner] start.
+Server you may find me on: Anothernet: neato.ca.us.another.net:7000  }
+{========DO NOT CHANGE ANYTHING BELOW THIS LINE===============}
+$msg:=*1
+$cmd:=strtoken($msg);
+x:=100
+y:=100
+w:=310
+h:=175
+begin
+if $cmd='start' then
+begin
+{MAINWINDOW}
+mainwindow:=createwindow('Planner 1.0',x,y,w,h);
+{GADGETS}
+time2:=creategadget(mainwindow,10,80,5,70,45);
+setwindowattr(time2,1,0);
+date2:=creategadget(mainwindow,10,80,55,70,45);
+setwindowattr(date2,1,0);
+day2:=creategadget(mainwindow,10,230,5,70,45);
+setwindowattr(day2,1,0);
+color2:=creategadget(mainwindow,10,230,55,70,45);
+setwindowattr(color2,1,0);
+{TIME BUTTONS}
+timebutton:=creategadget(mainwindow,4,5,5,70,20);
+setwindowtext(timebutton,'Time');
+setevent(timebutton,1,'/timer plannertime -1 1 /runscript [planner] time');
+timebutton2:=creategadget(mainwindow,4,5,30,70,20);
+setwindowtext(timebutton2,'ClearTime');
+setevent(timebutton2,1,'/runscript [planner] stop');
+{DATE BUTTONS}
+datebutton:=creategadget(mainwindow,4,5,55,70,20);
+setwindowtext(datebutton,'Date');
+setevent(datebutton,1,'/runscript [planner] date');
+datebutton2:=creategadget(mainwindow,4,5,80,70,20);
+setwindowtext(datebutton2,'Clear Date');
+setevent(datebutton2,1,'/runscript [planner] stop2');
+{DAY BUTTONS}
+daybutton:=creategadget(mainwindow,4,155,5,70,20);
+setwindowtext(daybutton,'Day');
+setevent(daybutton,1,'/runscript [planner] day');
+daybutton2:=creategadget(mainwindow,4,155,30,70,20);
+setwindowtext(daybutton2,'Clear Day');
+setevent(daybutton2,1,'/runscript [planner] stop3');
+{COLOR BUTTONS}
+colorbutton:=creategadget(mainwindow,4,155,55,70,20);
+setwindowtext(colorbutton,'Color');
+setevent(colorbutton,1,'/timer plannercolor -1 .1 /runscript [planner] colors');
+colorbutton2:=creategadget(mainwindow,4,155,80,70,20);
+setwindowtext(colorbutton2,'Clear Color');
+setevent(colorbutton2,1,'/runscript [planner] stop4');
+{MINIMIZE BUTTON}
+minimizebutton:=creategadget(mainwindow,4,5,105,295,20);
+setwindowtext(minimizebutton,'Minimize Planner 1.0');
+setevent(minimizebutton,1,'/runscript [planner] minimize');
+{NOTES BUTTON}
+notesbutton:=creategadget(mainwindow,4,5,130,295,20);
+setwindowtext(notesbutton,'Notes');
+setevent(notesbutton,1,'/runscript [planner] notes');
+end 
+{TIME EVENTS}
+else if $cmd = 'time' then
+begin
+setwindowtext(time2, $time );
+setwindowattr(time2,2,65280);
+end
+else if $cmd = 'stop' then
+begin
+setwindowattr(time2,2,0);
+command('/timer plannertime die');
+end
+{DATE EVENTS}
+else if $cmd = 'date' then
+begin
+setwindowtext(date2, $date );
+setwindowattr(date2,2,65280);
+end
+else if $cmd = 'stop2' then
+begin
+setwindowattr(date2,2,0);
+end
+{DAY EVENTS}
+else if $cmd = 'day' then
+begin
+setwindowtext(day2, $day );
+setwindowattr(day2,2,65280);
+end
+else if $cmd = 'stop3' then
+begin
+setwindowattr(day2,2,0);
+end
+{COLOR EVENTS}
+else if $cmd = 'colors' then
+begin
+cc:=cc + 500;
+setwindowattr(color2,1,cc);
+setwindowattr(time2,1,cc);
+setwindowattr(date2,1,cc);
+setwindowattr(day2,1,cc);
+end
+else if $cmd = 'stop4' then
+begin
+setwindowattr(color2,1,0);
+setwindowattr(time2,1,0);
+setwindowattr(date2,1,0);
+setwindowattr(day2,1,0);
+command('/timer plannercolor die');
+end
+{MINIMIZE EVENTS/ MAXIMIZE EVENTS}
+else if $cmd = 'minimize' then
+begin
+setwindowattr(mainwindow,7,0);
+minimizedwindow:=createwindow('Planner 1.0',100,100,85,40);
+maximizedwindow:=creategadget(minimizedwindow,4,0,0,80,19);
+setwindowtext(maximizedwindow,'Maximize');
+setevent(maximizedwindow,1,'/runscript [planner] maximize');
+end
+else if $cmd = 'maximize' then
+begin
+setwindowattr(mainwindow,7,1);
+setwindowattr(minimizedwindow,7,0);
+end
+else if $cmd = 'notes' then 
+begin
+noteswindow:=createwindow('Planner 1.0 Notes',100,100,290,320);
+notes:=creategadget(noteswindow,3,5,5,275,265);
+minimizebutton2:=creategadget(noteswindow,4,5,275,275,20);
+setwindowtext(minimizebutton2,'Minimize Planner Notes');
+setevent(minimizebutton2,1,'/runscript [planner] minimize2');
+end
+else if $cmd = 'minimize2' then
+begin
+setwindowattr(noteswindow,7,0);
+minimizedwindow2:=createwindow('Notes',100,100,85,40);
+maximizedwindow2:=creategadget(minimizedwindow2,4,0,0,80,19);
+setwindowtext(maximizedwindow2,'Maximize');
+setevent(maximizedwindow2,1,'/runscript [planner] maximize2');
+end
+else if $cmd = 'maximize2' then
+begin
+setwindowattr(noteswindow,7,1);
+setwindowattr(minimizedwindow2,7,0);
+end
+end

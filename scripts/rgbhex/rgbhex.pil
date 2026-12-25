@@ -1,0 +1,104 @@
+{
+===========================================================
+RGB to Hex / Hex to RGB color converter
+===========================================================
+See included file (rgbhex-readme.txt) for instructions.
+===========================================================
+http://users.leading.net/~kirkland
+mailto:jellowe@usa.net
+===========================================================
+}
+const		hexstrng = '0123456789ABCDEF';
+
+function Hex(dindex : value) : string;
+var		ctemp : string;
+begin
+	if dindex > 16 then
+	dindex := (dindex - 16);
+	ctemp := strcopy(hexstrng,dindex,1);
+	Hex := ctemp;
+end;
+
+function GetRgb(SearchStr : string) : value;
+begin
+	index := (strpos(SearchStr,hexstrng) - 1);
+	GetRgb := index;
+end;
+
+function RgbToHex(rrr,ggg,bbb : value) : string;
+begin
+	red1 := ((rrr / 16) + 1);
+	red2 := ((rrr mod 16) + 1);
+	grn1 := ((ggg / 16) + 1);
+	grn2 := ((ggg mod 16) + 1);
+	blu1 := ((bbb / 16) + 1);
+	blu2 := ((bbb mod 16) + 1);
+	$sred1 := Hex(red1);
+	$sred2 := Hex(red2);
+	$sgrn1 := Hex(grn1);
+	$sgrn2 := Hex(grn2);
+	$sblu1 := Hex(blu1);
+	$sblu2 := Hex(blu2);
+	RgbToHex := '#'+$sred1+$sred2+$sgrn1+$sgrn2+$sblu1+$sblu2;
+end;
+
+function HexToRgb(HexVal : string) : string;
+begin
+	strdel(HexVal,1,1);
+	redg1 := GetRgb(strcopy(HexVal,1,1));
+	redg2 := GetRgb(strcopy(HexVal,2,1));
+	grng1 := GetRgb(strcopy(HexVal,3,1));
+	grng2 := GetRgb(strcopy(HexVal,4,1));
+	blug1 := GetRgb(strcopy(HexVal,5,1));
+	blug2 := GetRgb(strcopy(HexVal,6,1));
+	tredval := ((redg1 * 16) + redg2);
+	tgrnval := ((grng1 * 16) + grng2);
+	tbluval := ((blug1 * 16) + blug2);
+	HexToRgb := inttostr(tredval)+','+inttostr(tgrnval)+','+inttostr(tbluval);
+end;
+
+
+$cmd := strlower($1);
+if $cmd = 'create' then
+begin
+	HTMLMainWin:=CreateWindow('RGB / HEX Color Converter',269,269,280,148);
+	Group1:=CreateGadget(HTMLMainWin,9,0,0,105,124);
+	SetWindowText(Group1,'RGB Colors');
+	LabelRed:=CreateGadget(Group1,1,10,22,50,13);
+	SetWindowText(LabelRed,'Red:');
+	LabelGreen:=CreateGadget(Group1,1,10,53,50,13);
+	SetWindowText(LabelGreen,'Green:');
+	LabelBlue:=CreateGadget(Group1,1,10,85,50,13);
+	SetWindowText(LabelBlue,'Blue:');
+	RedVal:=CreateGadget(Group1,2,60,18,29,21);
+	SetWindowText(RedVal,'255');
+	GreenVal:=CreateGadget(Group1,2,60,49,29,21);
+	SetWindowText(GreenVal,'255');
+	BlueVal:=CreateGadget(Group1,2,60,81,29,21);
+	SetWindowText(BlueVal,'255');
+	LabelHex:=CreateGadget(HTMLMainWin,1,113,9,100,13);
+	SetWindowText(LabelHex,'Hexadecimal Value:');
+	HexVal:=CreateGadget(HTMLMainWin,2,218,4,51,21);
+	Panel1:=CreateGadget(HTMLMainWin,10,113,28,156,67);
+	ButtonConvert := CreateGadget(HTMLMainWin,4,113,98,78,25);
+	SetWindowText(ButtonConvert,'&Convert');
+	SetEvent(ButtonConvert,1,'/runscript [rgbhex] convert');
+	ButtonClipBoard:=CreateGadget(HTMLMainWin,4,191,98,78,25);
+	SetWindowText(ButtonClipBoard,'Clip&Board');
+	SetEvent(ButtonClipBoard,1,'/runscript [rgbhex] sendtocb');
+	command('/runscript [rgbhex] convert');
+end;
+
+if $cmd = 'convert' then
+begin
+	red := strtoint(getwindowtext(redval));
+	green := strtoint(getwindowtext(greenval));
+	blue := strtoint(getwindowtext(blueval));
+	setwindowtext(hexval,RgbToHex(red,green,blue));
+	setwindowattr(panel1,1,rgb(red,green,blue));
+end;
+
+if $cmd = 'sendtocb' then command('/set cliptext ',getwindowtext(hexval));
+
+if $cmd = '-h' then writeln(HexToRgb($2));
+{$p-}

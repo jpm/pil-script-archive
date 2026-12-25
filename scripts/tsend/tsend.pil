@@ -1,0 +1,42 @@
+{woo ooo i GETAROUND
+Use this line instead of current line:	ON NOTICE:!DCCSEND:*:/runscript [tsend] start $nick $filename  
+create another level for this pil so versioning a user wont run the script	ON CTCPREPLY:VERSION:/runscript [tsend] send
+you will also need a separate tsend and regular send level
+ex. 405-send no users in access list   ON NOTICE:!DCCSEND*:*:/dcc send $nick c:\pirch\sounds\ $+ $2 
+/notice $nick your request has been granted!
+410-tsend again no users in access list ON NOTICE:!DCCSEND*:*:/dcc tsend $nick c:\pirch\sounds\ $+ $2 
+/notice $nick your request has been granted!
+}
+$temp := *1;
+$cmd := strtoken($temp);
+{--------------------------------------------------------}
+$path := 'f:\';
+{--------------------------------------------------------}
+if $cmd = 'start' then
+begin
+	$nick := strtoken($temp);
+	$soundfile := strtoken($temp);
+	command('/ctcp ',$nick,' version ');
+	command('/notice ',$nick,' if you want to receive soundfiles, default version response is required.');
+end; 
+if $cmd = 'send' then
+begin
+	writeln($temp);
+	$nick :=strtoken($temp);
+	$file := $path + $soundfile;
+	if strpos('0.85:',$temp) <> 0 then
+	
+	begin	
+		command('/dcc tsend ',$nick,' ',$file);
+		command('/verbose notice ',$nick,' TDCC activated');
+		command('/adduser' ,' 410 ',$nick,' 3');
+		writeln('TDCC ');
+	end
+	else 	
+	begin
+		command('/dcc send ',$nick,' ',$file);
+		command('/verbose notice ',$nick,' Normal DCC Transfer');
+		command('/adduser' ,' 405 ',$nick,' 3');
+		writeln('DCC ');
+	end;
+end;

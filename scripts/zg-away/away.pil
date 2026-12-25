@@ -1,0 +1,223 @@
+{ 	Author		: ZeroFlow
+	E-mail		: ZeroFlow@Follower.com
+	Description 	: Graphical AWAY system
+	Events		: Build the following event levels. For the record:
+			  in total there should be *TWO* lines!
+			  (one with PAGE: and one with ON INCOMING:)
+PAGE:
+/playmedia page.wav 
+/runscript [away] page $nick 
+/notice $nick If $me does not respond to your page in a few minutes, please send a message. :-
+ON INCOMING:
+/runscript [away] message $nick *1 
+/notice $nick $me is currently away.  Your message has been logged. :-
+}
+$silent := 'false'; {True if you want to surpress the status of the pager and messager}
+$cmd := *1;
+$AwayVersion := '1.01';
+$AwayLongVersion := 'Zero Gravity Away v1.01';
+$AwayFile := $pirchpath + 'ZeroAway.ini';
+{
+Check if the datafile is available for us.
+}
+if not fileexists($AwayFile) then
+begin
+	$BlankFile:= $pirchpath + 'pirch32.ini';
+	{check for the existance of the file and halt the script if it is not there}
+	if not fileexists($BlankFile) then
+	begin
+		WriteLn('Pirch Away v',$AwayVersion,'by ZeroFlow - You do not seem to have a pirch32.ini file');
+		WriteLn('Pirch Away v',$AwayVersion,'by ZeroFlow - This prevents the script for building a new Away datafile');
+		halt;
+	end;
+	{copy the blank to make a working copy}
+	command('/filecopy ',$BlankFile,' ', $AwayFile);
+	command('/write -C  ',$AwayFile);
+	command('/write -I1  ',$AwayFile, ' [settings]');
+end;
+if StrUpper($1)='SETUP' then
+begin
+	WindowAwaySetup:=CreateWindow('Away Setup',44,44,112,120);
+	SetEvent(WindowAwaySetup,1,'/runscript [away] closesetup');
+{}	CheckBoxNickchange:=CreateGadget(WindowAwaySetup,5,85,27,16,17);
+	SetWindowAttr(CheckBoxNickchange,8,0);
+	LabelNickChange:=CreateGadget(WindowAwaySetup,1,2,29,67,15);
+	SetWindowText(LabelNickChange,'Change Nick');
+	TopScreenLight:=CreateGadget(WindowAwaySetup,2,2,2,16,20);
+	SetWindowAttr(TopScreenLight,1,16744576);
+	SetWindowAttr(TopScreenLight,2,16744576);
+	Button1:=CreateGadget(WindowAwaySetup,4,20,2,79,21);
+	SetWindowText(Button1,'Save Options');
+	LabelTimer:=CreateGadget(WindowAwaySetup,1,2,45,77,15);
+	SetWindowText(LabelTimer,'Enable Timer');
+{}	CheckBoxTimer:=CreateGadget(WindowAwaySetup,5,85,44,16,17);
+	SetWindowAttr(CheckBoxTimer,8,0);
+	LabelNoMessages:=CreateGadget(WindowAwaySetup,1,2,61,69,15);
+	SetWindowText(LabelNoMessages,'No Messages');
+	LabelNoPages:=CreateGadget(WindowAwaySetup,1,2,76,68,13);
+	SetWindowText(LabelNoPages,'No Pages');
+{}	CheckBoxNoMessages:=CreateGadget(WindowAwaySetup,5,85,61,16,17);
+	SetWindowAttr(CheckBoxNoMessages,8,0);
+{}	CheckBoxNoPages:=CreateGadget(WindowAwaySetup,5,85,77,16,17);
+	SetWindowAttr(CheckBoxNoPages,8,0);
+{}	SetEvent(Button1,1,'/runscript [away] saveoptions');
+	Begin {Read the existing info}
+		SetWindowAttr(CheckBoxNickChange,8,StrToInt(iniread($AwayFile,'settings','nickchange','0')));
+		SetWindowAttr(CheckBoxTimer,8,StrToInt(iniread($AwayFile,'settings','timer','0')));
+		SetWindowAttr(CheckBoxNoMessages,8,StrToInt(iniread($AwayFile,'settings','nomessages','0')));
+		SetWindowAttr(CheckBoxNoPages,8,StrToInt(iniread($AwayFile,'settings','nopages','0')));
+	end;
+end;
+if StrUpper($1)='VIEWIT' then
+begin
+	AwayCenter:=CreateWindow('Zero Gravity Away Center',27,28,292,201);
+	SetEvent(AwayCenter,1,'/runscript [away] clearini');
+	ButtonPages:=CreateGadget(AwayCenter,4,22,5,116,20);
+	SetWindowText(ButtonPages,'Pages');
+{}	SetEvent(ButtonPages,1,'/runscript [away] pageview');
+	ButtonMessages:=CreateGadget(AwayCenter,4,157,5,127,20);
+	SetWindowText(ButtonMessages,'Messages');
+{}	SetEvent(ButtonMessages,1,'/runscript [away] messageview');
+	LightPages:=CreateGadget(AwayCenter,2,4,5,16,20);
+	SetWindowAttr(LightPages,1,16744576);
+	SetWindowAttr(LightPages,2,16744576);
+	LightMessages:=CreateGadget(AwayCenter,2,139,5,16,20);
+	SetWindowAttr(LightMessages,1,0);
+	SetWindowAttr(LightMessages,2,0);
+	TheInbox:=CreateGadget(AwayCenter,7,2,27,281,151);
+	command('/runscript [away] pageview');
+	halt;
+end;
+if StrUpper($1)='SAVEOPTIONS' then
+begin
+	if (GetWindowAttr(CheckBoxNickchange,8)=1) then iniwrite($AwayFile,'settings','nickchange','1') else iniwrite($AwayFile,'settings','nickchange','0');
+	if (GetWindowAttr(CheckBoxTimer,8)=1) then iniwrite($AwayFile,'settings','timer','1') else iniwrite($AwayFile,'settings','timer','0');
+	if (GetWindowAttr(CheckBoxNoMessages,8)=1) then iniwrite($AwayFile,'settings','nomessages','1') else iniwrite($AwayFile,'settings','nomessages','0');
+	if (GetWindowAttr(CheckBoxNoPages,8)=1) then iniwrite($AwayFile,'settings','nopages','1') else iniwrite($AwayFile,'settings','nopages','0');
+	destroywindow(WindowAwaySetup);
+	halt;
+end;
+if StrUpper($1)='CLOSESETUP' then
+begin
+	WindowAwaySetup := 0;
+end;
+if StrUpper($1)='PAGE' then
+begin
+	$blah := strtoken($cmd);
+	$nick := strtoken($cmd);
+	if (strtoint(iniread($AwayFile,'settings','nopages','0')) = 0) then 
+	begin
+		PageNumber := strtoint(iniread($AwayFile,'Page','PageCount','0')) + 1;
+		iniwrite($AwayFile,'Page','Page' + inttostr(PageNumber),$nick + ' paged at ' + $time + '  ' +$day + '  '+ $date);
+		iniwrite($AwayFile,'Page','PageCount',inttostr(PageNumber));
+		command('/msg ',$nick,' Your page has been noted.');
+	end
+	else command('/msg ',$nick,' Pageing is disabled.');
+end;
+if StrUpper($1)='MESSAGE' then
+begin
+	$blah := strtoken($cmd);
+	$nick := strtoken($cmd);
+	$comment := $cmd;
+	if (strtoint(iniread($AwayFile,'settings','NoMessages','0')) = 0) then
+	begin
+		MessageNumber := strtoint(iniread($AwayFile,'Message','MsgCount','0')) + 1;
+		iniwrite($AwayFile,'Message','Msg' + inttostr(MessageNumber),$nick + ':' + $comment);
+		iniwrite($AwayFile,'Message','MsgCount',inttostr(MessageNumber));
+		command('/msg ',$nick,' Your message has been saved.');
+	end
+	else command('/msg ',$nick,' Messageing is disabled.');
+end;
+if StrUpper($1)='AWAY' then
+begin
+	$blah := strtoken($cmd);
+	$comment := $cmd;
+	awaycommentlenght := strlen($comment);
+	if awaycommentlenght < 2 then $comment := '-no reason specified-';
+	Begin {Lets count the total times we are away (i'm bored now)}
+		AwayCount := strtoint(iniread($AwayFile,'settings','AwayCounter','0')) + 1;
+		iniwrite($AwayFile,'settings','AwayCounter',inttostr(AwayCount));
+	end;
+	iniwrite($AwayFile,'settings','LastAway',$time + '  ' +$day + '  '+ $date);
+	if StrUpper($Silent)='FALSE' then
+	begin
+		If (StrToInt(iniread($AwayFile,'settings','nopages','0')) = 0) then $PageComment:='PAG [ON]' else $PageComment:='PAG [OFF]';
+		If (StrToInt(iniread($AwayFile,'settings','nomessages','0')) = 0) then $MessageComment:='MSG [ON]' else $MessageComment:='MSG [OFF]';
+		$Amount:='# ['+iniread($AwayFile,'settings','AwayCounter','0')+']';
+		command('/achan /me is away! (',$comment,')',' -+- ',$PageComment,' ',$MessageComment,' ',$Amount);
+		$AwayMessage:=$Comment;
+		iniwrite($AwayFile,'settings','AwayMessage',$AwayMessage);
+	end
+	else 
+	begin
+		command('/achan /me is away! (',$comment,')');
+		$AwayMessage:=$comment;
+		iniwrite($AwayFile,'settings','AwayMessage',$AwayMessage);
+	end;
+	if (strtoint(iniread($AwayFile,'settings','NickChange','0')) = 1) then 
+	begin
+		iniwrite($AwayFile,'settings','OldNick',$me);
+		$NewNick := StrCopy($me,1,4)+'AWAY';
+		command('/nick ',$NewNick);
+	end;
+	if (strtoint(iniread($AwayFile,'settings','Timer','0')) = 1) then
+	begin
+		command('/timer Zero',$AwayVersion,' -1 300 /runscript [away] showme ',$comment);
+	end;
+	begin
+		command('/aserv /away ','Away since ',$time,' ',$day,' ',$date,' :',$comment,'');
+	end
+end;
+if StrUpper($1)='BACK' then
+begin
+	if strtoint(iniread($AwayFile,'settings','NickChange','0')) = 1 then command('/nick ',iniread($AwayFile,'settings','OldNick',$nick));
+	command('/achan /me is back!');
+	if strtoint(iniread($AwayFile,'settings','Timer','0')) = 1 then command('/timer Zero',$AwayVersion,' die');
+	command('/aserv /away');
+	if (strtoint(iniread($AwayFile,'Page','PageCount','0')) > 0) or (strtoint(iniread($AwayFile,'Message','MsgCount','0')) > 0) then command('/runscript [away] viewit');
+	halt;
+end
+if StrUpper($1)='PAGEVIEW' then
+begin
+	SetWindowAttr(LightPages,1,rgb(0,0,255));
+	SetWindowAttr(LightMessages,1,rgb(0,0,0));
+	ListClear(TheInbox);
+	Pages := strtoint(iniread($AwayFile,'Page','PageCount','0'));
+	if Pages > 0 then for i := 1 to Pages do begin
+		if listappend(TheInbox,iniread($AwayFile,'Page','Page' + inttostr(i),'error')) then;
+	end
+	else if listappend(TheInbox,'No Pages.') then;
+end
+if StrUpper($1)='MESSAGEVIEW' then
+begin
+	SetWindowAttr(LightMessages,1,rgb(0,0,255));
+	SetWindowAttr(LightPages,1,rgb(0,0,0));
+	ListClear(TheInbox);
+	Messages := strtoint(iniread($AwayFile,'Message','MsgCount','0'));
+		if Messages > 0 then for i := 1 to Messages do begin
+			if listappend(TheInbox,iniread($AwayFile,'Message','Msg' + inttostr(i),'error')) then;
+		end
+	else if listappend(nfolist,'No Messages.') then;
+end
+if StrUpper($1)='CLEARINI' then
+begin
+	for i := 1 to strtoint(iniread($AwayFile,'Message','MsgCount','0')) do iniwrite($AwayFile,'Message','Msg' + inttostr(i),'');
+		iniwrite($AwayFile,'Message','MsgCount','0');
+	for i := 1 to strtoint(iniread($AwayFile,'Page','PageCount','0')) do iniwrite($AwayFile,'Page','Page' + inttostr(i),'');
+		iniwrite($AwayFile,'Page','PageCount','0');
+end;
+if StrUpper($1)='SHOWME' then
+begin
+	if StrUpper($Silent)='FALSE' then
+	begin
+		$Comment := iniread($AwayFile,'settings','AwayMessage','not applicable');
+		If (StrToInt(iniread($AwayFile,'settings','nopages','0')) = 0) then $PageComment:='PAG [ON]' else $PageComment:='PAG [OFF]';
+		If (StrToInt(iniread($AwayFile,'settings','nomessages','0')) = 0) then $MessageComment:='MSG [ON]' else $MessageComment:='MSG [OFF]';
+		command('/achan /me is away! (',$comment,')',' -+- ',$PageComment,' ',$MessageComment);
+	end
+	else
+	begin
+		$Comment := iniread($AwayFile,'settings','AwayMessage','not applicable');
+		command('/achan /me is away! (',$comment,')');
+	end;
+end;

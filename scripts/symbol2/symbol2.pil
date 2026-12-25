@@ -1,0 +1,25 @@
+{Symbol Text Translator v1.0 by Rogue2
+------------------------------------------------------
+Modified by Light Claw on 4-13-97
+I modified this with the help of MtnMan on undernet.
+Useful ONLY with Pirch 0.90a+!!
+.
+This is a simple but useful script that will
+decode that annoying unreadable symbol
+font in Pirch 0.90a. (CTRL+S).
+.
+You'll need to add the following events:
+.
+ON TEXT:**:*:/runscript [lcsymbol] $nick *1
+ON NOTICE:**:*:/runscript [lcsymbol] $nick *1
+}
+$whosaidit := $1;
+$text := *2;
+len := strlen($text)
+for i := 1 to len do 
+	begin 
+	index:=strpos('',$text);
+	strdel($text,index,1);
+	end;
+	
+	command('/display [Symbol Translation] <',$whosaidit,'> ',$text);

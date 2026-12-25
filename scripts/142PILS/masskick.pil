@@ -1,0 +1,11 @@
+usercount := strtoint($members);
+$ops := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if (isop($audience,$s)) and ($s <> $me) then
+begin
+$ops := $ops + $s + ' ';
+end
+end;
+command('/kick ',$audience,' ',$ops);

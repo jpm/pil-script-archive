@@ -1,0 +1,19 @@
+{Nicksend.pil written by Macro 1 April 1997
+Allows Pirch users to use MIRC format of auto file sending regardless 
+of what their current nick is. Looks for any text starting with ! character 
+and checks first word against current nickname
+Requires the following event to be put in a NEW level called !Nicksend,
+note that there is no number prefixing the level name.
+This MUST be at the top of your event level list, if this is NOT done, the pil 
+will stop other events that start with ON TEXT:! or ON NOTICE:! from operating.
+ON TEXT:!*:*:/runscript [nicksend] $nick *1
+ON NOTICE:!*:*:/runscript [nicksend] $nick *1
+=============================================================}
+$word1:= strcopy($2,2,20);
+if strupper($word1) = strupper($me) then
+begin
+	$fileloc := whereis($3,$soundpath);
+	if $fileloc > '' then begin
+		command('/dcc send ',$1,' ',$fileloc);
+	end;
+end;

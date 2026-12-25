@@ -1,0 +1,21 @@
+{random color for PIRCH .90 and up ...
+Come to #pirchPIL for  help.. and if u want to share ideas / PILs ...
+.................    cls     .................. this PIL was made (for fun) for #pirchPIL : )
+REQUIRED ALIASES:
+RC:/runscript [randomcolor] *1 }
+$flavetext := *1;
+rcolor1 := random(15);
+rcolor2 := random(15);
+if (rcolor1 = rcolor2) then
+begin
+check := random(1)+1;
+if check = 1 then
+begin
+rcolor1 := rcolor1 - 1;
+end
+else if check = 0 then
+begin
+rcolor2 := rcolor2 - 1;
+end
+end
+command(\3,rcolor1,',',rcolor2,' ',$flavetext);

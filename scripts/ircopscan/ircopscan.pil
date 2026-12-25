@@ -1,0 +1,42 @@
+{
+-   IRCOPScan.pil by Kakaroth.
+-   Extra scripting help by binary and Woof
+-   -=Installation Instructions=-
+-    *Add two aliases, one called 'ircopscang' (for a global search) and one 'ircopscanc' (for a search in the current channel only). 
+-      In the first alias, please include the following lines:
+-
+-           /display > $activewin \-16 \-2 -=•[Global Visible IRCop Scan]•=-
+-           /callback 352 [IRCOPSCAN]
+-           /callback 315 [IRCOPSCAN]
+-           /who 0 o
+-
+-      In the second put this:
+-
+-           /display > $activewin \-16 \-2 -=•[IRCop Scan for # ]•=-
+-           /callback 352 [IRCOPSCAN]
+-           /callback 315 [IRCOPSCAN]
+-           /who * o
+Enjoy!!!
+}
+$msg := *1;
+$sender := strtoken($msg);
+$numeric := strtoken($msg);
+$dest:=strtoken($msg);
+$one:=strtoken($msg);
+$two:=strtoken($msg);
+$three:=strtoken($msg);
+$four:=strtoken($msg);
+$five:=strtoken($msg);
+$six:=strtoken($msg);
+if $numeric='352' then 
+begin
+	tot := tot + 1;
+	command('/display > ',$activewin,' ',\16,' ',\2,' ',tot,' ',\2,' - ',\3,'4 ',$five,' ',\3,' - ',\3,'12 ',$four);
+end;
+if $numeric='315' then
+begin
+	command('/callback -d 352');
+	command('/callback -d 315');
+	command('/display > ',$activewin,' ',\16,' ',\2,' -=•[ End of IRCop Scan! Total: ',tot,' ]•=-');
+	tot:=0;
+end;

@@ -1,0 +1,196 @@
+{Lot's of Links created by Dot and bbb..  Version 1.0
+To start the PIL type..
+==================
+/runscript [links] start
+==================
+Please read the help file before starting the PIL for trouble shooting
+}
+$word:=$1;
+$word2:=*2;
+$wownum:=strtoken($word2); 
+$word3:=*4;
+if $wownum = '364' then begin
+$word4:=strtoken($word3);
+linksisay:=listappend(listbox1,$word4);
+end;
+if $wownum = '365' then begin
+command('/runscript [links] links2');
+end;
+if StrUpper($word)='START' then
+begin
+	Design:=CreateWindow('Lots of Links by SunScript',0,40,741,192);
+	SetWindowAttr(Design,12,2);
+	Panel1:=CreateGadget(Design,10,0,0,733,164);
+	Group1:=CreateGadget(Panel1,9,61,0,333,158);
+	SetWindowText(Group1,'Server Links');
+	ListBox1:=CreateGadget(Group1,7,3,11,326,142);
+	SetWindowText(ListBox1,'ListBox1');
+	Button1:=CreateGadget(Panel1,4,0,0,60,20);
+	SetWindowText(Button1,'Links');
+	Button2:=CreateGadget(Panel1,4,0,20,60,20);
+	SetWindowText(Button2,'Add');
+	Button3:=CreateGadget(Panel1,4,0,40,60,20);
+	SetWindowText(Button3,'Motd');
+	Button4:=CreateGadget(Panel1,4,0,80,60,20);
+	SetWindowText(Button4,'Connect **');
+	Button5:=CreateGadget(Panel1,4,0,120,60,20);
+	SetWindowText(Button5,'Close');
+	Button6:=CreateGadget(Panel1,4,0,100,60,20);
+	SetWindowText(Button6,'Edit List **');
+	Group2:=CreateGadget(Panel1,9,395,0,333,158);
+	SetWindowText(Group2,'Current List for '+$netid+' **');
+	ListBox2:=CreateGadget(Group2,7,3,11,326,142);
+	SetWindowText(ListBox2,'ListBox2');
+	Button7:=CreateGadget(Panel1,4,0,140,60,20);
+	SetWindowText(Button7,'About');
+	Button8:=CreateGadget(Panel1,4,0,60,60,20);
+	SetWindowText(Button8,'Clear');
+	setevent(Button1,1,'/runscript [links] links');
+	setevent(button2,1,'/runscript [links] addmeplease');
+	setevent(button3,1,'/runscript [links] motdserver');
+	setevent(button8,1,'/runscript [links] clearme');
+	setevent(button4,1,'/runscript [links] connectingme');
+	setevent(button6,1,'/runscript [links] editthelink');
+	setevent(button5,1,'/runscript [links] heycloseall');
+	setevent(button7,1,'/runscript [links] about');
+	setevent(Design,1,'/runscript [links] heycloseall2');
+	okay:=1;
+	for okay:= 1 to strtoint(iniread($pirchpath+'servers.ini',$netid,'count','0')) do begin
+	oldlist:=listappend(listbox2,iniread($pirchpath+'servers.ini',$netid,inttostr(okay),inttostr(okay)));
+	end;
+end;
+if $word = 'links' then begin
+setwindowtext(Design,'Lots of Links by SunScript         -Please Wait... loading servers');
+command('/callback 364 [links]');
+command('/callback 365 [links]');
+listclear(listbox1);
+command('/links');
+end;
+if $word = 'links2' then begin
+command('/callback -d 364');
+command('/callback -d 365');
+setwindowtext(Design,'Lots of Links by SunScript');
+end;
+if $word='addmeplease' then begin
+	adddesign:=CreateWindow('Adding Server',400,40,305,119);
+	SetWindowAttr(adddesign,12,2);
+	addpan:=CreateGadget(adddesign,10,0,0,234,91);
+	addgroup:=CreateGadget(addpan,9,0,0,229,41);
+	SetWindowText(addgroup,'Server Name');
+	addedit:=CreateGadget(addgroup,2,4,13,221,21);
+	SetWindowAttr(addedit,1,0);
+	SetWindowAttr(addedit,2,16711935);
+	setwindowtext(addedit,listget(listbox1,listselection(listbox1)));
+	addgroup2:=CreateGadget(addpan,9,0,42,229,41);
+	SetWindowText(addgroup2,'Add Ports -Separate with comma');
+	addedit2:=CreateGadget(addgroup2,2,4,13,221,21);
+	SetWindowText(addedit2,'6667');
+	SetWindowAttr(addedit2,1,0);
+	SetWindowAttr(addedit2,2,16711935);
+	addbutton:=CreateGadget(adddesign,4,236,0,60,20);
+	SetWindowText(addbutton,'Add');
+	addbutton2:=CreateGadget(adddesign,4,236,20,60,20);
+	SetWindowText(addbutton2,'Close');
+	setevent(addbutton,1,'/runscript [links] ohmyadding');
+	setevent(addbutton2,1,'/runscript [links] closeaddme');
+end;
+if $word = 'ohmyadding' then begin
+stuffadd:=1+strtoint(iniread($pirchpath+'servers.ini',$netid,'count','10'));
+$stuffadd:=inttostr(stuffadd);
+iniwrite($pirchpath+'servers.ini',$netid,'count',$stuffadd);
+iniwrite($pirchpath+'servers.ini',$netid,$stuffadd,getwindowtext(addedit)+':'+getwindowtext(addedit2));
+destroywindow(adddesign);
+listclear(listbox2);
+okay:=1;
+for okay:= 1 to strtoint(iniread($pirchpath+'servers.ini',$netid,'count','0')) do begin
+oldlist:=listappend(listbox2,iniread($pirchpath+'servers.ini',$netid,inttostr(okay),inttostr(okay)));
+end;
+end;
+if $word = 'closeaddme' then begin
+destroywindow(adddesign);
+end;
+if $word = 'motdserver' then begin
+command('/motd ',listget(listbox1,listselection(listbox1)));
+end;
+if $word = 'clearme' then begin
+listclear(listbox1);
+end;
+if $word = 'connectingme' then begin
+command('/server ',listget(listbox2,listselection(listbox2)));
+end;
+if $word='editthelink' then
+begin
+	linkdesign:=CreateWindow('Edit Server List',67,40,312,68);
+	SetWindowAttr(linkdesign,12,2);
+	linkpan:=CreateGadget(linkdesign,10,0,0,241,40);
+	linkedit:=CreateGadget(linkpan,2,2,9,233,21);
+	SetWindowAttr(linkedit,1,0);
+	SetWindowAttr(linkedit,2,16711935);
+	setwindowtext(linkedit,listget(listbox2,listselection(listbox2)));
+	linkbutton:=CreateGadget(linkdesign,4,243,0,60,20);
+	SetWindowText(linkbutton,'Save');
+	linkbutton2:=CreateGadget(linkdesign,4,243,20,60,20);
+	SetWindowText(linkbutton2,'Cancel');
+	setevent(linkbutton,1,'/runscript [links] linksave');
+	setevent(linkbutton2,1,'/runscript [links] linkclosing');
+end;
+if $word = 'linksave' then begin
+iniwrite($pirchpath+'servers.ini',$netid,inttostr(listselection(listbox2)),getwindowtext(linkedit));
+destroywindow(linkdesign);
+listclear(ListBox2);
+okay:=1;
+for okay:= 1 to strtoint(iniread($pirchpath+'servers.ini',$netid,'count','0')) do begin
+oldlist:=listappend(listbox2,iniread($pirchpath+'servers.ini',$netid,inttostr(okay),inttostr(okay)));
+end;
+end;
+if $word = 'linkclosing' then begin
+destroywindow(linkdesign);
+end;
+if $word = 'heycloseall' then begin
+destroywindow(design);
+end;
+if $word = 'heycloseall2' then begin
+writeln(\16,'Thanks for using Lots of Links by SunScript');
+end;
+if StrUpper($word)='ABOUT' then begin
+aboutwin:=CreateWindow('About SunScript PILs',208,196,372,84);
+aboutbox:=CreateGadget(aboutwin,3,0,0,304,60);
+SetWindowAttr(aboutbox,1,0);
+SetWindowAttr(aboutbox,2,16711935);
+aboutbutton:=CreateGadget(aboutwin,4,305,0,60,20);
+SetWindowText(aboutbutton,'Home Page');
+aboutbutton2:=CreateGadget(aboutwin,4,305,20,60,20);
+SetWindowText(aboutbutton2,'Restart');
+aboutbutton3:=CreateGadget(aboutwin,4,305,40,60,20);
+SetWindowText(aboutbutton3,'Close');
+command('/timer aboutabout -1 .1 /runscript [links] aboutgoingplaces');
+setevent(aboutwin,1,'/timer aboutabout die');
+setevent(aboutbutton,1,'/loadurl http://www.adorable.com/sunscript');
+setevent(aboutbutton2,1,'/runscript [links] aboutwhatever');
+setevent(aboutbutton3,1,'/runscript [links] aboutwhatever2');
+a:=0;
+end;
+if $word = 'aboutgoingplaces' then begin
+$abouttxt:='Hello there..welcome to Lots of Links! Version 1.0 created on 2/24/97..by the loveable people at SunScript (Dot and bbb) They hope you have enjoyed this pil.. If you want to know more check out there home page www.adorable.com/sunscript';
+aboutlen:=strlen($abouttxt);
+aboutlen2:=strlen($abouttxt)+100;
+a:=a+1;
+if a <> aboutlen then begin
+setwindowtext(aboutbox,strcopy($abouttxt,1,a));
+end;
+if a = aboutlen2 then begin
+a:=0;
+setwindowtext(aboutbox,'');
+end;
+end;
+if $word = 'aboutwhatever' then begin
+command('/timer aboutabout die');
+a:=0;
+setwindowtext(aboutbox,'');
+command('/timer aboutabout -1 .1 /runscript [links] aboutgoingplaces');
+end;
+if $word = 'aboutwhatever2' then begin
+command('/timer aboutabout die');
+a:=0;
+destroywindow(aboutwin);
+end;

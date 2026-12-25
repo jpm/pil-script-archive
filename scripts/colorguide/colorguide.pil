@@ -1,0 +1,225 @@
+{This PIL Was Written By PaNtHeR Using His Brain And Unlimited Resources. It Lets You Test All
+The Color Combonations Quickly And With Ease. Please Do Not Change This Header And I Will 
+Continue To Write Pils For Public Use. Thanks
+USAGE: /runscript [colorguide] begin }
+if strupper($1)='BEGIN' then
+begin
+popup := createwindow(' PaNtHeRz Color Buddy, '+ $me +'s New Friend ',290,210,311,129); setwindowattr(popup,11,0); setwindowattr(popup,12,1); 
+hehe := creategadget(popup,3,62,1,182,60);
+bg := creategadget(popup,4,1,1,60,20);
+one := creategadget(popup,4,1,21,60,20);
+two := creategadget(popup,4,1,84,60,20);
+three := creategadget(popup,4,123,63,60,20);
+four := creategadget(popup,4,245,42,60,20);
+five := creategadget(popup,4,245,1,60,20);
+six := creategadget(popup,4,62,63,60,20);
+seven := creategadget(popup,4,62,84,60,20);
+eight := creategadget(popup,4,245,63,60,20);
+nine := creategadget(popup,4,1,42,60,20);
+ten := creategadget(popup,4,245,84,60,20);
+eleven := creategadget(popup,4,245,21,60,20);
+twelve := creategadget(popup,4,1,63,60,20);
+thirteen := creategadget(popup,4,123,84,60,20);
+fourteen := creategadget(popup,4,184,63,60,20);
+fifteen := creategadget(popup,4,184,84,60,20);
+setwindowtext(bg,'B.G.');
+setwindowtext(hehe,'Type or paste what you want to see in the colors you choose');
+setwindowtext(one,'Black(1)');
+setwindowtext(two,'Red(4)');
+setwindowtext(three,'Yellow(8)');
+setwindowtext(four,'Grey(14)');
+setwindowtext(five,'Blue(12)');
+setwindowtext(six,'Purple(6)');
+setwindowtext(seven,'Brown(7)');
+setwindowtext(eight,'L.Grey(15)');
+setwindowtext(nine,'D.Blue(2)');
+setwindowtext(ten,'White(16)');
+setwindowtext(eleven,'Pink(13)');
+setwindowtext(twelve,'Green(3)');
+setwindowtext(thirteen,'B.Green(9)');
+setwindowtext(fourteen,'Teal(10)');
+setwindowtext(fifteen,'L.Blue(11)');
+setevent(popup,1,'/runscript [colorguide] ABOUT ');
+setevent(bg,1,'/runscript [colorguide] SWITCH ');
+setevent(one,1,'/runscript [colorguide] BGBLACK ');
+setevent(two,1,'/runscript [colorguide] BGRED ');
+setevent(three,1,'/runscript [colorguide] BGYELLOW ');
+setevent(four,1,'/runscript [colorguide] BGGREY ');
+setevent(five,1,'/runscript [colorguide] BGBLUE ');
+setevent(six,1,'/runscript [colorguide] BGPURPLE ');
+setevent(seven,1,'/runscript [colorguide] BGBROWN ');
+setevent(eight,1,'/runscript [colorguide] BGLGREY ');
+setevent(nine,1,'/runscript [colorguide] BGBBLUE ');
+setevent(ten,1,'/runscript [colorguide] BGWHITE ');
+setevent(eleven,1,'/runscript [colorguide] BGPINK ');
+setevent(twelve,1,'/runscript [colorguide] BGGREEN ');
+setevent(thirteen,1,'/runscript [colorguide] BGBGREEN ');
+setevent(fourteen,1,'/runscript [colorguide] BGTEAL ');
+setevent(fifteen,1,'/runscript [colorguide] BGLBLUE ');
+end;
+if strupper($1)='BGBLACK' then
+begin
+setwindowattr(hehe,1,0);
+end;
+if strupper($1)='BGRED' then
+begin
+setwindowattr(hehe,1,255);
+end;
+if strupper($1)='BGYELLOW' then
+begin
+setwindowattr(hehe,1,65535);
+end;
+if strupper($1)='BGGREY' then
+begin
+setwindowattr(hehe,1,8421504);
+end;
+if strupper($1)='BGBLUE' then
+begin
+setwindowattr(hehe,1,16711680);
+end;
+if strupper($1)='BGPURPLE' then
+begin
+setwindowattr(hehe,1,8388736);
+end;
+if strupper($1)='BGBROWN' then
+begin
+setwindowattr(hehe,1,16512);
+end;
+if strupper($1)='BGLGREY' then
+begin
+setwindowattr(hehe,1,12632256);
+end;
+if strupper($1)='BGBBLUE' then
+begin
+setwindowattr(hehe,1,8388608);
+end;
+if strupper($1)='BGWHITE' then
+begin
+setwindowattr(hehe,1,16777215);
+end;
+if strupper($1)='BGPINK' then
+begin
+setwindowattr(hehe,1,16711935);
+end;
+if strupper($1)='BGGREEN' then
+begin
+setwindowattr(hehe,1,32768);
+end;
+if strupper($1)='BGBGREEN' then
+begin
+setwindowattr(hehe,1,65280);
+end;
+if strupper($1)='BGTEAL' then
+begin
+setwindowattr(hehe,1,8421440);
+end;
+if strupper($1)='BGLBLUE' then
+begin
+setwindowattr(hehe,1,16776960);
+end;
+if strupper($1)='SWITCHBACK' then
+begin
+setwindowtext(bg,'B.G.');
+setevent(bg,1,'/runscript [colorguide] SWITCH ');
+setevent(one,1,'/runscript [colorguide] BGBLACK ');
+setevent(two,1,'/runscript [colorguide] BGRED ');
+setevent(three,1,'/runscript [colorguide] BGYELLOW ');
+setevent(four,1,'/runscript [colorguide] BGGREY ');
+setevent(five,1,'/runscript [colorguide] BGBLUE ');
+setevent(six,1,'/runscript [colorguide] BGPURPLE ');
+setevent(seven,1,'/runscript [colorguide] BGBROWN ');
+setevent(eight,1,'/runscript [colorguide] BGLGREY ');
+setevent(nine,1,'/runscript [colorguide] BGBBLUE ');
+setevent(ten,1,'/runscript [colorguide] BGWHITE ');
+setevent(eleven,1,'/runscript [colorguide] BGPINK ');
+setevent(twelve,1,'/runscript [colorguide] BGGREEN ');
+setevent(thirteen,1,'/runscript [colorguide] BGBGREEN ');
+setevent(fourteen,1,'/runscript [colorguide] BGTEAL ');
+setevent(fifteen,1,'/runscript [colorguide] BGLBLUE ');
+end;
+if strupper($1)='SWITCH' then
+begin
+setwindowtext(bg,'F.G.');
+setevent(bg,1,'/runscript [colorguide] SWITCHBACK ');
+setevent(one,1,'/runscript [colorguide] FGBLACK ');
+setevent(two,1,'/runscript [colorguide] FGRED ');
+setevent(three,1,'/runscript [colorguide] FGYELLOW ');
+setevent(four,1,'/runscript [colorguide] FGGREY ');
+setevent(five,1,'/runscript [colorguide] FGBLUE ');
+setevent(six,1,'/runscript [colorguide] FGPURPLE ');
+setevent(seven,1,'/runscript [colorguide] FGBROWN ');
+setevent(eight,1,'/runscript [colorguide] FGLGREY ');
+setevent(nine,1,'/runscript [colorguide] FGBBLUE ');
+setevent(ten,1,'/runscript [colorguide] FGWHITE ');
+setevent(eleven,1,'/runscript [colorguide] FGPINK ');
+setevent(twelve,1,'/runscript [colorguide] FGGREEN ');
+setevent(thirteen,1,'/runscript [colorguide] FGBGREEN ');
+setevent(fourteen,1,'/runscript [colorguide] FGTEAL ');
+setevent(fifteen,1,'/runscript [colorguide] FGLBLUE ');
+end;
+if strupper($1)='FGBLACK' then
+begin
+setwindowattr(hehe,2,0);
+end;
+if strupper($1)='FGRED' then
+begin
+setwindowattr(hehe,2,255);
+end;
+if strupper($1)='FGYELLOW' then
+begin
+setwindowattr(hehe,2,65535);
+end;
+if strupper($1)='FGGREY' then
+begin
+setwindowattr(hehe,2,8421504);
+end;
+if strupper($1)='FGBLUE' then 
+begin
+setwindowattr(hehe,2,16711680);
+end;
+if strupper($1)='FGPURPLE' then
+begin
+setwindowattr(hehe,2,8388736);
+end;
+if strupper($1)='FGBROWN' then
+begin
+setwindowattr(hehe,2,16512);
+end;
+if strupper($1)='FGLGREY' then
+begin
+setwindowattr(hehe,2,12632256);
+end;
+if strupper($1)='FGBBLUE' then
+begin
+setwindowattr(hehe,2,8388608);
+end;
+if strupper($1)='FGWHITE' then
+begin
+setwindowattr(hehe,2,16777215);
+end;
+if strupper($1)='FGPINK' then
+begin
+setwindowattr(hehe,2,16711935);
+end;
+if strupper($1)='FGGREEN' then
+begin
+setwindowattr(hehe,2,32768);
+end;
+if strupper($1)='FGBGREEN' then
+begin
+setwindowattr(hehe,2,65280);
+end;
+if strupper($1)='FGTEAL' then
+begin
+setwindowattr(hehe,2,8421440);
+end;
+if strupper($1)='FGLBLUE' then
+begin
+setwindowattr(hehe,2,16776960);
+end;
+if strupper($1)='ABOUT' then
+begin
+aboutit :=createwindow('About Color Buddy',291,210,157,164); setwindowattr(aboutit,11,0); setwindowattr(aboutit,12,1); 
+back :=creategadget(aboutit,14,1,1,156,163);
+pic :=loadfromfile(back,'' + $pirchpath + 'PIL2.BMP');
+end;

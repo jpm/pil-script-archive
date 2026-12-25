@@ -1,0 +1,29 @@
+$star:='';
+$letter:=strupper($1);
+$border:='0,14 0,15 0,14 '; 
+$st:='10,1 ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
+s := strpos($letter,$st);
+if s=0  then halt;
+for i:=1 to s-1 do
+begin;
+	$star:=$star+strcopy($st,i,1);
+end;
+$star:=$star+'11,1'+$letter+'10,1'
+for i:=s+1 to strlen($st) do
+begin;
+	$star:=$star+strcopy($st,i,1);
+end;
+$star:=$border+$star+$border;
+$file:=whereis('midlist.txt', $soundpath);
+$letter:=strupper(strcopy($1,1,1)); 
+Pos:=10*(ord($letter)-65)+1;
+command('/msg ',$audience,' '+$star,'1,14 '+$2+' Make your choice: Type12 @'+$letter+'<number>'+$border); 
+for  j:=0 to 1 do
+begin
+for i:=0 to 4  do
+	begin
+	if fileread($file,Pos+5*j+i,$mid) then $target:=$target+'11,1'+$letter+'8,17'+IntToStr(5*j+i)+'2,15 '+strupper($mid)+' ';
+	end;
+command('/msg ',$audience,' ',$target); 
+$target:='';
+end;

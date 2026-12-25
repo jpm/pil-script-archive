@@ -1,0 +1,25 @@
+{Created by bind modified by Wolf 9/5/97}
+$mi:=$me;
+$cmd := $1;
+if StrUpper($1) = 'KICK' then begin
+	$chan:=$3;
+	if StrUpper($2) = 'ALL'  then begin	
+		command('/msg ',$chan,' 12,1 [>>> 15GuaRdiAn 4v1514.152 OpSlaYer 12<<<] 1 == 5Mode: Activated !!');
+		for i := 1 to nickcount($chan) do begin
+			$nick1:=nicklist($chan,i);
+			if $nick1 = $mi then begin end else
+			command('/kick ',$chan,' ',$nick1,' Adios AssWipe!');
+		end;
+	halt;
+	end;
+	if StrUpper($2) = 'OP' then begin
+		command('/msg ',$chan,' 12,1 [>>> 15GuaRdiAn 4v1514.152 OpSlaYer 12<<<] 1 == 5Mode: Activated !!');
+			for i := 1 to nickcount($chan) do begin
+				$nick1:=nicklist($audience,i);
+				if IsOp($audience,$nick1) then begin 
+					if $nick1 = $mi then begin end else 
+					command('/kick ',$chan,' ',$nick1,' Adios AssWipe!');
+			end;	
+		end;
+	end;
+end;

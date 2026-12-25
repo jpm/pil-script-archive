@@ -1,0 +1,33 @@
+{ PLAYSOUND.PIL  v. 1.1 ==== written by MtnMan ==== 11/10/96 ====== }
+{Usage:  To play a .wav sound and include the filesize and instructions 
+	on how to grab the file }
+{ Execution:  /runscript [playsound] filename }
+{ NOTE: do not include the .wav extension in the filename }
+$sound := $soundpath + $1 + '.wav';
+if fileexists($sound) then
+begin
+	size := filesize($sound);
+	$sz := inttostr(size);
+	if strlen($sz) = 4 then
+	begin
+		strins(',',$sz,2);
+	end
+	else if strlen($sz) = 5 then
+	begin
+		strins(',',$sz,3);
+	end
+	else if strlen($sz) = 6 then
+	begin
+		strins(',',$sz,4);
+	end
+	else if strlen($sz) = 7 then
+	begin
+		strins(',',$sz,2);
+		strins(',',$sz,6);
+	end;
+	command('/sound ',$audience,' ',$sound,' plays [',$1,'.wav]  ',$sz,' bytes.  To get the file type !',$me,' ',$1,'.wav   ...  Or get it the cool way ',char(164),char(164),\3,' /notice ',$me,' !DCCSEND ',$1,'.wav');
+end
+else
+begin
+	writeln('file not found');
+end

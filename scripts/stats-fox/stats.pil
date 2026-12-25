@@ -1,0 +1,139 @@
+{
+FoxMulder's Channel Statistics v2.5 (32-bit)
+Official release - November 15, 1997
+Copyright (c) 1997 #Cafeetje Entertainment Systems, FoxMulder
+-
+		            http://www.cafeetje.net
+		            foxmulder@hisemail.com
+-
+This product is registered to: No1, it's FreeWare! ;-)
+Serial Number: 0123-456789
+Expires: Never
+}
+{
+You can simply start the PIL script with /runscript [STATS]
+or you van create a popup which looks something like this:
+Channel Statistics: /runscript [STATS]
+-
+Have lotsa fun with this PIL script! ;-)
+FoxMulder
+}
+	usercount := strtoint($members);
+	$chan := $activewin;
+	CountedOps := 0;
+	Voices := 0;
+	CountedNormalUsers := 0;
+	$UsedBot := 'No Bots!';
+	for i := 1 to usercount do
+		begin
+			$s := nicklist($audience,i);
+			if isop($audience,$s) then CountedOps := CountedOps + 1;
+			if hasvoice($audience,$s) then voices := voices + 1;
+			if $s = 'W' then $UsedBot := 'W';
+			if $s = 'w' then $UsedBot := 'W';
+			if $s = 'X' then
+				begin
+					if $UsedBot = 'No Bots!' then $UsedBot := 'X';
+					if $UsedBot = 'W' then $UsedBot := 'W and X';
+				end;
+			if $s = 'x' then
+				begin
+					if $UsedBot = 'No Bots!' then $UsedBot := 'X';
+					if $UsedBot = 'W' then $UsedBot := 'W and X';
+				end;
+		end;
+	CountedNormalUsers:=usercount-countedops-voices;
+	ChannelStatistics:=CreateWindow(' Channel Statistics (c) FoxMulder',88,120,238,260);
+		SetWindowAttr(ChannelStatistics,12,1);
+	Operators:=CreateGadget(ChannelStatistics,1,0,2,50,15);
+		SetWindowText(Operators,'Operators:');
+	OperatorCount:=CreateGadget(ChannelStatistics,2,50,0,25,20);
+		SetWindowText(OperatorCount,inttostr(CountedOps));
+		SetWindowAttr(OperatorCount,1,0);
+		SetWindowAttr(OperatorCount,2,64000);
+	Voiced:=CreateGadget(ChannelStatistics,1,0,22,50,15);
+		SetWindowText(Voiced,'    Voiced:');
+	VoicedCount:=CreateGadget(ChannelStatistics,2,50,20,25,20);
+		SetWindowText(VoicedCount,inttostr(voices));
+		SetWindowAttr(VoicedCount,1,0);
+		SetWindowAttr(VoicedCount,2,64000);
+	Normal:=CreateGadget(ChannelStatistics,1,6,42,50,15);
+		SetWindowText(Normal,'  Normal:');
+	NormalCount:=CreateGadget(ChannelStatistics,2,50,40,25,20);
+		SetWindowText(NormalCount,inttostr(CountedNormalUsers));
+		SetWindowAttr(NormalCount,1,0);
+		SetWindowAttr(NormalCount,2,64000);
+	Total:=CreateGadget(ChannelStatistics,1,16,70,50,15);
+		SetWindowText(Total,'  Total:');
+	TotalCount:=CreateGadget(ChannelStatistics,2,50,66,25,20);
+		SetWindowText(TotalCount,$members);
+		SetWindowAttr(TotalCount,1,0);
+		SetWindowAttr(TotalCount,2,64000);
+	InfoBox:=CreateGadget(ChannelStatistics,9,78,0,150,116);
+		SetWindowText(InfoBox,'Channel Info');
+	ChannelBot:=CreateGadget(InfoBox,1,4,17,70,13);
+		SetWindowText(ChannelBot,'Chan.Bot(s):');
+		SetWindowAttr(ChannelBot,2,0);
+	WhichChannelBot:=CreateGadget(InfoBox,13,60,14,85,35);
+		botjus := listappend(WhichChannelBot,$UsedBot);
+	ChannelName:=CreateGadget(InfoBox,1,3,61,72,13);
+		SetWindowText(ChannelName,'Chan.name:');
+	ShowChannelName:=CreateGadget(InfoBox,2,60,59,85,20);
+		SetWindowText(ShowChannelName,$chan);
+		SetWindowAttr(ShowChannelName,1,0);
+		SetWindowAttr(ShowChannelName,2,64000);
+	Lijntje1:= creategadget(InfoBox, 9, 4, 50, 141, 7);
+		SetWindowText(Lijntje1, '');
+	Lijntje2:= creategadget(InfoBox, 9, 4, 80, 141, 7);
+		SetWindowText(Lijntje2, '');
+	ChannelMode:=CreateGadget(InfoBox,1,3,92,72,13);
+		SetWindowText(ChannelMode,'Channel Mode:');
+	ShowChannelMode:=CreateGadget(InfoBox,2,75,89,70,20);
+		SetWindowText(ShowChannelMode,$mode);
+		SetWindowAttr(ShowChannelMode,1,0);
+		SetWindowAttr(ShowChannelMode,2,64000);
+	CountedOps := CountedOps - UsedBot;
+	if usercount > 0 then
+		percentage := CountedOps * 100 / usercount
+	else 
+		percentage := 0;
+	Operators:=CreateGadget(ChannelStatistics,1,11,98,50,15);
+		SetWindowText(Operators,'% ops:');
+	OperatorCount:=CreateGadget(ChannelStatistics,2,45,95,30,20);
+		SetWindowText(OperatorCount,inttostr(percentage)+'%');
+		SetWindowAttr(OperatorCount,1,0);
+		SetWindowAttr(OperatorCount,2,64000);
+	InfoBoxje:=CreateGadget(ChannelStatistics,9,5,118,223,85);
+		SetWindowText(InfoBoxje,'Connection Info');
+	Srverinfo:=CreateGadget(InfoBoxje,1,4,17,152,13);
+		SetWindowText(Srverinfo,' Server Info:');
+		SetWindowAttr(Srverinfo,1,12632256);
+		SetWindowAttr(Srverinfo,2,0);
+	ServerInformation:=CreateGadget(ChannelStatistics,2,70,132,150,20);
+		SetWindowText(ServerInformation,$server);
+		SetWindowAttr(ServerInformation,1,0);
+		SetWindowAttr(ServerInformation,2,64000);
+	IPinfo:=CreateGadget(InfoBoxje,1,4,37,152,13);
+		SetWindowText(IPinfo,'        IP Info:');
+		SetWindowAttr(IPinfo,1,12632256);
+		SetWindowAttr(IPinfo,2,0);
+	IPInformation:=CreateGadget(ChannelStatistics,2,70,152,150,20);
+		SetWindowText(IPInformation,$IP);
+		SetWindowAttr(IPInformation,1,0);
+		SetWindowAttr(IPInformation,2,64000);
+	HOSTinfo:=CreateGadget(InfoBoxje,1,4,57,152,13);
+		SetWindowText(HOSTinfo,'    Host Info:');
+		SetWindowAttr(HOSTinfo,1,12632256);
+		SetWindowAttr(HOSTinfo,2,0);
+	HOSTInformation:=CreateGadget(ChannelStatistics,2,70,172,150,20);
+		SetWindowText(HOSTInformation,$HOST);
+		SetWindowAttr(HOSTInformation,1,0);
+		SetWindowAttr(HOSTInformation,2,64000);
+	copyright:=CreateGadget(ChannelStatistics,1,17,205,152,13);
+		SetWindowText(copyright,' Channel Statistics is (c) 1997 FoxMulder.');
+		SetWindowAttr(copyright,1,12632256);
+		SetWindowAttr(copyright,2,0);
+	rechten:=CreateGadget(ChannelStatistics,1,47,222,152,13);
+		SetWindowText(rechten,'         All rights reserverd.');
+		SetWindowAttr(rechten,1,12632256);
+		SetWindowAttr(rechten,2,0);

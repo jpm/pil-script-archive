@@ -1,0 +1,201 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$wTNF:=$pirchPath+'Wtempnick.txt';
+$wNF:='WhizzNotifyCenter';
+$q:='WhizzOpsControl';
+$wholeMsg:=*1;
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBtnH:=21;
+dBtnW:=40;
+wdrBtnW:=50;
+wdstBtnW:=60;
+dBtnHS:=2;
+dBtnS:=8;
+dBtnVS:=2;
+dEdtH:=16;
+$onJnLbl:='onjoin';
+$onJn:=IniRead($wTF,$wNF,$onJnLbl,$off);
+$onPrtLbl:='onpart';
+$onPrt:=IniRead($wTF,$wNF,$onPrtLbl,$off);
+$onOprLbl:='onop';
+$onOpr:=IniRead($wTF,$wNF,$onOprLbl,$off);
+$onDeOprLbl:='ondeop';
+$onDeOpr:=IniRead($wTF,$wNF,$onDeOprLbl,$off);
+$onNckLbl:='onnick';
+$onNck:=IniRead($wTF,$wNF,$onNckLbl,$off);
+$onKckLbl:='onkick';
+$onKck:=IniRead($wTF,$wNF,$onKckLbl,$off);
+$onBnLbl:='onban';
+$onBn:=IniRead($wTF,$wNF,$onBnLbl,$off);
+$chnSrvLbl:='chanserv';
+$chnSrv:=IniRead($wTF,$wNF,$chnSrvLbl,$off);
+if $cmd='create' then begin
+		{NotifyOptWin}
+	nOWnL:=StrToInt(IniRead($wTF,$wNF,'nOWnL','84'));
+	nOWnT:=StrToInt(IniRead($wTF,$wNF,'nOWnT','176'));
+	nOWnW:=117;
+	nOWnH:=195;
+	nOWn:=CreateWindow('Notify Options',nOWnL,nOWnT,nOWnW,nOWnH);
+	SetWindowAttr(nOWn,7,0);
+	SetEvent(nOWn,1,'/runscript [whizznotifycenter] close');
+	nOPn:=CreateGadget(nOWn,10,1,1,nOWnW-8,nOWnH-24);
+		{SaveBtn}
+	saveBtnL:=dBtnHS;
+	saveBtnT:=dBtnVS;
+	saveBtnW:=101;
+	saveBtn:=CreateGadget(nOPn,4,saveBtnL,saveBtnT,saveBtnW,dBtnH);
+	SetWindowText(saveBtn,'Save Notify Options');
+	SetEvent(saveBtn,1,'/runscript [whizznotifycenter] notifysave');
+			{OnJoin}
+	onJnCkBxL:=dBtnS;
+	onJnCkBxT:=saveBtnT+dBtnH+dBtnVS;
+	onJnCkBxW:=14;
+	onJnCkBx:=CreateGadget(nOPn,5,onJnCkBxL,onJnCkBxT,onJnCkBxW,dEdtH);
+	onJnCkBxLbl:=CreateGadget(nOPn,1,onJnCkBxL+onJnCkBxW+dBtnHS,onJnCkBxT,80,dEdtH);
+	if $onJn=$on then begin
+		SetWindowAttr(onJnCkBx,8,1);
+	end else begin
+		SetWindowAttr(onJnCkBx,8,0);
+	end;
+	SetWindowText(onJnCkBxLbl,'On Join');
+			{OnPart}
+	onPrtCkBxL:=dBtnS;
+	onPrtCkBxT:=onJnCkBxT+dEdtH+dBtnVS;
+	onPrtCkBxW:=14;
+	onPrtCkBx:=CreateGadget(nOPn,5,onPrtCkBxL,onPrtCkBxT,onPrtCkBxW,dEdtH);
+	onPrtCkBxLbl:=CreateGadget(nOPn,1,onPrtCkBxL+onPrtCkBxW+dBtnHS,onPrtCkBxT,80,dEdtH);
+	if $onPrt=$on then begin
+		SetWindowAttr(onPrtCkBx,8,1);
+	end else begin
+		SetWindowAttr(onPrtCkBx,8,0);
+	end;
+	SetWindowText(onPrtCkBxLbl,'On Part');
+			{OnOp}
+	onOpCkBxL:=dBtnS;
+	onOpCkBxT:=onPrtCkBxT+dEdtH+dBtnVS;
+	onopCkBxW:=14;
+	onOpCkBx:=CreateGadget(nOPn,5,onopCkBxL,onOpCkBxT,onOpCkBxW,dEdtH);
+	onOpCkBxLbl:=CreateGadget(nOPn,1,onOpCkBxL+onOpCkBxW+dBtnHS,onOpCkBxT,80,dEdtH);
+	if $onOpr=$on then begin
+		SetWindowAttr(onOpCkBx,8,1);
+	end else begin
+		SetWindowAttr(onOpCkBx,8,0);
+	end;
+	SetWindowText(onOpCkBxLbl,'On Op');
+			{OnDeOp}
+	onDeOpCkBxL:=dBtnS;
+	onDeOpCkBxT:=onOpCkBxT+dEdtH+dBtnVS;
+	onDeOpCkBxW:=14;
+	onDeOpCkBx:=CreateGadget(nOPn,5,onDeOpCkBxL,onDeOpCkBxT,onDeOpCkBxW,dEdtH);
+	onDeOpCkBxLbl:=CreateGadget(nOPn,1,onDeOpCkBxL+onDeOpCkBxW+dBtnHS,onDeOpCkBxT,80,dEdtH);
+	if $onDeOpr=$on then begin
+		SetWindowAttr(onDeOpCkBx,8,1);
+	end else begin
+		SetWindowAttr(onDeOpCkBx,8,0);
+	end;
+	SetWindowText(onDeOpCkBxLbl,'On DeOp');
+			{OnNickOp}
+	onNckCkBxL:=dBtnS;
+	onNckCkBxT:=onDeOpCkBxT+dEdtH+dBtnVS;
+	onNckCkBxW:=14;
+	onNckCkBx:=CreateGadget(nOPn,5,onNckCkBxL,onNckCkBxT,onNckCkBxW,dEdtH);
+	onNckCkBxLbl:=CreateGadget(nOPn,1,onNckCkBxL+onNckCkBxW+dBtnHS,onNckCkBxT,80,dEdtH);
+	if $onNck=$on then begin
+		SetWindowAttr(onNckCkBx,8,1);
+	end else begin
+		SetWindowAttr(onNckCkBx,8,0);
+	end;
+	SetWindowText(onNckCkBxLbl,'On Nick');
+			{OnKickOp}
+	onKckCkBxL:=dBtnS;
+	onKckCkBxT:=onNckCkBxT+dEdtH+dBtnVS;
+	onKckCkBxW:=14;
+	onKckCkBx:=CreateGadget(nOPn,5,onKckCkBxL,onKckCkBxT,onKckCkBxW,dEdtH);
+	onKckCkBxLbl:=CreateGadget(nOPn,1,onKckCkBxL+onKckCkBxW+dBtnHS,onKckCkBxT,80,dEdtH);
+	if $onKck=$on then begin
+		SetWindowAttr(onKckCkBx,8,1);
+	end else begin
+		SetWindowAttr(onKckCkBx,8,0);
+	end;
+	SetWindowText(onKckCkBxLbl,'On Kick');
+			{OnBanOp}
+	onBnCkBxL:=dBtnS;
+	onBnCkBxT:=onKckCkBxT+dEdtH+dBtnVS;
+	onBnCkBxW:=14;
+	onBnCkBx:=CreateGadget(nOPn,5,onBnCkBxL,onBnCkBxT,onBnCkBxW,dEdtH);
+	onBnCkBxLbl:=CreateGadget(nOPn,1,onBnCkBxL+onBnCkBxW+dBtnHS,onBnCkBxT,80,dEdtH);
+	if $onBn=$on then begin
+		SetWindowAttr(onBnCkBx,8,1);
+	end else begin
+		SetWindowAttr(onBnCkBx,8,0);
+	end;
+	SetWindowText(onBnCkBxLbl,'On Ban');
+			{ChanServ}
+	chnSrvCkBxL:=dBtnS;
+	chnSrvCkBxT:=onBnCkBxT+dEdtH+dBtnVS;
+	chnSrvCkBxW:=14;
+	chnSrvCkBx:=CreateGadget(nOPn,5,chnSrvCkBxL,chnSrvCkBxT,chnSrvCkBxW,dEdtH);
+	chnSrvCkBxLbl:=CreateGadget(nOPn,1,chnSrvCkBxL+chnSrvCkBxW+dBtnHS,chnSrvCkBxT,80,dEdtH);
+	if $chnSrv=$on then begin
+		SetWindowAttr(chnSrvCkBx,8,1);
+	end else begin
+		SetWindowAttr(chnSrvCkBx,8,0);
+	end;
+	SetWindowText(chnSrvCkBxLbl,'ChanServ');
+	SetWindowAttr(nOWn,7,1);
+end else if $cmd='notifysave' then begin
+	if GetWindowAttr(onJnCkBx,8) then begin
+		$onJn:=$on;
+	end else begin
+		$onJn:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onJnLbl,$onJn);
+	if GetWindowAttr(onPrtCkBx,8) then begin
+		$onPrt:=$on;
+	end else begin
+		$onPrt:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onPrtLbl,$onPrt);
+	if GetWindowAttr(onOpCkBx,8) then begin
+		$onOpr:=$on;
+	end else begin
+		$onOpr:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onOprLbl,$onOpr);
+	if GetWindowAttr(onDeOpCkBx,8) then begin
+		$onDeOpr:=$on;
+	end else begin
+		$onDeOpr:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onDeOprLbl,$onDeOpr);
+	if GetWindowAttr(onKckCkBx,8) then begin
+		$onKck:=$on;
+	end else begin
+		$onKck:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onKckLbl,$onKck);
+	if GetWindowAttr(onNckCkBx,8) then begin
+		$onNck:=$on;
+	end else begin
+		$onNck:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onNckLbl,$onNck);
+	if GetWindowAttr(onBnCkBx,8) then begin
+		$onBn:=$on;
+	end else begin
+		$onBn:=$off;
+	end;
+	IniWrite($wTF,$wNF,$onBnLbl,$onBn);
+	if GetWindowAttr(chnSrvCkBx,8) then begin
+		$chnSrv:=$on;
+	end else begin
+		$chnSrv:=$off;
+	end;
+	IniWrite($wTF,$wNF,$chnSrvLbl,$chnSrv);
+end;

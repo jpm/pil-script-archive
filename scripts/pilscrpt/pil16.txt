@@ -1,0 +1,56 @@
+
+	Here is an example PiL that will take the text you type and
+print it backwards.
+
+Copy this and save as [Backwds].
+
+___________________________________________________________________
+
+
+	$test := *1;
+	$test2 := '';
+	$test3 := '';
+	for a := 1 to strlen($test) do
+	begin
+		$test2 := strcopy($test,a,1);
+		$test3 := $test2 + $test3;
+	end;
+	writeln($test3);
+
+___________________________________________________________________
+
+	Let's take a close look at what this does...
+
+	First we declare "$test" as "*1" (everything that is typed
+after "/runscript [backwds]").
+
+	Next we declare "$test2" and "$test3" as '' (nada, nothing).
+There is a reason for this. When you run a PiL, Pirch keeps a compiled
+"binary image" in memory. Try removing these two lines and see what
+happens. Each time you run the PiL, Pirch "remembers" the value that
+"$test2" and "$test3" holds. So Pirch will append the new text to the
+old text that was typed the last time you ran the PiL. Declaring these
+two variables as null will remove the old text and just display the
+text you want at the moment.
+
+	Next a loop is set up. StrLen returns the number of characters
+in "$test" in integer form. If "$test" was equal to
+
+		"Hello. My name is Jellowe."
+
+then the script would interpret it as if you wrote it this way...
+
+		for a := 1 to 26 do
+
+	Next we use StrCopy to copy from point "a", for one character.
+Then we declare "$test3" as "$test2 + $test3". This will add the letter
+that was copied to the beginning of "$test3", in effect, arranging the
+input in reverse order.
+
+	Now we use WriteLn to print the backwards text to the screen.
+
+
+
+
+jellowe@usa.net
+10/08/98

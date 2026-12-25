@@ -1,0 +1,231 @@
+{SunScript Invite-o-Matic ©  Version 1.0}
+{Created by Dot and bbb}
+{11/23/96}
+{/runscript [invite] start}
+{Read the help file for more information.. if you didnt get one..you can get one at
+http://www.adorable.com/sunscript    <our home page!>}
+$dream:=$1;
+$lovers:= $activewin;
+begin
+for i := 1 to snickcount($lovers)do
+$everynight := snicklist($lovers,i);
+end;
+if strupper($dream)='START' then
+begin
+looking:=createwindow('SunScript Invite',150,100,315,120); 
+colordisk:=creategadget(looking,2,5,5,100,20);
+setwindowattr(colordisk,2,16711935);
+setwindowattr(colordisk,1,0);
+setwindowtext(colordisk,'#Channel');
+quadspeed:=creategadget(looking,2,105,5,100,20);
+setwindowattr(quadspeed,2,16711935);
+setwindowattr(quadspeed,1,0);
+setwindowtext(quadspeed,'Nickname');
+longscript:=creategadget(looking,2,205,5,100,20);
+setwindowattr(longscript,2,16711935);
+setwindowattr(longscript,1,0);
+setwindowtext(longscript,'Message');
+itsraining:=creategadget(looking,8,5,30,100,20);
+setwindowtext(itsraining,'Current Channel'); 
+floppydisk:=listinsert(itsraining,1,'Current Channel');
+harddisk:=listinsert(itsraining,2,'Type Channel');
+itsstillraining:=creategadget(looking,8,105,30,100,20);
+kiisfm:=listinsert(itsstillraining,1,'Type Nick');
+kost:=listinsert(itsstillraining,2,'Selected Nick');
+setwindowtext(itsstillraining,'Type Nick');
+raininghard:=creategadget(looking,8,205,30,100,20);
+cd:=listinsert(raininghard,1,'Normal');
+cd2:=listinsert(raininghard,2,'Notice');
+cd3:=listinsert(raininghard,3,'Msg');
+setwindowtext(raininghard,'Normal');
+happentoday:=creategadget(looking,4,105,60,50,23);
+setwindowtext(happentoday,' Invite ');
+setevent(happentoday,1,'/runscript [invite] tryme');
+worldgoround:=creategadget(looking,4,154,60,50,23);
+setwindowtext(worldgoround,' About ');
+setevent(worldgoround,1,'/runscript [invite] about');
+end;
+if $dream = 'tryme' then
+begin
+$nodoubt:=getwindowtext(itsraining);
+$spiderweb:=getwindowtext(itsstillraining);
+$excusememr:=getwindowtext(raininghard);
+$justagirl:=getwindowtext(colordisk);
+$happynow:=getwindowtext(quadspeed);
+$differentpeople:=getwindowtext(longscript);
+if $nodoubt = 'Current Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Normal' then
+begin
+command('/invite ',$happynow,' ',$lovers);
+end;
+if $nodoubt = 'Current Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Notice' then
+begin
+command('/notice ',$happynow,' ',$differentpeople);
+command('/invite ',$happynow,' ',$lovers);
+end;
+if $nodoubt = 'Current Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Msg' then
+begin
+command('/msg ',$happynow,' ',$differentpeople);
+command('/invite ',$happynow,' ',$lovers);
+end;
+if $nodoubt = 'Current Channel' and $spiderweb = 'Selected Nick' then
+begin
+command('/notice ',$me,' That invite option is not possible');
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Selected Nick' and $excusememr = 'Normal' then
+begin
+command('/invite ',$everynight,' ',$justagirl);
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Selected Nick' and $excusememr = 'Notice' then
+begin
+command('/invite ',$everynight,' ',$justagirl);
+command('/notice ',$everynight,' ',$differentpeople);
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Selected Nick' and $excusememr = 'Msg' then
+begin
+command('/invite ',$everynight,' ',$justagirl);
+command('/msg ',$everynight,' ',$differentpeople);
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Normal' then
+begin
+command('/invite ',$happynow,' ',$justagirl);
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Notice' then
+begin
+command('/invite ',$happynow,' ',$justagirl);
+command('/notice ',$happynow,' ',$differentpeople);
+end;
+if $nodoubt = 'Type Channel' and $spiderweb = 'Type Nick' and $excusememr = 'Msg' then
+begin
+command('/invite ',$happynow,' ',$justagirl);
+command('/msg ',$happynow,' ',$differentpeople);
+end;
+end;
+if strupper($dream)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+thansk:=creategadget(sunscript,2,73,10,120,20);
+setwindowtext(thansk,'        Invite-o-Matic        '); 
+setwindowattr(thansk,2,16777215);
+setwindowattr(thansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+younme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(younme,2,16711935);
+setwindowattr(younme,1,0);
+sonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(sonyspeakers,2,16711935);
+setwindowattr(sonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer invitesmile -1 .07 /runscript [invite] woowoo');
+command('/timer inviteabout23 -1 .07 /runscript [invite] ewww');
+end;
+if strupper($dream)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(thansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+end;
+if abc=2 then
+begin
+setwindowattr(thansk,2,255);
+setwindowattr(anotherlabel,2,255);
+end;
+if abc=3 then
+begin
+setwindowattr(thansk,2,16711680);
+setwindowattr(anotherlabel,2,16711680);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [invite] aboutstop');
+if strupper($dream)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(younme,'         Version          ');
+setwindowtext(sonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(younme,'                                   1.0 ');
+setwindowtext(sonyspeakers,'                              11/23/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$feedme:=getwindowtext(aboutlovers);
+strdel($feedme,1,1);
+setwindowtext(aboutlovers,$feedme);
+$felllikethis:=getwindowtext(younme);
+strdel($felllikethis,1,1);
+setwindowtext(younme,$felllikethis);
+$nec:=getwindowtext(sonyspeakers);
+strdel($nec,1,1);
+setwindowtext(sonyspeakers,$nec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$feedme3:=getwindowtext(aboutlovers);
+strdel($feedme3,1,1);
+setwindowtext(aboutlovers,$feedme3);
+$bemyfault:=getwindowtext(younme);
+strdel($bemyfault,1,1);
+setwindowtext(younme,$bemyfault);
+$neatoca:=getwindowtext(sonyspeakers);
+strdel($neatoca,1,1);
+setwindowtext(sonyspeakers,$neatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($dream)='ABOUTSTOP' then 
+begin
+command('/timer invitesmile die');
+command('/timer inviteabout23 die');
+end;

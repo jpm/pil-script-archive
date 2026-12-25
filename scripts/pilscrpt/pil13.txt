@@ -1,0 +1,77 @@
+
+
+	In this file I will show you how to check to see if a directory exists.  
+
+	First of all, let's take a little DOS refresher course <hehe>. Grab that old DOS 
+manual and look up the word "nul".  There is an invisible file in each and every directory
+on your hard drive named "nul".  C:\nul, c:\program files\nul, etc. etc. If you type "dir"
+at the DOS prompt, you will not see it. You will not see it from windows explorer. You cannot
+do a "Find File" for it. But it's there, I promise. Try typing "/whereis -q c:\nul" from a 
+Pirch window.  You'll see a huge list of found files named "NUL".
+
+	Ok, now we know that there is a secret invisible file named "nul" that lives in every
+directory on the hard drive.  In order to check if a directory exists, we can simply search
+the directory we want to check for the file "nul". Since "nul" lives in EVERY directory, it
+is logical to assume that if there is no "nul" file in the directory, the directory cannot
+exist.
+
+	End of DOS refresher course. Let's get to PiL scripting.
+
+_____________________________________________________________
+
+
+	{ Script : [CHKDIR] }
+	
+	$dir:=*1;
+	begin
+		if fileexists($dir+'\nul') then  {search for "nul"}
+		writeln(\16,$dir,' exists!)      {\16 is a display tag}
+		else
+		writeln(\15,$dir,' does not exist!');
+	end;
+
+
+_____________________________________________________________
+
+
+	You can use this PiL by giving the command "/runscript [chkdir] c:\windows". The PiL
+should report back that "c:\windows exists!". If you use "c:\im-a-dork", you should get
+"c:\im-a-dork does not exist!", unless you have a directory named "im-a-dork".
+
+	You can also make this PiL a little smarter by checking to see if the user places a
+trailing backslash (c:\windows\) or leaves it off (c:\windows).
+
+_____________________________________________________________
+
+
+	{ Script : [CHKDIR] }
+	
+	$dir:=*1;
+	begin
+
+
+		$temp := strcopy($dir,strlen($dir),1);   {copy the char at the end}
+		if $temp = '\' then                      {if the last char is "\" then}
+		begin
+			if fileexists($dir+'NUL') then   {$dir+'nul', not $dir+'\nul'}
+			writeln(\16,$dir,' exists!)
+			else 
+			writeln(\15,$dir,' does not exist!');
+		end
+		else
+		begin
+			if fileexists($dir+'\NUL') then
+			writeln(\16,$dir,' exists!)
+			else
+			writeln(\15,$dir,' does not exist!');
+		end;
+	end;
+
+
+_____________________________________________________________
+
+
+
+
+jellowe@usa.net
+9/22/98

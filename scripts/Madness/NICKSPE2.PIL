@@ -1,0 +1,28 @@
+{============================================================
+[nickspeak1.pil] written by catseye	                    This is my 3rd PIL script
+Written at : 28.Apr.1997
+Recommend using ALIAS : N1 = /runscript [nickspeak1] *1
+Usage : /n1 <text U wanna say>
+This PIL will make a hug on the currently selected nick name, make random color
+on ur speech.
+=============================================================}
+{ PIL script BEGINS below this line }
+$hugnick := '{{{'+snicklist($audience,1)+'}}}';	       		{ Adding HUG on selected nick }
+$target := '';						{ Initialize the output string }
+$text := *1;						{ Assign speech string }
+for i := 1 to strlen($hugnick) do					{ Make random color on nick name }
+	begin
+	fcolor1 := random(14)+1;				{ Random nick name foreground color }
+	if fcolor1 = 8 then fcolor1 := 13;			{ Color yellow is hard to read, so change to fuchsia }
+	$fcolor1 := inttostr(fcolor1);				{ Make nick name foreground color to a string }			
+	$target := $target+''+$fcolor1+strcopy($hugnick,i,1)+'';	{ Assign color codes to nick name }
+	end;
+fcolor2 := random(14)+1;					{ Random speech foreground color }
+if fcolor2 = 8 then fcolor2 := 13;				{ Color yellow is hard to read, so change to fuchsia }
+if fcolor2 = 9 then fcolor2 := 4;					{ Color lime is hard to read, so change to red }
+if fcolor2 = 11 then fcolor2 := 12;				{ Color apua is hard to read, so change to blue }	
+$fcolor2 := inttostr(fcolor2);					{ Make speech foreground color to a string }
+$target := $target+'  '+$fcolor2+' '+$text+'';			{ Make the total output string }
+command('/verbose PRIVMSG ',$activewin,' :',$target);		{ Output procedure 1 }
+command('/display > ',$activewin,' ','<',$me,'> ','',$target);		{ Output procedure 2 }
+{ END of PIL script }

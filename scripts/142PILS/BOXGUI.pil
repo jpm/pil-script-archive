@@ -1,0 +1,535 @@
+{
+Shadow Text GUI 1 by JakieChan
+Make an alias called BOX in it put "/runscript [BOXGUI] CREATE" then type /box to run this
+Can't thank Chook enough for making his GUI PIL program and cls for the help, catch us in action in #pirchpil
+}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Shadow Text GUI',245,86,226,246);
+	Group1:=CreateGadget(Design,9,0,0,220,109);
+	SetWindowText(Group1,'Colors');
+	Group2:=CreateGadget(Design,9,0,111,92,88);
+	SetWindowText(Group2,'Options');
+	Group3:=CreateGadget(Design,9,95,111,125,88);
+	SetWindowText(Group3,'Example');
+	Label1:=CreateGadget(Group1,1,19,75,100,13);
+	SetWindowText(Label1,'Text:');
+	Label3:=CreateGadget(Group1,1,19,29,100,13);
+	SetWindowText(Label3,'Background:');
+	Label4:=CreateGadget(Group1,1,19,50,100,13);
+	SetWindowText(Label4,'Shadow:');
+	Combo2:=CreateGadget(Group1,8,90,26,100,21);
+	SetWindowText(Combo2,'Red');
+	b1:=ListInsert(Combo2,1,'White');
+	b2:=ListInsert(Combo2,2,'Black');
+	b3:=ListInsert(Combo2,3,'Navy');
+	b4:=ListInsert(Combo2,4,'Green');
+	b5:=ListInsert(Combo2,5,'Red');
+	b6:=ListInsert(Combo2,6,'Maroon');
+	b7:=ListInsert(Combo2,7,'Purple');
+	b8:=ListInsert(Combo2,8,'Olive');
+	b9:=ListInsert(Combo2,9,'Yellow');
+	b10:=ListInsert(Combo2,10,'Lime');
+	b11:=ListInsert(Combo2,11,'Teal');
+	b12:=ListInsert(Combo2,12,'Aqua');
+	b13:=ListInsert(Combo2,13,'Blue');
+	b14:=ListInsert(Combo2,14,'Fuchsia');
+	b15:=ListInsert(Combo2,15,'Gray');
+	b16:=ListInsert(Combo2,16,'Silver');
+	Combo3:=CreateGadget(Group1,8,90,49,100,21);
+	SetWindowText(Combo3,'Black');
+	c1:=ListInsert(Combo3,1,'White');
+	c2:=ListInsert(Combo3,2,'Black');
+	c3:=ListInsert(Combo3,3,'Navy');
+	c4:=ListInsert(Combo3,4,'Green');
+	c5:=ListInsert(Combo3,5,'Red');
+	c6:=ListInsert(Combo3,6,'Maroon');
+	c7:=ListInsert(Combo3,7,'Purple');
+	c8:=ListInsert(Combo3,8,'Olive');
+	c9:=ListInsert(Combo3,9,'Yellow');
+	c10:=ListInsert(Combo3,10,'Lime');
+	c11:=ListInsert(Combo3,11,'Teal');
+	c12:=ListInsert(Combo3,12,'Aqua');
+	c13:=ListInsert(Combo3,13,'Blue');
+	c14:=ListInsert(Combo3,14,'Fuchsia');
+	c15:=ListInsert(Combo3,15,'Gray');
+	c16:=ListInsert(Combo3,16,'Silver');
+	Combo4:=CreateGadget(Group1,8,90,73,100,21);
+	SetWindowText(Combo4,'Black');
+	d1:=ListInsert(Combo4,1,'White');
+	d2:=ListInsert(Combo4,2,'Black');
+	d3:=ListInsert(Combo4,3,'Navy');
+	d4:=ListInsert(Combo4,4,'Green');
+	d5:=ListInsert(Combo4,5,'Red');
+	d6:=ListInsert(Combo4,6,'Maroon');
+	d7:=ListInsert(Combo4,7,'Purple');
+	d8:=ListInsert(Combo4,8,'Olive');
+	d9:=ListInsert(Combo4,9,'Yellow');
+	d10:=ListInsert(Combo4,10,'Lime');
+	d11:=ListInsert(Combo4,11,'Teal');
+	d12:=ListInsert(Combo4,12,'Aqua');
+	d13:=ListInsert(Combo4,13,'Blue');
+	d14:=ListInsert(Combo4,14,'Fuchsia');
+	d15:=ListInsert(Combo4,15,'Gray');
+	d16:=ListInsert(Combo4,16,'Silver');
+	CheckBox1:=CreateGadget(Group2,5,4,16,84,17);
+	SetWindowText(CheckBox1,'Bold');
+	SetWindowAttr(CheckBox1,8,1);
+	CheckBox2:=CreateGadget(Group2,5,4,34,69,17);
+	SetWindowText(CheckBox2,'Underline');
+	SetWindowAttr(CheckBox2,8,0);
+	Label5:=CreateGadget(Group3,1,11,17,100,13);
+	SetWindowAttr(Label5,1,255);
+	Label6:=CreateGadget(Group3,1,11,30,100,13);
+	SetWindowText(Label6,'           Example         ');
+	SetWindowAttr(Label6,1,255);
+	Label7:=CreateGadget(Group3,1,11,43,100,13);
+	SetWindowAttr(Label7,1,255);
+	Label8:=CreateGadget(Group3,1,23,56,100,13);
+	SetWindowAttr(Label8,1,0);
+	Label9:=CreateGadget(Group3,1,111,44,12,13);
+	SetWindowAttr(Label9,1,0);
+	Label10:=CreateGadget(Group3,1,111,31,12,13);
+	SetWindowAttr(Label10,1,0);
+	Edit1:=CreateGadget(Design,2,0,203,220,21);
+	CheckBox3:=CreateGadget(Group2,5,4,52,82,17);
+	SetWindowText(CheckBox3,'Italics');
+	SetWindowAttr(CheckBox3,8,0);
+	CheckBox4:=CreateGadget(Group2,5,4,69,62,17);
+	SetWindowText(CheckBox4,'Shadow');
+	SetWindowAttr(CheckBox4,8,0);
+	SetWindowAttr(CheckBox4,8,1);
+	Button1:=CreateGadget(Group3,4,23,71,75,14);
+	SetWindowText(Button1,'Refresh');
+	SetEvent(Button1,1,'/runscript [BOXGUI] REFRESH');
+	Button2:=CreateGadget(Design,4,63,262,75,25);
+	SetWindowText(Button2,'Sender');
+	SetWindowAttr(Button2,9,1);
+	SetEvent(Button2,1,'/runscript [BOXGUI] SEND');
+end
+else if StrUpper($1) = 'REFRESH' then
+begin
+	shad:=GetWindowAttr(CheckBox4,8);
+	white:=rgb(255,255,255);
+	black:=rgb(0,0,0);
+	navy:=rgb(0,0,128);
+	green:=rgb(0,128,0);
+	red:=rgb(255,0,0);
+	maroon:=rgb(128,0,0);
+	purple:=rgb(128,0,128);
+	olive:=rgb(128,128,0);
+	yellow:=rgb(255,255,0);
+	lime:=rgb(0,255,0);
+	teal:=rgb(68,128,128);
+	aqua:=rgb(0,255,255);
+	blue:=rgb(0,0,255);
+	fuchsia:=rgb(255,0,255);
+	gray:=rgb(128,128,128);
+	silver:=rgb(192,192,192);	
+	$h1:=GetWindowText(Combo2);
+	$h2:=GetWindowText(Combo3);
+	$h3:=GetWindowText(Combo4);
+	if StrUpper($h1) = 'WHITE' then
+	begin
+		SetWindowAttr(Label5,1,white);
+		SetWindowAttr(Label6,1,white);
+		SetWindowAttr(Label7,1,white);
+	end;
+	if StrUpper($h1) = 'BLACK' then
+	begin
+		SetWindowAttr(Label5,1,black);
+		SetWindowAttr(Label6,1,black);
+		SetWindowAttr(Label7,1,black);
+	end;
+	if StrUpper($h1) = 'NAVY' then
+	begin
+		SetWindowAttr(Label5,1,navy);
+		SetWindowAttr(Label6,1,navy);
+		SetWindowAttr(Label7,1,navy);
+	end;
+	if StrUpper($h1) = 'GREEN' then
+	begin
+		SetWindowAttr(Label5,1,green);
+		SetWindowAttr(Label6,1,green);
+		SetWindowAttr(Label7,1,green);
+	end;
+	if StrUpper($h1) = 'RED' then
+	begin
+		SetWindowAttr(Label5,1,red);
+		SetWindowAttr(Label6,1,red);
+		SetWindowAttr(Label7,1,red);
+	end;
+	if StrUpper($h1) = 'MAROON' then
+	begin
+		SetWindowAttr(Label5,1,maroon);
+		SetWindowAttr(Label6,1,maroon);
+		SetWindowAttr(Label7,1,maroon);
+	end;
+	if StrUpper($h1) = 'PURPLE' then
+	begin
+		SetWindowAttr(Label5,1,purple);
+		SetWindowAttr(Label6,1,purple);
+		SetWindowAttr(Label7,1,purple);
+	end;
+	if StrUpper($h1) = 'OLIVE' then
+	begin
+		SetWindowAttr(Label5,1,olive);
+		SetWindowAttr(Label6,1,olive);
+		SetWindowAttr(Label7,1,olive);
+	end;
+	if StrUpper($h1) = 'YELLOW' then
+	begin
+		SetWindowAttr(Label5,1,yellow);
+		SetWindowAttr(Label6,1,yellow);
+		SetWindowAttr(Label7,1,yellow);
+	end;
+	if StrUpper($h1) = 'LIME' then
+	begin
+		SetWindowAttr(Label5,1,lime);
+		SetWindowAttr(Label6,1,lime);
+		SetWindowAttr(Label7,1,lime);
+	end;
+	if StrUpper($h1) = 'TEAL' then
+	begin
+		SetWindowAttr(Label5,1,teal);
+		SetWindowAttr(Label6,1,teal);
+		SetWindowAttr(Label7,1,teal);
+	end;
+	if StrUpper($h1) = 'AQUA' then
+	begin
+		SetWindowAttr(Label5,1,aqua);
+		SetWindowAttr(Label6,1,aqua);
+		SetWindowAttr(Label7,1,aqua);
+	end;
+	if StrUpper($h1) = 'BLUE' then
+	begin
+		SetWindowAttr(Label5,1,blue);
+		SetWindowAttr(Label6,1,blue);
+		SetWindowAttr(Label7,1,blue);
+	end;
+	if StrUpper($h1) = 'FUCHSIA' then
+	begin
+		SetWindowAttr(Label5,1,fuchsia);
+		SetWindowAttr(Label6,1,fuchsia);
+		SetWindowAttr(Label7,1,fuchsia);
+	end;
+	if StrUpper($h1) = 'GRAY' then
+	begin
+		SetWindowAttr(Label5,1,gray);
+		SetWindowAttr(Label6,1,gray);
+		SetWindowAttr(Label7,1,gray);
+	end;
+	if StrUpper($h1) = 'SILVER' then
+	begin
+		SetWindowAttr(Label5,1,silver);
+		SetWindowAttr(Label6,1,silver);
+		SetWindowAttr(Label7,1,silver);
+	end;
+	if StrUpper($h2) = 'WHITE' then
+	begin
+		SetWindowAttr(Label8,1,white);
+		SetWindowAttr(Label9,1,white);
+		SetWindowAttr(Label10,1,white);
+	end;
+	if StrUpper($h2) = 'BLACK' then
+	begin
+		SetWindowAttr(Label8,1,black);
+		SetWindowAttr(Label9,1,black);
+		SetWindowAttr(Label10,1,black);
+	end;
+	if StrUpper($h2) = 'NAVY' then
+	begin
+		SetWindowAttr(Label8,1,navy);
+		SetWindowAttr(Label9,1,navy);
+		SetWindowAttr(Label10,1,navy);
+	end;
+	if StrUpper($h2) = 'GREEN' then
+	begin
+		SetWindowAttr(Label8,1,green);
+		SetWindowAttr(Label9,1,green);
+		SetWindowAttr(Label10,1,green);
+	end;
+	if StrUpper($h2) = 'RED' then
+	begin
+		SetWindowAttr(Label8,1,red);
+		SetWindowAttr(Label9,1,red);
+		SetWindowAttr(Label10,1,red);
+	end;
+	if StrUpper($h2) = 'MAROON' then
+	begin
+		SetWindowAttr(Label8,1,maroon);
+		SetWindowAttr(Label9,1,maroon);
+		SetWindowAttr(Label10,1,maroon);
+	end;
+	if StrUpper($h2) = 'PURPLE' then
+	begin
+		SetWindowAttr(Label8,1,purple);
+		SetWindowAttr(Label9,1,purple);
+		SetWindowAttr(Label10,1,purple);
+	end;
+	if StrUpper($h2) = 'OLIVE' then
+	begin
+		SetWindowAttr(Label8,1,olive);
+		SetWindowAttr(Label9,1,olive);
+		SetWindowAttr(Label10,1,olive);
+	end;
+	if StrUpper($h2) = 'YELLOW' then
+	begin
+		SetWindowAttr(Label8,1,yellow);
+		SetWindowAttr(Label9,1,yellow);
+		SetWindowAttr(Label10,1,yellow);
+	end;
+	if StrUpper($h2) = 'LIME' then
+	begin
+		SetWindowAttr(Label8,1,lime);
+		SetWindowAttr(Label9,1,lime);
+		SetWindowAttr(Label10,1,lime);
+	end;
+	if StrUpper($h2) = 'TEAL' then
+	begin
+		SetWindowAttr(Label8,1,teal);
+		SetWindowAttr(Label9,1,teal);
+		SetWindowAttr(Label10,1,teal);
+	end;
+	if StrUpper($h2) = 'AQUA' then
+	begin
+		SetWindowAttr(Label8,1,aqua);
+		SetWindowAttr(Label9,1,aqua);
+		SetWindowAttr(Label10,1,aqua);
+	end;
+	if StrUpper($h2) = 'BLUE' then
+	begin
+		SetWindowAttr(Label8,1,blue);
+		SetWindowAttr(Label9,1,blue);
+		SetWindowAttr(Label10,1,blue);
+	end;
+	if StrUpper($h2) = 'FUCHSIA' then
+	begin
+		SetWindowAttr(Label8,1,fuchsia);
+		SetWindowAttr(Label9,1,fuchsia);
+		SetWindowAttr(Label10,1,fuchsia);
+	end;
+	if StrUpper($h2) = 'GRAY' then
+	begin
+		SetWindowAttr(Label8,1,gray);
+		SetWindowAttr(Label9,1,gray);
+		SetWindowAttr(Label10,1,gray);
+	end;
+	if StrUpper($h2) = 'SILVER' then
+	begin
+		SetWindowAttr(Label8,1,silver);
+		SetWindowAttr(Label9,1,silver);
+		SetWindowAttr(Label10,1,silver);
+	end;
+	if StrUpper($h3) = 'WHITE' then
+	begin
+		SetWindowAttr(Label6,2,white);
+	end;
+	if StrUpper($h3) = 'BLACK' then
+	begin
+		SetWindowAttr(Label6,2,black);
+	end;
+	if StrUpper($h3) = 'FUCHSIA' then
+	begin
+		SetWindowAttr(Label6,2,navy);
+	end;
+	if StrUpper($h3) = 'GREEN' then
+	begin
+		SetWindowAttr(Label6,2,green);
+	end;
+	if StrUpper($h3) = 'RED' then
+	begin
+		SetWindowAttr(Label6,2,red);
+	end;
+	if StrUpper($h3) = 'MAROON' then
+	begin
+		SetWindowAttr(Label6,2,maroon);
+	end;
+	if StrUpper($h3) = 'PURPLE' then
+	begin
+		SetWindowAttr(Label6,2,purple);
+	end;
+	if StrUpper($h3) = 'OLIVE' then
+	begin
+		SetWindowAttr(Label6,2,olive);
+	end;
+	if StrUpper($h3) = 'YELLOW' then
+	begin
+		SetWindowAttr(Label6,2,yellow);
+	end;
+	if StrUpper($h3) = 'LIME' then
+	begin
+		SetWindowAttr(Label6,2,lime);
+	end;
+	if StrUpper($h3) = 'TEAL' then
+	begin
+		SetWindowAttr(Label6,2,teal);
+	end;
+	if StrUpper($h3) = 'AQUA' then
+	begin
+		SetWindowAttr(Label6,2,aqua);
+	end;
+	if StrUpper($h3) = 'BLUE' then
+	begin
+		SetWindowAttr(Label6,2,blue);
+	end;
+	if StrUpper($h3) = 'FUCHSIA' then
+	begin
+		SetWindowAttr(Label6,2,fuchsia);
+	end;
+	if StrUpper($h3) = 'GRAY' then
+	begin
+		SetWindowAttr(Label6,2,gray);
+	end;
+	if StrUpper($h3) = 'SILVER' then
+	begin
+		SetWindowAttr(Label6,2,silver);
+	end;
+	if shad = 0 then
+	begin
+		SetWindowAttr(Label8,1,silver);
+		SetWindowAttr(Label9,1,silver);
+		SetWindowAttr(Label10,1,silver);
+	end;
+end
+else if StrUpper($1) = 'SEND' then
+begin
+	$send:=GetWindowText(Edit1);
+	if GetWindowAttr(CheckBox1,8) = 1 then
+	begin
+		$B:='';
+	end;
+	if GetWindowAttr(CheckBox2,8) = 1 then
+	begin
+		$U:='';
+	end;
+	if GetWindowAttr(CheckBox3,8) = 1 then
+	begin
+		$I:='';
+	end;
+	if GetWindowAttr(CheckBox1,8) = 0 then
+	begin
+		$B:='';
+	end;
+	if GetWindowAttr(CheckBox2,8) = 0 then
+	begin
+		$U:='';
+	end;
+	if GetWindowAttr(CheckBox3,8) = 0 then
+	begin
+		$I:='';
+	end;
+	$g1:=GetWindowText(Combo2);
+	$g2:=GetWindowText(Combo3);
+	$g3:=GetWindowText(Combo4);
+	if StrUpper($g1) = 'WHITE' then
+	a1:=0;
+	if StrUpper($g1) = 'BLACK' then
+	a1:=1;
+	if StrUpper($g1) = 'NAVY' then
+	a1:=2;
+	if StrUpper($g1) = 'GREEN' then
+	a1:=3;
+	if StrUpper($g1) = 'RED' then
+	a1:=4;
+	if StrUpper($g1) = 'MAROON' then
+	a1:=5;
+	if StrUpper($g1) = 'PURPLE' then
+	a1:=6;
+	if StrUpper($g1) = 'OLIVE' then
+	a1:=7;
+	if StrUpper($g1) = 'YELLOW' then
+	a1:=8;
+	if StrUpper($g1) = 'LIME' then
+	a1:=9;
+	if StrUpper($g1) = 'TEAL' then
+	a1:=10;
+	if StrUpper($g1) = 'AQUA' then
+	a1:=11;
+	if StrUpper($g1) = 'BLUE' then
+	a1:=12;
+	if StrUpper($g1) = 'FUCHSIA' then
+	a1:=13;
+	if StrUpper($g1) = 'GRAY' then
+	a1:=14;
+	if StrUpper($g1) = 'SILVER' then
+	a1:=15;
+	if StrUpper($g3) = 'WHITE' then
+	a3:=0;
+	if StrUpper($g3) = 'BLACK' then
+	a3:=1;
+	if StrUpper($g3) = 'NAVY' then
+	a3:=2;
+	if StrUpper($g3) = 'GREEN' then
+	a3:=3;
+	if StrUpper($g3) = 'RED' then
+	a3:=4;
+	if StrUpper($g3) = 'MAROON' then
+	a3:=5;
+	if StrUpper($g3) = 'PURPLE' then
+	a3:=6;
+	if StrUpper($g3) = 'OLIVE' then
+	a3:=7;
+	if StrUpper($g3) = 'YELLOW' then
+	a3:=8;
+	if StrUpper($g3) = 'LIME' then
+	a3:=9;
+	if StrUpper($g3) = 'TEAL' then
+	a3:=10;
+	if StrUpper($g3) = 'AQUA' then
+	a3:=11;
+	if StrUpper($g3) = 'BLUE' then
+	a3:=12;
+	if StrUpper($g3) = 'FUCHSIA' then
+	a3:=13;
+	if StrUpper($g3) = 'GRAY' then
+	a3:=14;
+	if StrUpper($g3) = 'SILVER' then
+	a3:=15;
+	if GetWindowAttr(CheckBox4,8) = 1 then
+	begin
+		if StrUpper($g2) = 'WHITE' then
+		a2:=0;
+		if StrUpper($g2) = 'BLACK' then
+		a2:=1;
+		if StrUpper($g2) = 'NAVY' then
+		a2:=2;
+		if StrUpper($g2) = 'GREEN' then
+		a2:=3;
+		if StrUpper($g2) = 'RED' then
+		a2:=4;
+		if StrUpper($g2) = 'MAROON' then
+		a2:=5;
+		if StrUpper($g2) = 'PURPLE' then
+		a2:=6;
+		if StrUpper($g2) = 'OLIVE' then
+		a2:=7;
+		if StrUpper($g2) = 'YELLOW' then
+		a2:=8;
+		if StrUpper($g2) = 'LIME' then
+		a2:=9;
+		if StrUpper($g2) = 'TEAL' then
+		a2:=10;
+		if StrUpper($g2) = 'AQUA' then
+		a2:=11;
+		if StrUpper($g2) = 'BLUE' then
+		a2:=12;
+		if StrUpper($g2) = 'FUCHSIA' then
+		a2:=13;
+		if StrUpper($g2) = 'GRAY' then
+		a2:=14;
+		if StrUpper($g2) = 'SILVER' then
+		a2:=15;
+		command('/query ',$activewin,' ',$B,$U,$I,'',a1,',',a1,'  ',$send,' ');
+		command('/query ',$activewin,' ',$B,$U,$I,'',a3,',',a1,' ',$send,' ',a2,',',a2,'   ');
+		command('/query ',$activewin,' ',$B,$U,$I,'',a1,',',a1,' ',$send,' ',a2,',',a2,'   ');
+		command('/query ',$activewin,' ',$B,$U,$I,'0,0  ',a2,',',a2,' ',$send,'  ');
+	end;
+	if GetWindowAttr(CheckBox4,8) = 0 then
+	begin
+		command('/query ',$activewin,' ',$B,$U,$I,'',a1,',',a1,'  ',$send,' ');
+		command('/query ',$activewin,' ',$B,$U,$I,'',a3,',',a1,' ',$send,' ');
+		command('/query ',$activewin,' ',$B,$U,$I,'',a1,',',a1,' ',$send,' ');
+	end;
+	SetWindowText(Edit1,'');
+end;

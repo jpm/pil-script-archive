@@ -1,0 +1,14 @@
+{Takeover used for UTOPIA·43 v2.3b}
+usercount := strtoint($members);
+$ops := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if (isop($audience,$s)) and ($s <> $me) then
+begin
+$ops := $ops + $s + ' ';
+end
+end;
+command('/mode ',$audience,' -oooooooooooooo ',$ops);
+command('/mode ',$audience,' +liknts ',usercount,' Takeover ');
+command('/topic ',$audience,' -={RoKBoT Version 0.1{VERY beta(pHuCk OvEr MoDe)}}=- ');

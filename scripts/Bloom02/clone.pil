@@ -1,0 +1,49 @@
+{
+----------------------------------------------------------------------------------
+Clone Naming PIL written by D Stevens (samis)
+----------------------------------------------------------------------------------
+names the person doing the cloning
+required event is
+ON CLONES:*:#:/runscript [CLONE] $nick $address #
+have fun and don't say you wrote this pil.....it's my idea.......
+if you use a diff chan bot than X change the 27th line to the other bot......
+}
+command('/callback 311 [CLONE]');
+$first := $1;
+$second := $2;
+$third := $3;
+$all := *2;		
+if flag <> 1 then	
+begin
+	$cnick := $first;
+	strdel($second,1,4);
+	$cloneadd := $second;
+	$chan := $third;
+	flag := 1;
+end;
+usercount := strtoint($members);	
+for i := 1 to usercount do
+begin
+	$who := nicklist($audience,i);
+if $who <> 'X' then
+	begin
+		command('/whois ',$who);
+	end;
+end;
+$code := strtoken($all);
+if $code = '311' then
+begin
+	$mynick := strtoken($all);
+	$whonick := strtoken($all);
+	$is := strtoken($all);
+	$ps := strtoken($all);
+	$whoadd := $ps;
+	if $whoadd = $cloneadd then
+begin
+	command('/msg ',$chan,' ',\2,' I know ',$cnick,' is a clone of ',$whonick,' from ',\2,' ',\31,'@',$cloneadd);
+	command('/display > ',$chan,' I know ',$cnick,' is a clone of ',$whonick,' from @',$cloneadd);
+	command('/callback -d 311');
+	flag := 0;
+	halt;
+end;
+end;

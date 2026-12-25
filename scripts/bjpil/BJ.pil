@@ -1,0 +1,480 @@
+{ Mini Blackjack
+.
+I got bored one night, so I started writing this to keep me awake.
+It sorta got out of hand, and I had to throw half of it away to
+make it manageble, so about two weeks later I finished it.
+.
+After installing this PIL you can run it with:
+	/runscript [BJ] create
+.
+Any comments or suggestions can be directed to me at:
+	emonk@ihug.co.nz
+}
+$cmdline := *1;
+$cmd := strlower(strtoken($cmdline));
+{ ---------------------------------------------------------- 
+		Create the window, etc.
+---------------------------------------------------------- }
+if $cmd = 'create' then begin
+{ Attribute mnemonics for SetWindowAttr/GetWindowAttr }
+	AttrColor		:=  1;	{ 0..16777215 }
+	AttrTextColor		:=  2;	{ 0..16777215 }
+	AttrAlign		:=  3;	{ see al* below }
+	AttrAlignment		:=  4;	{ see ta* below }
+	AttrBorder		:=  5;	{ 0/1 }
+	AttrEnabled		:=  6;	{ 0/1 }
+	AttrVisible		:=  7;	{ 0/1 }
+	AttrChecked		:=  8;	{ 0/1 }
+	AttrDefButton		:=  9;	{ 0/1 }
+	AttrCancelButton	:= 10;	{ 0/1 }
+	AttrWinStyle		:= 11;	{ see ws* below }
+	AttrWinBorder		:= 12;	{ see wb* below }
+	AttrImageCenter	:= 13;	{ 0/1 }
+	AttrAutosize		:= 14;	{ 0/1 }
+	AttrCard		:= 20;	{ range unknown }
+	AttrCardState		:= 21;	{ 0/1 }
+{ Value mnemonics for Window Style }
+	wsOnTop		:= 0;	{ Default }
+	wsMDIChild		:= 1;
+{ Value mnemonics for Window Border }
+	wbNone			:= 0;
+	wbSingle		:= 1;
+	wbSizeable		:= 2;
+	wbDialog		:= 3;
+	wbToolWindow		:= 4;	{ Default }
+	wbSizeToolWin		:= 5;
+{ Value mnemonics for AttrAlign }
+	alNone			:=  0;	{ Default }
+	alTop			:=  1;
+	alBottom		:=  2;
+	alLeft			:=  3;
+	alRight		:=  4;
+	alClient		:=  5;
+{ Value mnemonics for AttrAlignment}
+	taLeftJustify		:=  0;
+	taRightJustify	:=  1;
+	taCenter		:=  2;	{ Default ? }
+{ Value mnemonics for CreateGadget (gadgettype) }
+	PILLabel		:=  1;
+	PILEdit		:=  2;
+	PILMemo		:=  3;
+	PILButton		:=  4;
+	PILChkBox		:=  5;
+	PILRadio		:=  6;
+	PILListBox		:=  7;
+	PILCombo		:=  8;
+	PILGroup		:=  9;
+	PILPanel		:= 10;
+	PILCard		:= 11;
+	PILGrid		:= 12;
+	PILTextScroller	:= 13;
+	PILImage		:= 14;
+{ End of mnemonic definitions }
+{ create the window }
+	WinID := CreateWindow('Mini Blackjack v1.0a', 25, 90, 235, 315); 
+	SetWindowAttr(WinID, AttrWinStyle, wsMDIChild);
+	SetWindowAttr(WinID, AttrWinBorder, wbSingle);
+{ Dealer's Cards }
+	DPnl := CreateGadget(WinID, PILPanel, 1, 1, 240, 125 );
+	SetWindowAttr(DPnl, AttrAlign, alTop);
+	DLbl := CreateGadget(DPnl, PILLabel, 0, 0, 15, 200);
+	SetWindowAttr(DLbl, AttrAlignment, taRightJustify); 
+	SetWindowText(DLbl, 'Dealer'+char(39)+'s Cards');
+	DC1 := CreateGadget(DPnl, PILCard, 5, 15, 70, 95);
+	DC2 := CreateGadget(DPnl, PILCard, 40, 15, 70, 95);
+	DC3 := CreateGadget(DPnl, PILCard, 75, 15, 70, 95);
+	DC4 := CreateGadget(DPnl, PILCard, 110, 15, 70, 95);
+	DC5 := CreateGadget(DPnl, PILCard, 145, 15, 70, 95);
+	SetWindowAttr(DC1, AttrCard, -1);
+	SetWindowAttr(DC2, AttrCard, -1);
+	SetWindowAttr(DC3, AttrCard, -1);
+	SetWindowAttr(DC4, AttrCard, -1);
+	SetWindowAttr(DC5, AttrCard, -1);
+	SetWindowAttr(DC1, AttrVisible, 1);
+	SetWindowAttr(DC2, AttrVisible, 1);
+	SetWindowAttr(DC3, AttrVisible, 0);
+	SetWindowAttr(DC4, AttrVisible, 0);
+	SetWindowAttr(DC5, AttrVisible, 0);	
+{ Player's Cards}
+	PPnl := CreateGadget(WinID, PILPanel, 0, 130, 240, 125 );
+	SetWindowAttr(PPnl, AttrAlign, alTop);
+	PLbl := CreateGadget(PPnl, PILLabel, 0, 0, 15, 200);
+	SetWindowAttr(PLbl, AttrAlignment, taRightJustify); 
+	SetWindowText(PLbl, 'Player'+char(39)+'s Cards');
+	PC1 := CreateGadget(PPnl, PILCard, 5, 15, 70, 95);
+	PC2 := CreateGadget(PPnl, PILCard, 40, 15, 70, 95);
+	PC3 := CreateGadget(PPnl, PILCard, 75, 15, 70, 95);
+	PC4 := CreateGadget(PPnl, PILCard, 110, 15, 70, 95);
+	PC5 := CreateGadget(PPnl, PILCard, 145, 15, 70, 95);
+	SetWindowAttr(PC1, AttrCard, -1);
+	SetWindowAttr(PC2, AttrCard, -1);
+	SetWindowAttr(PC3, AttrCard, -1);
+	SetWindowAttr(PC4, AttrCard, -1);
+	SetWindowAttr(PC5, AttrCard, -1);
+	SetWindowAttr(PC1, AttrVisible, 1);
+	SetWindowAttr(PC2, AttrVisible, 1);
+	SetWindowAttr(PC3, AttrVisible, 0);
+	SetWindowAttr(PC4, AttrVisible, 0);
+	SetWindowAttr(PC5, AttrVisible, 0);
+{ Score line }
+	ScoreLbl := CreateGadget(WinID, PILLabel, 0, 255, 240, 15);
+	SetWindowAttr(ScoreLbl, AttrAlignment, alTop);
+	SetWindowText(ScoreLbl, 'Cash on hand: 200');
+{ Create the button bar }
+	BtnPanel := CreateGadget(WinID, PILPanel, 0, 0, 200, 25);
+	UpBtn     := CreateGadget(BtnPanel, PILButton, 0,   0, 23, 21);
+	DnBtn     := CreateGadget(BtnPanel, PILButton, 22,  0, 23, 21);
+	DealBtn   := CreateGadget(BtnPanel, PILButton, 45,  0, 45, 21);
+	HitBtn    := CreateGadget(BtnPanel, PILButton, 90,  0, 45, 21);
+	StandBtn  := CreateGadget(BtnPanel, PILButton, 135, 0, 45, 21);
+	DoubleBtn := CreateGadget(BtnPanel, PILButton, 180, 0, 45, 21);
+	SetWindowAttr(BtnPanel,  AttrAlign, alBottom);
+	SetWindowAttr(UpBtn,     AttrEnabled, 1);
+	SetWindowAttr(DnBtn,     AttrEnabled, 1);
+	SetWindowAttr(DealBtn,   AttrEnabled, 1);
+	SetWindowAttr(HitBtn,    AttrEnabled, 0);
+	SetWindowAttr(StandBtn,  AttrEnabled, 0);
+	SetWindowAttr(DoubleBtn, AttrEnabled, 0);
+	SetWindowText(UpBtn,     '&+');
+	SetWindowText(DnBtn,     '&-');
+	SetWindowText(DealBtn,   '&Deal');
+	SetWindowText(HitBtn,    '&Hit');
+	SetWindowText(StandBtn,  '&Stand');
+	SetWindowText(DoubleBtn, '&Double');
+{ Set events for buttons }
+	SetEvent(UpBtn,     1, '/runscript [BJ] Change +');
+	SetEvent(DnBtn,     1, '/runscript [BJ] Change -');
+	SetEvent(DealBtn,   1, '/runscript [BJ] Deal  ');
+	SetEvent(HitBtn,    1, '/runscript [BJ] Hit   ');
+	SetEvent(StandBtn,  1, '/runscript [BJ] Stand ');
+	SetEvent(DoubleBtn, 1, '/runscript [BJ] Double');
+{ Initialise a few variables }
+	DCount := 0;
+	DHand := 0;
+	DC1c := -1;
+	DC2c := -1;
+	DC3c := -1;
+	DC4c := -1;
+	DC5c := -1;
+	PCount := 0;
+	PHand := 0;
+	PC1c := -1;
+	PC2c := -1;
+	PC3c := -1;
+	PC4c := -1;
+	PC5c := -1;
+	Wager := 10;
+	Pool := 1000;
+	Done := 2;
+{ ---------------------------------------------------------- 
+		Handle 'Change' buttons
+---------------------------------------------------------- }
+end else if $cmd = 'change' then begin
+	$direction := strtoken($cmdline);
+	if ($direction = '+') and (Wager < 200) then
+		Wager := Wager + 10
+	else if ($direction = '-') and (Wager > 10) then
+		Wager := Wager - 10;
+	command('/runscript [BJ] dobuttons');
+{ ---------------------------------------------------------- 
+		Handle 'Deal' button 
+---------------------------------------------------------- }
+end else if $cmd = 'deal' then begin
+	Done := 0;
+	DCount := 2;
+	PCount := 2;
+{ Show 2 cards on each side }
+	SetWindowAttr(DC1, AttrVisible, 1);
+	SetWindowAttr(DC2, AttrVisible, 1);
+	SetWindowAttr(PC1, AttrVisible, 1);
+	SetWindowAttr(PC2, AttrVisible, 1);
+{ Pick first four random cards }
+	DC1c := Random(51);
+	DC2c := Random(51);
+	DC3c := -1;
+	DC4c := -1;
+	DC5c := -1;
+	PC1c := Random(51);
+	PC2c := Random(51);
+	PC3c := -1;
+	PC4c := -1;
+	PC5c := -1;
+{ Find card values }
+	command('/runscript [BJ] totalcards');
+{ check for BJ on either side }
+	if (DHand = 21) and (PHandH = 21) then begin
+		Done := 2;
+		$result := 'Push';
+	end else if DHand = 21 then begin
+		Done := 2;
+		command('/runscript [bj] calc d n');
+	end else if PHandH = 21 then begin
+		Done := 2;
+		command('/runscript [bj] calc p y');
+	end;
+{ Show cards }
+	command('/runscript [BJ] showcards');
+	command('/runscript [BJ] dobuttons');
+{ ----------------------------------------------------------
+		Handle 'Hit' button 
+---------------------------------------------------------- }
+end else if $cmd = 'hit' then begin
+{ Draw a card }
+	NextCard := Random(51);
+	if PCount = 2 then PC3c := NextCard
+	else if PCount = 3 then PC4c := NextCard
+	else if PCount = 4 then PC5c := NextCard;
+	PCount := PCount + 1;
+{ Calculate new totals, display cards and update buttons }
+	command('/runscript [BJ] totalcards');
+	command('/runscript [BJ] showcards');
+{ update the buttons }
+	command('/runscript [BJ] dobuttons');
+{ ---------------------------------------------------------- 
+		Handle 'Stand' button
+---------------------------------------------------------- }
+end else if $cmd = 'stand' then begin
+{ Player is finished, so we can draw the dealer's cards now }
+	Done := 1;
+{ update display }
+	command('/runscript [BJ] totalcards');
+	command('/runscript [BJ] showcards');
+	command('/runscript [BJ] dobuttons');
+	while Done <> 2 do begin
+	{ draw a card }
+		NextCard := Random(51);
+		if DCount = 2 then DC3c := NextCard
+		else if DCount = 3 then DC4c := NextCard
+		else if DCount = 4 then DC5c := NextCard;
+		DCount := DCount + 1;
+	{ check for 5 cards }
+		if DCount = 5 then Done := 2;
+	{ update display }
+		command('/runscript [BJ] totalcards');
+		command('/runscript [BJ] showcards');
+		command('/runscript [BJ] dobuttons');
+	end;
+{ Calculate win/lose and update scores }
+	if (PHandH <= 21) and (PHandH > PHand) then
+		PHand := PHandH;
+	if PHand > DHand then begin
+		command('/runscript [bj] calc p n');
+	end else if (DHand <= 21) and (PHand < DHand) then begin
+		command('/runscript [bj] calc d n');
+	end;
+	command('/runscript [BJ] dobuttons');
+{ ---------------------------------------------------------- 
+		Handle 'Double' button 
+---------------------------------------------------------- }
+end else if $cmd = 'double' then begin
+	Wager := 0 - (Wager * 2);
+{ draw one card for the player only and double the ante }
+	NextCard := Random(51);
+	if PCount = 2 then PC3c := NextCard
+	else if PCount = 3 then PC4c := NextCard
+	else if PCount = 4 then PC5c := NextCard;
+	PCount := PCount + 1;
+{ Calculate new totals, display cards and update buttons }
+	command('/runscript [BJ] totalcards');
+	command('/runscript [BJ] showcards');
+{ update the buttons }
+	command('/runscript [BJ] dobuttons');
+	if PHand <> 21 then
+		command('/runscript [BJ] stand');
+{ ---------------------------------------------------------- 
+		total cards 
+---------------------------------------------------------- }
+end else if $cmd = 'totalcards' then 
+begin
+{ Just total values... handle aces at the end }
+	PHandH := 0;
+{ 1 }
+	CardVal := (PC1c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	PHand := CardVal;
+	if CardVal = 1 then PHandH := 10;
+{ 2 }
+	CardVal := (PC2c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	PHand := PHand + CardVal;
+	if CardVal = 1 then PHandH := 10;
+{ 3 }
+	CardVal := (PC3c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	PHand := PHand + CardVal;
+	if CardVal = 1 then PHandH := 10;
+{ 4 }
+	CardVal := (PC4c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	PHand := PHand + CardVal;
+	if CardVal = 1 then PHandH := 10;
+{ 5 }
+	CardVal := (PC5c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	PHand := PHand + CardVal;
+	if CardVal = 1 then PHandH := 10;
+{ check for aces }
+	if PHand < 12 then 
+		PHandH := PHandH + PHand
+	else
+		PHandH := PHand;
+{ check for player over 21  - if so, don't do dealer's hand }
+	if PHand > 21 then 
+	begin
+		Done := 2;
+		command('/runscript [BJ] calc d n');
+	end;
+	if (Done = 0) and (PCount > 2) then 
+		if (PHand = 21) or (PHandH = 21) or (PCount = 5) then begin
+			done := 1;
+			command('/runscript [BJ] stand');
+		end;
+{ ------------
+	Now the same for the dealer's hand 
+------------ }
+	DHandH := 0;
+{ 1 }
+	CardVal := (DC1c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	DHand := CardVal;
+	if CardVal = 1 then DHandH := 10;
+{ 2 }
+	CardVal := (DC2c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	DHand := DHand + CardVal;
+	if CardVal = 1 then DHandH := 10;
+{ 3 }
+	CardVal := (DC3c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	DHand := DHand + CardVal;
+	if CardVal = 1 then DHandH := 10;
+{ 4 }
+	CardVal := (DC4c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	DHand := DHand + CardVal;
+	if CardVal = 1 then DHandH := 10;
+{ 5 }
+	CardVal := (DC5c MOD 13) + 1;
+	if CardVal > 10 then CardVal := 10;
+	DHand := DHand + CardVal;
+	if CardVal = 1 then DHandH := 10;
+{ check for aces }
+	if DHand < 12 then 
+		DHand := DHand + DHandH;
+{ check for dealer over 21 }
+	if DHand > 21 then begin
+		Done := 2;
+		command('/runscript [bj] calc p n');
+{ if player is not still drawing cards }
+	end else if Done > 0 then begin
+	{ check for dealer over 16 }
+		if DHand > 16 then
+			Done := 2;
+	end;
+{ ---------------------------------------------------------- 
+		update card display 
+---------------------------------------------------------- }
+end else if $cmd = 'showcards' then begin
+{ Update player's hand }
+	SetWindowAttr(PC1, AttrVisible, 1);
+	SetWindowAttr(PC2, AttrVisible, 1);
+	if PCount > 2 then 
+		SetWindowAttr(PC3, AttrVisible, 1) 
+	else 
+		SetWindowAttr(PC3, AttrVisible, 0); 
+	if PCount > 3 then 
+		SetWindowAttr(PC4, AttrVisible, 1) 
+	else 
+		SetWindowAttr(PC4, AttrVisible, 0); 
+	if PCount > 4 then 
+		SetWindowAttr(PC5, AttrVisible, 1) 
+	else 
+		SetWindowAttr(PC5, AttrVisible, 0); 
+	SetWindowAttr(PC1, AttrCard, PC1c);
+	SetWindowAttr(PC2, AttrCard, PC2c);
+	SetWindowAttr(PC3, AttrCard, PC3c);
+	SetWindowAttr(PC4, AttrCard, PC4c);
+	SetWindowAttr(PC5, AttrCard, PC5c);
+{ Update Dealer's hand }
+	SetWindowAttr(DC1, AttrVisible, 1);
+	SetWindowAttr(DC2, AttrVisible, 1);
+	if DCount > 2 then 
+		SetWindowAttr(DC3, AttrVisible, 1) 
+	else 
+		SetWindowAttr(DC3, AttrVisible, 0);
+	if DCount > 3 then 
+		SetWindowAttr(DC4, AttrVisible, 1) 
+	else 
+		SetWindowAttr(DC4, AttrVisible, 0);
+	if DCount > 4 then 
+		SetWindowAttr(DC5, AttrVisible, 1) 
+	else 
+		SetWindowAttr(DC5, AttrVisible, 0);
+	if Done = 0 then 
+		SetWindowAttr(DC1, AttrCard, -1) 
+	else 
+		SetWindowAttr(DC1, AttrCard, DC1c);
+	SetWindowAttr(DC2, AttrCard, DC2c);
+	SetWindowAttr(DC3, AttrCard, DC3c);
+	SetWindowAttr(DC4, AttrCard, DC4c);
+	SetWindowAttr(DC5, AttrCard, DC5c);
+{ ---------------------------------------------------------- 
+		update buttons 
+---------------------------------------------------------- }
+end else if $cmd = 'dobuttons' then begin
+{ pick which buttons are active and which are not }
+	if Done = 2 then begin
+		SetWindowAttr(UpBtn,     AttrEnabled, 1);
+		SetWindowAttr(DnBtn,     AttrEnabled, 1);
+		SetWindowAttr(DealBtn,   AttrEnabled, 1);
+		SetWindowAttr(HitBtn,    AttrEnabled, 0);
+		SetWindowAttr(StandBtn,  AttrEnabled, 0);
+		SetWindowAttr(DoubleBtn, AttrEnabled, 0);
+	end else if Done = 1 then begin
+		SetWindowAttr(UpBtn,     AttrEnabled, 0);
+		SetWindowAttr(DnBtn,     AttrEnabled, 0);
+		SetWindowAttr(DealBtn,   AttrEnabled, 0);
+		SetWindowAttr(HitBtn,    AttrEnabled, 0);
+		SetWindowAttr(StandBtn,  AttrEnabled, 0);
+		SetWindowAttr(DoubleBtn, AttrEnabled, 0);
+	end else begin
+		SetWindowAttr(UpBtn,     AttrEnabled, 0);
+		SetWindowAttr(DnBtn,     AttrEnabled, 0);
+		SetWindowAttr(DealBtn,   AttrEnabled, 0);
+		SetWindowAttr(HitBtn,    AttrEnabled, 1);
+		SetWindowAttr(StandBtn,  AttrEnabled, 1);
+		if (PCount = 2) and (PHand = PHandH) and (PHand < 12) and (PHand > 8) then 
+			SetWindowAttr(DoubleBtn, AttrEnabled, 1)
+		else
+			SetWindowAttr(DoubleBtn, AttrEnabled, 0);
+	end;
+{ Update status text }
+	if Wager < 0 then 
+		Bet := 0 - Wager
+	else
+		Bet := Wager;
+	SetWindowText(ScoreLbl, 'Cash: ' + inttostr(Pool) + '  Wager: ' + inttostr(Bet));
+{ ---------------------------------------------------------- 
+		Calculate winnings 
+---------------------------------------------------------- }
+end else if $cmd = 'calc' then begin
+	if Wager < 0 then Begin
+		Bet := 0 - Wager;
+		Wager := (0 - Wager) / 2;
+	end else
+		Bet := Wager;
+	$who := strlower(strtoken($cmdline));
+	$bj := strlower(strtoken($cmdline));
+	if $who = 'd' then begin
+		Pool := Pool - Bet;
+	end else begin
+		if $bj = 'y' then
+			Payout := (Bet * 3) / 2
+		else
+			Payout := Bet;
+		Pool := Pool + Payout;
+	end;
+{ ---------------------------------------------------------- 
+		All done... nothing else to add 
+---------------------------------------------------------- }
+end;

@@ -1,0 +1,29 @@
+$relay := $pirchpath + 'relay.ini';
+If strupper($1) = 'RELAY' then
+begin
+	$chan := $2;
+	$person := $3;
+	$text := *4;
+	writeln($chan);
+	writeln($person);
+	writeln($text);
+	$ci := iniread($relay,'Channels','Involved','0');
+	ci := strtoint($ci);
+	writeln(ci);
+	for a := 1 to ci do
+	begin
+		$ctrt := '';
+		writeln(a);
+		$ctrt := iniread($relay,'Channels',inttostr(a),'NA');
+		writeln($ctrt);
+		If $ctrt <> 'NA' then
+		begin
+			If $ctrt <> $chan then
+			begin
+				$data := '['+ $chan + ' <'+$person+'>] '+$text;
+				writeln($data);
+				command('/privmsg ',$ctrt,' ',$data);
+			end;
+		end;
+	end;
+end;

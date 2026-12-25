@@ -1,0 +1,449 @@
+{
+		    DreamText 3   V3.5 pil was made by DiaMonD on November 22, 1998.
+		               The colors were by Alisha =) ...... This was her Idea. =P
+	   We both can be found on Chatnet.Org in #truth-or_dare or in #popups_with_alisha =)
+		 Put this under a function key: F(whatever)  /runscript [dreamtext3-5] create
+		               or in a popup: DreamText: /runscript [dreamtext3-5] create
+		   some of the styles only support a limited number of letters in the messages,
+			you will have to play with this and see what it can and cant do..... ;) 
+}
+	$cmd:=$1;
+	$chan:=$activewin;
+if Strlower($1)='create' then
+begin
+	Design:=CreateWindow('DreamText 3                                                                 V3.5',355,19,388,75);
+	Panel1:=CreateGadget(Design,10,0,0,382,53);
+	SetWindowAttr(Panel1,1,16711808);
+	SetWindowAttr(Panel1,2,0);
+	Button1:=CreateGadget(Panel1,4,1,1,45,21);
+	SetWindowText(Button1,'CLEAR');
+	SetEvent(Button1,1,'/runscript [dreamtext3-5] CLEAR');
+	Button2:=CreateGadget(Panel1,4,48,1,62,21);
+	SetWindowText(Button2,'PRIV MSG');
+	SetEvent(Button2,1,'/runscript [dreamtext3-5] PRIVMSG');
+	Button3:=CreateGadget(Panel1,4,112,1,62,21);
+	SetWindowText(Button3,'CHAN MSG');
+	SetEvent(Button3,1,'/runscript [dreamtext3-5] CHANMSG');
+	Button4:=CreateGadget(Panel1,4,176,1,62,21);
+	SetWindowText(Button4,'OPS MSG');
+	SetEvent(Button4,1,'/runscript [dreamtext3-5] OPMSG');
+	Button5:=CreateGadget(Panel1,4,321,1,54,21);
+	SetWindowText(Button5,'Clear Nick');
+	SetEvent(Button5,1,'/runscript [dreamtext3-5] CLRNICK');
+	Button6:=CreateGadget(Panel1,4,210,25,26,21);
+	SetWindowText(Button6,'SET');
+	SetEvent(Button6,1,'/runscript [dreamtext3-5] SET');
+	Edit1:=CreateGadget(Panel1,2,1,24,206,21);
+	SetWindowAttr(Edit1,2,0);
+	Edit2:=CreateGadget(Panel1,2,240,1,78,21);
+	SetWindowText(Edit2,' optional nick');
+	SetWindowAttr(Edit2,1,0);
+	SetWindowAttr(Edit2,2,65280);
+	Combo1:=CreateGadget(Panel1,8,239,24,136,21);
+	SetWindowText(Combo1,'Standard');
+	Dummy:=ListAppend(Combo1,'Standard');
+	Dummy:=ListAppend(Combo1,'Shadow Sides');
+	Dummy:=ListAppend(Combo1,'Black Line Break');
+	Dummy:=ListAppend(Combo1,'Rainbow on Black');
+	Dummy:=ListAppend(Combo1,'Pirch Bar Code');
+	Dummy:=ListAppend(Combo1,'Multi Color Line');
+	Dummy:=ListAppend(Combo1,'Letter Blocks');
+	Dummy:=ListAppend(Combo1,'Fancy Ops Msg');
+	Dummy:=ListAppend(Combo1,'Fancy Private Msg');
+	Dummy:=ListAppend(Combo1,'Fancy Channel');
+	Panel2:=CreateGadget(Design,10,0,0,382,53);
+	SetWindowAttr(Panel2,1,16711808);
+	SetWindowAttr(Panel2,7,0);
+	Button7:=CreateGadget(Panel2,4,2,27,41,20);
+	SetWindowText(Button7,'DONE');
+	SetEvent(Button7,1,'/runscript [dreamtext3-5] DONE');
+	Edit3:=CreateGadget(Panel2,2,129,26,19,21);
+	SetWindowText(Edit3,'1');
+	SetWindowAttr(Edit3,1,0);
+	SetWindowAttr(Edit3,2,65535);
+	Label1:=CreateGadget(Panel2,1,45,29,82,16);
+	SetWindowText(Label1,'Standard Color  >');
+	SetWindowAttr(Label1,1,16711808);
+	SetWindowAttr(Label1,2,65535);
+	Edit4:=CreateGadget(Panel2,2,252,26,19,21);
+	SetWindowText(Edit4,'0');
+	SetWindowAttr(Edit4,1,0);
+	SetWindowAttr(Edit4,2,65535);
+	Label2:=CreateGadget(Panel2,1,152,29,99,13);
+	SetWindowText(Label2,'Background Color  >');
+	SetWindowAttr(Label2,1,16711808);
+	SetWindowAttr(Label2,2,65535);
+	CheckBox1:=CreateGadget(Panel2,5,362,27,13,17);
+	SetWindowText(CheckBox1,'CheckBox1');
+	SetWindowAttr(CheckBox1,1,16711808);
+	SetWindowAttr(CheckBox1,8,0);
+	Label3:=CreateGadget(Panel2,1,274,29,85,13);
+	SetWindowText(Label3,'Random Colors  >');
+	SetWindowAttr(Label3,1,16711808);
+	SetWindowAttr(Label3,2,65535);
+	Label4:=CreateGadget(Panel2,1,57,3,18,21);
+	SetWindowText(Label4,'  1  ');
+	SetWindowAttr(Label4,1,0);
+	SetWindowAttr(Label4,2,16777215);
+	Label5:=CreateGadget(Panel2,1,78,3,18,21);
+	SetWindowText(Label5,'  2  ');
+	SetWindowAttr(Label5,1,10485760);
+	SetWindowAttr(Label5,2,16777215);
+	Label6:=CreateGadget(Panel2,1,99,3,18,21);
+	SetWindowText(Label6,'  3  ');
+	SetWindowAttr(Label6,1,4227072);
+	Label7:=CreateGadget(Panel2,1,120,3,18,21);
+	SetWindowText(Label7,'  4  ');
+	SetWindowAttr(Label7,1,255);
+	Label8:=CreateGadget(Panel2,1,141,3,18,21);
+	SetWindowText(Label8,'  5  ');
+	SetWindowAttr(Label8,1,128);
+	SetWindowAttr(Label8,2,16777215);
+	Label9:=CreateGadget(Panel2,1,162,3,18,21);
+	SetWindowText(Label9,'  6  ');
+	SetWindowAttr(Label9,1,8388736);
+	SetWindowAttr(Label9,2,16777215);
+	Label10:=CreateGadget(Panel2,1,183,3,18,21);
+	SetWindowText(Label10,'  7  ');
+	SetWindowAttr(Label10,1,32896);
+	Label11:=CreateGadget(Panel2,1,205,3,18,21);
+	SetWindowText(Label11,'  8  ');
+	SetWindowAttr(Label11,1,65535);
+	Label12:=CreateGadget(Panel2,1,226,3,18,21);
+	SetWindowText(Label12,'  9  ');
+	SetWindowAttr(Label12,1,65280);
+	Label13:=CreateGadget(Panel2,1,248,3,18,21);
+	SetWindowText(Label13,' 10 ');
+	SetWindowAttr(Label13,1,8421376);
+	Label14:=CreateGadget(Panel2,1,270,3,18,21);
+	SetWindowText(Label14,' 11 ');
+	SetWindowAttr(Label14,1,16776960);
+	Label15:=CreateGadget(Panel2,1,291,3,18,21);
+	SetWindowText(Label15,' 12 ');
+	SetWindowAttr(Label15,1,16711680);
+	SetWindowAttr(Label15,2,16777215);
+	Label16:=CreateGadget(Panel2,1,313,3,18,21);
+	SetWindowText(Label16,' 13 ');
+	SetWindowAttr(Label16,1,16711935);
+	Label17:=CreateGadget(Panel2,1,335,3,18,21);
+	SetWindowText(Label17,' 14 ');
+	SetWindowAttr(Label17,1,8421504);
+	Label18:=CreateGadget(Panel2,1,357,3,18,21);
+	SetWindowText(Label18,' 15 ');
+	SetWindowAttr(Label18,1,12632256);
+	Label19:=CreateGadget(Panel2,1,34,3,18,21);
+	SetWindowText(Label19,'  0  ');
+	SetWindowAttr(Label19,1,16777215);
+	Button8:=CreateGadget(Panel2,4,2,1,30,21);
+	SetWindowText(Button8,'INFO');
+	SetEvent(Button8,1,'/runscript [dreamtext3-5] INFO');
+	Panel3:=CreateGadget(Design,10,0,0,382,53);
+	SetWindowAttr(Panel3,1,16711808);
+	SetWindowAttr(Panel3,2,10485760);
+	SetWindowAttr(Panel3,7,0);
+	Button9:=CreateGadget(Panel3,4,11,11,355,25);
+	SetWindowText(Button9,'-= DreamText 3 version 3.5 created by DiaIVIonD, text styles by Alisha =-');
+	SetEvent(Button9,1,'/runscript [dreamtext3-5] BACK');
+end;
+{======================== Text Compiles here =================================}
+if StrUpper($cmd)='CHANMSG' or StrUpper($cmd)='PRIVMSG' or StrUpper($cmd)='OPMSG' then begin
+	$msg:=getwindowtext(Edit1);
+	if $msg = '' then halt;
+	$style:= GetWindowText(Combo1);
+if ($style<>'Fancy Ops Msg') and ($style<>'Fancy Private Msg') and ($style<>'Fancy Channel') and ($style<>'Standard') then begin
+	i:=1;
+	ii:=1;
+	$ab:='';
+	$ba:='';
+	$bmsg := '';
+	$bmsg2 :='';
+	$bmsg3 :='';
+	$bmsg4 :='';
+	$bmsg5 :='';
+	$bmsg6 :='';
+	$bmsg7 :='';
+	$snick :='';
+	en:=(strlen($msg)+1);
+	while i<(strlen($msg)+1) do begin
+	if i < en then $bmsg := $bmsg+'7,7.1,8 '+strcopy($msg,i,1)+' 7,7.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,13 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'11,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'1,1.1,0 '+strcopy($msg,ii,1)+' 1,1.';
+					if i < en then $bmsg5 := $bmsg5+'6,6.0,0.6,9 '+strcopy($msg,ii,1)+' 0,0.6,6.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'4,4.4,5 '+strcopy($msg,ii,1)+' 4,4.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'5,5.1,4 '+strcopy($msg,i,1)+' 5,5.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,9 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'4,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'0,0.0,1 '+strcopy($msg,ii,1)+' 0,0.';
+					if i < en then $bmsg5 := $bmsg5+'2,2.0,0.2,13 '+strcopy($msg,ii,1)+' 0,0.2,2.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'8,8.8,7 '+strcopy($msg,ii,1)+' 8,8.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'2,2.1,12 '+strcopy($msg,i,1)+' 2,2.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,14 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'0,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'1,1.1,0 '+strcopy($msg,ii,1)+' 1,1.';
+					if i < en then $bmsg5 := $bmsg5+'8,8.0,0.8,10 '+strcopy($msg,ii,1)+' 0,0.8,8.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'9,9.9,3 '+strcopy($msg,ii,1)+' 9,9.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'3,3.1,9 '+strcopy($msg,i,1)+' 3,3.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,11 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'13,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'0,0.0,1 '+strcopy($msg,ii,1)+' 0,0.';
+					if i < en then $bmsg5 := $bmsg5+'9,9.0,0.9,6 '+strcopy($msg,ii,1)+' 0,0.9,9.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'13,13.13,6 '+strcopy($msg,ii,1)+' 13,13.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'6,6.1,13 '+strcopy($msg,i,1)+' 6,6.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,8 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'9,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'1,1.1,0 '+strcopy($msg,ii,1)+' 1,1.';
+					if i < en then $bmsg5 := $bmsg5+'13,13.0,0.13,2 '+strcopy($msg,ii,1)+' 0,0.13,13.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'11,11.11,10 '+strcopy($msg,ii,1)+' 11,11.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'10,10.1,11 '+strcopy($msg,i,1)+' 10,10.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,10 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'8,1 '+strcopy($msg,i,1)+'';
+				if i < en then $bmsg4 := $bmsg4+'0,0.0,1 '+strcopy($msg,ii,1)+' 0,0.';
+					if i < en then $bmsg5 := $bmsg5+'10,10.0,0.10,8 '+strcopy($msg,ii,1)+' 0,0.10,10.0,0.';
+						if i < en then $bmsg6 := $bmsg6+'15,15.15,14 '+strcopy($msg,ii,1)+' 15,15.0,0.';
+	i:=i+1;
+	ii:=ii+1;
+	if i < en then $bmsg := $bmsg+'14,14.1,15 '+strcopy($msg,i,1)+' 14,14.';
+		if i < en then $bmsg2 := $bmsg2+'1,1.0,0.1,15 '+strcopy($msg,i,1)+' 0,0.';
+			if i < en then $bmsg3 := $bmsg3+'3,1 '+strcopy($msg,i,1)+'';
+	i:=i+1;
+end;
+end;
+	if StrUpper($cmd) = 'OPMSG' then begin
+		random1 := random(23)+1;
+		if random1 = 1 then
+		$ba:=' 1,1...6,6..9" 9" 9" 13 Opz Msg from 11 '+$me+'   9" 9" 9" 6,6..1,1...13,13.1 ';
+		if random1 = 2 then
+		$ba:=' 4,4.12,12.8,8.4,4.12,12.8,8.1,1...4G 8G 12G 4 Ops Msg From 8 '+$me+'   12G 8G 4G1,1..8,8.12,12.4,4.8,8.12,12.4,4.0,0.12 ';
+		if random1 = 3 then
+		$ba:=' 13,13.10,10.15,15.13,13.10,10.15,15.1,1...13G 10G 15G 13 Ops Msg From 15 '+$me+'   15G 10G 13G1,1..15,15.10,10.13,13.15,15.10,10.13,13.0,0.10 '; 
+		if random1 = 4 then
+		$ba:=' 6,6.9,9.2,2.6,6.9,9.2,2.14,14...6G 9G 2G 6 Ops Msg From 9 '+$me+'   2G 9G 6G14,14..2,2.9,9.6,6.2,2.9,9.6,6.0,0.2 ';
+		if random1 = 5 then
+		$ba:=' 7,7.5,5.3,3.7,7.5,5.3,3.15,15.7W 3W 5W 3 2 Opz From 5 '+$me+'  3W 5W 7W 15,15.3,3.5,5.7,7.3,3.5,5.7,7.1,1.7 ';
+		if random1 = 6 then
+		$ba:=' 4,4.2,2.13,13.4,4.2,2.13,13.15,15.4W 2W 13W 13 2 Opz From 2 '+$me+'  13W 2W 4W 13,13.2,2.4,4.13,13.2,2.4,4.15,15.13 ';
+		if random1 = 7 then
+		$ba:=' 6,6.9,9.2,2.6,6.9,9.2,2.1,1.6W 9W 2W 6 2 Opz From 9 '+$me+'  2W 9W 6W 2,2.9,9.6,6.2,2.9,9.6,6.1,1.9 ';
+		if random1 = 8 then
+		$ba:=' 3,3.9,9.6,6.13,13.7,7.8,8.1,1..13m9m8m9 To Da 13Opz 9from 8 '+$me+'  8m9m13m1,1..8,8.7,7.13,13.6,6.9,9.3,3.8,8..13 ';
+		if random1 = 9 then
+		$ba:=' 5,5.4,4.12,12.11,11.14,14.15,15.1,1..4m11m15m4 To Da 15Opz 4from 11 '+$me+'  15m11m4m1,1..15,15.14,14.11,11.12,12.4,4.5,5.12,12..11 '; 
+		if random1 = 10 then
+		$ba:=' 13,13..9© 11© 8© 9 Opz 11Msg 8 from 0 '+$me+'  8© 11© 9©13,13..8,8.13 ';
+		if random1 = 11 then
+		$ba:=' 2,2..4© 0© 8© 4 Opz 0Msg 8 from 4 '+$me+'  8© 0© 4©2,2..4,4.0 ';
+		if random1 = 12 then
+		$ba:=' 10,10..13© 15© 13© 15 Opz 13Msg 13 from 15 '+$me+'  13© 15© 13©10,10..15,15.13 '; 
+		if random1 = 13 then
+		$ba:=' 1,1.4,4.1q4,41,1.8,8.1q8,81,1.12,12.1q12,121,1.3,3.1q3,31,1.0,0.4 Opz Notice from 12 '+$me+' 0,0.1,1.3,3.1q3,31,1.12,12.1q12,121,1.8,8.1q8,81,1.4,4.1q4,41,1.0,0.12 '; 
+		if random1 = 14 then
+		$ba:=' 1,1.13,13.1q13,131,1.6,6.1q6,61,1.10,10.1q10,101,1.15,15.1q15,151,1.0,0.10 Opz Notice from 13 '+$me+' 0,0.1,1.15,15.1q15,151,1.10,10.1q10,101,1.6,6.1q6,61,1.13,13.1q13,131,1.0,0.6 '; 
+		if random1 = 15 then
+		$ba:=' 1,1.0,0.13q0,01,1.0,0.10q0,01,1.0,0.6q0,01,1.0,0.2q0,01,1.0,0.13 Opz Notice from 2 '+$me+' 0,0.1,1.0,0.2q0,01,1.0,0.6q0,01,1.0,0.10q0,01,1.0,0.13q0,01,1.0,0.10  ';
+		if random1 = 16 then
+		$ba:=' 1,1.0,0.4,4.0O4,4.0,0.1,1.0,0.4,4.0P4,4.0,0.1,1.0,0.4,4.0S4,4.0,0.1,1.0,0..1,1..4 MsG FrOm '+$me+' 1,1..0,0..1,1.0,0.4,4.0O4,4.0,0.1,1.0,0.4,4.0P4,4.0,0.1,1.0,0.4,4.0S4,4.0,0.1,1.0,0..10,0..1 ';
+		if random1 = 17 then
+		$ba:=' 1,1.0,0.1,1.0O1,1.0,0.1,1.0,0.0,0.1P0,0.1,1.0,0.1,1.0S1,1.0,0.1,1.0,0..1,1..0 MsG FrOm '+$me+' 1,1..0,0..1,1.0,0.1,1.0O1,1.0,0.1,1.0,0.0,0.1P0,0.1,1.0,0.1,1.0S1,1.0,0.1,1.0,0..10,0.4 '; 
+		if random1 = 18 then
+		$ba:=' 1,1.0,0.13,13.1O13,13.0,0.1,1.0,0.9,9.1P9,9.0,0.1,1.0,0.11,11.1S11,11.0,0.1,1.0,0..1,1..9 MsG FrOm '+$me+' 1,1..0,0..1,1.0,0.13,13.1O13,13.0,0.1,1.0,0.9,9.1P9,9.0,0.1,1.0,0.11,11.1S11,11.0,0.1,1.0,0..10,0.13 ';
+		if random1 = 19 then
+		$ba:=' 1,1.0,0.2,2.0O2,2.0,0.1,1.0,0.9,9.1P9,9.0,0.1,1.0,0.6,6.0S6,6.0,0.1,1.0,0..1,1..0 MsG FrOm '+$me+' 1,1..0,0..1,1.0,0.6,6.0O6,6.0,0.1,1.0,0.9,9.1P9,9.0,0.1,1.0,0.2,2.0S2,2.0,0.1,1.0,0..10,0.6 ';
+		if random1 = 20 then
+		$ba:=' 1,1..2,2..3,3..4,4..6,6..8,8..9,9..10,10..11,11..12,12..13,13..14,14..0,0..4 OpZ 2 MsG 13 FrOm 6 '+$me+' 0,0..14,14..13,13..12,12..11,11..10,10..9,9..8,8..6,6..4,4..3,3..2,2..1,1..0,0.14 ';
+		if random1 = 21 then
+		$ba:=' 13,13.9,9.13,13.9,9.13,13.9,9.13,13.1,1..13Å 9Å13 Opz Msg From 9 '+$me+' 13Å 9Å1,1..13,13.9,9.13,13.9,9.13,13.9,9.13,13.0,0.1 ';
+		if random1 = 22 then
+		$ba:=' 12,12.11,11.12,12.11,11.12,12.11,11.12,12.13,13..12Å 11Å12 Opz Msg From 11 '+$me+' 12Å 11Å13,13..12,12.11,11.12,12.11,11.12,12.11,11.12,12.0,0.12 ';
+		if random1 = 23 then
+		$ba:=' 4,4.9,9.13,13.2,2..4o 9Þ 13 Opz 4 '+$me+' 13 Msg  9Ü 4o2,2..13,13.9,9.4,4.2,2..9 ';
+	end;
+	if StrUpper($cmd) = 'PRIVMSG' then begin
+		random2 := random(15)+1;
+		if random2 = 1 then
+		$ab:=' 1,1.13,13..9,9..11,11..1,1.13¥ 9¥ 11¥  13SeCrEt 9 MsG 11 FrOm 13 '+$me+'  11¥ 9¥ 13¥ 1,1.11,11..9,9..13,13..1,1.0,0.13 ';
+		if random2 = 2 then
+		$ab:=' 1,14,4..0,0..12,12..1,1.4¥ 0¥ 12¥  4SeCrEt 0 MsG 12 FrOm 4 '+$me+'  12¥ 0¥ 4¥ 1,1.12,12..0,0..4,4..1,1.0,0.12 ';
+		if random2 = 3 then
+		$ab:=' 1,1.6,6.1,1.14,14.1,1.2,2.1,1.14,14.6J 2J 6 Private 2 Msg 6 From 2 '+$me+'  2J  6J14,14.1,1.2,2.1,1.14,14.1,1.6,6.1,1.2,2..14 ';
+		if random2 = 4 then
+		$ab:=' 1,1.9,9.1,1.8,8.1,1.11,11.1,1.1,1.9J 8J 11 Private 9 Msg 8 From 11 '+$me+'  8J  9J1,1.1,1.11,11.1,1.8,8.1,1.9,9.1,1.11,11..1 ';
+		if random2 = 5 then
+		$ab:=' 5,5..7,7..6,6..3,3..15,15..5f 7f 6f 3f 5 Msg 3 from 6 '+$me+'  3f 6f 7f 5f15,15..3,3..6,6..7,7..5,5..0,06 ';
+		if random2 = 6 then
+		$ab:=' 4,4.1,1.4M1,1.4,4.8,8.1,1.8S1,1.8,8.13,13.1,1.13G1,1.13,13.1,1..4 from 8 '+$me+' 1,1..4,4.1,1.4M1,1.4,4.8,8.1,1.8S1,1.8,8.13,13.1,1.13G1,1.13,13.1,1.0 ';
+		if random2 = 7 then
+		$ab:=' 14,14..1,1...12P 4P 8P 1,1.14,14.12 Shhhh!!! 8 Msg 12from 8 '+$me+' 14,14.1,1..8P 4P 12P1,1..14,14..0,0..4 ';
+		if random2 = 8 then
+		$ab:=' 9,9..1,1..13S 11S 0S 9,9..1,1..13 2  11U  0FrOm 9 '+$me+' 1,1..9,9..1,1..0S 11S 13S1,1..9,9..1,1..11 ';
+		if random2 = 9 then
+		$ab:=' 3,3.9,9.5,5.4,4.7,7.8,8.1,1..9µ 4µ 8µ 9 Private 4 Msg 8 From 0 '+$me+' 1,1..8µ 4µ 9µ1,1..8,8.7,7.4,4.5,5.9,9.3,3.0,0.4 ';
+		if random2 = 10 then
+		$ab:=' 1,1.10,10..13,13..14,14..1,1.10,10..13,13..14,14..1,1.0,0..10·13·14· 10Msg 14 from 13 '+$me+'  14·13·10·0,0..1,1.14,14..13,13..10,10..1,1.14,14..13,13..10,10..1,1.0,0..10 ';
+		if random2 = 11 then
+		$ab:=' 1,1.6,6..2,2..3,3..1,1.6,6..2,2..3,3..1,1.0,0..6·2·3· 6Msg 3 from 2 '+$me+'  3·2·6·0,0..1,1.3,3..2,2..6,6..1,1.3,3..2,2..6,6..1,1.0,0..2 ';
+		if random2 = 12 then
+		$ab:=' 1,1.9,9..12,12..13,13..1,1.9,9..12,12..13,13..1,1.0,0..9·12·13· 9Msg 13 from 12 '+$me+'  13·12·9·0,0..1,1.13,13..12,12..9,9..1,1.13,13..12,12..9,9..1,1.0,0..13 ';
+		if random2 = 13 then
+		$ab:=' 1,1..4©13©9©8© 4 SeCrEt 13 MsG 9 FrOm 8 '+$me+'  8©9©13©4©1,1..8,8..4 ';
+		if random2 = 14 then
+		$ab:=' 1,1..11©10©13©15© 11 SeCrEt 10 MsG 13 FrOm 15 '+$me+'  15©13©10©11©1,1..15,15..10 ';
+		if random2 = 15 then
+		$ab:=' 1,1..5©6©2©14© 5 SeCrEt 6 MsG 7 FrOm 14 '+$me+'  14©2©6©5©1,1..2,2..14 ';
+	end;
+	if StrUpper($cmd) = 'CHANMSG' then begin
+		random1:= random(13)+1;
+		if random1 = 1 then begin
+	$ac:=' 5,5..4,4..2,2..12,12..8,8..1 ';
+	$ca:=' 8,8..12,12..2,2..4,4..5,5..';
+	end;
+		if random1 = 2 then begin
+	$ac:=' 8,8...4© 12» 4© 12» 4© 8,82 ';
+	$ca:=' 8,8.4© 12» 4© 12» 4© 8,8..';
+	end;
+		if random1 = 3 then begin
+	$ac:=' 5,5..7,7..14,14..1,1..5z 7z 14z1,1..14,14..7,7..5,5..0,0.5 ';
+	$ca:=' 0,0.5,5..7,7..14,14..1,1..5z 7z 14z1,1..14,14..7,7..5,5..';
+	end;
+		if random1 = 4 then begin
+	$ac:=' 9,9.12 Ú 13 Ú 1 Ú 4 Ú 9,9.13,13.1 ';
+	$ca:=' 13,13.9,9.4 Ú 1 Ú 13 Ú 12 Ú9,9. ';
+	end;
+		if random1 = 5 then begin
+	$ac:=' 1,1....7,7...8,8...5,5...4,4...2,2...12,12...0,0.4Þ 12 ';
+	$ca:='  4Ü 0,012,12...2,2...4,4...5,5...8,8...7,7...1,1....0,0.4 ';
+	end;
+		if random1 = 6 then begin
+	$ac:=' 2,2...11,11...12,12...13u 8u 9u 8 ';
+	$ca:='  9u 8u 13u12,12...11,11...2,2... ';
+	end;
+		if random1 = 7 then begin
+	$ac:=' 4,4...0,0...2,2...4D 0D 4D 0D 0 ';
+	$ca:='  4D 0D 4D 0D 2,2...0,0...4,4... ';
+	end;
+		if random1 = 8 then begin
+	$ac:=' 13,13..11,11..6Û Û Û 13 ';
+	$ca:=' 11,11.6Û Û Û 11,11.13,13.. ';
+	end;
+		if random1 = 9 then begin
+	$ac:=' 9,1·8·13·11·12 9,1 ';
+	$ca:=' 9,1·8·13·11·12· ';
+	end;
+		if random1 = 10 then begin
+	$ac:=' 1,1.6,6.13,13.6,6.1,1.3,3.9,9.3,3.1,1.7,7.8,8.7,7.1,1.0,0.6 '; 
+	$ca:=' 0,0.1,1.7,7.8,8.7,7.1,1.3,3.9,9.3,3.1,1.6,6.13,13.6,6.1,1. ';
+	end;
+		if random1 = 11 then begin
+	$ac:=' 2,2...4,4...8,8...2,2..0 ';
+	$ca:=' 2,2..8,8...4,4...2,2... ';
+	end;
+		if random1 = 12 then begin
+	$ac:=' 13,13..11,11..10,10..11,11...10©13 ';
+	$ca:=' 10 ©11,11...10,10..11,11..13,13.. ';
+	end;
+		if random1 = 13 then begin
+	$ac:=' 9,9.13,13.9,9.1,1..13q q 9 ';
+	$ca:=' 1,1.13q q1,1..9,9.13,13.9,9. ';
+	end;
+end;
+	   $style:= GetWindowText(Combo1);
+	if $style = 'Standard' then begin
+		rndcheck:=GetWindowAttr(CheckBox1,8);
+		if rndcheck = 1 then rndbkg:=random(15);
+		if rndcheck = 1 then rndtext:=random(15);
+		if rndcheck = 0 then rndbkg:=strtoint(getwindowtext(edit4));
+		if rndcheck = 0 then rndtext:=strtoint(getwindowtext(edit3));
+		if rndbkg = rndtext then begin
+		rndbkg := 0;
+		rndtext := 1;
+		end;
+		if (rndtext=8) and (rndbkg=0) or (rndtext=11) and (rndbkg=0) then rndbkg := 1;
+		if (rndtext=2) and (rndbkg=1) then rndbkg:=13;
+		if (rndtext=1) or (rndtext=5) or (rndtext=6) or (rndtext=12) and (rndbkg=2) then rndbkg:=15;
+		if (rndtext=7) or (rndtext=4) or (rndtext=10) or (rndtext=12) or (rndtext=13) or (rndtext=14) and (rndbkg=3) then rndbkg:=0;
+		if (rndtext=3) or (rndtext=7) or (rndtext=10) or (rndtext=13) and (rndbkg=4) then rndbkg:=15;
+		if (rndtext=6) or (rndtext=12) and (rndbkg=5) then rndbkg:=8;
+		if (rndtext=5) and (rndbkg=6) then rndbkg:=11;
+		if (rndtext=3) or (rndtext=10) or (rndtext=14) or (rndtext=4) and (rndbkg=7) then rndbkg:=0;
+		if (rndtext=12) and (rndbkg=6) then rndbkg:=13;
+		if (rndtext=0) or (rndtext=11) and (rndbkg=8) then rndbkg:=1;
+		if (rndtext=11) or (rndtext=15) and (rndbkg=9) then rndbkg:=1;
+		if (rndtext=3) or (rndtext=7) or (rndtext=14) and (rndbkg=10) then rndbkg:=0;
+		if (rndtext=15) and (rndbkg=11) then rndbkg:=4;
+		if (rndtext=14) and (rndbkg=13) then rndbkg:=6;
+		$rndbkg:=inttostr(rndbkg);
+		$rndtext:=inttostr(rndtext);
+		$bmsg7:=' '+$rndbkg+','+$rndbkg+'..'+$rndtext+','+$rndbkg+$msg+''+$rndbkg+','+$rndbkg+'..';
+end;		
+	if $style = 'Shadow Sides' then $bmsg7:=$bmsg;
+	if $style = 'Black Line Break' then $bmsg7:=$bmsg2+'1,1.';
+	if $style = 'Rainbow on Black' then $bmsg7:=$bmsg3;
+	if $style = 'Pirch Bar Code' then $bmsg7:=$bmsg4;
+	if $style = 'Multi Color Line' then $bmsg7:=$bmsg5;
+	if $style = 'Letter Blocks' then $bmsg7:=$bmsg6;
+	if $style = 'Fancy Ops Msg' then $bmsg7:= ' '+$ba+$msg;
+	if $style = 'Fancy Private Msg' then $bmsg7:=' '+$ab+$msg;
+	if $style = 'Fancy Channel' then $bmsg7:=$ac+$msg+$ca;
+		if StrUpper($cmd)='OPMSG' then begin
+		if $style = 'Fancy Private Msg' then halt;
+		if $style = 'Fancy Channel' then halt;
+		if $chan = $server then halt;
+		command('/opnotice '+$chan+' '+$bmsg7);
+		end;
+end;
+if StrUpper($cmd)='PRIVMSG' then begin
+	if $style = 'Fancy Channel' then halt;
+	if $style = 'Fancy Ops Msg' then halt;
+	$optnik:=GetWindowText(Edit2);
+	for i := 1 to snickcount($chan)do
+	$snick:= snicklist($chan,i);
+	if ($optnik<>'') and ($optnik<>' optional nick') then $snick:=$optnik;
+	if $snick = '' then halt;
+	command('/verbose notice '+$snick+' : '+$bmsg7);
+	command('/display > ',$chan,' ', \19,' MSG to '+$snick+' : '+$bmsg7);
+	$snick:='';
+	end;
+if StrUpper($cmd)='CHANMSG' then begin
+	if $style = 'Fancy Ops Msg' then halt;
+	if $style = 'Fancy Private Msg' then halt;
+	for i := 1 to snickcount($chan)do
+	$snick:= snicklist($chan,i);
+	if $chan = $server then halt;
+	command('/verbose PRIVMSG '+$chan+' : '+$snick+' '+$bmsg7);
+	command('/display >',' ',$chan,' <',$me,'> '+$snick+' '+$bmsg7);
+	$snick:='';
+end;
+if StrUpper($cmd)='CLEAR' then begin
+	SetWindowText(Edit1,'');
+end;
+if StrUpper($cmd)='CLRNICK' then begin
+	SetWindowText(Edit2,'');
+	$optnik:='';
+end;
+if StrUpper($cmd)='SET' then begin
+	SetWindowAttr(Panel1,7,0);
+	SetWindowAttr(Panel2,7,1);
+end;
+if StrUpper($cmd)='DONE' then begin
+	SetWindowAttr(Panel2,7,0);
+	SetWindowAttr(Panel1,7,1);
+end;
+if StrUpper($cmd)='INFO' then begin
+	SetWindowAttr(Panel2,7,0);
+	SetWindowAttr(Panel3,7,1);
+end;
+if StrUpper($cmd)='BACK' then begin
+	SetWindowAttr(Panel3,7,0);
+	SetWindowAttr(Panel2,7,1);
+end;
+	

@@ -1,0 +1,67 @@
+{vertcb is was created by cpw so you can write verticaly in color}
+{useage: /runscript [vertcb] $?="What To Say"}
+$target := '';
+$source := *1;
+$slen := $source;
+$wlen := $source;
+$text := $source;
+len := 0 ;
+slen := 0 ;
+wlen := 0 ;
+while strtoken($slen) >'' do
+	begin
+		slen := slen + 1;
+		tlen := strlen(strtoken($wlen));
+		if tlen > wlen then wlen := tlen;
+	end;
+	b := random(6);	
+		if b = 0 then bcolor := 0;
+		if b = 1 then bcolor := 4;
+	 	if b = 2 then bcolor := 8;
+		if b = 3 then bcolor := 9;
+		if b = 4 then bcolor := 11;
+		if b = 5 then bcolor := 13
+		if b = 6 then bcolor := 15;
+	$bcolor := inttostr(bcolor);
+	f := random(8);
+		if f = 0 then fcolor := 1;
+		if f = 1 then fcolor := 2;
+		if f = 2 then fcolor := 3;
+		if f = 3 then fcolor := 5;
+		if f = 4 then fcolor := 6;
+		if f = 5 then fcolor := 7;
+		if f = 6 then fcolor := 10;
+		if f = 7 then fcolor := 14;
+		if f = 8 then fcolor := 12;
+	$fcolor := inttostr(fcolor);
+	$fc := $fcolor;
+	$bc := $bcolor;
+for dlen := 1 to slen do
+	begin
+		$target := $target+''+$fc+','+$bc+' '+strcopy(strtoken($text),1,1)+' ';
+		$tc := $fc;
+		$fc := $bc;
+		$bc := $tc;
+	end;
+command('/msg ',$audience,' ',$target);
+$target := '';
+$text := $source;
+$char := '';
+for i := 2 to wlen do 
+	begin	
+		$fc := $fcolor;
+		$bc := $bcolor;
+		for dlen := 1 to slen do
+			begin
+				$char := strcopy(strtoken($text),i,1);
+				if $char < '!' then $char := ' ';
+				$target := $target+''+$fc+','+$bc+' '+$char+' ';
+				$tc := $fc;
+				$fc := $bc;
+				$bc := $tc;
+			end;
+		command('/msg ',$audience,' ',$target);
+		$target := '';
+		$text := $source;
+		$char := '';
+	end;

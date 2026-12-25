@@ -1,0 +1,30 @@
+{Test file output}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Text Manipulator 1.0',18,1,407,184);
+	SetWindowAttr(Design,12,2);
+	ListBox1:=CreateGadget(Design,7,0,18,209,137);
+	Label1:=CreateGadget(Design,1,4,3,117,13);
+	SetWindowText(Label1,'Select Text Manipulator');
+	Label2:=CreateGadget(Design,1,214,3,107,13);
+	SetWindowText(Label2,'Manipulate This Text');
+	Edit1:=CreateGadget(Design,2,212,18,184,21);
+	SetWindowText(Edit1,'Edit1');
+	Group1:=CreateGadget(Design,9,212,41,185,63);
+	SetWindowText(Group1,'Color Attributes (optional)');
+	Edit2:=CreateGadget(Group1,2,49,16,32,21);
+	Edit3:=CreateGadget(Group1,2,148,16,31,21);
+	Label3:=CreateGadget(Group1,1,3,21,45,13);
+	SetWindowText(Label3,'Foregrd.');
+	Label4:=CreateGadget(Group1,1,85,21,59,13);
+	SetWindowText(Label4,'Backgrnd.');
+	CheckBox1:=CreateGadget(Group1,5,6,42,170,17);
+	SetWindowText(CheckBox1,'Include Color Options');
+	SetWindowAttr(CheckBox1,8,0);
+	Label5:=CreateGadget(Design,1,214,110,179,13);
+	SetWindowText(Label5,'Label5');
+	Button1:=CreateGadget(Design,4,216,128,75,25);
+	SetWindowText(Button1,'Send');
+	Button2:=CreateGadget(Design,4,317,128,75,25);
+	SetWindowText(Button2,'Clear');
+end;

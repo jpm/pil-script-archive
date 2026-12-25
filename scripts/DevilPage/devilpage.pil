@@ -1,0 +1,130 @@
+{
+Devil Page v1.0  By: ^Dogg^
+	Date: 3-22-98
+	Time: 9:12 PM
+	Required Event: PAGE:/runscript [devilpage] add $nick *2
+	Useage: /runscript [devilpage] create
+	Notes: This PIL may NOT be riped or copied or edited or  
+	            messed with in any way without permision. If you do not agree to 
+	            this then you must delete this PIL. Violators may be procicuted.
+Email: aramu@iname.com
+}
+if StrUpper($1)='CREATE' then
+begin
+	main:=CreateWindow('<(-:{Devil Page}:-)> v1.0 By: ^Dogg^',217,6,385,194);
+	SetWindowAttr(main,12,3);
+	Group1:=CreateGadget(main,9,0,0,377,168);
+	SetWindowText(Group1,'Devil Page');
+	awaynick:=CreateGadget(Group1,2,3,16,109,21);
+	SetWindowText(awaynick,'Your Away Nickname');
+	SetWindowAttr(awaynick,1,0);
+	SetWindowAttr(awaynick,2,65280);
+	backnick:=CreateGadget(Group1,2,113,16,107,21);
+	SetWindowText(backnick,'Your Back Nickname');
+	SetWindowAttr(backnick,1,0);
+	SetWindowAttr(backnick,2,65280);
+	timer:=CreateGadget(Group1,2,3,36,217,21);
+	SetWindowText(timer,'Timer in seconds (use "none" for no timer)');
+	SetWindowAttr(timer,1,0);
+	SetWindowAttr(timer,2,65280);
+	awaymsg:=CreateGadget(Group1,2,3,56,217,21);
+	SetWindowText(awaymsg,'Your Away Message');
+	SetWindowAttr(awaymsg,1,0);
+	SetWindowAttr(awaymsg,2,65280);
+	backmsg:=CreateGadget(Group1,2,3,77,217,21);
+	SetWindowText(backmsg,'Your message when you come back');
+	SetWindowAttr(backmsg,1,0);
+	SetWindowAttr(backmsg,2,65280);
+	pagemsg:=CreateGadget(Group1,2,3,99,217,21);
+	SetWindowText(pagemsg,'Your message for when people page you');
+	SetWindowAttr(pagemsg,1,0);
+	SetWindowAttr(pagemsg,2,65280);
+	Button2:=CreateGadget(Group1,4,222,77,151,15);
+	SetWindowText(Button2,'Visit my Webpage');
+	SetWindowAttr(Button2,9,1);
+	SetEvent(Button2,1,'/execute http://dogg.dhplus.com/devil/');
+	away:=CreateGadget(Group1,4,222,92,151,15);
+	SetWindowText(away,'Go Away');
+	SetEvent(away,1,'/runscript [devilpage] away');
+	Memo1:=CreateGadget(Group1,3,221,16,152,60);
+	SetWindowAttr(Memo1,1,0);
+	SetWindowAttr(Memo1,2,65280);
+	back:=CreateGadget(Group1,4,222,106,151,15);
+	SetWindowText(back,'Come back');
+	SetWindowAttr(back,6,0);
+	SetEvent(back,1,'/runscript [devilpage] back');
+	del:=CreateGadget(Group1,4,5,150,370,15);
+	SetWindowText(del,'Delete selected entry');
+	SetEvent(del,1,'/runscript [devilpage] del');
+	messages:=CreateGadget(Group1,7,3,121,370,28);
+	setwindowtext(memo1,'<(-:{Devil Page}:-)> v1.0');
+end;
+if strupper($1) = 'AWAY' then
+begin
+	$backnick := '';
+	$backmsg := '';
+	$timerstat := '';
+	$awaynick := getwindowtext(awaynick);
+	$awaymsg := getwindowtext(awaymsg);
+	$pagemsg := getwindowtext(pagemsg);
+	$timer := getwindowtext(timer);
+	setwindowtext(memo1,'You are currently away. You went away at '+$time+'. To come back hit the "Come Back" button.');
+	setwindowattr(away,6,0);
+	setwindowattr(back,6,1);
+	setwindowattr(timer,6,0);
+	setwindowattr(awaynick,6,0);
+	setwindowattr(pagemsg,6,0);
+	setwindowattr(awaymsg,6,0);
+	command('/achan /me  9,1  is Away 4(>9',$awaymsg,'4<) 9Type 9/ctcp ',$awaynick,' PAGE <msg>9 To page me 4,1<(-:{Devil1_4Page}:-)>1_4v1.0');
+	command('/away 9,1  <<',$awaymsg,'>> 4,1<(-:{Devil1_4Page}:-)>1_4v1.0');
+	command('/nick ',$awaynick);
+if $timer = 'none' then
+begin
+	halt;
+end
+else
+	command('/timer away -1 ',$timer,' /achan /me  9,1  is Away 4(>9',$awaymsg,'4<) 9Type 9/ctcp ',$awaynick,' PAGE <msg>9 To page me 4,1<(-:{Devil1_4Page}:-)>1_4v1.0');
+end;
+if strupper($1) = 'BACK' then
+begin
+	$backnick := getwindowtext(backnick);
+	$backmsg := getwindowtext(backmsg);
+	$timerstat := getwindowtext(timer);
+	command('/achan /me 9,1  is Back 4(>9',$awaymsg,'4<)9<<',$backmsg,'>> 4,1<(-:{Devil1_4Page}:-)>1_4v1.0');
+	command('/away');
+	command('/nick ',$backnick);
+	setwindowattr(away,6,1);
+	setwindowattr(back,6,0);
+	setwindowattr(timer,6,1);
+	setwindowattr(awaynick,6,1);
+	setwindowattr(pagemsg,6,1);
+	setwindowattr(awaymsg,6,1);
+	setwindowtext(memo1,'You are no longer away. You came back at '+$time+'. To go away hit the "Go Away" button.');
+	$awaynick := '';
+	$awaymsg := '';
+	$pagemsg := '';
+	$timer := '';
+if $timerstat = 'none' then
+begin
+	halt;
+end
+else
+	command('/timer away die');
+end;
+if strupper($1) = 'DEL' then
+begin
+	msg := listselection(messages);
+	index := listdelete(messages,msg);
+	setwindowtext(memo1,'The selected message has been deleted.');
+end;
+if strupper($1) = 'ADD' then
+begin
+	$who := $2;
+	$message := *3;
+	$result := $who+': '+$message;
+	$pagemsg := getwindowtext(pagemsg);
+	index := ListAppend(messages,$result);
+	command('/notice ',$who,' 9,1<< ',$pagemsg,' >> 4,1<(-:{Devil1_4Page}:-)>1_4v1.0');
+	command('/notice ',$who,' http://dogg.dhplus.com/devil/');
+	setwindowtext(memo1,'Most current page is from '+$who+'. It was recieved at '+$time+'.')
+end;

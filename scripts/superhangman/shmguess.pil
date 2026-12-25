@@ -1,0 +1,226 @@
+{-SuperHangMan was written by WhizzBang at Whizz Bang Productions.
+-
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put SuperHangman in the subject before e-mailing, thanks.
+-
+-Super Hangman is a multi-script game, see [SHMRULES] for detailed information on all the scripts.
+-
+----------SuperHangmanGuess----------
+-Usage - No usage. Used by game players to make a guess or solve.
+}
+$chan := $1;
+$nick := $2;
+$scores := ' ';
+$answer := strupper(*3);
+if $answer = '' then Halt;
+$c := strupper(strcopy($answer,1,1));
+	{Check to see if guesser is in list and its their turn}
+$tnick := '*' + $nick + '*';
+if strmatch($tnick,$shmplayers) then begin
+	PlayerInList := true;
+end else begin
+	command(\2,$nick,\2,\3,', you are not signed up to play!',\3);
+	command(\3,'Ask Super Hangman controller to add you to game.',\3);
+	halt;
+end;
+if $nick = strcopy($shmplayers,1,strpos(' ',$shmplayers) - 1) then begin
+	PlayerInturn := true;
+end else begin
+	command(\2,$nick,\2,\3,', you are playing out of turn!',\3);
+	command(\3,'It is ',\3,\2,strcopy($shmplayers,1,strpos(' ',$shmplayers) - 1),\2,\3,' turn!!!',\3);
+	halt;
+end;
+$superhangman := 'o->-<';
+$word := strupper($superhangword);
+if $word = '' then
+	halt;
+$solved := $superhangsolved;
+gameover := false;
+misses := strtoint($superhangmissed);
+continue := true;
+found := false;
+	{ is user guessing a word or a letter? }
+if strlen($answer) > 1 then
+begin
+	if $answer = $word then
+	begin
+		$solved := $answer;
+		command(\3,'Super Hangman: ',\2,$solved,\2, ' solved by ',\3,\2,$nick,\2);
+		command(\3,'Super Hangman: ',\3,\2,'(ROUND OVER)',\2,\3,' - Super Hangman lives!',\3);
+			{Disable Guessing}
+		command('/disable 202');
+			{scores}
+		command(\2,strcopy($shmplayers,1,strpos(' ',$shmplayers)),\2,\3,', you picked up ',\3,\2,$shmvalue,\2,\3,' points!',\3);
+			{figure score}
+		$localscores := $shmscores;
+		$tempscore := strcopy($localscores,1,strpos(' ',$localscores) - 1);
+		score := strtoint($tempscore);
+		score := score + strtoint($shmvalue);
+		strdel($localscores,1,strpos(' ',$localscores));
+		$tempscore := inttostr(score);
+		$localscores := $tempscore + ' ' + $localscores;
+			{next nick}
+		$localplayers := $shmplayers;
+		$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+		strdel($localplayers,1,strpos(' ',$localplayers));
+		$localplayers := $localplayers + $tempnick;
+		command('/define shmplayers=',$localplayers);
+			{next score}
+		$tempscore := strcopy($localscores,1,strpos(' ',$localscores));
+		strdel($localscores,1,strpos(' ',$localscores));
+		$localscores := $localscores + $tempscore;
+		command('/define shmscores=',$localscores);
+			{Build nicks and scores to display}
+		for x := 1 to strtoint($shmnplayers) do begin
+			$scores := $scores + strcopy($localplayers,1,strpos(' ',$localplayers));
+			strdel($localplayers,1,strpos(' ',$localplayers));
+			$scores := $scores + strcopy($localscores,1,strpos(' ',$localscores));
+			strdel($localscores,1,strpos(' ',$localscores));
+		end;
+			{Scores}
+		command(\3,'Scores - ',\3,\4,$scores,\4);
+		command(\2,strcopy($shmplayers,1,strpos(' ',$shmplayers)),\2,\3,'will go next, as soon as game controller chooses a new word/phrase.',\3);
+	end else begin
+			{user missed the solve}
+		misses := misses + 1;
+		command('/define superhangmissed=',misses);
+		command(\3,'Wrong solution ',\3,\2,$nick,'     ',strcopy($superhangman,1,misses),\2);
+			{next nick}
+		$localplayers := $shmplayers;
+		$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+		strdel($localplayers,1,strpos(' ',$localplayers));
+		$localplayers := $localplayers + $tempnick;
+		command('/define shmplayers=',$localplayers);
+			{next score}
+		$localscores := $shmscores;
+		$tempscore := strcopy($localscores,1,strpos(' ',$localscores));
+		strdel($localscores,1,strpos(' ',$localscores));
+		$localscores := $localscores + $tempscore;
+		command('/define shmscores=',$localscores);
+			{check for end of game or miss}
+		if misses = strlen($superhangman) then
+		begin
+			command(\3,'Super Hangman: ',\3,\2,$word,' (ROUND OVER)',\2,\3,' - Hangman is dead!',\3);
+				{Disable Guessing}
+			command('/disable 202');
+			$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+			command(\2,$tempnick,\2,\3,' will go next, as soon as game controller chooses a new word/phrase.',\3);
+		end else begin
+			$localused := $shmused;
+			command(\3,'Used letters -',\3,\2,$localused,\2);
+			command(\3,'Super Hangman: ',\3,\2,$solved,\2,\3,'  Points for solve = ',\3,\2,$shmvalue,\2);
+			$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+			command(\2,$tempnick,\2,\3,', your turn.',\3);
+		end;
+	end;
+end else begin {User guessing a single letter}
+	for i := 1 to strlen($solved) do begin
+		if strcopy($solved,i,1) = strupper($c) then
+		begin
+			command(\3,'The letter ',\3,\2,$c,\2,\3,' has already been used, go again ',\3,\2,$nick,\2);
+			continue := false;
+		end;
+	end;
+	if continue then
+	begin
+			{Add letter to used letters}
+		$localused := $shmused;
+		$localused := $localused + $answer;
+		command('/define shmused=',$localused);
+		for i := 1 to strlen($word) do begin
+			if $c = strcopy($word,i,1) then begin
+					{replace dashes with correctly guessed letter and decrement score value}
+				found := true;
+				strdel($solved,i,1);
+				strins($c,$solved,i);
+				$localvalue := $shmvalue;
+				value := strtoint($localvalue);
+				value := value - 1;
+				command('/define shmvalue=',inttostr(value));
+			end;
+		end;
+		if found then begin
+				{letter was in word}
+			if strpos('-',$solved) = 0 then
+			begin
+				command(\2,$nick,\2,\3,' has matched the letter:',\3,\2,$c,\2,'     ',strcopy($superhangman,1,misses),\2);
+				command(\3,'Super Hangman: ',\3,\2,$solved,\2,\3,' solved by ',\3,\2,$nick,\2);
+				command(\3,'Super Hangman: ',\3,\2,'(ROUND OVER)',\2,\3,' - Super Hangman lives!',\3);
+					{Disable Guessing}
+				command('/disable 202');
+					{figure score}
+				$localscores := $shmscores;
+				$tempscore := strcopy($localscores,1,strpos(' ',$localscores) - 1);
+				score := strtoint($tempscore);
+				score := score + strtoint($shmvalue);
+				strdel($localscores,1,strpos(' ',$localscores));
+				$tempscore := inttostr(score);
+				$localscores := $tempscore + ' ' + $localscores;
+					{scores}
+				command(\2,strcopy($localplayers,1,strpos(' ',$localplayers)),\2,\3,', you picked up ',\3,\2,'1',\2,\3,' point.',\3);
+					{next nick}
+				$localplayers := $shmplayers;
+				$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+				strdel($localplayers,1,strpos(' ',$localplayers));
+				$localplayers := $localplayers + $tempnick;
+				command('/define shmplayers=',$localplayers);
+					{next score}
+				$tempscore := strcopy($localscores,1,strpos(' ',$localscores));
+				strdel($localscores,1,strpos(' ',$localscores));
+				$localscores := $localscores + $tempscore;
+				command('/define shmscores=',$localscores);
+					{Build nicks and scores to display}
+				for x := 1 to strtoint($shmnplayers) do begin
+					$scores := $scores + strcopy($localplayers,1,strpos(' ',$localplayers));
+					strdel($localplayers,1,strpos(' ',$localplayers));
+					$scores := $scores + strcopy($localscores,1,strpos(' ',$localscores));
+					strdel($localscores,1,strpos(' ',$localscores));
+				end;
+				command(\3,'Scores - ',\3,\4,$scores,\4);
+				command(\2,strcopy($shmplayers,1,strpos(' ',$shmplayers)),\2,\3,' will go next, as soon as game controller chooses a new word/phrase.',\3);
+			end else begin
+				command('/define superhangsolved=',$solved);
+				command(\2,$nick,\2,\3,' has matched the letter:',\3,\2,$c,\2,'     ',strcopy($superhangman,1,misses),\2);
+				$localused := $shmused;
+				command(\3,'Used letters -',\3,\2,$localused,\2);
+				command(\3,'Super Hangman: ',\3,\2,$solved,\2,\3,'  Points for solve = ',\3,\2,$shmvalue,\2);
+				command(\3,'Go again, ',\3,\2,$nick,\2);
+			end;
+		end else begin
+			misses := misses + 1;
+			if misses = strlen($superhangman) then begin
+				command(\3,'No match for the letter:',\3,\2,$c,\2,'     ',strcopy($superhangman,1,misses),\2);
+				command(\3,' Hangman: ',\3,\2,$word,' (ROUND OVER)',\2,\3,' - Hangman is dead!',\3);
+					{Disable Guessing}
+				command('/disable 202');
+					{next nick}
+				$localplayers := $shmplayers;
+				$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+				strdel($localplayers,1,strpos(' ',$localplayers));
+				$localplayers := $localplayers + $tempnick;
+				command('/define shmplayers=',$localplayers);
+				$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+				command(\2,$tempnick,\2,\3,'will go next, as soon as game controller chooses a new word/phrase.',\3);
+			end else begin
+				command('/define superhangmissed=',misses);
+				command(\3,'No match for the letter:',\3,\2,$c,\2,'     ',strcopy($superhangman,1,misses),\2);
+				$localused := $shmused;
+				command(\3,'Used letters -',\3,\2,$localused,\2);
+				command(\3,'Super Hangman: ',\3,\2,$solved,\2,\3,'  Points for solve = ',\3,\2,$shmvalue,\2);
+					{next nick}
+				$localplayers := $shmplayers;
+				$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+				strdel($localplayers,1,strpos(' ',$localplayers));
+				$localplayers := $localplayers + $tempnick;
+				command('/define shmplayers=',$localplayers);
+					{next score}
+				$tempscore := strcopy($localscores,1,strpos(' ',$localscores));
+				strdel($localscores,1,strpos(' ',$localscores));
+				$localscores := $localscores + $tempscore;
+				command('/define shmscores=',$localscores);
+				$tempnick := strcopy($localplayers,1,strpos(' ',$localplayers));
+				command(\2,strcopy($shmplayers,1,strpos(' ',$shmplayers)),\2,\3,', your turn.',\2);
+			end;
+		end;
+	end;
+end;

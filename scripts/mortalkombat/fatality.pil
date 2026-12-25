@@ -1,0 +1,19 @@
+$cmd := $1;
+$nick := $2;
+$chan := $3;
+$nick2 := $4;
+if $cmd='finish' then begin
+fatality := random(6)+1;
+if (fatality = 1) then
+command('/msg ',$chan,' ',$nick,' draws back and uppercuts ',$nick2,'s head off it soars through the air and smashes open on the ground');
+if (fatality = 2) then
+command('/msg ',$chan,' ',$nick,' rips out ',$nick2,'s heart and smashes it into little pieces');
+if (fatality = 3) then 
+command('/msg ',$chan,' ',$nick,' incinerates ',$nick2,' in flames grinning at the smell of ',$nick2,'s burning flesh as a skelton appears out of the flames');
+if (fatality = 4) then
+command('/msg ',$chan,' ',$nick,' takes a hand grenade and shoves it down ',$nick2,'s throat then BOOM! ',$nick2,'s body parts and blood spray the room solid blood red with chunks of guts running down the walls');
+if (fatality = 5) then
+command('/msg ',$chan,' ',$nick,' takes a chainsaw and cuts ',$nick2,' in half like a hot knife cutting a stick of butter in half down the middle');
+if (fatality = 6) then
+command('/msg ',$chan,' ',$nick,' picks up ',$nick2,' making a green glow appear then all of a sudden ',$nick2,'s body turns solid white as ',$nick,' sucks out ',$nick2,'s soul');
+end;

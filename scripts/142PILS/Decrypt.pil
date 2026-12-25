@@ -1,0 +1,6 @@
+{Test file output}
+if StrUpper($1)='CREATE' then
+begin
+	test:=CreateWindow('test',0,0,291,201);
+	SetWindowAttr(test,12,1);
+end;

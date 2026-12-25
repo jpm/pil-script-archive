@@ -1,0 +1,123 @@
+
+    If you've used very many scripts you might've seen pils that 
+redirect a "/whois" to the active window. This is done by the
+"/callback" command. You can do many things with Callback. Basically,
+it captures server messages. You can manipulate these server messages
+by capturing them into a variable, then manipulte the variable using
+STRTOKEN, STRCOPY, etc.
+
+    Callback is really tricky though. It's probably one of the hardest
+things to learn in Pirch. mIRC also has a form of Callback, the
+"/raw" command. Usage for Callback is
+
+
+	/callback RPLnumber [scriptname]    to start
+
+	/callback -d RPLnumber              to stop
+
+
+    When you type "/whois nick", but the person is not on, you get a 
+message saying  "Nick: No such nick." Here is what the server sends to
+Pirch. You do not see these messages, as Pirch interprets them and 
+gives you it's own message.
+
+
+	irc.jax-inter.net 401 YourNick ThierNick No such nick.
+
+
+    The first part of the message will be the server you are connected
+to. The number after that is the Server RPL code. Next is your nick
+followed by the nick that you typed, and the server's message.
+
+    Here's a pil that will display this message to your active window
+rather than the server window.
+
+Example15-
+[NONICK]
+
+	command('/callback 401 [NONICK]');
+	$data:=*1
+	$s:=strtoken($data);
+	{ $s is the servername. strtoken removes it. we don't need it. }
+	$rplnum:=strtoken($data);
+	{ here we capture and remove the rpl number that the server sent. }
+	if $rplnum='401' then
+	begin
+		{ now $data does not contain the servername or the rplcode. we removed them via strtoken }
+		$s:=strtoken($data); { remove your nick }
+		$person:=strtoken($data); { get thier nick and remove it }
+		$message:=$data; { the message is what's left of $data }
+		command('/display > ',$activewin,' ',\15,' ',$person,' ',$message);
+	end;
+
+
+    Now when you type "/whois blllaaaa", the error message will show
+up in your active window. That is, unless there's someone using the nick blllaaaa.
+
+
+    "But Jellowe," you say, "you declared $s more than once." Yes, I 
+did. Remember, STRTOKEN captures and removes the first word of a string.
+
+    For example -  $msg:='What a mixed up sentence this is'
+
+	$what:=strtoken($msg);
+
+    $what equals "What". Now $msg equals "a mixed up sentence this is".
+
+	$msg:='What a mixed up sentence this is';
+	$what:=strtoken($msg);
+	$a:=strtoken($msg);
+	$mixed:=strtoken($msg);
+	$up:=strtoken($msg
+	$sentence:=strtoken($msg);
+	$this:=strtoken($msg);
+	$is:=strtoken($msg);
+	writeln($this+$is+$a+$mixed+$up+$sentence); 
+	{i din put in the spaces but you need to.}
+
+    quess what the new message will be? "this is a mixed up sentence".
+OK, that didn't answer your question. Some words I don't need. like 
+"What" in this example. I could have $s:=strtoken($msg) to remove it.
+Let's say I didn't need "a" either. I could do $s:=strtoken($msg)
+again, which will modify the variable and change it to "a", and forget
+about "What" because i didn't need it anyway.
+
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	$s:=strtoken($msg);
+	writeln($s);
+
+    This would give you "is" written in the server window. strtoken 
+removed all the stuff we didn't need. We redeclare $s because we
+didn't need all the other words, just the last word. Otherwise, never
+re-declare a variable. It will lose the first value.
+
+
+    The reason I didn't do a [WHOIS] pil with callback is because
+/whois can return about six separate messages. That would make a
+bigger example i would hafta write hehe. Use your imagination. You
+can modify any server reply. 
+
+
+
+	Need server RPL codes? get them from
+
+     http://www.FreeSoft.org/CIE/RFC/index.htm 
+	
+	or download the from my site at
+
+     http://users.leading.net/~kirkland/rfc1459.zip
+
+
+	also check out the [CALLBACK] pil 
+
+     http://users.leading.net/~kirkland/callback.zip
+
+        you can select a RPL code to track, type the command (/whois,etc)
+and the whole server reply will show up in the window. This tool makes
+it a LOT easier. Easier to understand than the examples in the RFC.
+Credit to bind for the original [CALLBACK] pil.

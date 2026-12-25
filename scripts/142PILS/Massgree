@@ -1,0 +1,26 @@
+{----------------------------------------------------------------------------------------------------------
+*** Script: MASSGREET
+*** Date: 7/9/96
+----------------------------------------------------------------------------------------------------------}
+$s := '';
+opsonly := true;
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick :=  nicklist($audience,i); 
+	if strlen($s+$thisnick) > 255 then
+	begin
+		command('/msg ',$audience,' hi ',$s);
+		$s := '';
+	end;
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ', ';
+		$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/msg ',$audience,' hi ',$s);
+end;

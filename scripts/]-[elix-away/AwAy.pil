@@ -1,0 +1,418 @@
+{
+Creator:	]-[elix
+Date:	27th February 1998
+Usage:	/>away
+-----------------------------------------
+Setup:
+Please rename this Pil by right clicking on its name to:
+[>AWAY<] in order for it to work correctly.
+Then:
+	Alias:	>away
+	Content:	/runscript [>away<] create
+Events:
+Level:	098-Pager
+	*!*@*
+	CTCP:/runscript [>AWAY<] paged $nick *1 :-
+Level:	099-MsgLog
+	*!*@*
+	ON INCOMING:*:*:/runscript [>AWAY<] msged $nick *1 :-
+}
+$cmd := $1;
+$file := $pirchpath + 'aboutmore.txt';
+{----------------------------------------------------------------------------------------- Definition Set --------}
+if $cmd = 'create' then
+Begin
+	$Away := '0';
+	$Pager := '0';
+	$Msglog := '0';
+	$Timer := '0';
+	$oldnick := $me;
+	$awaynick := $oldnick + '-AwAy';
+	Command('/define savednick=' + $oldnick);
+	Command('/define newnick=' + $awaynick);
+{---------------------------------- Def set for Create ----}
+	AwayWin := CreateWindow('AwAy Pil by ]-[elix',100,100,400,200);
+	Panel1 := CreateGadget(AwayWin,10,1,1,394,196);
+	SetWindowAttr(Panel1,1,rgb(150,100,150));
+	Label1 := CreateGadget(Panel1,1,5,8,70,20);
+	SetWindowText(Label1,'Away Nick:');
+	AwayNB := CreateGadget(Panel1,3,70,5,90,20);
+	SetWindowText(AwayNB,$awaynick);
+	Label2 := CreateGadget(Panel1,1,5,128,70,20);
+	SetWindowText(Label2,'Return Nick:');
+	BackNB := CreateGadget(Panel1,3,70,126,90,20);
+	SetWindowText(BackNB,$oldnick);
+	SetWindowAttr(BackNB,6,0);
+	Label3 := CreateGadget(Panel1,1,5,57,70,20);
+	SetWindowText(Label3,'Pager:');
+	Label4 := CreateGadget(Panel1,1,5,77,70,20);
+	SetWindowText(Label4,'Msg Logger:');
+	Label5 := CreateGadget(Panel1,1,5,30,70,20);
+	SetWindowText(Label5,'Reason:');
+	Label6 := CreateGadget(Panel1,1,5,97,70,20);
+	SetWindowText(Label6,'Timer:');
+{===================}
+	Reason := CreateGadget(Panel1,3,70,26,90,20);
+	SetWindowText(Reason,'BBS - Im Busy');
+	Label5 := CreateGadget(Panel1,1,5,149,70,20);
+	SetWindowText(Label5,'Back Msg:');
+	BackMsg := CreateGadget(Panel1,3,70,147,90,20);
+	SetWindowText(BackMsg,'Ok Im free now!');
+	SetWindowAttr(BackMsg,6,0);
+	TimerD := CreateGadget(Panel1,3,110,95,40,20);
+	SetWindowText(TimerD,'10');
+	SetWindowAttr(TimerD,6,0);
+{---------------------------------- Buttons ------------------}
+	AwayB := CreateGadget(Panel1,4,170,5,70,165);
+	SetWindowText(AwayB,'Set Away');
+	SetEvent(AwayB,1,'/runscript [>away<] away');
+	PagerB := CreateGadget(Panel1,4,70,55,80,20);
+	SetWindowText(PagerB,'Pager Off');
+	SetEvent(PagerB,1,'/runscript [>away<] pager');
+	PagerCB := CreateGadget(Panel1,4,150,55,10,20);
+	SetWindowText(PagerCB,'x');
+	SetEvent(PagerCB,1,'/runscript [>AWAY<] closepages');
+	MsgLogB := CreateGadget(Panel1,4,70,75,90,20);
+	SetWindowText(MsgLogB,'Msg Log Off');
+	SetEvent(MsgLogB,1,'/runscript [>away<] msglogger');
+	MsgCB := CreateGadget(Panel1,4,150,75,10,20);
+	SetWindowText(MsgCB,'x');
+	SetEvent(MsgCB,1,'/runscript [>AWAY<] closemsgs');
+	TimerB := CreateGadget(Panel1,4,70,95,40,20);
+	SetWindowText(TimerB,'Off');
+	SetEvent(TimerB,1,'/runscript [>away<] timer');
+	TimerHB := CreateGadget(Panel1,4,150,95,10,20);
+	SetWindowText(TimerHB,'?');
+	SetEvent(TimerHB,1,'/runscript [>away<] timerhelp');
+{---------------------------------- About Box -------------}
+	AboutPanel := CreateGadget(Panel1,10,250,5,135,140);
+	SetWindowAttr(AboutPanel,1,rgb(255,0,0));
+	SetWindowAttr(AboutPanel,2,rgb(0,0,255));
+	ALabel1 := CreateGadget(AboutPanel,1,5,5,135,20);
+	SetWindowText(ALabel1,'   [>AwAy<] Pil by ]-[elix');
+	ALabel2 := CreateGadget(AboutPanel,1,5,20,135,20);
+	SetWindowText(ALabel2,'    John.D.M@Usa.net');
+	ALabel3 := CreateGadget(AboutPanel,1,5,35,135,20);
+	SetWindowText(ALabel3,'    ');
+	ALabel4 := CreateGadget(AboutPanel,1,5,50,135,20);
+	SetWindowText(ALabel4,' >AwAy< is intented to be');
+	ALabel5 := CreateGadget(AboutPanel,1,5,65,135,20);
+	SetWindowText(ALabel5,' an advanced AwAy GUI');
+	ALabel6 := CreateGadget(AboutPanel,1,5,80,135,20);
+	SetWindowText(ALabel6,'   with an "easy to use"');
+	ALabel7 := CreateGadget(AboutPanel,1,5,95,135,20);
+	SetWindowText(ALabel7,'             interface.');
+	AboutButton := CreateGadget(AboutPanel,4,0,122,132,15);
+	SetWindowText(AboutButton,'More..');
+	SetEvent(AboutButton,1,'/runscript [>AWAY<] aboutmore');
+{--------------------------------- Exit Button ----}
+	ExitButton := CreateGadget(Panel1,4,250,150,105,20);
+	SetWindowText(ExitButton,'Close');
+	SetEvent(ExitButton,1,'/runscript [>AWAY<] close');
+	MinButton := CreateGadget(Panel1,4,355,150,30,20);
+	SetWindowText(MinButton,'Min.');
+	SetEvent(MinButton,1,'/runscript [>AWAY<] minimize');
+End;
+{--------------------------------------------------------------------------------------------------- minimizes --------}
+if $cmd = 'minimize' then
+Begin
+	MinWin := CreateWindow('    >AwAy<',0,0,90,45);
+	MaxButton := CreateGadget(MinWin,4,2,2,80,20);
+	SetWindowText(MaxButton,'Maximize');
+	SetEvent(MaxButton,1,'/runscript [>AWAY<] maximize');
+	SetWindowAttr(AwayWin,7,0);
+End;
+if $cmd = 'maximize' then
+Begin
+	DestroyWindow(MinWin);
+	SetWindowAttr(AwayWin,7,1);
+End;
+{------------------------------------------------------------------------------------------------------- Closes --------}
+if $cmd = 'close' then
+Begin
+	DestroyWindow(AwayWin);
+	$ts := '0'
+End;
+{----------------------------------------------------------------------------------------------- Pager Command ----------}
+if $cmd = 'pager' then
+Begin
+If $Pager = '0' then
+	Begin
+		$Pager := '1';
+		SetWindowText(PagerB,'Pager On');
+		Halt;
+	End;
+If $Pager = '1' then
+	Begin
+		$Pager := '0';
+		SetWindowText(PagerB,'Pager Off');
+	End;
+End;
+{----------------------------------------------------------------------------------------------- Msg Logger Command ----------}
+if $cmd = 'msglogger' then
+Begin
+If $Msglog = '0' then
+	Begin
+		$Msglog := '1';
+		SetWindowText(MsgLogB,'Msg Log On');
+		Halt;
+	End;
+If $Msglog = '1' then
+	Begin
+		$Msglog := '0';
+		SetWindowText(MsgLogB,'Msg Log Off');
+	End;
+End;
+{------------------------------------------------------------------------------------------ Timer --------------------------------}
+if $cmd = 'timer' then
+Begin
+If $Timer = '0' then
+	Begin
+		$Timer := '1';
+		SetWindowText(TimerB,'On');
+		SetWindowAttr(TimerD,6,1);
+		Halt;
+	End;
+If $Timer = '1' then
+	Begin
+		$Timer := '0';
+		SetWindowText(TimerB,'Off');
+		SetWindowAttr(TimerD,6,0);
+	End;
+End;
+{----------------------------------------------------------------------------------------------- Away Command ----------}
+If $cmd = 'away' then
+Begin
+	If $Away = '0' then
+	Begin
+		$Away := '1';
+		SetWindowAttr(AwayNB,6,0);
+		SetWindowAttr(Reason,6,0);
+		SetWindowAttr(TimerD,6,0);
+		SetWindowAttr(TimerB,6,0);
+		SetWindowAttr(BackMsg,6,1);
+		SetWindowAttr(BackNB,6,1);
+		SetWindowText(AwayB,'Set Back');
+		$nick := GetWindowText(AwayNB);
+		$onick := GetWindowText(BackNB);
+		$reason := GetWindowText(Reason);
+		$duration := GetWindowText(TimerD);
+		$sincetime := $time;
+		$comd1 := '/runscript [>Away<] TimerMsg1';
+		$comd2 := '/runscript [>Away<] TimerMsg2';
+		$comd3 := '/runscript [>Away<] TimerMsg3';
+		$comd4 := '/runscript [>Away<] TimerMsg4';
+		If $Pager = '1' then
+		Begin
+			If $Msglog = '1' then
+			Begin
+				Command('/nick ',$nick);
+				Command('/away 2[4 ',$nick,' 2(4 ',$nick,' 2) -5 ',$reason,' 2]');
+				Command('/awin /me is >AwAy< 2(3 ',$nick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5On2<4 Msg Logger:2>5On2<][4 Since:5 ',$time,' 2]');
+				Command('/enable -q 098*');
+				Command('/enable -q 099*');
+				If $Timer = '1' then
+					Command('/runscript [>AWAY<] timing AwAy -1 ',$duration,' /runscript [>Away<] TimerMsg1');
+				Halt;
+			End;
+			If $Msglog = '0' then
+			Begin;
+				Command('/nick ',$nick);
+				Command('/away 2[4 ',$nick,' 2(4 ',$nick,' 2) -5 ',$reason,' 2]');
+				Command('/awin /me is >AwAy< 2(3 ',$nick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5On2<4 Msg Logger:2>5Off2<][4 Since:5 ',$time,' 2]');
+				Command('/enable -q 098*');
+				If $Timer = '1' then
+					Command('/runscript [>AWAY<] timing AwAy -1 ',$duration,' ',$comd1);
+				Halt;
+			End;
+		End;
+		If $Pager = '0' then
+		Begin
+			If $Msglog = '1' then
+			Begin
+				Command('/nick ',$nick);
+				Command('/away 2[4 ',$nick,' 2(4 ',$nick,' 2) -5 ',$reason,' 2]');
+				Command('/awin /me is >AwAy< 2(3 ',$nick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5Off2<4 Msg Logger:2>5On2<][4 Since:5 ',$time,' 2]');
+				Command('/enable -q 099*');
+				If $Timer = '1' then
+					Command('/runscript [>AWAY<] timing AwAy -1 ',$duration,' ',$comd1);
+				Halt;
+			End;
+			If $Msglog = '0' then
+			Begin
+				Command('/nick ',$nick);
+				Command('/away 2[4 ',$nick,' 2(4 ',$onick,' 2) -5 ',$reason,' 2]');
+				Command('/awin /me is >AwAy< 2(3 ',$onick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5Off2<4 Msg Logger:2>5Off2<][4 Since:5 ',$time,' 2]');	
+				If $Timer = '1' then	
+					Command('/runscript [>AWAY<] timing AwAy -1 ',$duration,' ',$comd1);
+				Halt;
+			end;
+		end;
+	End;
+	If $Away = '1' then
+	Begin
+		$Away := '0';
+		$nick := GetWindowText(AwayNB);
+		$onick := GetWindowText(BackNB);
+		$reason := GetWindowText(Reason);
+		$BackMsg := GetWindowText(BackMsg);
+		SetWindowAttr(AwayNB,6,1);
+		SetWindowAttr(Reason,6,1);
+		SetWindowAttr(BackMsg,6,0);
+		SetWindowAttr(BackNB,6,0);
+		SetWindowText(AwayB,'Set Away');
+		SetWindowAttr(TimerB,6,1);
+		Command('/nick ',$onick);
+		Command('/away');
+		Command('/awin /me is >BaCk< - (4 ',$onick,' 2)5 - 2[4 ',$BackMsg,' 2]');
+		Command('/disable -q 098*');
+		Command('/disable -q 099*');
+		If $Timer = '1' then	
+		Begin
+			SetWindowAttr(TimerD,6,1);
+			Command('/timer AwAy Die');
+		End;
+	End;
+End;
+{------------------------------------------------------------------------------------------------------------- Back -----------}
+{if $cmd = 'back' then
+Begin
+	SetWindowAttr(TimerB,6,1);
+	$nick := GetWindowText(AwayNB);
+	$onick := GetWindowText(BackNB);
+	$reason := GetWindowText(Reason);
+	$BackMsg := GetWindowText(BackMsg);
+	Command('/nick ',$onick);
+	Command('/away');
+	Command('/awin /me is >BaCk< - (4 ',$nick,' 2)5 - 2[4 ',$BackMsg,' 2]');
+	Command('/disable -q 098*');
+	Command('/disable -q 099*');
+	If $Timer = '1' then	
+	Begin
+		SetWindowAttr(TimerD,6,1);
+		Command('/timer AwAy Die');
+	End;
+End;
+}
+{----------------------------------------------------------------------------------------------------------------------- Paged -----------}
+If $cmd = 'paged' then
+Begin
+	if AwayWin <> 0 then
+	Begin
+		$pagenick := $2;
+		$pagetime := $time;
+		$pageMsg := *3;
+		$spage := 'page.wav';
+		Command('/Playmedia ',$spage);
+		PagerWin := CreateWindow('You Have Been Paged',500,100,400,200);
+		Panel2 := CreateGadget(PagerWin,10,1,1,394,196);
+		SetWindowAttr(Panel2,1,rgb(150,100,150));
+		PagesR := CreateGadget(Panel2,3,5,5,377,140);
+	{-------- buttons ----}
+		ClearPButton := CreateGadget(Panel2,4,133,150,133,20);
+		SetWindowText(ClearPButton,'Clear the Pages');
+		SetEvent(ClearPButton,1,'/runscript [>AWAY<] clearpages');
+	{----- display ------}
+		index := ListAppend(PagesR,'[Time: '+$pagetime+' ][Nick: '+$pagenick+' ][Page: '+$pageMsg+' ]')
+	End;
+End;
+{----------------------------------------------------------------------------------------------------------------------- msged -----------}
+if $cmd = 'msged' then
+Begin
+	if AwayWin <> 0 then
+	Begin
+		$msgnick := $2;
+		$msgtime := $time;
+		$msgMsg := *3;
+		$smsg := 'msg.wav';
+		Command('/Playmedia ',$smsg);
+		MessageWin := CreateWindow('You Have Been Messaged',500,300,400,200);
+		Panel3 := CreateGadget(MessageWin,10,1,1,394,196);
+		SetWindowAttr(Panel3,1,rgb(150,100,150));
+		MsgsR := CreateGadget(Panel3,3,5,5,377,140);
+	{-------- buttons ----}
+		ClearMButton := CreateGadget(Panel3,4,133,150,133,20);
+		SetWindowText(ClearMButton,'Clear the Msgs');
+		SetEvent(ClearMButton,1,'/runscript [>AWAY<] clearmsgs');
+	{----- display ------}
+		index := ListAppend(MsgsR,'[Time: '+$pagetime+' ][Nick: '+$msgnick+' ][Message: '+$msgMsg+' ]');
+	End;
+End;
+{-------------------------- Clear Them --------}
+if PagerWin <> 0 and $cmd = 'clearpages' then ListClear(PagesR)
+if MessageWin <> 0 and $cmd = 'clearmsgs' then ListClear(MsgsR)
+{-------------------------- Close Them --------}
+if $cmd = 'closepages' then
+Begin
+	if PagerWin <> 0  then
+	DestroyWindow(PagerWin)
+	else
+	WriteLn('Sorry the Pager Window Is Not Open');
+End;
+if $cmd = 'closemsgs' then
+Begin
+	if MessageWin <> 0  then
+	DestroyWindow(MessageWin)
+	else
+	WriteLn('Sorry the Messages Window Is Not Open');
+End;
+{--------------------------------------------------------------- About More ----}
+If $cmd = 'aboutmore' then
+Begin
+	Command('/run c:\windows\notepad.exe ',$file);
+end;
+{------------------------------------------------------------------------------------------------------------------- Timer Help --------}
+if $cmd = 'timerhelp' then
+Begin
+	$file1 := $pirchpath + 'TimerHelp.txt';
+	Command('/run c:\windows\notepad.exe ',$file1);
+End;
+{------------------------------------------------------------------------------------------------------------------ Timer Msgs ----------}
+if $cmd = 'TimerMsg1' then
+Begin
+	$nick := GetWindowText(AwayNB);
+	$onick := GetWindowText(BackNB);
+	$reason := GetWindowText(Reason);
+	$duration := GetWindowText(TimerD);
+	$stime := $sincetime;
+	Command('/awin /me is >AwAy< 2(3 ',$onick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5On2<4 Msg Logger:2>5On2<][4 Since:5 ',$stime,' 4Time:5 ',$time,' 2]');
+End;
+If $cmd = 'TimerMsg2' then
+Begin
+	$nick := GetWindowText(AwayNB);
+	$onick := GetWindowText(BackNB);
+	$reason := GetWindowText(Reason);
+	$duration := GetWindowText(TimerD);
+	$stime := $sincetime;
+	Command('/awin /me is >AwAy< 2(3 ',$onick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5On2<4 Msg Logger:2>5Off2<][4 Since:5 ',$stime,' 4Time:5 ',$time,' 2]');
+End;
+If $Cmd = 'TimerMsg3' then
+Begin
+	$nick := GetWindowText(AwayNB);
+	$onick := GetWindowText(BackNB);
+	$reason := GetWindowText(Reason);
+	$duration := GetWindowText(TimerD);
+	$stime := $sincetime;
+	Command('/awin /me is >AwAy< 2(3 ',$onick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5Off2<4 Msg Logger:2>5On2<][4 Since:5 ',$stime,' 4Time:5 ',$time,' 2]');
+End;
+If $cmd = 'TimerMsg4' then
+Begin
+	$nick := GetWindowText(AwayNB);
+	$onick := GetWindowText(BackNB);
+	$reason := GetWindowText(Reason);
+	$duration := GetWindowText(TimerD);
+	$sincetime := $time;
+	Command('/awin /me is >AwAy< 2(3 ',$onick,' 2)5 - 2[4 Reason:5 ',$reason,' 2][4 Pager:2>5Off2<4 Msg Logger:2>5Off2<][4 Since:5 ',$stime,' 4Time:5 ',$time,' 2]');
+End;
+{-------------------------------------------------------------------- TIMING!!!! ----------}
+if $cmd = 'timing' then
+begin
+	$name := $2;
+	$amount := $3;
+	$duration := $4;
+	d := strtoint($duration);
+		total := (d * 60);
+		$total := inttostr(total);
+	$msg := *5;
+	command('/timer ',$name,' ',$amount,' ',$total,' ',$msg);
+End;

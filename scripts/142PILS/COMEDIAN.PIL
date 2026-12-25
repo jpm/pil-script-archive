@@ -1,0 +1,44 @@
+{---------------------------------------------------------------------------------------------
+joke telling script written by D Stevens (samis) on 29-9-96
+----------------------------------------------------------------------------------------------
+will read a line from a text file ( in order 1,2,3) and keep a record of which line a user is up to
+they type !joke to hear a joke.................
+needs this line or something similar in events
+ON TEXT:!joke*:#:/runscript [COMEDIAN] # $nick
+feel free to modify the script, but at least give me some credit for the major part of it....
+modify $filename to point to a text file in a dir of your choice
+modify $inifile to point to a place for the ini file...
+change line number 17 msg to suit yourself
+change line number 16 to suit your text file.
+}
+	$filename := 'd:\internet\pirch\jokes.txt';
+	$inifile := 'd:\internet\pirch\joke.ini';
+	lines := 8;        {set this to how many lines are in the text file}
+	$end := ' You have read all the jokes tell samis to pull his finger out and add some more';
+	$user := 'User';
+	$not := 'Notfound';
+	counter := 1;
+	$nick := $2;
+	$test := 'Testing';
+	$number := iniread($inifile,$user,$nick,$not);
+	if $number = $not then
+		begin
+			writeln($nick,' has not read any jokes... starting user'); {not needed}
+			$number := '1';
+			iniwrite($inifile,$user,$nick,$number);
+			writeln($nick,' has been added to user bank......');     {not needed}
+		end;
+	counter := strtoint($number);
+	if counter > lines then
+		begin
+			counter := lines;
+			command('/notice',' ',$nick,' ',$end);
+			halt;
+		end;
+	if fileread($filename,counter,$s) then
+		begin
+			command('/notice',' ',$nick,' ',$s);
+			counter := counter + 1;
+			$number := inttostr(counter);
+			iniwrite($inifile,$user,$nick,$number);
+		end;

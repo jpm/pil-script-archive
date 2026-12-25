@@ -1,0 +1,122 @@
+{Status PIL created by bbb and dot version 1.3}
+{/runscript [status] start nickname }
+{required events......
+ON JOIN:#:/runscript [status] JOIN $nick I /runscript [STATUS] NUMJOIN I /runscript [status] COUNT
+ON PART:#:/runscript [status] PART $nick
+ON QUIT:/runscript [status] PART $nick}
+{between $nick and /runscript  is a 'i' please replace the 'i' with a bar}
+{if you did not receive a help file.. or want to get more pil scripts.. you may 
+acquire them at:
+http://www.adorable.com/sunscript}
+$filename := $pirchpath + 'count.txt';
+$bbb:=$1;
+$nick2:=$2;
+$chan:=$audience;
+if strupper($bbb) = 'START' then
+begin
+dot:=createwindow('SunScript Channel Status',2,2,275,135); 
+new:=creategadget(dot,2,80,68,80,20);
+newnew:=creategadget(dot,1,2,68,80,20);
+setwindowtext(newnew,'total # of joins');
+sunflour:=creategadget(dot,2,80,2,80,20);
+snuggle:=creategadget(dot,1,2,2,80,20);
+setwindowtext(snuggle,'channel name');
+yikes:=creategadget(dot,1,2,24,80,20);
+setwindowtext(yikes,'last person join');
+ladoda:=creategadget(dot,2,80,24,80,20);
+califr:=creategadget(dot,1,2,46,80,20);
+setwindowtext(califr,'last person quit');
+yesyes:=creategadget(dot,2,80,46,80,20);
+upland:=creategadget(dot,2,230,2,35,20);
+nightstand:=creategadget(dot,1,170,2,70,20);
+setwindowtext(nightstand,'modes'); 
+aol:=creategadget(dot,2,230,24,35,20);
+hehe:=creategadget(dot,1,170,24,70,20);
+setwindowtext(hehe,'# of people');
+loveme:=creategadget(dot,2,230,46,35,20);
+hiya:=creategadget(dot,1,170,46,70,20);
+setwindowtext(hiya,'# of @ops');
+cutie:=creategadget(dot,2,230,68,35,20);
+precious:=creategadget(dot,1,170,68,70,20);
+snapple:=creategadget(dot,2,80,90,185,20);
+toptop:=creategadget(dot,1,2,90,80,20);
+setwindowtext(toptop,'channel topic');
+setwindowtext(precious,'# of joins');
+setwindowattr(upland,2,14000380);
+setwindowattr(upland,1,0);
+setwindowattr(new,2,14000380);
+setwindowattr(new,1,0);
+setwindowattr(cutie,2,14000380);
+setwindowattr(cutie,1,0);
+setwindowattr(loveme,2,14000380);
+setwindowattr(loveme,1,0);
+setwindowattr(aol,2,14000380);
+setwindowattr(aol,1,0);
+setwindowattr(ladoda,2,14000380);
+setwindowattr(ladoda,1,0);
+setwindowattr(sunflour,2,14000380);
+setwindowattr(sunflour,1,0);
+setwindowattr(yesyes,2,14000380);
+setwindowattr(yesyes,1,0);
+setwindowattr(snapple,2,14000380);
+setwindowattr(snapple,1,0);
+setwindowtext(yesyes,'Nickname');
+setwindowtext(ladoda,'Nickname');
+setwindowtext(cutie,'0');
+setwindowtext(sunflour,$chan);
+if fileread($filename,1,$er) then
+setwindowtext(new,$er);
+command('/timer lado -1 7 /runscript [status] start2');
+command('/timer statusmode -1 7 /runscript [status] mode');
+end;
+if strupper($bbb) = 'START2' then
+begin
+ops := 0;
+usercount := strtoint($members);
+for i := 1 to usercount do
+begin
+	$s := nicklist($chan,i);
+	if isop($chan,$s) then
+		ops := ops + 1;
+	$ops := inttostr(ops);
+setwindowtext(loveme,$ops);
+end;
+setevent(dot,1,'/runscript [status] stop');
+setwindowtext(aol,$members);
+end;
+if strupper($bbb) = 'PART' then
+begin
+setwindowtext(yesyes,$nick2);
+end;
+if strupper($bbb) = 'JOIN' then
+begin
+setwindowtext(ladoda,$nick2);
+end;
+if strupper($bbb) = 'NUMJOIN' then
+begin
+$errnumber:=getwindowtext(cutie);
+errlado:=strtoint($errnumber);
+	errlado := errlado + 1;
+	$yay := inttostr(errlado);
+setwindowtext(cutie,$yay);
+end;
+if strupper($bbb) = 'COUNT' then
+begin
+if fileread($filename,1,$c) then
+$numtotal := $c;
+startnum := strtoint($c);
+startnum:= startnum +1;
+$shhh := inttostr(startnum);
+setwindowtext(new,$shhh);
+command('/write -R1 ',$filename,' ',$shhh);
+end;
+if strupper($bbb) = 'MODE' then
+begin
+setwindowtext(snapple,$topic);
+setwindowtext(upland,$mode);
+end;
+if strupper($bbb) = 'STOP' then
+begin
+command('/timer lado die');
+command('/timer statusmode die');
+end;

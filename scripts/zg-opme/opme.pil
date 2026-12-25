@@ -1,0 +1,32 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : Will grant OPs to someone if they do not have them yet.
+	Installation  : Add the line between the --- in your events list.
+	                    ------------------------------------------------------------------------------
+	    @ON TEXT:*op me*:#:/runscript [OPME] # $nick
+	                    ------------------------------------------------------------------------------
+	                    In the event level you then add all the people you are 
+	                    prepared to grant OPs when they ask you for them. This PIL 
+	                    will then give them OP rights depending on the fact if they 
+	                    have OPs already ;o)
+	                    Set SILENT to false if you want comments while opping 
+	                    someone and, if you want, change the texts for $haveops 
+	                    and $giveops.
+}
+silent := true; {=-If you want comments to the channel-=}
+$haveops := 'Ehhh... You already *have* OPrights'; {=- Already HAS ops ;o) }
+$giveops := 'Op you? Ok!'; {=- OPs granted -=}
+$channel := $1;
+$opwantee := $2;
+if isop($channel,$opwantee) then
+	begin 
+	    if not silent then command($haveops,' ',$opwantee);
+	end
+	else
+	begin
+	    command('/mode ',$channel,' +o ',$opwantee);
+	if not silent then 
+	begin
+	    command($giveops);
+	end
+end;

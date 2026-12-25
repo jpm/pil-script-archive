@@ -1,0 +1,9 @@
+{PINtime v.1 for use with -=[UTOPIA·43 v2.3b]=- by: eLiXiR}
+{Usage: ON CTCPREPLY:*:/runscript [pingtime] $2 $nick #pirch }
+{the ON CTCPREPLY doesn't hold a # (channel) so you have to direct it to a manually}
+{If you have .85 use $activewin instead of the channel name.. 
+{TIP: you can type /ping #channel to ping the whole channel.. }
+{Note: if you have any other ON CTCPREPLY events active this wil not work}
+Secs := unixtime - strtoint($1);
+command('/display > ',$3,' -=[UTOPIA·43[PING:',$2,' [ ',\22,Secs,\22,' Secs]]]=-')
+command('/msg ',$3,' -=[UTOPIA·43[PING:',$2,' [ ',\22,Secs,\22,' Secs]]]=-')

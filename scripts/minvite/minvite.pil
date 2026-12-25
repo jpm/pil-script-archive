@@ -1,0 +1,81 @@
+{ Mass Invite PIL version 1.0
+Written by OzZ 17/01/2000
+email to : notacamel@hotmail.com
+
+Mass invite pil...will invite everyone (except ops) from every channel 
+you are on to the specified channel.
+
+Usage :	Join a bunch of channels then
+		type /runscript [minvite] start #ChannelToInviteTo
+
+}
+
+
+$inifile := $pirchpath+'massinvite.ini';
+if StrUpper($1) = 'START' then 
+begin
+	iniwrite($inifile,'NICKS','number','0');
+	Command('/write -c '+$inifile);
+	$chan := $2;
+	Command('/callback 319 [minvite]');
+	scriptresult :=1;
+	Command('/whois '+$me);
+	iniwrite($inifile,'NICKS','number','0');
+	iniwrite($inifile,'CHANNEL','channel',$chan);
+	num := 0;
+end;
+$all := *1;
+$blah := StrToken($all);
+$blah2 :=StrToken($all);
+$blah3 := StrToken($all);
+$mnick := StrToken($all);
+if $blah2 = '319' then
+begin
+	Command('/callback -d 319');
+	while $all <> '' do
+	begin
+		$current := StrToken($all);
+		while StrCopy($current,1,1) <> '%' and StrCopy($current,1,1) <> '#' and StrLen($current) > 2 do
+		begin
+			$temp :=  StrCopy($current,1,1);
+			if StrCopy($temp,1,1) <> '%' and StrCopy($temp,1,1) <> '#' then	$current := StrCopy($current,2,(StrLen($current)-1));
+			breathe;
+		end;
+		$chanc := iniread($inifile,'CHANNEL','channel',$null);
+		if StrCopy($current,1,1) = '%' or StrCopy($current,1,1) = '#' and $chanc <> $current then
+		begin
+			x := nickcount($current);
+			$x := IntToStr(x);
+			for index := 1 to x do
+			begin
+				num := num +1;
+				$tnick := nicklist($current,index);
+				if isop ($current,$tnick) then num := num -1;
+				if $tnick = $mnick then num := num -1;
+				$num := IntToStr(num);	
+				iniwrite($inifile,'NICKS','number',$num);
+				if $tnick <> $mnick and isop ($current,$tnick) = false then iniwrite($inifile,'NICKS',$num,$tnick);
+			end;
+		end;
+	end;
+	if $all = '' then
+	begin
+		$num := iniread($inifile,'NICKS','number',$null);
+		iniwrite ($inifile,'INVITED','number',$num);
+		$ran := IntToStr(random(1000));
+		Command('/timer invite'+$ran+' '+$num+' 3 /runscript [minvite] invite');
+	end;
+end;
+
+if StrUpper($1) = 'INVITE' then 
+begin
+	$chan := iniread($inifile,'CHANNEL','channel',$null);
+	num := StrToInt(iniread($inifile,'INVITED','number',$null));
+	$num := IntToStr(num);
+	$name := iniread($inifile,'NICKS',$num,$null);
+	Command('/verbose invite '+$name+' '+$chan);
+	$num := IntToStr(num -1);
+	iniwrite($inifile,'INVITED','number',$num);
+end;
+
+	

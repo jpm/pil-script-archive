@@ -1,0 +1,12 @@
+{Contrary pil by Corvonero
+usage /runscript [Contrary] text}
+$target := '';
+$source := *1 ;
+a := strlen($source)
+b := strlen($source)
+for i := 1 to a do
+begin
+	$target := $target+strcopy($source,b,1);
+	b :=b-1
+end;
+command('/msg ',$audience,' ','--->InVeRsE ',$target);

@@ -1,0 +1,70 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : Channel Statistics
+}
+if StrUpper($1)='CREATE' then
+begin
+	usercount := strtoint($members);
+	$chan := $activewin;
+	CountedOps := 0;
+	Voices := 0;
+	CountedNormalUsers := 0;
+	$UsedBot := 'n/a';
+	for i := 1 to usercount do
+	begin
+		$s := nicklist($audience,i);
+		if isop($audience,$s) then CountedOps := CountedOps + 1;
+		if hasvoice($audience,$s) then voices := voices + 1;
+		if $s = 'X' then $UsedBot := 'X';
+		if $s = 'W' then $UsedBot := 'W';
+	end;
+	CountedNormalUsers:=usercount-countedops-voices;
+	ChannelStatistics:=CreateWindow('Zero Gravity Channel Stats',88,88,200,108);
+	{}
+	Operators:=CreateGadget(ChannelStatistics,1,0,2,50,15);
+	SetWindowText(Operators,'Operators');
+	OperatorCount:=CreateGadget(ChannelStatistics,2,47,0,25,20);
+	SetWindowText(OperatorCount,inttostr(CountedOps));
+	SetWindowAttr(OperatorCount,1,0);
+	SetWindowAttr(OperatorCount,2,16744576);
+	{}
+	Voiced:=CreateGadget(ChannelStatistics,1,0,22,50,15);
+	SetWindowText(Voiced,'Voiced');
+	VoicedCount:=CreateGadget(ChannelStatistics,2,47,20,25,20);
+	SetWindowText(VoicedCount,inttostr(voices));
+	SetWindowAttr(VoicedCount,1,0);
+	SetWindowAttr(VoicedCount,2,16744576);
+	{}
+	Normal:=CreateGadget(ChannelStatistics,1,0,42,50,15);
+	SetWindowText(Normal,'Normal');
+	NormalCount:=CreateGadget(ChannelStatistics,2,47,40,25,20);
+	SetWindowText(NormalCount,inttostr(CountedNormalUsers));
+	SetWindowAttr(NormalCount,1,0);
+	SetWindowAttr(NormalCount,2,16744576);
+	{}
+	Total:=CreateGadget(ChannelStatistics,1,0,70,50,15);
+	SetWindowText(Total,'Total');
+	TotalCount:=CreateGadget(ChannelStatistics,2,47,66,25,20);
+	SetWindowText(TotalCount,$members);
+	SetWindowAttr(TotalCount,1,0);
+	SetWindowAttr(TotalCount,2,16744576);
+	{}
+	InfoBox:=CreateGadget(ChannelStatistics,9,78,0,116,86);
+	SetWindowText(InfoBox,'Channel Info');
+	{}
+	ChannelBot:=CreateGadget(InfoBox,1,4,16,70,13);
+	SetWindowText(ChannelBot,'Channel Bot');
+	SetWindowAttr(ChannelBot,1,12632256);
+	SetWindowAttr(ChannelBot,2,0);
+	WhichChannelBot:=CreateGadget(InfoBox,2,80,12,32,20);
+	SetWindowText(WhichChannelBot,$UsedBot);
+	SetWindowAttr(WhichChannelBot,1,0);
+	SetWindowAttr(WhichChannelBot,2,16744576);
+	{}
+	ChannelName:=CreateGadget(InfoBox,1,4,39,72,13);
+	SetWindowText(ChannelName,'Channel Name');
+	ShowChannelName:=CreateGadget(InfoBox,2,5,57,106,20);
+	SetWindowText(ShowChannelName,$chan);
+	SetWindowAttr(ShowChannelName,1,0);
+	SetWindowAttr(ShowChannelName,2,16744576);
+end;

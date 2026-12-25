@@ -1,0 +1,1172 @@
+{Written by Wolf 10/1/97 AwayCenter by ZeroFlow :click on Help button for usage.
+/runscript [opcom] start 
+put these two lines in events on level 000-Unknowns ...Level User List *!*@* --> 
+ON CTCPREPLY:*:/runscript [opcom] pong $nick *1 :-
+ON INCOMING:/runscript [opcom] message $nick *1 :-
+put these three lines in events on level 500-FloodPro ...Level User List *!*@*
+ON NOTICE:*:*: :-
+ON INCOMING: :-
+DCC: :-
+make sure you don't have any other events the same as these or the pil won't work.
+*************************************************************************************************
+Remove midi files from Sound folder into pirch or your own Sound folder.
+*(note) do not remove stop.mid its purpose is to make the Stop button work.
+**(note) in Pirch under Prefs,Media make sure "Ignore if already playing sound" is unchecked.
+**************************************************************************************************}
+$msg:=*1
+$silent := 'false'; {to suppress the status of the message center change to true.}
+$AwayFile := $pirchpath + 'Away.ini';
+$Hotlist:= 'Media Player';
+$Help:='>>> Help File for 0pC0M <<<';
+$cmd:=strtoken($msg);
+if not fileexists($AwayFile) then
+begin
+	$BlankFile:= $pirchpath + 'pirch32.ini';
+	if not fileexists($BlankFile) then
+	begin
+		WriteLn('0pC0M~ Away Center - You do not seem to have a pirch32.ini file');
+		WriteLn('0pC0M~ Away Center - This prevents the script for building a new Away datafile');
+		halt;
+	end;
+	command('/filecopy ',$BlankFile,' ', $AwayFile);
+	command('/write -C  ',$AwayFile);
+	command('/write -I1  ',$AwayFile, ' [settings]');
+end;
+if $cmd = 'start' then
+begin
+	if OPCOM <> 0 then 
+	begin
+		destroywindow(OPCOM);
+		command('/runscript [OPCOM] close');
+		command('/runscript [OPCOM] start');
+		halt;
+	end;
+	OPCOM:=CreateWindow('0pC0M~v6 ¤ on '+$server,282,81,231,130);
+	SetWindowAttr(OPCOM,12,1);
+	SetEvent(OPCOM,1,'/runscript [OPCOM] close');
+	{}
+	GiveOps:=CreateGadget(OPCOM,4,173,0,26,17);
+	SetWindowText(GiveOps,'+OP');
+	SetEvent(GiveOps,1,'/runscript [OPCOM] giveops');
+	{}
+	TakeOps:=CreateGadget(OPCOM,4,199,0,25,17);
+	SetWindowText(TakeOps,'-OP');
+	SetEvent(TakeOps,1,'/runscript [OPCOM] takeops');
+	{}
+	Kick:=CreateGadget(OPCOM,4,181,18,19,17);
+	SetWindowText(Kick,'K');
+	SetEvent(Kick,1,'/runscript [OPCOM] kick');
+	{}
+	KickBan:=CreateGadget(OPCOM,4,200,18,24,17);
+	SetWindowText(KickBan,'KB');
+	SetEvent(KickBan,1,'/runscript [OPCOM] kickban');
+	{}
+	Exit:=CreateGadget(OPCOM,4,0,0,19,17);
+	SetWindowtext(Exit,'X');
+	SetEvent(Exit,1,'/runscript [OPCOM] exit');
+	{}
+	Name:=CreateGadget(OPCOM,4,34,18,36,17);
+	SetWindowtext(Name,'Name');
+	SetEvent(Name,1,'/runscript [OPCOM] name');
+	{}
+	Clear:=CreateGadget(OPCOM,4,0,18,34,17);
+	SetWindowtext(Clear,'Clear');
+	SetEvent(Clear,1,'/runscript [OPCOM] clear');
+	{}
+	Topic:=CreateGadget(OPCOM,4,138,0,35,17);
+	SetWindowtext(Topic,'Topic');
+	SetEvent(Topic,1,'/runscript [OPCOM] topic');
+	{}
+	Ping:=CreateGadget(OPCOM,4,108,0,30,17);
+	SetWindowtext(Ping,'Ping');
+	SetEvent(Ping,1,'/runscript [OPCOM] ping');
+	{}
+	Dcc:=CreateGadget(OPCOM,4,47,0,31,17);
+	SetWindowtext(Dcc,'DCC');
+	SetEvent(Dcc,1,'/runscript [OPCOM] dcc');
+	{}
+	Who:=CreateGadget(OPCOM,4,78,0,30,17);
+	SetWindowtext(Who,'Who');
+	SetEvent(Who,1,'/runscript [OPCOM] who');
+	{}
+	Msg:=CreateGadget(OPCOM,4,19,0,28,17);
+	SetWindowtext(Msg,'Msg');
+	SetEvent(Msg,1,'/runscript [OPCOM] msg');
+	{}
+	Play:=CreateGadget(OPCOM,4,48,87,28,18);
+	SetWindowtext(Play,'Play');
+	SetEvent(Play,1,'/runscript [OPCOM] play');
+	{}
+	Stop:=CreateGadget(OPCOM,4,165,87,30,18);
+	SetWindowtext(Stop,'Stop');
+	SetEvent(Stop,1,'/runscript [OPCOM] stop');
+	{}
+	KickOp:=CreateGadget(OPCOM,4,160,18,21,17);
+	SetWindowtext(KickOp,'M#');
+	SetEvent(KickOp,1,'/runscript [OPCOM] mass');
+	{}
+	FloodOn:=CreateGadget(OPCOM,4,0,54,85,17);
+	SetWindowtext(FloodOn,'°FloodPro-On°');
+	SetEvent(FloodOn,1,'/runscript [OPCOM] flon');
+	{}
+	FloodOff:=CreateGadget(OPCOM,4,85,54,85,17);
+	SetWindowtext(FloodOff,'°FloodPro-Off°');
+	SetEvent(FloodOff,1,'/runscript [OPCOM] flof');
+	{}
+	Wallops:=CreateGadget(OPCOM,4,170,54,55,17);
+	SetWindowtext(Wallops,'-Wallops-');
+	SetEvent(Wallops,1,'/runscript [OPCOM] wall');
+	{}
+	Minimize:=CreateGadget(OPCOM,4,195,87,30,18);
+	SetWindowtext(Minimize,'Min');
+	SetEvent(Minimize,1,'/runscript [OPCOM] minimize');
+	{}
+	View:=CreateGadget(OPCOM,4,128,70,32,16);
+	SetWindowtext(View,'View');
+	SetEvent(View,1,'/runscript [OPCOM] viewit');
+	{}
+	Back:=CreateGadget(OPCOM,4,96,70,32,16);
+	SetWindowtext(Back,'Back');
+	SetEvent(Back,1,'/runscript [OPCOM] back');
+	{}
+	Away:=CreateGadget(OPCOM,4,37,70,39,16);
+	SetWindowtext(Away,'Away');
+	SetEvent(Away,1,'/runscript [OPCOM] away');
+	{}
+	Time:=CreateGadget(OPCOM,4,0,70,37,16);
+	SetWindowtext(Time,'-Time-');
+	SetEvent(Time,1,'/runscript [OPCOM] time');
+	{}
+	Prefs:=CreateGadget(OPCOM,4,160,70,37,16);
+	SetWindowtext(Prefs,'Prefs');
+	SetEvent(Prefs,1,'/runscript [OPCOM] setup');
+	{}
+	Help:=CreateGadget(OPCOM,4,197,70,28,16);
+	SetWindowtext(Help,'Help');
+	SetEvent(Help,1,'/runscript [OPCOM] help');
+	{}
+	AwayPanel:=CreateGadget(OPCOM,10,77,69,19,17);
+	SetWindowtext(AwayPanel,'Off');
+	SetWindowAttr(AwayPanel,1,0);
+	SetWindowAttr(AwayPanel,2,16744576);
+	SetWindowAttr(AwayPanel,1,rgb(0,0,255));
+	{}
+	Panel:=CreateGadget(OPCOM,10,0,86,48,19);
+	SetWindowText(Panel,$newlabel);
+	SetWindowAttr(Panel,2,4);
+	SetWindowAttr(Panel,1,rgb(0,0,0));
+	{}
+	NameBox:=CreateGadget(OPCOM,2,70,18,90,17);
+	SetWindowText(NameBox,$name);
+	SetWindowAttr(NameBox,2,16744576);
+	SetWindowAttr(NameBox,1,0);
+	{}
+	ListBox:=CreateGadget(OPCOM,2,0,34,225,32);
+	SetWindowText(ListBox,$mesg);
+	SetWindowAttr(ListBox,2,0);
+	SetWindowAttr(ListBox,1,16744576);
+	send:=creategadget(OPCOM,4,1,69,0,0);
+	setwindowattr(send,9,1);
+	setevent(send,1,'/runscript [OPCOM] send');
+	{}
+	TextScroller:=CreateGadget(OPCOM,8,75,86,89,12);
+	setwindowtext(TextScroller,$Hotlist);
+	i:=listappend(TextScroller,$Hotlist);
+	i:=listappend(TextScroller,'allshewan.mid');
+	i:=listappend(TextScroller,'beginning.mid');
+	i:=listappend(TextScroller,'brikwal.mid');
+	i:=listappend(TextScroller,'comundn.mid');
+	i:=listappend(TextScroller,'dust.mid');
+	i:=listappend(TextScroller,'fields.mid');
+	i:=listappend(TextScroller,'gangstas.mid');
+	i:=listappend(TextScroller,'hndnpckt.mid');
+	i:=listappend(TextScroller,'jump.mid');
+	i:=listappend(TextScroller,'jus`a`girl.mid');
+	i:=listappend(TextScroller,'kissrose.mid');
+	i:=listappend(TextScroller,'novrain.mid');
+	i:=listappend(TextScroller,'policytru.mid');
+	i:=listappend(TextScroller,'rightnow.mid');
+	i:=listappend(TextScroller,'st_elmo.mid');
+	i:=listappend(TextScroller,'stairway.mid');
+	i:=listappend(TextScroller,'wrapfing.mid');
+	i:=listappend(TextScroller,'xfiles.mid');
+	command('/callback PONG [OPCOM]');
+	command('/timer lagtimer -1 1 /runscript [OPCOM] png');
+end
+if Strupper($1) = 'RESTART' then
+begin
+command('/callback PONG [OPCOM]');
+command('/timer lagtimer -1 1 /runscript [OPCOM] png');
+end
+else if $cmd = 'mass' then
+begin
+Mass:=createwindow('Mass#Cmds',430,81,83,117);
+Sts:=creategadget(Mass,4,0,0,77,16);
+setwindowtext(Sts,'ChannelStats');
+setevent(Sts,1,'/runscript [OPCOM] sts');
+Mgr:=creategadget(Mass,4,0,16,77,16);
+setwindowtext(Mgr,'MassGreet-Hi');
+setevent(Mgr,1,'/runscript [OPCOM] mgr');
+Cbl:=creategadget(Mass,4,0,32,77,16);
+setwindowtext(Cbl,'ClearBanList');
+setevent(Cbl,1,'/runscript [OPCOM] cbl');
+Mk:=creategadget(Mass,4,0,48,77,16);
+setwindowtext(Mk,'MassKickOps');
+setevent(Mk,1,'/runscript [OPCOM] mk');
+Mkb:=creategadget(Mass,4,0,64,77,16);
+setwindowtext(Mkb,'MassKickBan');
+setevent(Mkb,1,'/runscript [OPCOM] mkb');
+Links:=creategadget(Mass,4,0,80,77,16);
+setwindowtext(Links,'Server-Links');
+setevent(Links,1,'/runscript [OPCOM] links');
+end
+else if $cmd = 'topic' then
+begin
+Topic:=createwindow('TopicCom~',430,81,83,100);
+Topik1:=creategadget(Topic,4,0,0,77,16);
+setwindowtext(Topik1,'Normal-Topic');
+setevent(Topik1,1,'/runscript [OPCOM] topik1');
+Topik2:=creategadget(Topic,4,0,16,77,16);
+setwindowtext(Topik2,'Graphic-One');
+setevent(Topik2,1,'/runscript [OPCOM] topik2');
+Topik3:=creategadget(Topic,4,0,32,77,16);
+setwindowtext(Topik3,'Graphic-Two');
+setevent(Topik3,1,'/runscript [OPCOM] topik3');
+Topik4:=creategadget(Topic,4,0,48,77,16);
+setwindowtext(Topik4,'Graphic-Three');
+setevent(Topik4,1,'/runscript [OPCOM] topik4');
+Topik5:=creategadget(Topic,4,0,64,77,16);
+setwindowtext(Topik5,'Graphic-Four');
+setevent(Topik5,1,'/runscript [OPCOM] topik5');
+end
+else if $cmd = 'help' then
+begin
+Help:=createwindow('HelpCom~',315,210,165,108);
+TextScroller:=CreateGadget(Help,7,1,1,157,88);
+setwindowtext(TextScroller,$Help);
+i:=listappend(TextScroller,$Help);
+i:=listappend(TextScroller,'..............Instructions.............'); 
+i:=listappend(TextScroller,'*{note} do not remove');
+i:=listappend(TextScroller,'stop.mid its purpose is to');
+i:=listappend(TextScroller,'**{note} all kick related ');
+i:=listappend(TextScroller,'buttons use a default kick');
+i:=listappend(TextScroller,'msg if one is not typed in.');
+i:=listappend(TextScroller,'----------------{Boxes}----------------');
+i:=listappend(TextScroller,'[Black Box]=name area');
+i:=listappend(TextScroller,'[Grey&Blue Box]=text area');
+i:=listappend(TextScroller,'[Green Panel]=lagmeter');
+i:=listappend(TextScroller,'[Blue Box]=message status.');
+i:=listappend(TextScroller,'---------------{Buttons}---------------');
+i:=listappend(TextScroller,'***{note}=to send a private,');
+i:=listappend(TextScroller,'notice click on name in');
+i:=listappend(TextScroller,'channel or type nick in name');
+i:=listappend(TextScroller,'area,then type message in');
+i:=listappend(TextScroller,'text area,press enter,');
+i:=listappend(TextScroller,'for Notice,Whois,Ping,DCC and');
+i:=listappend(TextScroller,'Msg too work properly you must');
+i:=listappend(TextScroller,'a name hilited in the channel.');
+i:=listappend(TextScroller,'[X]=closes pirch.');
+i:=listappend(TextScroller,'[Msg]=click on name in ');
+i:=listappend(TextScroller,'channel or type nick in ');
+i:=listappend(TextScroller,'name area to open a ');
+i:=listappend(TextScroller,'private message window,');
+i:=listappend(TextScroller,'even if they are not');
+i:=listappend(TextScroller,'accepting.');
+i:=listappend(TextScroller,'[Clear] clears text area.');
+i:=listappend(TextScroller,'[DCC] click on name in');
+i:=listappend(TextScroller,'channel or type nick in');
+i:=listappend(TextScroller,'name area,press DCC');
+i:=listappend(TextScroller,'for a private chat.');
+i:=listappend(TextScroller,'[Name]=clears name area.');
+i:=listappend(TextScroller,'[Who]=click on name in');
+i:=listappend(TextScroller,'channel or type nick in');
+i:=listappend(TextScroller,'name area to do a Whois.');
+i:=listappend(TextScroller,'[Ping]=click on name in');
+i:=listappend(TextScroller,'channel or type nick in');
+i:=listappend(TextScroller,'name area to do a Ping.');
+i:=listappend(TextScroller,'[Topic]=type a new topic in');
+i:=listappend(TextScroller,'text area then press Topic,');
+i:=listappend(TextScroller,'a prompt box for 5 diff. type');
+i:=listappend(TextScroller,'of topic designs will appear.');
+i:=listappend(TextScroller,'[FloodPro-On]=if you');
+i:=listappend(TextScroller,'suspect your being flooded');
+i:=listappend(TextScroller,'then press this button to ');
+i:=listappend(TextScroller,'stop it.');
+i:=listappend(TextScroller,'[FloodPro-Off]=when you');
+i:=listappend(TextScroller,'suspect the threat of');
+i:=listappend(TextScroller,'flooding is over then press');
+i:=listappend(TextScroller,'this button,do not forget to');
+i:=listappend(TextScroller,'to deactivate FloodPro or');
+i:=listappend(TextScroller,'you will get no Dcc or Msg.');
+i:=listappend(TextScroller,'[Wallops]=type a');
+i:=listappend(TextScroller,'message in text area,');
+i:=listappend(TextScroller,'and press to send a');
+i:=listappend(TextScroller,'message for ops only.');
+i:=listappend(TextScroller,'[M#]=a prompt box will');
+i:=listappend(TextScroller,'appear with a list of 7');
+i:=listappend(TextScroller,'channel related options.');
+i:=listappend(TextScroller,'Server-Links=press button');
+i:=listappend(TextScroller,'to see where the server');
+i:=listappend(TextScroller,'is split.');
+i:=listappend(TextScroller,'-ClearBanList=clears all');
+i:=listappend(TextScroller,'bans in a channel banlist.');
+i:=listappend(TextScroller,'-MassGreet-Hi=greets all');
+i:=listappend(TextScroller,'members in a channel');
+i:=listappend(TextScroller,'with a Hi.');
+i:=listappend(TextScroller,'-Channel-Stats=sends a');
+i:=listappend(TextScroller,'msg to room members');
+i:=listappend(TextScroller,'stating channel status,');
+i:=listappend(TextScroller,'room name,what server and');
+i:=listappend(TextScroller,'seperating ops and non-op');
+i:=listappend(TextScroller,'members.');
+i:=listappend(TextScroller,'-MassKickOps=type a kick');
+i:=listappend(TextScroller,'msg in text area,kicks all');
+i:=listappend(TextScroller,'ops only.');
+i:=listappend(TextScroller,'-MassKickBan=type a kick');
+i:=listappend(TextScroller,'msg in text area,kick and');
+i:=listappend(TextScroller,'bans all ops only.');
+i:=listappend(TextScroller,'[-Time-]=tells room your time');
+i:=listappend(TextScroller,'day and date..');
+i:=listappend(TextScroller,'[Min]=minimizes 0pC0M size.');
+i:=listappend(TextScroller,'[MediaPlayer]=press down');
+i:=listappend(TextScroller,'arrow to scroll and select a');
+i:=listappend(TextScroller,'title for a sound file.');
+i:=listappend(TextScroller,'[Play]=plays selected');
+i:=listappend(TextScroller,'sound file,type in text ');
+i:=listappend(TextScroller,'area to attach a msg.');
+i:=listappend(TextScroller,'[Stop]=stops selected');
+i:=listappend(TextScroller,'sound file.');
+i:=listappend(TextScroller,'[+OP]=click on name in');
+i:=listappend(TextScroller,'channel to give ops.');
+i:=listappend(TextScroller,'[-OP]=click on name in');
+i:=listappend(TextScroller,'channel to take ops.');
+i:=listappend(TextScroller,'[K]=click on name in');
+i:=listappend(TextScroller,'channel to kick');
+i:=listappend(TextScroller,'type kick msg in text area.');
+i:=listappend(TextScroller,'[KB]=click on name in');
+i:=listappend(TextScroller,'channel to kick and ban,');
+i:=listappend(TextScroller,'type kick msg in text area.');
+i:=listappend(TextScroller,'[Prefs]=brings up a prompt');
+i:=listappend(TextScroller,'box of settings for the');
+i:=listappend(TextScroller,'Away Message Center.');
+i:=listappend(TextScroller,'-Change Nick=option to');
+i:=listappend(TextScroller,'change your nick+AWAY,');
+i:=listappend(TextScroller,'when you press Away.');
+i:=listappend(TextScroller,'-EnableTimer=repeats msg.');
+i:=listappend(TextScroller,'to the room that you are');
+i:=listappend(TextScroller,'away,status of the');
+i:=listappend(TextScroller,'Msg Center & tells any');
+i:=listappend(TextScroller,'who msg you how long');
+i:=listappend(TextScroller,'you have been away.');
+i:=listappend(TextScroller,'-Messages Off=option to');
+i:=listappend(TextScroller,'turn off msg receiving after');
+i:=listappend(TextScroller,'Away has been pressed.');
+i:=listappend(TextScroller,'-Messages On=option to');
+i:=listappend(TextScroller,'turn msg receiving back');
+i:=listappend(TextScroller,'on after it has been');
+i:=listappend(TextScroller,'turned off.');
+i:=listappend(TextScroller,'[Away]=marks you as away');
+i:=listappend(TextScroller,'and turns on Msg-Center,');
+i:=listappend(TextScroller,'to change Away Msg');
+i:=listappend(TextScroller,'type new one in text area');
+i:=listappend(TextScroller,'before pressing Away.');
+i:=listappend(TextScroller,'[Back]=marks you as ');
+i:=listappend(TextScroller,'returned and turns off');
+i:=listappend(TextScroller,'Msg-Center.');
+i:=listappend(TextScroller,'[View]=brings up a Window');
+i:=listappend(TextScroller,'of Messages you Received');
+i:=listappend(TextScroller,'while you where Away.');
+i:=listappend(TextScroller,'-Clear Counter=clears the');
+i:=listappend(TextScroller,'counter of how many times');
+i:=listappend(TextScroller,'you have been away.');
+i:=listappend(TextScroller,'-Clear Messages=clears the');
+i:=listappend(TextScroller,'saved messages but not');
+i:=listappend(TextScroller,'the screen until next view.');
+i:=listappend(TextScroller,'*{note} Prefs check boxs');
+i:=listappend(TextScroller,'need only be saved once');
+i:=listappend(TextScroller,'though they can be');
+i:=listappend(TextScroller,'changed again.');
+i:=listappend(TextScroller,'**{note} you can easily');
+i:=listappend(TextScroller,'add your own sound files to');
+i:=listappend(TextScroller,'Media Player by opening the');
+i:=listappend(TextScroller,'pil and copying and pasting');
+i:=listappend(TextScroller,'i:=listappend(TextScroller,');
+i:=listappend(TextScroller,'***{note} the LagMeter');
+i:=listappend(TextScroller,'is pinging you every two');
+i:=listappend(TextScroller,'seconds,this tells you how');
+i:=listappend(TextScroller,'long it takes your text to');
+i:=listappend(TextScroller,'reach the server.');
+i:=listappend(TextScroller,'=======+ email +=======');
+i:=listappend(TextScroller,'problems or questions to');
+i:=listappend(TextScroller,'contacts@totcon.com');
+end
+else if $cmd='giveops' then
+begin
+opie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while opie <> number do
+begin
+opie:=opie+1;
+$opies:=snicklist($chan,opie);
+command('/mode ',$chan,' +o ',$opies);
+end
+end
+else if $cmd='takeops' then
+begin
+opie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while opie <> number do
+begin
+opie:=opie+1;
+$opies:=snicklist($chan,opie);
+command('/mode ',$chan,' -o ',$opies);
+end 
+end
+else if $cmd='kick' then
+begin
+kickie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while kickie <> number do
+begin
+kickie:=kickie+1;
+$kickies:=snicklist($chan,kickie);
+$mesg := getwindowtext(ListBox);
+mesglength := strlen($mesg);
+if mesglength < 2 then $mesg :='5,15 here let me show you the way out.'; 
+if mesglength > 1 then $mesg := '11,1 ' + getwindowtext(ListBox);
+end;
+begin
+command('/kick ' + $chan + ' ' + $kickies + ' ' + $mesg);
+setwindowtext(ListBox,' ');
+end
+end
+else if $cmd = 'mk' then begin
+$chan := $activewin;
+$mi := $me;
+for i := 1 to nickcount($chan) do begin
+$nick1:=nicklist($chan,i);
+if IsOp($chan,$nick1) then begin 
+if $nick1 = $mi then begin end else 
+$mesg := getwindowtext(ListBox);
+mesglength := strlen($mesg);
+if mesglength < 2 then $mesg :='15,1 you have been relieved of command'; 
+if mesglength > 1 then $mesg := '11,1 ' + getwindowtext(ListBox);
+end;
+begin
+command('/kick ',$chan,' ',$nick1,' ',$mesg);
+command('/timer end 1 1 /runscript [opcom] end');
+setwindowtext(ListBox,' ');
+end
+end
+end	
+else if $cmd = 'sts' then begin
+ops := 0;
+mems :=0;
+$chan := $activewin;
+for i := 1 to nickcount($chan) do begin
+$s:=nicklist($chan,i);
+usercount :=nickcount($chan);
+if $s = nicklist($chan,i) then
+mems := mems + 1;
+if isop($chan,$s) then 
+ops := ops + 1;
+end;
+if usercount > 0 then
+percentage := ops * 100 / usercount 
+else 
+percentage := 0;
+command('/verbose privmsg ' + $chan + ' :1=========== Channel Stats for 4',$chan,' 1============');
+command('/verbose privmsg ' + $chan + ' :Server =3 ',$server);
+command('/verbose privmsg ' + $chan + ' :1There are 3 ',mems,' 2members of 4' + $chan + ' 1(',ops,' are ops)  12',
+percentage,'% of 4' + $chanil + ' 3is occupied by ops.');
+command('/display > ' + $chan + ' 1=========== Channel Stats for 4',$chan,' 1============');
+command('/display > ' + $chan + ' 5Server =3 ',$server);
+command('/display > ' + $chan + ' 1There are 3 ',mems,' 2members of 4' + $chan + ' 1(',ops,' are ops)  12',
+percentage,'% of 4' + $chan+ ' 3is occupied by ops.');
+command('/timer end 1 1 /runscript [opcom] end');
+end
+else if $cmd = 'mgr' then begin
+$chan := $activewin;
+$people := '';
+for i := 1 to nickcount($chan) do begin
+$s:=nicklist($chan,i);
+usercount :=nickcount($chan);
+if ($s <> $me) and ($s <> 'cHiNbOt') and ($people <> 'cHiNbOt') then 
+$people := $people + $s + ', ';
+end;
+command('/verbose privmsg ' + $chan + ' :4hi1 ',$people);
+command('/display > ' + $chan + ' 4hi 1 ',$people,'');
+command('/timer end 1 1 /runscript [opcom] end');
+end
+else if $cmd = 'mkb' then begin
+$chan := $activewin;
+$mi := $me;
+for i := 1 to nickcount($chan) do begin
+$nick1:=nicklist($chan,i);
+if IsOp($chan,$nick1) then begin 
+if $nick1 = $mi then begin end else 
+$mesg := getwindowtext(ListBox);
+mesglength := strlen($mesg);
+if mesglength < 2 then $mesg :='1,11 MOTD: adios buttlick!!'; 
+if mesglength > 1 then $mesg := '11,1 ' + getwindowtext(ListBox);
+end;
+begin
+command('/ban ',$chan,' ',$nick1);
+command('/kick ',$chan,' ',$nick1,' ',$mesg);
+command('/timer end 1 1 /runscript [opcom] end');
+setwindowtext(ListBox,' ');
+end
+end
+end	
+else if $cmd='kickban' then
+begin
+banie:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while banie <> number do
+begin
+banie:=banie+1;
+$banies:=snicklist($chan,banie);
+$mesg := getwindowtext(ListBox);
+mesglength := strlen($mesg);
+if mesglength < 2 then $mesg :='8,1have fun pulling my foot out!'; 
+if mesglength > 1 then $mesg := '8,1 ' + getwindowtext(ListBox);
+end;
+begin
+command('/ban ',$chan,' ',$banies,' 1');
+command('/kick ' + $chan + ' ' + $banies + ' ' + $mesg);
+setwindowtext(ListBox,' ');
+end
+end
+else if $cmd = 'topik1' then
+begin
+$chan := $activewin;
+$mesg := getwindowtext(ListBox);
+command('/topic ' + $chan + ' ' + $mesg);
+command('/timer kill 1 1 /runscript [opcom] kill');
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'topik2' then
+begin
+$chan := $activewin;
+$mesg := '.¸.·´¯`·.¸¸.·´¯`·.¸><((((º> ' + getwindowtext(ListBox) + ' <º))))>< ¸.·´¯`·.¸¸.·´¯`·.¸.';
+command('/topic ' + $chan + ' ' + $mesg);
+command('/timer kill 1 1 /runscript [opcom] kill');
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'topik3' then
+begin
+$chan := $activewin;
+$mesg :=' ©=©=©=©=©=©=©  ' + getwindowtext(ListBox) + '  ©=©=©=©=©=©=© ';
+command('/topic ' + $chan + ' ' + $mesg);
+command('/timer kill 1 1 /runscript [opcom] kill');
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'topik4' then
+begin
+$chan := $activewin;
+$mesg :=' ^Å^ ^Å^  ^Å^ ^Å^ ' + getwindowtext(ListBox) + ' ^Å^ ^Å^ ^Å^ ^Å^ ';
+command('/topic ' + $chan + ' ' + $mesg);
+command('/timer kill 1 1 /runscript [opcom] kill');
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'topik5' then
+begin
+$chan := $activewin;
+$mesg :=' ¸,ø¤° ¥¤§¤§¤¥ °¤ø,¸   ' + getwindowtext(ListBox) + '  ¸,ø¤° ¥¤§¤§¤¤¥ °¤ø,¸';
+command('/topic ' + $chan + ' ' + $mesg);
+command('/timer kill 1 1 /runscript [opcom] kill');
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'flon' then
+begin
+$chan := $activewin;
+command('/set ctcp off');
+command('/flush');
+command('/enable 500');
+command('/display > ' +$chan+ ' ' +\5+ ' CTCP Off !');
+command('/display > ' +$chan+ ' ' +\5+ ' FloodPro Enabled !');
+end
+else if $cmd = 'flof' then
+begin
+$chan := $activewin;
+command('/set ctcp on');
+command('/disable 500');
+command('/display > ' +$chan+ ' ' +\5+ 'CTCP On !');
+command('/display > ' +$chan+ '  ' +\5+ 'FloodPro Disabled !');
+end
+else if $cmd = 'time' then
+begin
+$chan := $activewin;
+command('/verbose privmsg ' + $chan + ' :Time: =3 ',$time,' 4 ',$day,' 1 ',$date);
+command('/display > ' +$chan + ' ' +\4+ ' Time: =3 ',$time,' 4 ',$day,' 1 ',$date);
+end
+else if $cmd = 'links' then
+begin
+command('/links');
+command('/timer end 1 1 /runscript [opcom] end');
+end
+else if $cmd = 'wall' then
+begin
+$chan := $activewin;
+setwindowtext(NameBox,$chan);
+$mesg :='1[6Wallops4°6Notice1]: 6' + getwindowtext(ListBox);
+command('/opnotice ',$chan,' ',$mesg);
+command('/timer end 1 1 /runscript [opcom] end');
+setwindowtext(ListBox,' ');
+setwindowtext(NameBox,' ');
+end
+else if $cmd = 'msg' then
+begin
+name:=0;
+$chan := $activewin;
+$mesg :=getwindowtext(ListBox);
+number:=snickcount($chan);
+while name <> number do
+begin
+name:=name+1;
+$name:=snicklist($chan,name);
+if getwindowtext(NameBox) = '' or getwindowtext(NameBox) = ' ' then
+begin
+setwindowtext(NameBox,$name);
+end;
+$one := getwindowtext(NameBox);
+command('/query ' + $one);
+setwindowtext(NameBox,' ');
+end
+end
+else if $cmd = 'send' then
+begin
+name:=0;
+$chan := $activewin;
+$mesg :=getwindowtext(ListBox);
+number:=snickcount($chan);
+while name <> number do
+begin
+name:=name+1;
+$name:=snicklist($chan,name);
+if getwindowtext(NameBox) = '' or getwindowtext(NameBox) = ' ' then
+begin
+setwindowtext(NameBox,$name);
+end;
+$one := getwindowtext(NameBox);
+command('/notice ' + $one + ' ' + $mesg);
+setwindowtext(ListBox,' ');
+setwindowtext(NameBox,' ');
+end
+end
+else if $cmd = 'dcc' then
+begin
+name:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while name <> number do
+begin
+name:=name+1;
+$name:=snicklist($chan,name);
+if getwindowtext(NameBox)  = '' or getwindowtext(NameBox)  = ' ' then
+begin
+setwindowtext(NameBox,$name);
+end;
+$one := getwindowtext(NameBox);
+command('/dcc chat ' + $one);
+setwindowtext(NameBox,' ');
+end
+end
+else if $cmd = 'name' then
+begin
+setwindowtext(NameBox,' ');
+end
+else if $cmd = 'clear' then
+begin
+setwindowtext(ListBox,' ');
+end
+else if $cmd = 'exit' then
+begin
+command('/exit');
+end
+else if $cmd = 'stop' then
+begin
+$chan := $activewin;
+$stop := 'stop.mid';
+command('/sound ',$chan + ' ' + $stop);
+end
+else if $cmd = 'play' then
+begin
+$chan := $activewin;
+$song := getwindowtext(TextScroller);
+if getwindowtext(ListBox) = '' or getwindowtext(ListBox) = ' ' then 
+begin
+command('/sound ',$chan+ ' ' +$song);
+end
+else begin
+$mesg :=getwindowtext(ListBox);
+command('/sound ',$chan+ ' ' +$song+ ' ' +$mesg);
+command('/display > ',$chan+ ' ' +\11+ ' ' +$me+ ' ' +$mesg);
+setwindowtext(ListBox,' ');
+end
+end
+else if $cmd ='kill' then
+begin
+destroywindow(Topic);
+Topic :=0;
+{writeIn(\1,'Topic Shutdown');}
+end
+else if $cmd ='end' then
+begin
+destroywindow(Mass);
+Mass :=0;
+{writeIn(\1,'Mass Shutdown');}
+end
+else if $cmd ='close' then
+begin
+OPCOM :=0;
+{writeIn(\1,'OPCOM Shutdown');}
+lagstatus := 0;
+scriptresult := 0;
+loopcount:=0;
+seconds:=pingwait;
+command('/timer lagtimer die');
+end
+else if $cmd = 'minimize' then
+begin
+setwindowattr(OPCOM,7,0);
+minimizewindow:=createwindow('0pC0M~',448,81,65,37);
+setevent(minimizewindow,1,'/runscript [OPCOM] close');
+maximizewindow:=creategadget(minimizewindow,4,0,0,60,16);
+setwindowtext(maximizewindow,'MAXIMIZE');
+setevent(maximizewindow,1,'/runscript [OPCOM] maximize');
+end
+else if $cmd = 'maximize' then
+begin
+setwindowattr(OPCOM,7,1);
+setwindowattr(minimizewindow,7,0);
+end
+else if $cmd = 'ping' then
+begin
+name:=0;
+$chan := $activewin;
+number:=snickcount($chan);
+while name <> number do
+begin
+name:=name+1;
+$name:=snicklist($chan,name);
+if getwindowtext(NameBox)  = '' or getwindowtext(NameBox)  = ' ' then
+begin
+setwindowtext(NameBox,$name);
+end;
+$one := getwindowtext(NameBox);
+command('/ping ',$one);
+setwindowtext(NameBox,' ');
+end
+end
+if Strupper($1) = 'SETUP' then
+begin
+	WindowAwaySetup:=CreateWindow('Away Prefs',173,81,109,121);
+	SetEvent(WindowAwaySetup,1,'/runscript [OPCOM] closesetup');
+{}	CheckBoxNickchange:=CreateGadget(WindowAwaySetup,5,85,27,16,17);
+	SetWindowAttr(CheckBoxNickchange,8,0);
+	LabelNickChange:=CreateGadget(WindowAwaySetup,1,2,29,67,15);
+	SetWindowText(LabelNickChange,'Change Nick');
+	TopScreenLight:=CreateGadget(WindowAwaySetup,2,2,2,56,20);
+	SetWindowAttr(TopScreenLight,2,0);
+	SetWindowAttr(TopScreenLight,1,16744576);
+	SetWindowText(TopScreenLight,'0pC0M~');
+	Button1:=CreateGadget(WindowAwaySetup,4,62,2,38,20);
+	SetWindowText(Button1,'Save');
+	LabelNoMessages:=CreateGadget(WindowAwaySetup,4,10,61,72,15);
+	SetWindowText(LabelNoMessages,'Messages Off');
+	SetEvent(LabelNoMessages,1,'/runscript [OPCOM] nomessages');
+	LabelMessagesOn:=CreateGadget(WindowAwaySetup,4,10,83,72,15);
+	SetWindowText(LabelMessagesOn,'Messages On');
+	SetEvent(LabelMessagesOn,1,'/runscript [OPCOM] messageson');
+	LabelTimer:=CreateGadget(WindowAwaySetup,1,2,45,77,15);
+	SetWindowText(LabelTimer,'Enable Timer');
+{}	CheckBoxTimer:=CreateGadget(WindowAwaySetup,5,85,44,16,17);
+	SetWindowAttr(CheckBoxTimer,8,0);
+{}	SetEvent(Button1,1,'/runscript [OPCOM] saveoptions');
+	Begin 
+		SetWindowAttr(CheckBoxNickChange,8,StrToInt(iniread($AwayFile,'settings','nickchange','0')));
+		SetWindowAttr(CheckBoxTimer,8,StrToInt(iniread($AwayFile,'settings','timer','0')));
+	end;
+end;
+if Strupper($1) = 'VIEWIT' then
+begin
+	$Amount:= iniread($AwayFile,'settings','AwayCounter','0');
+	AwayCenter:=CreateWindow('0pC0M~Away Message Box',121,210,392,216);
+	ButtonPages:=CreateGadget(AwayCenter,1,8,4,76,15);
+	SetWindowText(ButtonPages,'Messages On --');
+	ButtonMessages:=CreateGadget(AwayCenter,1,242,4,25,15);
+	SetWindowText(ButtonMessages,'For--');
+	LightMessages:=CreateGadget(AwayCenter,2,271,1,110,26);
+	SetWindowAttr(LightMessages,1,0);
+	SetWindowAttr(LightMessages,2,16744576);
+	SetWindowText(LightMessages,($me));
+	LightName:=CreateGadget(AwayCenter,2,91,1,144,20);
+	SetWindowAttr(LightName,1,0);
+	SetWindowAttr(LightName,2,16744576);
+	SetWindowText(LightName,($server));
+	DigiRead:=CreateGadget(AwayCenter,2,93,176,40,15);
+	SetWindowAttr(DigiRead,1,1);
+	SetWindowAttr(DigiRead,2,16744576);
+	SetWindowText(DigiRead,$Amount);
+	Button2:=CreateGadget(AwayCenter,1,20,179,66,15);
+	SetWindowText(Button2,'Away Count--');
+	Button3:=CreateGadget(AwayCenter,4,140,179,76,15);
+	SetWindowText(Button3,'Clear Counter');
+	SetEvent(Button3,1,'/runscript [OPCOM] clearcnt');
+	Button4:=CreateGadget(AwayCenter,4,242,179,83,15);
+	SetWindowText(Button4,'Clear Messages');
+	SetEvent(Button4,1,'/runscript [OPCOM] clearini');
+	TheInbox:=CreateGadget(AwayCenter,7,2,22,381,155);
+	command('/runscript [OPCOM] messageview');
+	halt;
+end;
+if Strupper ($1) = 'SAVEOPTIONS' then
+begin
+	if (GetWindowAttr(CheckBoxNickchange,8)=1) then iniwrite($AwayFile,'settings','nickchange','1') else iniwrite($AwayFile,'settings','nickchange','0');
+	if (GetWindowAttr(CheckBoxTimer,8)=1) then iniwrite($AwayFile,'settings','timer','1') else iniwrite($AwayFile,'settings','timer','0');
+	destroywindow(WindowAwaySetup);
+	halt;
+end;
+if Strupper($1) = 'CLOSESETUP' then
+begin
+	WindowAwaySetup := 0;
+end;
+if Strupper($1) = 'MESSAGE' then
+begin
+	$msg:=*1;
+	$blah := strtoken($msg);
+	$nick := strtoken($msg);
+	$comment := $msg;
+	if (strtoint(iniread($AwayFile,'settings','NoMessages','0')) = 0) then
+	begin
+		MessageNumber := strtoint(iniread($AwayFile,'Message','MsgCount','0')) + 1;
+		if MessageNumber < 50 then  
+		iniwrite($AwayFile,'Message','Msg' + inttostr(MessageNumber),$nick + ':' + $comment);
+		iniwrite($AwayFile,'Message','MsgCount',inttostr(MessageNumber));
+		command('/msg ',$nick,' ',$me,' is not on but your message has been saved.');
+	end
+	else command('/notice ',$nick,' Messaging is disabled.');
+	command('/display > ',$activewin,' <',$nick,'> [ Messaging You !! ]');
+end;
+if Strupper($1) = 'AWAY' then
+begin
+	SetWindowtext(AwayPanel,'On');
+	$msg:=*1;
+	$blah := strtoken($msg);
+	$comment := $msg + getwindowtext(ListBox) ;
+	awaycommentlenght := strlen($comment);
+	if awaycommentlenght < 2 then $comment :='-but I will be back-'; 
+	AwayCount := strtoint(iniread($AwayFile,'settings','AwayCounter','0')) + 1;
+	Begin
+		iniwrite($AwayFile,'settings','AwayCounter',inttostr(AwayCount));
+		iniwrite($AwayFile,'settings','nomessages','0');
+	end;
+	iniwrite($AwayFile,'settings','LastAway',$time + '  ' +$day + '  '+ $date);
+	if StrUpper($Silent)='FALSE' then
+	begin
+		If (StrToInt(iniread($AwayFile,'settings','nomessages','0')) = 0) then $MessageComment:='MSG CENTER [ON]';
+		$Amount:='# ['+iniread($AwayFile,'settings','AwayCounter','0')+']';
+		command('/achan /me is away. (-',$comment,'-)',' -+- ',$MessageComment,' ',$Amount);
+		$AwayMessage:=$Comment;
+		iniwrite($AwayFile,'settings','AwayMessage',$AwayMessage);
+	end
+	else 
+	begin
+		command('/achan /me is away. (-',$comment,'-)');
+		$AwayMessage:=$comment;
+		iniwrite($AwayFile,'settings','AwayMessage',$AwayMessage);
+	end;
+	if (strtoint(iniread($AwayFile,'settings','NickChange','0')) = 1) then 
+	begin
+		iniwrite($AwayFile,'settings','OldNick',$me);
+		$NewNick := StrCopy($me,1,9)+'AWAY';
+		command('/nick ',$NewNick);
+	end;
+	if (strtoint(iniread($AwayFile,'settings','Timer','0')) = 1) then
+	begin
+		command('/timer Away -1 300 /runscript [OPCOM] showme ',$comment);
+	end;
+	begin
+		command('/aserv /away ','Away since ',$time,' ',$day,' ',$date,' :-',$comment,'-');
+		SetWindowtext(ListBox,' ');
+	end
+end;
+if Strupper($1) = 'NOMESSAGES' then
+begin
+	iniwrite($AwayFile,'settings','nomessages','1');
+	command('/achan /me has set... -+- MSG CENTER [OFF]');
+	destroywindow(WindowAwaySetup);
+	WindowAwaySetup := 0;
+	halt;
+end;
+if Strupper($1) = 'MESSAGESON' then
+begin
+	iniwrite($AwayFile,'settings','nomessages','0');
+	command('/achan /me has set... -+- MSG CENTER [ON]');
+	destroywindow(WindowAwaySetup);
+	WindowAwaySetup := 0;
+	halt;
+end;
+if Strupper($1) = 'BACK' then
+begin
+	SetWindowtext(AwayPanel,'Off');
+	If (StrToInt(iniread($AwayFile,'settings','nomessages','0')) = 0) then iniwrite($AwayFile,'settings','nomessages','1');
+	if strtoint(iniread($AwayFile,'settings','NickChange','0')) = 1 then command('/nick ',iniread($AwayFile,'settings','OldNick',$nick));
+	command('/achan /me is back. -+- MSG CENTER [OFF]');
+	if strtoint(iniread($AwayFile,'settings','Timer','0')) = 1 then command('/timer Away die');
+	command('/aserv /away');
+	halt;
+end;
+if Strupper($1) = 'MESSAGEVIEW' then
+begin
+	SetWindowAttr(LightMessages,1,rgb(0,0,255));
+	ListClear(TheInbox);
+	Messages := strtoint(iniread($AwayFile,'Message','MsgCount','0'));
+		if Messages > 0 then for i := 1 to Messages do begin
+			if listappend(TheInbox,iniread($AwayFile,'Message','Msg' + inttostr(i),'error')) then;
+		end
+	else if listappend(TheInbox,'No Messages.') then;
+end;
+if Strupper($1) = 'CLEARINI' then
+begin
+	for i := 1 to strtoint(iniread($AwayFile,'Message','MsgCount','0')) do iniwrite($AwayFile,'Message','Msg' + inttostr(i),'');
+		iniwrite($AwayFile,'Message','MsgCount','0');
+end;
+if Strupper($1) = 'CLEARCNT' then
+begin
+	SetWindowText(DigiRead,' ');
+	for i := 1 to strtoint(iniread($AwayFile,'AwayCounter','AwayCount','0')) do iniwrite($AwayFile,'AwayCounter','AwayCount' + inttostr(i),'');
+		iniwrite($AwayFile,'settings','AwayCounter','0');
+end;
+if Strupper($1) = 'SHOWME' then
+begin
+	if StrUpper($Silent)='FALSE' then
+	begin
+		$Comment := iniread($AwayFile,'settings','AwayMessage','not applicable');
+		If (StrToInt(iniread($AwayFile,'settings','nomessages','0')) = 0) then $MessageComment:='MSG CENTER [ON]' else $MessageComment:='MSG CENTER [OFF]';
+		command('/achan /me is away. (-',$comment,'-)',' -+- ',$MessageComment);
+	end
+	else
+	begin
+		$Comment := iniread($AwayFile,'settings','AwayMessage','not applicable');
+		command('/achan /me is away. (-',$comment,'-)');
+	end;
+end;
+if Strupper($1) = 'PNG' then
+begin
+lagmeter := 0;
+lagstatus := 0;
+pingdelay := 3; {<--change ping delay here} 
+pingwait := pingdelay - (pingdelay * 2);
+if loopcount = pingdelay then
+	begin
+		if lagstatus = 0 then
+		begin
+			lagstatus := 1;
+			command('/verbose PING '+inttostr(unixtime));
+		end;
+	end;
+if seconds > 0 then 
+	begin
+		if seconds < 6 then setwindowattr(Panel,1,rgb(0,255,0))
+		else if seconds < 14 then setwindowattr(Panel,1,rgb(255,255,0))
+		else setwindowattr(Panel,1,rgb(255,0,0));
+		$newlabel := '';
+		if seconds = 1 then
+		$newlabel := inttostr(seconds) + ' sec'
+		else $newlabel := inttostr(seconds) + ' secs';
+		setwindowtext(Panel,$newlabel);
+	end;
+seconds:=seconds+1;
+loopcount:=loopcount+1;
+end
+else begin
+seconds:=pingwait;
+lagstatus:=0;
+loopcount:=0;
+scriptresult:=0;
+end
+if Strupper($1) = 'PONG' then
+begin
+$nick := strtoken($msg);
+$ctcpcode := strtoken($msg);
+if $ctcpcode = 'PING' then
+command('/display > ',$activewin,' ',\13,'[',$nick,' PING Response] ',unixtime-strtoint($msg),' seconds')
+else
+command('/display > ',$activewin,' ',\13,'[',$nick,' ',$ctcpcode,' Response] ',$temp);
+halt;
+end;
+if Strupper($1) = 'WHO' then
+begin
+name:=0;
+$chanel := $activewin;
+number:=snickcount($chanel);
+while name <> number do
+begin
+name:=name+1;
+$name:=snicklist($chanel ,name);
+if getwindowtext(NameBox) = '' or getwindowtext(NameBox) = ' ' then
+setwindowtext(NameBox,$name);
+$one :=getwindowtext(NameBox);
+command('/whois ',$one);
+end;
+$one := $nick;
+sba:=strlen($one);
+sbc:=strlen($me);
+sbb:=sba+sbc+1;
+end
+if sba = strlen($one) and sbc = strlen($me) and sbb = sba+sbc+1 then
+begin
+command('/callback 301 [OPCOM]');
+command('/callback 311 [OPCOM]');
+command('/callback 312 [OPCOM]');
+command('/callback 313 [OPCOM]');
+command('/callback 317 [OPCOM]');
+command('/callback 319 [OPCOM]');
+command('/callback 318 [OPCOM]');
+command('/callback 401 [OPCOM]');
+end;
+$ab:=*2;
+$bb:=strcopy($ab,1,3);
+code:=strtoint($bb);
+strdel ($ab,1,3+sbb+1);
+if code = 301 then
+	begin
+$away:= 'Away :' + $ab;
+command ('/display > ',$chanel,' ',$away);
+	end;
+if code = 311 then
+	begin
+$nameid:= 'Address :' + $ab;
+command ('/display > ',$chanel,' ',$nameid);
+	end;
+if code = 312 then
+	begin
+$servid:= 'Server :' +$ab;
+command ('/display > ',$chanel,' ',$servid);
+	end;
+if code =319 then 
+	begin
+$chanid:= 'Channel :' + $ab;
+command ('/display > ',$chanel,' ',$chanid);
+	end;
+if code =317 then 
+	begin
+$tm := strtoken($ab);
+$idl := strtoken($ab);
+$one :=getwindowtext(NameBox);
+$bidye := 'Idle :' + $one;
+command ('/display > ',$chanel + ' ' +$bidye+ ' ' +$idl + 'seconds');
+	end;
+if code =401 then
+	begin
+$status:= 'Status :' + $ab;
+command ('/display > ',$chanel,' ',$status);
+	end;
+if code = 318 then 
+begin
+$report:= 'Report :' +$ab;
+command('/display > ',$chanel,' ',$report);
+command('/callback -d 301');
+command('/callback -d 311');
+command('/callback -d 312');
+command('/callback -d 313');
+command('/callback -d 317');
+command('/callback -d 319');
+command('/callback -d 318');
+command('/callback -d 401');
+setwindowtext(NameBox,' ');
+halt;
+end;
+if Strupper($1) = 'DOIT' then
+begin
+lagstatus := 0;
+scriptresult := 0;
+loopcount:=0;
+seconds:=pingwait;
+destroywindow(clearbans);
+command('/timer lagtimer die');
+command('/timer now 1 1 /runscript [OPCOM] now');
+end;
+if Strupper($1) = 'CBL' then
+begin
+	clearbans:=CreateWindow('Clear The BanList?', 284, 81, 116, 39);
+	Label1:=CreateGadget(clearbans, 4, 0, 0, 110, 17);
+	SetWindowText(Label1,' -----> Confirm! <-----');
+	SetEvent(Label1,1,'/runscript [OPCOM] doit');
+	command('/timer end 1 1 /runscript [OPCOM] end');
+end;
+if Strupper($1) = 'NOW' then
+begin
+	clearedbans:=0;
+	mems:=0;
+	$chans := $activewin;
+	command('/callback 367 [OPCOM]');
+	command('/callback 368 [OPCOM]');
+	currentban:=0;
+	command('/mode ' + $chans + ' +b');
+end
+else
+begin
+	$data:=*1;
+	$blah:=strtoken($data);
+	$type:=strtoken($data);
+	if $type='368'  then
+	begin
+		$chan:=strtoken($data);
+		$chan:=strtoken($data);
+		command('/callback -d 367');
+		if currentban=1 then
+			command('/mode ' + $chan + ' -b ' + $firstban)
+		else if currentban=2 then
+			command('/mode ' + $chan + ' -bb ' + $firstban + ' ' + $secondban)
+		else if currentban=3 then
+			command('/mode ' + $chan + ' -bbb ' + $firstban + ' ' + $secondban + ' ' + $thirdban);
+		if not clearedbans=0 then
+		begin
+			command('/display > ' + $chan + ' <' + $me + '> 10A Clear Banlist brought to you by 1Whisper');
+			command('/verbose privmsg ' + $chan + ' :10A Clear Banlist brought to you by 1 ',$me);
+		end
+		else
+			command('/display > ' + $chan + ' ' + \16 + 'Ban List is empty.');
+		command('/timer restart 1 6 /runscript [OPCOM] restart');
+		command('/callback -d 368');
+		halt;
+	end;
+	$blah:=strtoken($data);
+	$chan:=strtoken($data);
+	$ban:=strtoken($data);
+	if currentban=0 then
+	begin
+		$firstban := $ban;
+		currentban:=1;
+	end
+	else if currentban=1 then
+	begin
+		$secondban:=$ban;
+		currentban:=2;
+	end
+	else if currentban=2 then
+	begin
+		$thirdban:=$ban;
+		currentban:=3;
+	end
+	else if currentban=3 then
+	begin
+		currentban:=0;
+		for i := 1 to nickcount($chan) do begin
+		$s:=nicklist($chan,i);
+		mems :=nickcount($chan);
+		if isop($chan,$s) and $s = nicklist($chan,i) then
+		$ban := mems;
+		command('/mode ' + $chan + ' -bbbb ' + $firstban + ' ' + $secondban + ' ' + $thirdban + ' ' + $ban);
+	end
+	end;
+	clearedbans:=1;
+halt;
+end;

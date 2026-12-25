@@ -1,0 +1,64 @@
+{
+make a popup called control then add this
+/runscript [tpluscntrl] create
+thats all
+budman
+}
+$cmd:=$1;
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('TextPlayerPlus+© control center by Budman',321,59,322,65);
+	SetWindowAttr(Design,12,1);
+	Button1:=CreateGadget(Design,4,0,1,50,15);
+	SetWindowText(Button1,'Text');
+	SetEvent(Button1,1,'/runscript [tplus] create 1');
+	Button2:=CreateGadget(Design,4,53,1,50,15);
+	SetWindowText(Button2,'Mirc AZ');
+	SetEvent(Button2,1,'/runscript [tplus] create 2');
+	Button3:=CreateGadget(Design,4,105,1,50,15);
+	SetWindowText(Button3,'People');
+	SetEvent(Button3,1,'/runscript [tplus] create 3');
+	Button4:=CreateGadget(Design,4,158,1,50,15);
+	SetWindowText(Button4,'Animals');
+	SetEvent(Button4,1,'/runscript [tplus] create 4');
+	Button5:=CreateGadget(Design,4,211,1,50,15);
+	SetWindowText(Button5,'Romance');
+	SetEvent(Button5,1,'/runscript [tplus] create 5');
+	Button6:=CreateGadget(Design,4,263,1,50,15);
+	SetWindowText(Button6,'Misc');
+	SetEvent(Button6,1,'/runscript [tplus] create 6');
+{================================================}
+	Button7:=CreateGadget(Design,4,1,20,50,16);
+	SetWindowText(Button7,'Minimize');
+	SetEvent(Button7,1,'/runscript [tpluscntrl] MINI');
+	Button8:=CreateGadget(Design,4,263,20,50,16);
+	SetWindowText(Button8,'Close');
+	SetEvent(Button8,1,'/runscript [tpluscntrl] CLOSE');
+{================================================}
+	Label1:=CreateGadget(Design,1,55,22,235,16);
+	SetWindowText(Label1,'    Please Select The File Type You Want  ');
+	SetWindowAttr(Label1,1,255);
+	SetWindowAttr(Label1,2,65535);
+end;
+if StrUpper($cmd)='MINI' then begin
+setwindowattr(Design,7,0);
+Player:=CreateWindow('Control',500,20,85,45);
+SetWindowAttr(Player,12,5);
+Button1:=CreateGadget(Player,4,1,0,75,19);
+SetWindowText(Button1,'Maximize');
+SetEvent(Button1,1,'/runscript [tpluscntrl] MAX');
+end;
+if StrUpper($cmd)='MAX' then begin
+setwindowattr(Design,7,1);
+destroywindow(Player);
+end;
+if strupper($cmd) = 'CLOSE' then
+begin
+destroywindow(Design);
+end
+{
+© Copyright 1997 By Budman and Aixa. All rights reserved.
+No part may be reproduced without the Author(s) permission
+budman aka steve farrington
+Aixa aka mary lehto
+}

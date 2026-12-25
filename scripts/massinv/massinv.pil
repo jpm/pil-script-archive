@@ -1,0 +1,15 @@
+{MassInvite - This script will invite all nicks that you have highlighted to a channel of your choosing.
+Needed Popups - Invite:/runscript [massinv] # $$?="What channel to mass invite to?"
+Pil by GTi  from Script: MyFault 1.0
+Enjoy}
+$chan := $1
+$msg := *2
+$s := ''
+count := snickcount($chan)
+i := 1
+for i := 1 to count do
+begin
+$s := snicklist($chan,i);
+	if  ($s <> $me) then
+command('/invite ',snicklist($chan,i),' ',$msg)
+end

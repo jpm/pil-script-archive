@@ -1,0 +1,127 @@
+{Run Command From a Combo box (RCFC) v1.0 by catseye
+type "/runscript [rcfc] create " to start this PIL
+If you find any bugs please report to chinjyur@ms9.hinet.net...}
+$ini := $pirchpath+'rcfc.ini';
+$names := iniread($ini,$num,'Name','Not Found');
+$total := iniread($ini,'total','total','Not Found');
+{Create GUI}
+If StrUpper($1)='CREATE' then
+begin
+run:=CreateWindow('RCFC-'+$server,399,22,216,46);
+start:=CreateGadget(run,4,157,0,52,22);
+SetWindowText(start,'Run!');
+nameslist:=CreateGadget(run,8,0,1,156,21);
+SetEvent(start,1,'/runscript [rcfc] run');
+SetEvent(run,1,'/runscript [rcfc] close');
+lww := ListAppend(nameslist,'Edit');
+i := 1;
+while i <= strtoint($total) do
+begin
+$nums :=  inttostr(i);
+$names := iniread($ini,$nums,'Name','Not Found');
+$titles := '#'+$nums+'-'+$names;
+lww := ListAppend(nameslist,$titles);
+i := i+1;
+end;
+SetWindowText(nameslist,'Edit');
+end;
+{Run command}
+If StrUpper($1)='RUN' then
+begin
+$num1 := GetWindowText(nameslist);
+If $num1='Edit' then
+begin
+command('/runscript [rcfc] edit');
+halt;
+end;
+$num := StrCopy($num1,2,1);
+$cmd := iniread($ini,$num,'Cmd','Not Found');
+If $cmd='Not Found' then
+halt;
+command($cmd);
+halt;
+end;
+{Edit command}
+If StrUpper($1)='EDIT' then
+begin
+edit:=CreateWindow('RCFC edit window',117,123,323,89);
+list:=CreateGadget(edit,8,0,0,149,21);
+title:=CreateGadget(edit,2,1,39,127,21);
+cmd:=CreateGadget(edit,2,135,38,176,23);
+ok:=CreateGadget(edit,4,236,3,74,20);
+SetWindowText(ok,'OK');
+copy:=CreateGadget(edit,4,155,3,75,19);
+SetWindowText(copy,'Copy');
+label1:=CreateGadget(edit,1,10,23,100,13);
+SetWindowText(label1,'           Title');
+Label2:=CreateGadget(edit,1,186,25,100,13);
+SetWindowText(Label2,'Command');
+SetEvent(copy,1,'/runscript [rcfc] copy');
+SetEvent(ok,1,'/runscript [rcfc] ok');
+heehee := ListAppend(list,'New');
+a := 1;
+while a <= strtoint($total) do
+begin
+$num :=  inttostr(a);
+$names := iniread($ini,$num,'Name','Not Found');
+$thetitle := '#'+$num+' '+$names;
+heehee := ListAppend(list,$thetitle);
+a := a+1;
+end;
+SetWindowText(list,'New');
+end;
+{Copy}
+If StrUpper($1)='COPY' then
+begin
+If GetWindowText(list)='New' then
+halt;
+If GetWindowText(list)='' then
+halt;
+$num1 := GetWindowText(list);
+$num := StrCopy($num1,2,1);
+$cmd := iniread($ini,$num,'Cmd','Not Found');
+$Title := iniread($ini,$num,'Name','Not Found');
+SetWindowText(title,$Title);
+SetWindowText(cmd,$cmd);
+end; 
+{OK}
+If StrUpper($1)='OK' then
+begin
+totalnew := strtoint($total);
+If GetWindowText(list)='' then
+halt;
+If GetWindowText(list)='New' then
+begin
+totalnew := totalnew+1;
+$newtotal := inttostr(totalnew);
+$title1 := GetWindowText(title);
+$cmd := GetWindowText(Cmd);
+If not fileexists($ini) then writeln('Creating ',$ini);
+iniwrite($ini,'Total','Total',$newtotal);
+iniwrite($ini,$newtotal,'Name',$title1);
+iniwrite($ini,$newtotal,'Cmd',$cmd);
+destroywindow(run);
+destroywindow(edit);
+command('/runscript [rcfc] create');
+halt;
+end;
+$newtotal := inttostr(totalnew);
+$num := StrCopy(GetWindowText(list),2,1);
+$title := GetWindowText(title);
+$cmd := GetWindowText(Cmd);
+If not fileexists($ini) then writeln('Creating ',$ini);
+iniwrite($ini,'Total','Total',$newtotal);
+iniwrite($ini,$num,'Name',$title);
+iniwrite($ini,$num,'Cmd',$cmd);
+destroywindow(run);
+destroywindow(edit);
+command('/runscript [rcfc] create');
+halt;
+end;
+{CLOSE WINDOW}
+If StrUpper($1)='CLOSE' then
+begin
+If edit=0 then
+writeln(\1,'Thanks for you using this PIL......If you find any bugs please report to mailto://chinjyur@ms9.hinet.net');
+run := 0;
+end;

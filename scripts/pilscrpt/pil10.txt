@@ -1,0 +1,68 @@
+
+    In pil03.txt i gave a sample random quit message pil that changes
+your quit message every time you log off irc. Now that we've covered
+using ini files, i'll tell you that there's an even better way.
+
+    The thing with the pil in pil03.txt is that it won't work if you
+just type "/quit" or if you just click the 'X' to close the window.
+In these cases, the default quit message is used. The default quit
+message is set by clicking "Prefs", then clicking the "Misc" tab and 
+typing in the quit message you want to use by default. 
+
+    Open up your Pirch32.ini file with notepad or whatever. Now look
+for the "[General]" section. Six or so lines down you will see the
+key "LogOffMsg". The value is whatever you typed in the box in your
+Prefs. 
+
+    We can use a pil script to write to the pirch32.ini file and change
+the message. That way, your Default quit message will change, so you
+can type "/quit" or click the 'X' and the random message will be 
+given for you.
+
+
+Example14-
+[QUIT]
+
+	$inifile := $pirchpath + 'pirch32.ini'
+	$quitfile := $pirchpath + 'quits.txt'  {you still have this file, right?}
+	begin
+		z := fileread($quitfile,0,$quitmsg); 
+		iniwrite($inifile,'General','LogOffMsg',$quitmsg);
+	end;
+
+
+    
+    Now you should click on the "Options" menu at the top of Pirch,
+select "AutoExec Options", and type in 
+
+	/runscript [quit]
+
+    Then every time you log on to a server, your default quit message
+will change.
+
+
+*** Just a note about AutoExec Options...
+
+    If you have several scripts you would like to run at startup,
+for example if you wanted to run the random quit pil, the lagmeter,
+and a few others, you can create a pil named [STARTUP], and in
+it put all the things you want to run at startup. like so...
+	
+	command('/set title Jellowe hasn',char(39),'t showed me this yet...');
+	command('/runscript [quit]');
+	command('/runscript [lagmeter] create');
+	command('/runscript [uwho] create ',$me);
+
+    Then in AutoExec Options, you could type in
+
+	/runscript [startup]
+
+so that you won't have to have so many lines in AutoExec. Actually in
+my scripts, I check a config.ini file for things to do at startup,
+so my [startup] pil is rather large and contains pil code, so all that
+stuff wouldn't work in AutoExec. Just an idea.
+
+
+
+jellowe@usa.net
+3/18/98

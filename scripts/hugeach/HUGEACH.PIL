@@ -1,0 +1,7 @@
+{===========hugeach.pil === written by MtnMan === 10/09/96======
+Usage: /runscript [hugeach] <nick>}
+$hugnick := *1;
+$target := '';
+for i := 1 to strlen($hugnick) do
+	$target := $target+'{*'+strcopy($hugnick,i,1)+'*}';
+command('/msg ',$audience,' ',$target);

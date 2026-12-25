@@ -1,0 +1,166 @@
+{ NewSeen.pil v1.5 by QuietStrm.  
+Make sure NEWSEEN.PIL, NEWFOUND.PIL, NEWSEEN.INI, and BADWORD.INI are located in you PIRCH directory.
+usage: See NewSeen.txt for instructions on usage.}
+{---------- DO NOT CHANGE ANYTHING BELOW THIS LINE ----------}
+$path :=$pirchpath+'newseen\';
+{---------- COMMON ----------}
+$cmd :=$1;
+{********** Find Routine **********}
+if $cmd = 'find' then
+	begin
+	$chan :=$2;
+	$looking :=$3;
+	$searchfor :=$4;
+	$mystop :='N';
+	if $looking = $searchfor then
+	begin
+		$mywarning := 'This program no longer supports looking up oneself - sorry';
+		command('/notice ', $looking, ' ', $mywarning);
+		halt;
+	end;
+	if not fileexists($path+'seen.ini') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path,'SEEN.INI NOT FOUND');
+		halt;
+	end;
+	filenum := strtoint(iniread($path+'seen.ini', 'Channel', $chan, '0'));
+	{if filenum = 0 then
+		begin
+			command('/display > ',$activewin,' ',\15,' ERROR: ',\15, 'READ ERROR ON ',\15, $path,'seen.ini);
+			halt;
+		end;}
+	for w:= 1 to filenum do
+	begin
+		if not fileexists($path+$chan+inttostr(w)+'.ini') then
+			begin
+			command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path, $chan, filenum, '.ini NOT FOUND');
+			halt;
+			end;
+	end;
+	if not fileexists($path+'Badwords.ini') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path,'BADWORDS.INI NOT FOUND');
+		halt;
+	end;
+	tstnum :=0;
+	nxtnum := strtoint(iniread($path + 'Badwords.ini', 'Wordcount', 'Count', '0'));
+	if nxtnum = 0 then
+		command('/ctcp ', $me, 'Does the Badwords.ini file exists?')
+	else
+		$words := $path + 'Badwords.ini';
+		for tstnum := 1 to nxtnum do
+			begin
+			$check :=iniread($words, 'Words', 'key' + inttostr(tstnum), 'Not Found');
+			checking := strpos($searchfor,$check);
+			if checking <> 0 then
+				begin
+				$newline :=$looking +\2+ '  You asked for something that is inappropriate to display - execution has been halted.';
+				command('/notice ', $looking, ' ',$newline);
+				halt;
+				end;
+			end;
+	
+	curnum := 1;
+	while curnum <= filenum do
+		begin
+		index := strpos('[',$searchfor);
+		while index = 1 do
+			begin
+			strdel($searchfor, index, 1);
+			index := strpos('[',$searchfor);
+			end;
+		$curfile := $path + $chan + inttostr(curnum) + '.ini';
+		$tmp := iniread($curfile, 'Tracked', $searchfor, 'Not Found');
+		if $tmp <> 'Not Found' then
+			begin
+				$mystop :='YES';
+				index := strpos(']',$searchfor);
+				if index = strlen($searchfor) then
+					begin
+					strins('[',$searchfor,1);
+					end;
+				$send := $looking + ' - ' +\2+$searchfor+\2+\31+' last ' + strtoken($tmp) + ' ';
+				$send := $send +\31+\3+ strtoken($tmp) +\3+\31+ ' on ' + strtoken($tmp);
+				$send := $send + ' at ' + strtoken($tmp) + ' ';
+				$send := $send + strtoken($tmp) + ' EST as ' +\31+ $tmp + '.';
+						
+				if $3 = $me then
+					begin
+					command('/display > ', $activewin, ' DISPLAY ', $send);
+					halt;
+					end;
+				if $3 <> $me then
+					begin
+					command('/notice  ',$looking,' ',$send);
+					halt;
+					end;
+			end
+	else if curnum = filenum then
+			begin
+			if $mystop <> 'YES' then
+				begin
+				if $looking = $me then
+					begin
+					command('/display ', $activewin, ' DISPLAY ',\15, ' You have no records of ', $searchfor, ' being on IRC.');
+					halt;
+					end
+				else if $looking <> $me then
+					begin
+					command('/notice ', $looking, ' ',\15, 'has no records of ',\2,' ',$searchfor,' ',\2,'being on IRC.');
+					halt;
+					end;
+				end;
+			end;
+	curnum := curnum + 1;
+		end;
+	end
+{********** Create Routine **********}
+else if $cmd = 'create' then
+	begin
+	$chan :=$2;
+	iniwrite($path + $chan + '1.ini', 'File', 'Number', '1');
+	iniwrite($path + $chan + '1.ini', 'TRACKED', '', '');
+	iniwrite($path + 'seen.ini', 'CHANNEL', $chan, '1');
+	end
+{********** Delete Routine **********}
+else if $cmd = 'delete' then
+	begin
+	$chan :=$2;
+	$pattern := 'Y';
+	$answer := strupper($3);
+	if not fileexists($path+'seen.ini') then
+	begin
+		command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path,'SEEN.INI NOT FOUND');
+		halt;
+	end;
+	filenum := strtoint(iniread($path+'seen.ini', 'Channel', $chan, '0'));
+	for w:= 1 to filenum do
+	begin
+		if not fileexists($path+$chan+inttostr(w)+ '.ini') then
+		begin
+			command('/display > ',$activewin,' ',\15,' ERROR: ',\15,$path, $chan, filenum, '.ini NOT FOUND');
+			halt;
+		end;
+	end;
+	curnum :=1;
+	if strmatch($3, $answer) then
+		begin
+			while curnum <= filenum do
+				begin
+				$curfile := $path+$chan+inttostr(curnum) + '.ini';
+				command('/filedel ', $curfile);
+				curnum := curnum + 1;
+				end;
+			iniwrite($path + 'seen.ini', 'CHANNEL', $chan, 'Deleted');
+			command('/display ', $activewin, ' DISPLAY Status Tracking files for ', $chan, ' deleted.');
+		end
+	else
+		begin
+		command('/display ', $activewin, ' STATERR Failed to delete tracking files for ', $chan, '.');
+		end;
+	end
+{**********Start Routine **********}
+else if $cmd = 'start' then
+	begin
+	iniwrite($path + 'seen.ini', 'CHANNEL', '', '');
+end;

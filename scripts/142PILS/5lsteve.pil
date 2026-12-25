@@ -1,0 +1,82 @@
+{
+-------------------------------------------------------------------------------------
+5-line-steve by Steve Hassenplug
+-------------------------------------------------------------------------------------
+5 line bold is a small script i wrote to do large text greetings......
+it is at the moment limited to 15 characters 
+it displays five lines with the characters made up of letters
+you need the alphashade.ini file which you can put anywhere as long
+as the ($inifile := 'd:\internet\pirch\alphashade.ini';) line points to it.
+a standard alias is required with
+/runscript [5LSteve] 0 *1
+in it.}
+letterwidth:=7;
+$TC:= $1 ;
+bgcolor:= strtoint($tc);
+$fix := '';
+$inifile := $pirchpath + 'alphas.ini';
+$s := '  ';
+$wholeword := *2;
+while strlen($wholeword) > 0 do
+begin
+	rnd1 := random(13)+1;
+	en:=strpos('/',$wholeword);
+	if en=0 then en:=strlen($wholeword);
+	$word:= strcopy($wholeword,1,en);
+	strdel($wholeword,1,en);
+length := strlen($word);
+if length > 35 then
+begin
+	command('words under 35 characters please');
+	halt;
+end;
+	$upper := strupper($word);
+for x := 1 to 5 do
+begin
+Block:=1;
+rnd:=rnd1;
+rndcnt:=-1;
+for y := 1 to length do
+begin
+	$char := strcopy($upper,y,1);
+	$x := inttostr(x);
+	$bold:='';
+	if strpos('~',$char) > 0 then block:=1-block else begin
+	$bold:= $char;
+	if (block) then $bold:= $s + iniread($inifile,$char,$x,'      ');
+	end;
+{if (block) then }
+begin
+$t1:='';
+for y:=1 to strlen($bold) do
+begin
+	rndcnt:=rndcnt+1;
+	if (rndcnt>letterwidth) or (not block) then begin
+		rndcnt:=block - 1;
+		rnd:=rnd+1;
+	end;
+	while rnd=0 or rnd=1 or rnd=2 or rnd=3 or rnd=5 or rnd=6 or rnd=7 or rnd=10 or rnd=bgcolor or (bgcolor=1 and rnd=14) do rnd:=rnd+1;
+	if rnd>15 then rnd:=4;
+	rndrk:=rnd;
+	if rnd=4 then rndrk:=5
+	else if rnd=8 then rndrk:=7
+	else if rnd=9 then rndrk:=3
+	else if rnd=11 then rndrk:=12
+	else if rnd=12 then rndrk:=2
+	else if rnd=13 then rndrk:=6
+	else if rnd=14 then rndrk:=1
+	else if rnd=15 then rndrk:=14;
+	$b1:=strcopy($bold,y,1);
+	if $b1 =' ' then c:=bgcolor else if $b1=char(35) then c:=rnd else c:=rndrk;
+	if (block) then c1:=c else c1:=bgcolor;
+	$t1:=$t1+ '' + inttostr(c) + ',' + inttostr(c1) + $b1;
+end;
+$bold:=$t1;
+end;
+$text:=$Text+$bold;
+end;
+command('','',rnd,$text);
+$text := '';
+end;
+command('0,0.');
+end;

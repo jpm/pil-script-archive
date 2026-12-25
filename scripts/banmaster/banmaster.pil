@@ -1,0 +1,151 @@
+{BanMaster by Brian32; to use this pil, just install it into the aliases, then
+add an alias of your choice, and put : /runscript [banmaster] create : in it.}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('BanMaster',13,5,149,246);
+	SetWindowAttr(Design,12,2);
+	BANdit:=CreateGadget(Design,2,0,1,104,21);
+	SetWindowText(BANdit,'BanMaster(Nick)');
+	SetWindowAttr(BANdit,1,0);
+	SetWindowAttr(BANdit,2,16777215);
+	Channel:=CreateGadget(Design,2,0,22,104,21);
+	SetWindowText(Channel,$activewin);
+	SetWindowAttr(Channel,1,0);
+	SetWindowAttr(Channel,2,16777215);
+	Button1:=CreateGadget(Design,4,0,44,75,25);
+	SetWindowText(Button1,'User');
+	SetEvent(Button1,1,'/runscript [banmaster] ZERO');
+	Button2:=CreateGadget(Design,4,75,44,66,25);
+	SetWindowText(Button2,'UnBan');
+	SetEvent(Button2,1,'/runscript [banmaster] ZERO0');
+	Button3:=CreateGadget(Design,4,0,69,75,25);
+	SetWindowText(Button3,'Id/Port/Serv');
+	SetEvent(Button3,1,'/runscript [banmaster] ONE');
+	Button4:=CreateGadget(Design,4,75,69,66,25);
+	SetWindowText(Button4,'UnBan');
+	SetEvent(Button4,1,'/runscript [banmaster] ONE1');
+	Button5:=CreateGadget(Design,4,0,94,75,25);
+	SetWindowText(Button5,'IdentServer');
+	SetEvent(Button5,1,'/runscript [banmaster] TWO');
+	Button6:=CreateGadget(Design,4,75,94,66,25);
+	SetWindowText(Button6,'UnBan');
+	SetEvent(Button6,1,'/runscript [banmaster] TWO2');
+	Button7:=CreateGadget(Design,4,0,119,75,25);
+	SetWindowText(Button7,'PortServer');
+	SetEvent(Button7,1,'/runscript [banmaster] THREE');
+	Button8:=CreateGadget(Design,4,75,119,66,25);
+	SetWindowText(Button8,'UnBan');
+	SetEvent(Button8,1,'/runscript [banmaster] THREE3');
+	Button9:=CreateGadget(Design,4,0,144,75,25);
+	SetWindowText(Button9,'NickOnly');
+	SetEvent(Button9,1,'/runscript [banmaster] FOUR');
+	Button10:=CreateGadget(Design,4,75,144,66,25);
+	SetWindowText(Button10,'UnBan');
+	SetEvent(Button10,1,'/runscript [banmaster]FOUR4');
+	Button11:=CreateGadget(Design,4,0,169,75,25);
+	SetWindowText(Button11,'ServerOnly');
+	SetEvent(Button11,1,'/runscript [banmaster] FIVE');
+	Button12:=CreateGadget(Design,4,75,169,66,25);
+	SetWindowText(Button12,'UnBan');
+	SetEvent(Button12,1,'/runscript [banmaster] FIVE5');
+	Button13:=CreateGadget(Design,4,105,0,36,44);
+	SetWindowText(Button13,'Kick');
+	SetEvent(Button13,1,'/runscript [banmaster] KICK');
+	Button14:=CreateGadget(Design,4,0,194,141,25);
+	SetWindowText(Button14,'Minimize');
+	SetEvent(Button14,1,'/runscript [banmaster] MIN');
+end;
+if StrUpper($1)='ZERO' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 0');
+end;
+if StrUpper($1)='ZERO0' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 0');
+end;
+if StrUpper($1)='ONE' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 1');
+end;
+if StrUpper($1)='ONE1' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 1');
+end;
+if StrUpper($1)='TWO' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 2');
+end;
+if StrUpper($1)='TWO2' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 2');
+end;
+if StrUpper($1)='THREE' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 3');
+end;
+if StrUpper($1)='THREE3' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 3');
+end;
+if StrUpper($1)='FOUR' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 4');
+end;
+if StrUpper($1)='FOUR4' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 4');
+end;
+if StrUpper($1)='FIVE' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/ban ',$Channel,' ',$Banned,' 5');
+end;
+if StrUpper($1)='FIVE5' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/unban ',$Channel,' ',$Banned,' 5');
+end;
+if StrUpper($1)='KICK' then 
+begin
+	$Banned := getwindowtext(BANdit);
+	$Channel := getwindowtext(Channel);
+		command('/kick ',$Channel,' ',$Banned,' ');
+end;
+if strupper($1) = 'MIN' then
+begin
+	MIN:=CreateWindow('BanMaster',233,96,86,52);
+	SetWindowAttr(MIN,12,4);
+	Panel1:=CreateGadget(MIN,10,0,0,80,29);
+	SetWindowText(Panel1,'Panel1');
+	max:=CreateGadget(Panel1,4,0,0,76,25);
+	SetWindowText(max,'Maximize');
+	SetEvent(max,1,'/runscript [banmaster] max');
+	setwindowattr(Design,7,0);
+end;
+if strupper($1)= 'MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;

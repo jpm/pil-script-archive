@@ -1,0 +1,19 @@
+{Script [GREET]      Welcomes nicks as and when they join the room}
+{ Required event:    ON JOIN:#:/runscript [GREET]  $nick    }
+{ Freeware by Carol Webster  June 1997  }
+$words:='Says†Hello†to Says†Hi†to Welcomes Says†G-day†to Greets'; 
+$colours:='12,9 10,11 12,13 8,3 1,13 6,11 4,9 3,15 8,15 11,5 15,12 12,15';
+{  pick a random greeting from the list in $ words  }
+index:=random(5)+1;
+for i:=1 to index do
+begin
+$greet:=strtoken($words);
+end;
+{  pick a random colour combination from the list in $ colours  }
+index:=random(12)+1;
+for i:=1 to index do
+begin
+$comb:=strtoken($colours);
+end;
+{  put the pieces together  }
+command('4,8 x¡x¡x¡'+$comb+' '+$me+' '+$greet+' '+$1+' 4,8 x¡x¡x¡ 0,0');

@@ -1,0 +1,72 @@
+{
+SHOWME v. 1.2 (9/17/96) ======= written my MtnMan ========
+Redirects a /whois to the channel designated by $wn
+Usage: /show <nick>
+Alias SHOW
+------------------------------------------------------------------------------------------------------
+/define xchan= $+ #
+/callback 301 [SHOWME]
+/callback 311 [SHOWME]
+/callback 319 [SHOWME]
+/callback 312 [SHOWME]
+/callback 313 [SHOWME]
+/callback 317 [SHOWME]
+/callback 318 [SHOWME]
+/whois $$1
+------------------------------------------------------------------------------------------------------ 
+}
+$wn := $xchan
+$msg := *2;
+$namemsg := *8
+$test := $0
+$cde := strtoken($msg);
+$x := strtoken($msg);	{requesting nick}
+$nick := strtoken($msg);	{whois nick}
+code := strtoint($cde);	{RPL CODE}
+if code = 301 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\17,,$msg);
+	end
+else if code = 311 then
+	begin
+		
+		$id := strtoken($msg);	{userid}
+		$port :=strtoken($msg);	{port}
+		$break :=strtoken($msg);	{break}
+		$username :=strtoken($msg);	{user name}
+		command('/display > ',$wn,' ',\16,\2,$nick,\2,'  ',$nick,'!',$id,'@',$port,' ',$break,' ',$namemsg,'       ',$time);
+	end
+else if code = 319 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\16,$msg);
+	end
+else if code = 312 then
+	begin
+		command('/display > ',$wn,' ',\16,$msg);
+	end
+else if code = 313 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\18,\2,'IRCop:  ',\2,\22,\31,$nick,\31,' ',$msg,\22);
+	end
+else if code = 317 then
+	begin
+		$idl := strtoken($msg);
+		$tm := strtoken($msg);
+		command('/display > ',$wn,' ',\16,$idl,' seconds idle, logged in at ', $tm);
+	end
+else if code = 318 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\16,$msg);
+command('/callback -d 301');
+command('/callback -d 311');
+command('/callback -d 319');
+command('/callback -d 312');
+command('/callback -d 313');
+command('/callback -d 317');
+command('/callback -d 318');
+command('/undefine xchan');
+end;

@@ -1,0 +1,100 @@
+{
+Devil OP v1.0 By ^Dogg^
+	Date: 3-22-98
+	Time 7:59 PM
+	Required Event: None
+	Useage: /runscript [devilop] create
+	Notes: This PIL may NOT be riped or copied or edited or 
+	            messed with in any way without permision. If you do not agree to 
+	            this then you must delete this PIL. Violators may be procicuted.
+Email: aramu@iname.com
+}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('<(-:{Devil OP}:-)> v1.0',192,18,175,121);
+	SetWindowAttr(Design,12,3);
+	channel:=CreateGadget(Design,2,0,0,84,21);
+	SetWindowText(channel,'#Channel');
+	SetWindowAttr(channel,1,0);
+	SetWindowAttr(channel,2,65280);
+	nick:=CreateGadget(Design,2,85,0,83,21);
+	SetWindowText(nick,'Nickname');
+	SetWindowAttr(nick,1,0);
+	SetWindowAttr(nick,2,65280);
+	kick:=CreateGadget(Design,4,0,43,25,15);
+	SetWindowText(kick,'Kick');
+	SetEvent(kick,1,'/runscript [devilop] kick');
+	ban:=CreateGadget(Design,4,26,43,22,15);
+	SetWindowText(ban,'Ban');
+	SetEvent(ban,1,'/runscript [devilop] ban');
+	kb:=CreateGadget(Design,4,98,43,70,15);
+	SetWindowText(kb,'Kick and Ban');
+	SetEvent(kb,1,'/runscript [devilop] kb');
+	op:=CreateGadget(Design,4,48,43,21,15);
+	SetWindowText(op,'OP');
+	SetEvent(op,1,'/runscript [devilop] op');
+	deop:=CreateGadget(Design,4,69,43,29,15);
+	SetWindowText(deop,'Deop');
+	SetEvent(deop,1,'/runscript [devilop] deop');
+	usecurrent:=CreateGadget(Design,4,0,58,168,15);
+	SetWindowText(usecurrent,'Use Current Window/Nickname');
+	SetEvent(usecurrent,1,'/runscript [devilop] current');
+	reason:=CreateGadget(Design,2,0,21,168,21);
+	SetWindowText(reason,'Reason');
+	SetWindowAttr(reason,1,0);
+	SetWindowAttr(reason,2,65280);
+	stat:=CreateGadget(Design,2,0,73,168,21);
+	SetWindowText(stat,'<(-:{Devil OP}:-)> Status Window');
+	SetWindowAttr(stat,1,0);
+	SetWindowAttr(stat,2,65280);
+end;
+if strupper($1) = 'KICK' then
+begin
+	$channel := getwindowtext(channel);
+	$who := getwindowtext(nick);
+	$reason := getwindowtext(reason);
+	command('/kick ',$channel,' ',$who,' ',$reason);
+	setwindowtext(stat,'KICK>'+$Who+'>'+$time+'>'+$channel+'>'+$reason);
+end;
+if strupper($1) = 'BAN' then
+begin
+	$channel := getwindowtext(channel);
+	$who := getwindowtext(nick);
+	command('/ban ',$channel,' ',$who,' 2');
+	setwindowtext(stat,'BAN>'+$Who+'>'+$time+'>'+$channel);
+end;
+if strupper($1) = 'KB' then
+begin
+	$channel := getwindowtext(channel);
+	$who := getwindowtext(nick);
+	$reason := getwindowtext(reason);
+	command('/ban ',$channel,' ',$who,' 2');
+	command('/kick ',$channel,' ',$who,' ',$reason);
+	setwindowtext(stat,'KB>'+$Who+'>'+$time+'>'+$channel+'>'+$reason);
+end;
+if strupper($1) = 'OP' then
+begin
+	$channel := getwindowtext(channel);
+	$who := getwindowtext(nick);
+	command('/mode ',$channel,' +o ',$who);
+	setwindowtext(stat,'OP>'+$Who+'>'+$time+'>'+$channel);
+end;
+if strupper($1) = 'DEOP' then
+begin
+	$channel := getwindowtext(channel);
+	$who := getwindowtext(nick);
+	command('/mode ',$channel,' -o ',$who);
+	setwindowtext(stat,'DEOP>'+$Who+'>'+$time+'>'+$channel);
+end;
+if strupper($1) = 'CURRENT' then
+begin
+	$chan := $activewin;
+	for i := 1 to snickcount($chan)do
+		setwindowtext(nick,snicklist($chan,i));
+	if $chan = '' then
+	begin
+		halt;
+	end
+	else
+		setwindowtext(channel,$chan);
+end;

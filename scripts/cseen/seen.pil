@@ -1,0 +1,35 @@
+{instructions are:
+add a new folder in your pirch directory called: seen
+make an event that will read the pil script like:
+ON JOIN:#:*:/runscript [seen] *}
+{Seen greeter ver .7b by CWA\V}
+$chan := $1 ;
+$name := $2 ;
+$filename := $name;
+{safety precs here}
+for a := 1 to strlen($filename) do begin
+	$char := strcopy($filename,a,1);
+	if $char = '\' or $char = '/' or $char = ':' or $char = '?' or $char = '<' or $char = '>' or $char = '*' or $char = '"' or $char = char(124) then strdel($filename,a,1);
+end;
+if not fileexists($pirchpath+'seen/'+$filename+'.sen') then begin
+	command('/notice '+$name+' Welcome to '+$chan+', '+$name+'.  This is the first time I'+char(39)+'ve seen you! Welcome!');
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',1,'1');
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',2,$time);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',3,$day);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',4,$date);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',5,$chan);
+end
+else if fileexists($pirchpath+'seen/'+$filename+'.sen') then begin
+	read := fileread($pirchpath+'seen/'+$filename+'.sen',1,$times);
+	read := fileread($pirchpath+'seen/'+$filename+'.sen',2,$tim);
+	read := fileread($pirchpath+'seen/'+$filename+'.sen',3,$dy);
+	read := fileread($pirchpath+'seen/'+$filename+'.sen',4,$dat);
+	read := fileread($pirchpath+'seen/'+$filename+'.sen',5,$chn);
+	command('/notice '+$name+' Welcome to '+$chan+', '+$name+'.  I'+char(39)+'ve seen you '+$times+' times.  I last saw you in '+$chn+' at '+$tim+' on '+$dy+', '+$dat+'.');
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',1,inttostr(strtoint($times)+1));
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',2,$time);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',3,$day);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',4,$date);
+	write := filewrite($pirchpath+'seen/'+$filename+'.sen',5,$chan);
+end
+else command('/display \15 Auto-Greet Error (Big trouble!)');

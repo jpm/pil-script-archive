@@ -1,0 +1,38 @@
+{  PIL SCRIPT [OPCOUNT]  written by shilo.  This is a modification of the sample
+COUNT script that's included with Pirch.
+Usage /runscript [OPCOUNT]
+Counts the people in the channel, seperating ops and 
+nonops }
+ops := 0;
+nonops:= 0;
+usercount := strtoint($members);
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if $s = 'X' then 
+		nonops := nonops + 1;
+	if $s = 'W' then 
+		nonops := nonops + 1;
+	if isop($audience,$s) then
+		ops := ops + 1;
+	
+end;
+if nonops = 1 then
+	$s2 := ' is not an op';
+if nonops <> 1 then 
+	$s2 := ' are not ops';
+ops := ops  - nonops;
+nonops := usercount - ops;
+if usercount > 0 then
+	percentageops:= ops * 100 / usercount
+else 
+	percentagenonops := 0;
+			
+if  usercount > 0 then
+	percentagenonops :=  nonops * 100 / usercount
+else
+	percentageops :=0
+if percentagenonops + percentageops < 100 then
+	percentageops := percentageops + 1
+command('/msg ',$audience,' 3There are ',$members, ' members of 12',$audience,' 4(',ops,' are ops 6and 12',nonops,$s2,'4)  ',
+	percentageops,'% of 12',$audience,'                                       10is occupied by 4Ops 6and ', percentagenonops,'%  of 12',$audience,' 10is occupied by 4Nonops                                      13,1 The time is ',  $time) ;

@@ -1,0 +1,94 @@
+{
+			             Mass Hello/Goodbye pil created by DiaMonD on Oct. 27, 1998.  =)
+					        The Text Graphics were completely by Alisha..... =)
+		              This will say hello to every nick in the channel excluding Chatnet's K9 bot and
+		Alisha's X-TrEmE bot and yourself.....save this to your aliases and create a function key aliase:
+
+			                             F(whatever) /runscript [arrowgreet] bye
+					         F(whatever) /runscript [arrowgreet] hello
+			or for a popup:
+					         arrowbye: /runscript [arrowgreet] bye
+					         arrowhello: /runscript [arrowgreet] hello	
+===========================================================================================}
+	$cmdd:=$1;
+begin
+if StrLower($cmdd) = 'bye' then $bye:=' 2,2...9 Goodbye 2,2...';
+if StrLower($cmdd) = 'hello' then $bye:=' 2,2......9 Hello 2,2......';
+	$cmdd:='';
+	$listing:='';
+	$chan:=$activewin;
+	$f1:='13®11 ';
+	$b1:=' 13¬2,2...';
+	$f2:='15®4 ';
+	$b2:=' 15¬2,2...';
+	$f3:='8®0 ';
+	$b3:=' 8¬2,2...';
+	$f4:='9®13 '; 
+	$b4:=' 9¬2,2...';
+	$f5:='11®15 ';
+	$b5:=' 11¬2,2...';
+	$f6:='4®8 '; 
+	$b6:=' 4¬2,2...';
+	ppl:=1;
+	msgtrip:=5;
+	greetend:= strtoint($members);
+while ppl <= greetend do
+begin
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f1+nicklist($audience,ppl)+$b1; 
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;
+	ppl:=ppl+1;
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f2+nicklist($audience,ppl)+$b2;
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;	
+	ppl:=ppl+1;
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f3+nicklist($audience,ppl)+$b3;
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;	
+	ppl:=ppl+1;
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f4+nicklist($audience,ppl)+$b4;
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;	
+	ppl:=ppl+1;
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f5+nicklist($audience,ppl)+$b5;
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;	
+	ppl:=ppl+1;
+	if (ppl <= greetend) and (nicklist($audience,ppl) <> $me) and (nicklist($audience,ppl) <> 'X-TrEmE') and (nicklist($audience,ppl) <> 'K9') then $listing:= $listing + $f6+nicklist($audience,ppl)+$b6;
+	if (nicklist($audience,ppl) = $me) or (nicklist($audience,ppl) = 'X-TrEmE') or (nicklist($audience,ppl) = 'K9') then msgtrip:=msgtrip+1;
+	if ppl = msgtrip then begin
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	msgtrip:=msgtrip+5;
+	if ppl >5 then $bye:=' 2,2...9 and 2,2....';
+	$listing:='';
+	end;	
+	ppl:=ppl+1;
+	end;
+	if ($listing <>'' ) then  command('/msg '+$chan+$hello+$listing);
+	$listing:='';
+end;

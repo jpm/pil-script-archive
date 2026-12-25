@@ -1,0 +1,22 @@
+{ usage: /runscript [reverse2] <text message> }
+{ probably will want to make an alias like
+- reverse2:/runscript [reverse2] *1 |}
+
+{This pil script was written by spanner}
+{and is really just a first attempt at using pil}
+
+{It is based on the piglatin script distributed with 0.82}
+
+{This script will reverse each word in turn and reverse the order of the words also}
+
+$target := '';
+$source := *1 ;
+while strlen($source) > 0 do
+begin
+        $c := strcopy($source,strlen($source),1);
+        strdel($source,strlen($source),1);
+        $target := $target + $c;
+    
+end;
+command('/msg ',$audience,' ',$target);
+

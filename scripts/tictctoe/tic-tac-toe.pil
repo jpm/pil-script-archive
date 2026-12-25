@@ -1,0 +1,209 @@
+{Tic Tac Toe v.1 bata.. 
+-By: elixir AKA: Mike. Check routine and Testing  contributed by: Chook
+-With the help of the Killer Pil ppl in #pirchPIL
+-To run this gaem you must have two players with the same pil. 
+-type /runscript [tic-tac-toe] start <Player2's Nick>
+-just click on the square you wna to place you X or o and then wait for the other player to do the same.. 
+-Put these in you events ON CHAT:[tic]*:/runscript [tic-tac-toe] *2
+			ON CHATOPEN:/runscript [tic-tac-toe] ready
+-This goes in your Channel Names list popup. TicTacToe:/runscript [tic-tac-toe] start $1 
+------------------
+NOTE: You have to press the buttons for the game grid on the corner of them(just a bit);
+}
+$cmd := $1;
+if $cmd = 'start' then 
+begin
+	$tempplayer := $2;
+	command('/notice ',$tempplayer,' DO you want to play Tic Tac Toe');
+	B1 := 0;
+	B2 := 0;
+	B3 := 0;
+	B4 := 0;
+	B5 := 0;
+	B6 := 0;
+	B7 := 0;
+	B8 := 0;
+	B9 := 0;
+	gameflag := 1;
+	player := 0;
+	gamewin := createwindow('TicTacToe v.1',1,1,187,215); 
+	box1 := creategadget(gamewin,4,5,15,37,37); setevent(box1,1,'/runscript [tic-tac-toe] place 1'); image1 := creategadget(box1,14,1,1,30,30); 
+	box2 := creategadget(gamewin,4,45,15,37,37); setevent(box2,1,'/runscript [tic-tac-toe] place 2'); image2 := creategadget(box2,14,1,1,30,30);
+	box3 := creategadget(gamewin,4,85,15,37,37); setevent(box3,1,'/runscript [tic-tac-toe] place 3'); image3 := creategadget(box3,14,1,1,30,30);
+	box4 := creategadget(gamewin,4,5,55,37,37); setevent(box4,1,'/runscript [tic-tac-toe] place 4'); image4 := creategadget(box4,14,1,1,30,30);
+	box5 := creategadget(gamewin,4,45,55,37,37); setevent(box5,1,'/runscript [tic-tac-toe] place 5'); image5 := creategadget(box5,14,1,1,30,30);
+	box6 := creategadget(gamewin,4,85,55,37,37); setevent(box6,1,'/runscript [tic-tac-toe] place 6'); image6 := creategadget(box6,14,1,1,30,30);
+	box7 := creategadget(gamewin,4,5,95,37,37); setevent(box7,1,'/runscript [tic-tac-toe] place 7'); image7 := creategadget(box7,14,1,1,30,30);
+	box8 := creategadget(gamewin,4,45,95,37,37); setevent(box8,1,'/runscript [tic-tac-toe] place 8'); image8 := creategadget(box8,14,1,1,30,30);
+	box9 := creategadget(gamewin,4,85,95,37,37); setevent(box9,1,'/runscript [tic-tac-toe] place 9'); image9 := creategadget(box9,14,1,1,30,30);
+	
+	titleimage := creategadget(gamewin,14,1,1,180,200); loadimage := loadfromfile(titleimage,$pirchpath+'tictactoe.bmp');
+	Statusbox := creategadget(gamewin,10,5,160,170,20); setwindowtext(Statusbox,'Press Connect');
+	Statusbutton := creategadget(gamewin,4,5,140,171,21); setwindowtext(Statusbutton,'Connect');  setevent(Statusbutton,1,'/runscript [tic-tac-toe] connect '+$templayer);
+	halt;
+end;
+if ($cmd = 'place') AND (player = 1) then 
+begin
+	boxflag := 0;
+	boxnumber := strtoint($2);
+	writeln('Place:'+inttostr(boxnumber));
+	if (boxnumber = 1) AND (B1 = 0) then begin  loadimage := loadfromfile(image1,$imagetype); B1 := 1; boxflag := 1; end;
+	if (boxnumber = 2) AND (B2 = 0) then begin  loadimage := loadfromfile(image2,$imagetype); B2 := 1; boxflag := 1; end;
+	if (boxnumber = 3) AND (B3 = 0) then begin  loadimage := loadfromfile(image3,$imagetype); B3 := 1; boxflag := 1; end;
+	if (boxnumber = 4) AND (B4 = 0) then begin  loadimage := loadfromfile(image4,$imagetype); B4 := 1; boxflag := 1; end;
+	if (boxnumber = 5) AND (B5 = 0) then begin  loadimage := loadfromfile(image5,$imagetype); B5 := 1; boxflag := 1; end;
+	if (boxnumber = 6) AND (B6 = 0) then begin  loadimage := loadfromfile(image6,$imagetype); B6 := 1; boxflag := 1; end;
+	if (boxnumber = 7) AND (B7 = 0) then begin  loadimage := loadfromfile(image7,$imagetype); B7 := 1; boxflag := 1; end;
+	if (boxnumber = 8) AND (B8 = 0) then begin  loadimage := loadfromfile(image8,$imagetype); B8 := 1; boxflag := 1; end;
+	if (boxnumber = 9) AND (B9 = 0) then begin  loadimage := loadfromfile(image9,$imagetype); B9 := 1; boxflag := 1; end;
+	if boxnumber >9 then writeln('The boxnumber that was given is not valid fot the playing grid');
+	if boxflag = 1 then 
+	begin
+	player := 0;
+	command('/dccmsg ',$tempplayer,' [tic] block ',inttostr(boxnumber));
+	setwindowtext(Statusbox,'Player1`s turn(X)');
+	command('/runscript [tic-tac-toe] check');
+	end
+	else halt;
+end;
+if ($cmd = 'block') AND (player = 0) then 
+begin
+	boxflag := 0;
+	boxnumber := strtoint($2);
+	writeln('Block:'+inttostr(boxnumber));
+	if (boxnumber = 1) AND (B1 = 0) then begin  loadimage := loadfromfile(image1,$imagetype2); B1 := -1; boxflag := 1; end;
+	if (boxnumber = 2) AND (B2 = 0) then begin  loadimage := loadfromfile(image2,$imagetype2); B2 := -1; boxflag := 1; end;
+	if (boxnumber = 3) AND (B3 = 0) then begin  loadimage := loadfromfile(image3,$imagetype2); B3 := -1; boxflag := 1; end;
+	if (boxnumber = 4) AND (B4 = 0) then begin  loadimage := loadfromfile(image4,$imagetype2); B4 := -1; boxflag := 1; end;
+	if (boxnumber = 5) AND (B5 = 0) then begin  loadimage := loadfromfile(image5,$imagetype2); B5 := -1; boxflag := 1; end;
+	if (boxnumber = 6) AND (B6 = 0) then begin  loadimage := loadfromfile(image6,$imagetype2); B6 := -1; boxflag := 1; end;
+	if (boxnumber = 7) AND (B7 = 0) then begin  loadimage := loadfromfile(image7,$imagetype2); B7 := -1; boxflag := 1; end;
+	if (boxnumber = 8) AND (B8 = 0) then begin  loadimage := loadfromfile(image8,$imagetype2); B8 := -1; boxflag := 1; end;
+	if (boxnumber = 9) AND (B9 = 0) then begin  loadimage := loadfromfile(image9,$imagetype2); B9 := -1; boxflag := 1; end;
+	if boxnumber >9 then writeln('The boxnumber that was given is not valid fot the playing grid');
+	if boxflag = 1 then 
+	begin
+	player := 1;
+	setwindowtext(Statusbox,'Your turn(O)');
+	command('/runscript [tic-tac-toe] check');
+	end
+	else halt;
+end;
+if ($cmd = 'begin') AND (gameflag = 1) then 
+begin
+	writeln('begin game');
+	$Player1 := $2;
+	if $Player1 = $me then 
+	begin
+		$imagetype := $pirchpath+'x.bmp';
+		$imagetype2 := $pirchpath+'o.bmp';
+		player := 0; 
+		$Player2 := $tempplayer;
+		$Player1 := $me;
+		setwindowattr(Statusbutton,6,0); setwindowtext(Statusbutton,'--------------------');
+		setwindowtext(Statusbox,'You are Player1(X): Player2`s turn.');
+		command('/dccmsg ',$Player2,' [tic] begin ',$me);
+	end
+	else if $Player1 = $tempplayer then 
+	begin
+		$imagetype := $pirchpath+'o.bmp';
+		$imagetype2 := $pirchpath+'x.bmp';
+		player := 1;
+		$Player1 := $tempplayer;
+		$Player2 := $me;
+		setwindowattr(Statusbutton,6,0); setwindowtext(Statusbutton,'--------------------');
+		setwindowtext(Statusbox,'You are Player2(O): Your turn.');
+	end;
+end;		  	
+	
+if $cmd = 'check' then 
+begin
+	winner := 0;
+	sum := B1+B2+B3; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	sum := B4+B5+B6; if sum = 3 then winner := 1; if sum = -3 then winner := 2; 
+	sum := B7+B8+B9; if sum = 3 then winner := 1; if sum = -3 then winner := 2; 
+	sum := B1+B4+B7; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	sum := B2+B5+B8; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	sum := B3+B6+B9; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	sum := B1+B5+B9; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	sum := B7+B5+B3; if sum = 3 then winner := 1; if sum = -3 then winner := 2;
+	if winner = 0 then if (B1 <> 0) AND  (B2 <> 0) AND  (B3 <> 0) AND  (B4 <> 0) AND  (B5 <> 0) AND  (B6 <> 0) AND  (B7 <> 0) AND  (B8 <> 0) AND  (B9 <> 0) then winner := 3;
+	if winner = 0 then halt;
+	if winner = 1 then 
+	begin
+		if $player1=$me then setwindowtext(Statusbox,'Player2 Wins') else setwindowtext(Statusbutton,'Player2 Wins');
+		player := 3;
+		setwindowtext(Statusbutton,'New Game');  setwindowattr(Statusbutton,6,1); setevent(Statusbutton,1,'/runscript [tic-tac-toe] new '+$me);
+		halt;
+	end;
+	if winner = 2 then
+	begin
+		if $player1=$me then setwindowtext(Statusbox,'Player1 Wins') else setwindowtext(Statusbutton,'Player1 Wins');
+		player := 3;
+		setwindowtext(Statusbutton,'New Game');  setwindowattr(Statusbutton,6,1); setevent(Statusbutton,1,'/runscript [tic-tac-toe] new '+$me);
+		halt;
+	end;
+	if winner = 3 then
+	begin
+		setwindowtext(Statusbox,'It`s a draw');
+		player := 3;
+		setwindowtext(Statusbutton,'New Game');  setwindowattr(Statusbutton,6,1); setevent(Statusbutton,1,'/runscript [tic-tac-toe] new '+$me);
+		halt;
+	end;
+end;
+if $cmd = 'new' then 
+begin
+	$tempname := $2;
+	B1 := 0;
+	B2 := 0;
+	B3 := 0;
+	B4 := 0;
+	B5 := 0;
+	B6 := 0;
+	B7 := 0;
+	B8 := 0;
+	B9 := 0;
+	loadimage := loadfromfile(image1,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image2,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image3,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image4,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image5,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image6,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image7,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image8,$pirchpath+'hide.bmp');
+	loadimage := loadfromfile(image9,$pirchpath+'hide.bmp');
+	player := 0;
+	if $tempname = $me then 
+	begin	
+		$imagetype := $pirchpath+'x.bmp';
+		$imagetype2 := $pirchpath+'o.bmp';
+		player := 0; 
+		$Player2 := $tempplayer;
+		$Player1 := $me;
+		setwindowattr(Statusbutton,6,0); setwindowtext(Statusbutton,'--------------------');
+		setwindowtext(Statusbox,'You are Player1(X): Player2`s turn.');
+		command('/dccmsg ',$Player2,' [tic] new ',$me);
+	end
+	else if $tempname = $tempplayer then 
+	begin
+		$imagetype := $pirchpath+'o.bmp';
+		$imagetype2 := $pirchpath+'x.bmp';
+		player := 1;
+		$Player1 := $tempplayer;
+		$Player2 := $me;
+		setwindowattr(Statusbutton,6,0); setwindowtext(Statusbutton,'--------------------');
+		setwindowtext(Statusbox,'You are Player2(O): Your turn.');
+	end;
+end;	
+if $cmd = 'connect' then 
+begin
+	command('/dcc chat ',$tempplayer);
+	setwindowattr(Statusbutton,6,0); setwindowtext(Statusbox,'Connecting');
+	halt;
+end;
+if $cmd = 'ready' then 
+begin
+	setwindowtext(Statusbutton,'Start Game');  setwindowattr(Statusbutton,6,1); setevent(Statusbutton,1,'/runscript [tic-tac-toe] begin '+$me);
+	setwindowtext(Statusbox,'Press start.');
+	halt;
+end;

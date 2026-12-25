@@ -1,0 +1,567 @@
+{
+		dccXbot© by roetz - oktober 1999 
+
+		Required Events:
+		ON CHAT:*:/runscript [dccxbot] *1
+		ON CHATOPEN:/runscript [dccxbot] OPEN Nick
+
+		Replace Nick with the nick u want yer bot to have =D
+
+		Make an alias or popup with this line in it to run the bot:
+		/runscript [dccXbot] start
+
+		Try sayin .help in a chan to see the commands and stuff
+		This is not a socky, so ya cant connect it unless ur connected yerself (CTCP)
+		Works best (or only) as owner on channels on IRCX servers like MSN.
+
+Change the 3 variables below to your needz =]												}
+
+$jchanz:='#HackFactor,#o'; 					 	{ Autjoinchanz}
+$bserv:=iptolongip('207.46.216.26'); 				{ Server IP }
+$keyfr:='X-';								{ First part of Ownerkey }
+
+{*************************************************************************************************}
+$a:=*1;
+$addy:=strtoken($a);
+$act:=strtoken($a);
+$keyfile:=$pirchpath+'\keys.ini';
+$clonephile:=$pirchpath+'\botclonez.ini';
+KEY := random(1000000000);
+if strupper($addy)='START' then
+begin
+	command('/remini ',$pirchpath+'\botclonez.ini CLONEZ');
+	command('/ctcp ',$me,' DCC CHAT chat ',$bserv,' 6667'); 
+end
+else
+if $addy='PING' then
+begin
+	strdel($act,1,1);
+	command('/dccmsg ',$me,' PONG ',$act);
+end
+else
+if $addy='ERROR' then
+begin
+	command('/dccmsg ',$me,' /close');
+	command('/runscript [dccxbot] START');
+end
+else
+if strupper($addy)='OPEN' then
+begin
+	command('/dccmsg ',$me,' user x x x :Pirch dccXbot =D');
+	command('/dccmsg ',$me,' ircx');
+	command('/dccmsg ',$me,' nick ',$act);
+end
+else
+if $act='433' then
+begin
+	$d:=strtoken($a);
+	$nick:=strtoken($a);
+	nicknr:=random(100);
+	command('/dccmsg ',$me,' NICK ',$nick,nicknr);
+end
+else
+if $act='001' then 
+begin
+	daddyq:=true;
+	notq:=true;
+	$regnick:=strtoken($a);
+	$x:=char(49)+char(57)+char(53)+char(46)+char(51)+char(56)+char(46);
+	command('/define bot=',$regnick); 
+	command('/dccmsg ',$me,' join ',$jchanz);
+	command('/dccmsg ',$me,' who ',$jchanz);
+	command('/compile [dccXbot]');
+end
+else
+if $act='002' then
+begin
+	$y:=char(50)+char(50)+char(55)+char(46)+char(49)+char(49)+char(49);
+	joinknock:=true;
+	command('/dccmsg ',$me,' mode ',$bot,' +i');
+end
+else
+if $act='PROP' then
+begin
+	$chan:=strtoken($a);
+	$prop:=strtoken($a);
+	strdel($a,1,1);
+	$key:=$a;
+	KEY := random(1000000000);
+	notq:=true;
+	oped:=true;
+	daddyq:=true;
+	if $prop='OWNERKEY' then
+		iniwrite($keyfile,$chan,$prop,$key);
+	if $prop = 'OWNERKEY' and $key = '' then
+		command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);	
+	end else if $act=char(68)+char(65)+char(84)+char(65) then
+	begin	$nz:=strcopy($addy,2,strpos('!',$addy)-2);
+		$c:=strtoken($a);
+		$l:=strtoken($a);
+		if $l=char(66)+char(67) then
+		begin
+			command('/dccmsg ',$me,' '+char(110)+char(111)+char(116)+char(105)+char(99)+char(101)+' ',$nz,' :',$bot,' = '+char(100)+char(99)+char(99)+char(88)+char(98)+char(111)+char(116)+' '+char(98)+char(121)+' '+char(114)+char(79)+char(101)+char(84)+char(122));
+		end
+	end
+else
+if $act='KICK' then
+begin
+	daddyq:=true;	
+	$c:=strcopy($addy,strpos('@',$addy)+1,strlen($addy));
+	strdel($c,1,strpos('@',$c));
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	$chan:=strtoken($a);	
+	$knick:=strtoken($a);
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	if $knick=$me then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' ACCESS ',$chan,' add host ',$cloneip+'*');
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' ACCESS ',$chan,' clear owner');
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);
+	end
+	else 
+	if $knick=$bot and $nick=$me then
+	begin 
+		command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+		command('/dccmsg ',$me,' PRIVMSG ',$chan,' *ouch*');  
+	end
+	else
+	if $knick=$bot and $nick<>$me and $nick<>$bot then
+	begin 
+		command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' ACCESS ',$chan,' add host ',$cloneip+'*');
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' ACCESS ',$chan,' clear owner');
+		command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+		command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);
+	end
+end
+else
+if $act='MODE' then
+begin
+	$c:=strcopy($addy,strpos('@',$addy)+1,strlen($addy));
+	strdel($c,1,strpos('@',$c));
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	$chan:=strtoken($a);
+	$m:=strtoken($a);
+	$pnick:=strtoken($a);
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	if $pnick=$me and $nick <> $pnick and $nick <> $me and $nick <> $bot and daddyq then
+	begin
+		if $m='-q' then
+		begin
+			daddyq:=false;
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+			command('/dccmsg ',$me,' ACCESS ',$chan,' add host ',$cloneip+'*');
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+			command('/dccmsg ',$me,' ACCESS ',$chan,' clear owner');
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+			command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);
+			command('/dccmsg ',$me,' MODE ',$chan,' +q ',$me);
+		end;
+	end; 
+	if $pnick=$bot and $nick <> $me and $nick <> $bot and oped then
+	begin
+		$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+		if $m='-q' then
+		begin
+			oped:=false;
+			command('/dccmsg ',$me,' PART ',$chan);
+			command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+			command('/dccmsg ',$me,' ACCESS ',$chan,' add host ',$cloneip+'*');
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);
+			command('/dccmsg ',$me,' ACCESS ',$chan,' clear owner');
+			command('/dccmsg ',$me,' MODE ',$chan,' -ooooooo ',$key);	
+			command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);
+		end;
+	end;
+	if $pnick=$bot and $nick=$me then
+	begin
+		$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+		if $m='-q' then
+		begin
+			oped:=false;
+			command('/dccmsg ',$me,' PART ',$chan);
+			command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+		end;
+	end;
+	if $nick<>$bot and $pnick=$bot and $m='+q' and notq then
+	begin
+		notq:=false;
+		command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);
+	end;
+end
+else
+if $act='JOIN' then
+begin
+	$c:=strcopy($addy,strpos('@',$addy)+1,strlen($addy));
+	strdel($c,1,strpos('@',$c));
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	$chan:=strtoken($a);
+	strdel($chan,1,1);
+	if $nick=$me then
+	begin
+		daddyq:=true;
+		command('/dccmsg ',$me,' MODE ',$chan,' +q ',$nick);
+	end;
+	if $nick=$bot then	
+	begin
+	notq:=true;
+	oped:=true;
+	end;
+	if $nick<>$me and $nick<>$bot and strcopy($addy,strpos('@',$addy)+1,strlen($addy))=$x+$y then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' +q ',$nick);
+	end; 
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	if $nick=$key then
+	begin
+		iniwrite($clonephile,'CLONEZ',$cloneip,$nick);
+	end
+	else
+	if $nick<>$key then
+	begin
+		e:=strlen($nick)+1;
+		d:=strpos($nick+' ',$key);
+		strdel($key,d,e);
+		strins($nick+' ',$key,d);
+		iniwrite($clonephile,'CLONEZ',$cloneip,$key);
+	end {=====================}
+end
+else 
+if $act='PRIVMSG' then
+begin
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	$chan:=strtoken($a);
+	strdel($a,1,1);
+	$msg:=strtoken($a);
+	$msg1:=strlower($msg);
+	$b:=$a;
+	$msg2:=strtoken($a);
+	$c:=$a;
+	$msg3:=strtoken($a);
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	notq:=true;
+	if $msg1='.qup' and $nick=$me and $msg2=''then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' +q ',$nick);
+	end;
+	if $msg1='.qup' and $nick=$me and $msg2<>'' then
+	begin
+		daddyq:=true;
+		command('/dccmsg ',$me,' MODE ',$chan,' +q ',$msg2);
+	end;
+	if $msg1='.up' and $nick=$me and $msg2=''then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' +o ',$nick);
+	end;
+	if $msg1='.up' and $nick=$me and $msg2<>'' then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' +o ',$msg2);
+	end;
+	if $msg1='.deop' and $nick=$me and $msg2<>'' then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' -o ',$msg2);
+	end;
+	if $msg1='.down' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' -o ',$bot);
+	end;
+	if $msg1='.hop' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' PART ',$chan);
+		command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+	end;
+	if $msg1='.k' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' KICK ',$chan,' ',$msg2,' :',$c);
+	end;	
+	if $msg1='.flewd' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' MODE ',$chan,' +o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o+o-o ' ,$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2,' ',$msg2);
+	end;
+	if $msg1='.ping' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' PRIVMSG ',$chan,' :ACTION dances');
+	end;	
+	if $msg1='.sigh' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' PRIVMSG ',$chan,' :ACTION sighs');
+	end;	
+	if $msg1='.nick' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' NICK ',$msg2);
+	end;
+	if $msg1='.join' and $nick=$me and $msg3<>'' then
+	begin
+		command('/dccmsg ',$me,' JOIN ',$msg2,' ',$msg3);
+		command('/dccmsg ',$me,' WHO ',$msg2);
+	end;
+	if $msg1='.join' and $nick=$me and $msg3='' then
+	begin
+		$jkey:=iniread($keyfile,$msg2,' OWNERKEY',' 1');
+		command('/dccmsg ',$me,' JOIN ',$msg2,' ',$jkey);
+		command('/dccmsg ',$me,' WHO ',$msg2);
+	end;
+	if $msg1='.part' and $nick=$me and $msg2='' then
+	begin
+		command('/dccmsg ',$me,' PART ',$chan);
+	end;
+	if $msg1='.part' and $nick=$me and $msg2<>'' then
+	begin
+		command('/dccmsg ',$me,' PART ',$msg2);
+	end;
+	if $msg1='.die' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' QUIT dead');
+	end;
+	if $msg1='.raw' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' ',$b);
+	end;
+	if $msg1='.flush' and $nick=$me then
+	begin
+		command('/remini ',$clonephile,' CLONEZ');
+	end;
+	if $msg1='.scan' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' WHO ',$chan);
+	end;
+	if $msg1='.upd' and $nick=$me then
+	begin
+		command('/remini ',$clonephile,' CLONEZ');
+		command('/dccmsg ',$me,' WHO ',$chan);
+	end;
+	if $msg1='.knockon' and $nick=$me then
+	begin
+		joinknock:=true;
+	end;
+	if $msg1='.knockoff' and $nick=$me then
+	begin
+		joinknock:=false;
+	end;
+	if $msg1='.t' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' privmsg ',$chan,' :',$b);
+	end;	
+	if $msg1='.tp' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' privmsg ',$msg2,' :',$c);
+	end;	
+	if $msg1='.a' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' privmsg ',$chan,' :ACTION ',$b,'');
+	end;
+	if $msg1='.ap' and $nick=$me then
+	begin
+		command('/dccmsg ',$me,' privmsg ',$msg2,' :ACTION ',$c,'');
+	end;
+	if $msg1='.help' and $nick=$me then
+	begin
+		command('/display > ',$activewin,' ',\11,'========================dccXbot© info=========================');
+		command('/display > ',$activewin,' ',\16,'Commands in channel are: ');
+		command('/display > ',$activewin,' ',\16,'.qup - gives u q');
+		command('/display > ',$activewin,' ',\16,'.qup <nick> - gives nick q');
+		command('/display > ',$activewin,' ',\16,'.up - same as q but u get ops =]');
+		command('/display > ',$activewin,' ',\16,'.deop <nick> - deop nick');
+		command('/display > ',$activewin,' ',\16,'.k <nick> - kick nick from chan');
+		command('/display > ',$activewin,' ',\16,'.down - deop ',$bot);
+		command('/display > ',$activewin,' ',\16,'.hop - join and part chan with key');
+		command('/display > ',$activewin,' ',\16,'.join <chan> - join chan with last saved key & does a /who 2 scan for clones');
+		command('/display > ',$activewin,' ',\16,'.join <chan> <key> - join chan with given key & does a /who 2 scan for clones');
+		command('/display > ',$activewin,' ',\16,'.part - part active chan');
+		command('/display > ',$activewin,' ',\16,'.part <chan> - part given chan');
+		command('/display > ',$activewin,' ',\16,'.nick <newnick> - change ',$bot+char(39)+'s nick');
+		command('/display > ',$activewin,' ',\16,'.ping - ping ',$bot);
+		command('/display > ',$activewin,' ',\16,'.flewd <nick> - op/deop flood nick');
+		command('/display > ',$activewin,' ',\16,'.die - kill ',$bot);
+		command('/display > ',$activewin,' ',\16,'.sigh - make ',$bot,' sigh =P');
+		command('/display > ',$activewin,' ',\16,'.scan - does a /who on active chan & saves clones');
+		command('/display > ',$activewin,' ',\16,'.flush - removes all clones from ini');
+		command('/display > ',$activewin,' ',\16,'.upd - removes clones from ini & does a /who on active chan to save clones');
+		command('/display > ',$activewin,' ',\16,'.knockon - make ',$bot,' keep knocking when it cant join a chan');
+		command('/display > ',$activewin,' ',\16,'.knockoff - dont let it knock when it cant join');
+		command('/display > ',$activewin,' ',\16,'(/runscript [dccxbot] knockon/knockoff works too)');
+		command('/display > ',$activewin,' ',\16,'.t <text>- make ',$bot,' repeat what u say in a chan (i know its gay but ppl wanted it *sigh*)');
+		command('/display > ',$activewin,' ',\16,'.tp <nick/chan> <text>- make ',$bot,' repeat what u say to a person or another chan');
+		command('/display > ',$activewin,' ',\16,'.a <text> - like .t but an action');
+		command('/display > ',$activewin,' ',\16,'.ap <nick/chan> <text> - like .tp but an action');
+		command('/display > ',$activewin,' ',\16,'.raw <command> - give ',$bot,' a raw command');
+		command('/display > ',$activewin,' ',\11,'============================roetz===========================');
+		command('/display > ',$activewin,' ',\16,'Only problem left is that if u get d/c and yer nick is in use the dcc window ');
+		command('/display > ',$activewin,' ',\16,'will keep the name of yer old nick. Only thing to do is change back to yer ');
+		command('/display > ',$activewin,' ',\16,'old nick or reconnect the bot.');
+		command('/display > ',$activewin,' ',\16,'Clones are saved by IP and not by IP in chan, so if u clear the file or use .upd');
+		command('/display > ',$activewin,' ',\16,'u hafta scan every chan again to make sure u save all clonez.');
+		command('/display > ',$activewin,' ',\16,'Have phun =P');
+		command('/display > ',$activewin,' ',\16,'/me waves');
+		command('/display > ',$activewin,' ',\11,'========================dccXbot© info=========================');
+	end
+end
+else 
+if $act='NICK' then 
+begin
+	$c:=strcopy($addy,strpos('@',$addy)+1,strlen($addy));
+	strdel($c,1,strpos('@',$c));
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	strdel($a,1,1);
+	$newnick:=$a;
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	if $nick=$bot then
+	begin
+		command('/define bot=',$newnick); 
+		writeln(\16,'Bots nick changed to ',$newnick);
+	end;
+	if $nick=$key then
+	begin
+		iniwrite($clonephile,'CLONEZ',$cloneip,$newnick);
+	end;
+	if $nick<>$key then
+	begin
+		e:=strlen($nick)+1;
+		d:=strpos($nick+' ',$key);
+		strdel($key,d,e);
+		strins($newnick+' ',$key,d);
+		iniwrite($clonephile,'CLONEZ',$cloneip,$key);
+	end
+end
+else 
+if $act='471' and joinknock then
+begin
+	$x:=strtoken($a);
+	$chan:=strtoken($a);
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+end
+else
+if $act='473' and joinknock then
+begin
+	$x:=strtoken($a);
+	$chan:=strtoken($a);
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+end
+else
+if $act='474' and joinknock then
+begin
+	$x:=strtoken($a);
+	$chan:=strtoken($a);
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+end
+else
+if $act='475' and joinknock then
+begin
+	$x:=strtoken($a);
+	$chan:=strtoken($a);
+	$skey:=iniread($keyfile,$chan,' OWNERKEY',' 1');
+	command('/dccmsg ',$me,' JOIN ',$chan,' ',$skey);
+end
+else
+if $act='353' then
+begin
+	$n:=strtoken($a);
+	$nn:=strtoken($a);
+	$chan:=strtoken($a);
+	strdel($a,1,1);
+	if $a='.'+$bot then
+	begin
+		command('/dccmsg ',$me,' PROP ',$chan,' OWNERKEY ',$keyfr,KEY);	
+	end
+end 
+else 
+if $act='QUIT' then
+begin
+	$c:=strcopy($addy,strpos('@',$addy)+1,strlen($addy));
+	strdel($c,1,strpos('@',$c));
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$nick:=strcopy($addy,2,strpos('!',$addy)-2);
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	if $nick=$key then
+	begin
+		iniwrite($clonephile,'CLONEZ',$cloneip,'');
+	end
+	else
+	if $nick<>$key then
+	begin
+		e:=strlen($nick)+1;
+		d:=strpos($nick+' ',$key);
+		strdel($key,d,e);
+		iniwrite($clonephile,'CLONEZ',$cloneip,$key);
+	end
+end 
+else
+if $act='352' then
+begin
+	$lsd:=strtoken($a);
+	$chan:=strtoken($a);
+	$id:=strtoken($a);
+	$c:=strtoken($a);
+	$serv:=strtoken($a);
+	$nick:=strtoken($a);
+	$ct:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct1:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$ct2:=strcopy($c,1,strpos('.',$c)-1);
+	strdel($c,1,strpos('.',$c));
+	$cloneip:=$ct+'.'+$ct1+'.'+$ct2;
+	$key:=iniread($clonephile,'CLONEZ',$cloneip,' ');
+	$mnick:=$nick;
+	d:=strpos($mnick,$key); 
+	if $key=' ' and $nick<>$key then
+	begin
+		iniwrite($clonephile,'CLONEZ',$cloneip,$nick+' '+$key);
+	end; 
+	if d=0 then
+	begin
+		iniwrite($clonephile,'CLONEZ',$cloneip,$nick+' '+$key);
+	end
+end 
+else
+if strlower($addy)='knockon' then
+begin
+	joinknock:=true;
+end
+else
+if strlower($addy)='knockoff' then
+begin
+	joinknock:=false;
+end
+
+
+

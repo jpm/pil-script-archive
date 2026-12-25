@@ -1,0 +1,374 @@
+{========================================================================
+Encryption device from the --==ScRiPTaZ==-- © CreW
+Add this Event Level:
+411-Encrypted
+∑
+Requied events:
+ON TEXT:*--==ScRyPTeD==--*:*:/runscript [scrypted] decrypt $nick *2
+--==ENV:/runscript [scrypted] received $nick *1
+ENVERSION:/runscript [scrypted] reply $nick
+________________________________________________________________________
+ØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØØ
+To start type:
+	/runscript [scrypted] encrypt
+========================================================================}
+{
+}
+$cmd:=$1;
+$chan:=$activewin;
+$moi:=$me
+$ver:='1.0';
+if $cmd = 'start' then
+begin
+command('/display > ',$chan,' ',\15,' To run this pil type ',\2,' /runscript [SCRYPTED] encrypt ',\2,' ',\15);
+end;
+		{----==== Encryption window of the pil Maximized ====----}
+if $cmd = 'encrypt' then
+begin
+	enc:=createwindow('--==EnScRyPTeR==-- Public Version '+$ver,142,120,350,140); setwindowattr(enc,11,0); setwindowattr(enc,12,1); setevent(enc,1,'/timer chanscan die');
+	group:=creategadget(enc,9,1,4,341,109);
+	setwindowtext(group,'Enter message to encrypt below:');
+	box:=creategadget(enc,2,7,20,329,20); setwindowattr(box,1,0); setwindowattr(box,2,8421376);
+	scr:=creategadget(enc,2,7,40,329,20); setwindowattr(scr,1,0); setwindowattr(scr,2,65290);
+	butback:=creategadget(enc,10,7,75,329,32); setwindowattr(butback,1,8388750);
+	bout:=creategadget(enc,4,238,81,17,15);
+	setwindowtext(bout,'@');
+	clear:=creategadget(enc,4,257,81,17,15);
+	setwindowtext(clear,'Clr');
+	scan:=creategadget(enc,4,276,81,17,15);
+	setwindowtext(scan,'!');
+	shrgr:=creategadget(enc,4,295,81,17,15);
+	setwindowtext(shrgr,'>>');
+	help:=creategadget(enc,4,314,81,17,15);
+	setwindowtext(help,'?');
+	go:=creategadget(enc,4,125,81,50,20); setwindowattr(go,9,1);
+	setwindowtext(go,'&Encrypt');
+	can:=creategadget(enc,4,177,81,50,20); setwindowattr(can,10,1);
+	setwindowtext(can,'&Cancel');
+command('/timer chanscan -1 1 /runscript [scrypted] chanscan');
+setevent(bout,1,'/runscript [scrypted] about');
+setevent(shrgr,1,'/runscript [scrypted] minimize');
+setevent(help,1,'/runscript [scrypted] help');
+setevent(go,1,'/runscript [scrypted] runenc');
+setevent(scan,1,'/runscript [scrypted] scan');
+setevent(can,1,'/runscript [scrypted] die');
+setevent(clear,1,'/runscript [scrypted] allclear');
+end;
+{}
+if $cmd = 'allclear' then
+begin
+	command('/awin /clear');
+	command('/clear');
+end;
+{}
+if $cmd = 'chanscan' then
+begin
+setwindowtext(scr,'Send --==EnScRyPTe–==-- message to: '+$chan);
+end;
+		{----==== Minimized --==ScRiPTaZ==-- Encryption Tool ====----}
+if $cmd = 'minimize' then
+begin
+destroywindow(enc);
+	encmin:=createwindow('--==EnScRyPTeR==-- Version '+$ver,440,439,200,42);
+	butbac:=creategadget(encmin,10,2,0,191,20); setwindowattr(butbac,1,8388750);
+	boutm:=creategadget(encmin,4,95,3,17,15);
+	setwindowtext(boutm,'@');
+	clearm:=creategadget(encmin,4,114,3,17,15);
+	setwindowtext(clearm,'Clr');
+	scanm:=creategadget(encmin,4,133,3,17,15);
+	setwindowtext(scanm,'!');
+	helpm:=creategadget(encmin,4,171,3,17,15);
+	setwindowtext(helpm,'?');
+	gr:=creategadget(encmin,4,152,3,17,15);
+	setwindowtext(gr,'<<');
+setevent(clearm,1,'/runscript [scrypted] allclear');
+setevent(scanm,1,'/runscript [scrypted] scan');
+setevent(boutm,1,'/runscript [scrypted] about');
+setevent(helpm,1,'/runscript [scrypted] help');
+setevent(gr,1,'/runscript [scrypted]  max');
+end;
+{}
+if $cmd = 'max' then
+begin
+destroywindow(encmin);
+command('/runscript [scrypted] encrypt');
+end;
+		{----==== About --==ScRiPTaZ==-- Encyption Tool ====----}
+if $cmd = 'about' then
+begin
+	about:=createwindow('About --==EnScRyPTeR==--',50,50,200,100);
+	abgroup:=creategadget(about,9,2,2,189,77);
+	setwindowtext(abgroup,'Encryption for --==ScRiPTaZ==--');
+	abl1:=creategadget(about,10,7,20,180,18); setwindowattr(abl1,1,16777215); setwindowattr(abl1,2,8388750);
+	setwindowtext(abl1,'Version '+$ver+' for use by:');
+	abl2:=creategadget(about,10,7,38,180,18); setwindowattr(abl2,2,16776970); setwindowattr(abl2,1,0);
+	setwindowtext(abl2,'--==ScRiPTaZ==--');
+	abl3:=creategadget(about,10,7,56,180,18); setwindowattr(abl3,1,16777215); setwindowattr(abl3,2,8388750);
+	setwindowtext(abl3,'Scripts of the elite'); 
+end;
+{}
+if $cmd = 'scan' then
+begin
+command('/display > ',$chan,' ',\9,' Scanning ',$chan,' for --==EnScRyPTeR==-- version ',$ver,' compatability. Stand by ',$moi,' ',\9);
+	usercount := strtoint($members);
+$ops := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if (isop($chan,$s)) and ($s <> $me) then
+begin
+$ops := $ops + $s + ' ';
+end
+end;
+command('/ctcp ',$chan,' ENVERSION');
+end;
+{}
+if $cmd = 'reply' then
+begin
+$scanner:=$2;
+	command('/display > ',$chan,' ',\9,' --==IncominG ScaN==-- from ',$scanner+'. Sending version reply message.',\9);
+	command('/ctcp ',$scanner,' --==ENV ',$ver);
+end;
+{}
+if $cmd = 'received' then
+begin
+$Nver:=$2;
+$ENVer:=$3;
+{}
+	command('/display > ',$chan,' ',\4,' ',$Nver,' running --==EnScRyPTeR==-- version ',$ENVer,' ',\4);
+end;
+{}
+if $cmd = 'die' then
+begin
+destroywindow(enc);
+end;
+		{----==== Encryption Sequence ====----}
+if $cmd = 'runenc' then
+begin
+$kstr := getwindowtext(box);
+$kstr:=strupper($kstr);
+$f:=' ';
+for i := 1 to strlen($kstr) do
+begin
+	$x:=strcopy($kstr,i,1);
+	if $x='A' then $x:='´'; {0171}
+	if $x='B' then $x:='ô'; {0153}
+	if $x='C' then $x:='ú'; {0156}
+	if $x='D' then $x:='ß'; {0167}
+	if $x='E' then $x:='±'; {0177}
+	if $x='F' then $x:='¯'; {0248}
+	if $x='G' then $x:='∞'; {0176}
+	if $x='H' then $x:='∫'; {0186}
+	if $x='I' then $x:='Æ'; {0174}
+	if $x='J' then $x:='©'; {0169}
+	if $x='K' then $x:='º'; {0188}
+	if $x='L' then $x:='Ω'; {0189}
+	if $x='M' then $x:='æ'; {0190}
+	if $x='N' then $x:='ø'; {0191}
+	if $x='O' then $x:='Ö'; {0133}
+	if $x='P' then $x:='∆'; {0198}
+	if $x='Q' then $x:='ﬁ'; {0222}
+	if $x='R' then $x:=''; {0240}
+	if $x='S' then $x:='◊'; {0215}
+	if $x='T' then $x:='Ê'; {0230}
+	if $x='U' then $x:='È'; {0233}
+	if $x='V' then $x:='ﬂ'; {0223}
+	if $x='W' then $x:='˜'; {0247}
+	if $x='X' then $x:='å'; {0140}
+	if $x='Y' then $x:='¨'; {0172}
+	if $x='Z' then $x:='ª'; {0187}
+	if $x='!' then $x:='˘'; {0249}
+	{		Numbers:			}
+	if $x='1' then $x:='Â'; {0229}
+	if $x='2' then $x:='ç';
+	if $x='3' then $x:='Ï';
+	if $x='4' then $x:='„'; {0227}
+	if $x='5' then $x:='ï';
+	if $x='6' then $x:='^'; {^}
+	if $x='7' then $x:='Ó'; {0238}
+	if $x='8' then $x:='†';{0137}
+	if $x='9' then $x:='Ô'; {0239}
+	if $x='0' then $x:='Ø'; {0175}
+	if $x='?' then $x:='á'; {0135}
+	$f:=$f+$x;
+end;
+	command('/msg ',$chan,' 10--==ScRyPTeD==-- '+$f);
+	command('/display > ',$chan,' ',\5,' <'+$moi+'> --==ScRyPTeD==-- '+$kstr,' ',\5);
+setwindowtext(box,'');
+end;
+		{----==== Decryption Sequence ====----}
+if $cmd = 'decrypt' then
+begin
+$n:=$2;
+$decifer:=*3;
+$decifer:=strupper($decifer);
+$h:=' ';
+for i := 1 to strlen($decifer) do
+begin
+	$y:=strcopy($decifer,i,1);
+	if $y='´' then $y:='A';
+	if $y='ô' then $y:='B';
+	if $y='ú' then $y:='C';
+	if $y='ß' then $y:='D';
+	if $y='±' then $y:='E';
+	if $y='¯' then $y:='F';
+	if $y='∞' then $y:='G';
+	if $y='∫' then $y:='H';
+	if $y='Æ' then $y:='I';
+	if $y='©' then $y:='J';
+	if $y='º' then $y:='K';
+	if $y='Ω' then $y:='L';
+	if $y='æ' then $y:='M';
+	if $y='ø' then $y:='N';
+	if $y='Ö' then $y:='O';
+	if $y='∆' then $y:='P';
+	if $y='ﬁ' then $y:='Q';
+	if $y='' then $y:='R';
+	if $y='◊' then $y:='S';
+	if $y='Ê' then $y:='T';
+	if $y='È' then $y:='U';
+	if $y='ﬂ' then $y:='V';
+	if $y='˜' then $y:='W';
+	if $y='å' then $y:='X';
+	if $y='¨' then $y:='Y';
+	if $y='ª' then $y:='Z';
+	if $y='˘' then $y:='!';
+{		Numers		}
+	if $y='Â' then $y:='1';
+	if $y='ç' then $y:='2';
+	if $y='Ï' then $y:='3';
+	if $y='„' then $y:='4';
+	if $y='ï' then $y:='5';
+	if $y='^' then $y:='6';
+	if $y='Ó' then $y:='7';
+	if $y='†' then $y:='8';
+	if $y='Ô' then $y:='9';
+	if $y='Ø' then $y:='0';
+	if $y='á' then $y:='?';
+	$h:=$h+$y;
+end;
+	command('/display > ',$chan,' ',\4,' <'+$n+'> --==ScRyPTeD==-- '+$h,' ',\4);
+end;
+{}
+if $cmd = 'help' then
+begin
+	hmain:=createwindow('Help contents',300,150,200,181);
+	hlpl1:=creategadget(hmain,1,2,2,393,20); setwindowtext(hlpl1,'Select one of the Help topics belows:');
+	hlpl2:=creategadget(hmain,1,2,20,100,20); setwindowtext(hlpl2,'Events Setting:'); setwindowattr(hlpl2,2,65280);
+	hlpl3:=creategadget(hmain,1,2,40,100,40); setwindowtext(hlpl3,'Encrypting: [ Encrypt ]'); setwindowattr(hlpl3,2,65280);
+	hlpl4:=creategadget(hmain,1,2,60,100,40); setwindowtext(hlpl4,'Scanning: [ ! ]'); setwindowattr(hlpl4,2,65280);
+	hlpl5:=creategadget(hmain,1,2,80,100,40); setwindowtext(hlpl5,'Clear Screen: [Clr]'); setwindowattr(hlpl5,2,65280);
+	hlpl6:=creategadget(hmain,1,2,100,100,40); setwindowtext(hlpl6,'Minimize, Maximize: [>>]'); setwindowattr(hlpl6,2,65280);
+	hlpb2:=creategadget(hmain,4,130,18,60,20); setwindowtext(hlpb2,'Events');
+	hlpb3:=creategadget(hmain,4,130,38,60,20); setwindowtext(hlpb3,'Encrypt');
+	hlpb4:=creategadget(hmain,4,130,58,60,20); setwindowtext(hlpb4,'Scan');
+	hlpb5:=creategadget(hmain,4,130,78,60,20); setwindowtext(hlpb5,'Clear');
+	hlpb6:=creategadget(hmain,4,130,98,60,20); setwindowtext(hlpb6,'Min/Max');
+	hlpgr:=creategadget(hmain,9,2,126,190,33);
+	hlpver:=creategadget(hmain,4,6,136,60,20); setwindowtext(hlpver,'&Version');
+	hlpok:=creategadget(hmain,4,70,136,55,20); setwindowtext(hlpok,'&OK');
+	abouthlp:=creategadget(hmain,4,129,136,60,20); setwindowtext(abouthlp,'&About');
+setevent(hlpb6,1,'/runscript [scrypted] hlpmin');
+setevent(abouthlp,1,'/runscript [scrypted] about');
+setevent(hlpb2,1,'/runscript [scrypted] hlpevent');
+setevent(hlpb3,1,'/runscript [scrypted] hlpencypt');
+setevent(hlpb4,1,'/runscript [scrypted] hlpscan');
+setevent(hlpb5,1,'/runscript [scrypted] hlpclear');
+setevent(hlpb6,1,'/runscript [scrypted] hlpminmax');
+setevent(hlpok,1,'/runscript [scrypted] hlpok');
+setevent(hlpver,1,'/runscript [scrypted] hlpver');
+end;
+{}
+if $cmd = 'hlpok' then
+begin
+destroywindow(hmain);
+end;
+{}
+if $cmd = 'hlpevent' then
+begin
+$list := 'ON TEXT:*--==ScRyPTeD==--*:*:/runscript [scrypted] decrypt $nick *2
+'+'--==ENV:/runscript [scrypted] received $nick *1
+'+'ENVERSION:/runscript [scrypted] reply $nick';
+	events:=createwindow('Help for Events Setting',50,50,360,150); setevent(events,1,'/timer redrawlist die');
+	evtgr:=creategadget(events,9,2,2,350,125); setwindowtext(evtgr,'Events required for --==EnScRyPTeR==--');
+	cutnote:=creategadget(events,10,5,20,344,20); setwindowattr(cutnote,1,16777215); setwindowattr(cutnote,2,16711680); setwindowtext(cutnote,'Cut the following events and paste them to Level 411-Enscrypted.'); 
+	eventlist:=creategadget(events,3,5,48,344,50); setwindowtext(eventlist,$list); setwindowattr(eventlist,1,0); setwindowattr(eventlist,2,16776960);
+	eventsok:=creategadget(events,4,148,102,50,20); setwindowtext(eventsok,'&OK');
+setevent(eventsok,1,'/runscript [scrypted] eventsok');
+command('/timer redrawlist -1 15 /runscript [scrypted] redrawlist');
+end;
+{}
+if $cmd = 'eventsok' then
+begin
+destroywindow(events);
+end;
+{}
+if $cmd = 'redrawlist' then
+begin
+$reload:='ON TEXT:*--==ScRyPTeD==--*:*:/runscript [scrypted] decrypt $nick *2
+'+'--==ENV:/runscript [scrypted] received $nick *1
+'+'ENVERSION:/runscript [scrypted] reply $nick';
+	setwindowtext(eventlist,$reload);
+end;
+{}
+if $cmd = 'hlpclear' then
+begin
+	clear:=createwindow('Help for Clear Screen',50,110,170,68);
+	clrgr:=creategadget(clear,9,2,2,161,45); setwindowtext(clrgr,'Press [Clr] to clear all windows');
+	clrb1:=creategadget(clear,4,57,22,50,20); setwindowtext(clrb1,'&OK');
+setevent(clrb1,1,'/runscript [scrypted] clearok');
+end;
+{}
+if $cmd = 'clearok' then
+begin
+destroywindow(clear);
+end;
+if $cmd = 'hlpencypt' then
+begin
+	enchlp:=createwindow('Help for Encrypting',50,70,170,78);
+	enchl1:=creategadget(enchlp,1,6,2,161,20); setwindowtext(enchl1,'Type in you message in the box');
+	enchl2:=creategadget(enchlp,1,6,18,161,20); setwindowtext(enchl2,'and press Enter or [Encrypt]');
+	enchb1:=creategadget(enchlp,4,57,38,50,20); setwindowtext(enchb1,'&OK');
+setevent(enchb1,1,'/runscript [scrypted] enchlpok');
+end;
+{}
+if $cmd = 'enchlpok' then
+begin
+destroywindow(enchlp);
+end;
+{}
+if $cmd = 'hlpscan' then
+begin
+	scanhlp:=createwindow('Help for Version Scan',50,90,170,101);
+	scanhl1:=creategadget(scanhlp,1,4,2,161,20); setwindowtext(scanhl1,'Press the [ ! ] button to see');
+	scanhl2:=creategadget(scanhlp,1,4,18,161,20); setwindowtext(scanhl2,'who else is using '+$ver+' of');
+	scanhl3:=creategadget(scanhlp,10,2,38,161,20); setwindowtext(scanhl3,'--==EnScRyPTeR==--');
+	setwindowattr(scanhl3,2,16776970); setwindowattr(scanhl3,1,0);
+	scanok:=creategadget(scanhlp,4,57,60,50,20); setwindowtext(scanok,'&OK');
+setevent(scanok,1,'/runscript [scrypted] scanok');
+end;
+{}
+if $cmd = 'scanok' then
+begin
+destroywindow(scanhlp);
+end;
+{}
+if $cmd = 'hlpminmax' then
+begin
+	minhlp:=createwindow('Help for Minimize/Maximize',50,130,170,79);
+	minhl1:=creategadget(minhlp,1,4,2,161,20); setwindowtext(minhl1,'Press the [>>] button to minimize');
+	minhl2:=creategadget(minhlp,1,4,18,161,20); setwindowtext(minhl2,'Press the [<<] to maximize');
+	minok:=creategadget(minhlp,4,57,38,50,20); setwindowtext(minok,'&OK');
+setevent(minok,1,'/runscript [scrypted] minok');
+end;
+{}
+if $cmd = 'minok' then
+begin
+destroywindow(minhlp);
+end;
+if $cmd = 'hlpver' then
+begin
+	version:=createwindow('Help Version',200,200,100,50);
+	vl1:=creategadget(version,10,3,5,91,20); setwindowtext(vl1,'Help V'+$ver);
+	setwindowattr(vl1,2,16776970); setwindowattr(vl1,1,0);
+end;

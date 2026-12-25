@@ -1,0 +1,77 @@
+{ Temp Ban/Kick ver 1.5 (9/19/96 ===== Written by MtnMan =====   
+Kicks and temporarily bans a user for a duration of your choosing in seconds, and redirects a /whois to the channel for logging.
+The channel is designated with the $wn variable.
+Usage: /tbk nick
+Create an alias called TBK
+---------------------------------------------------------------------------------------------------------------
+/define temptimer= $+ $$?="Enter timer ban duration"
+/define bchan= $+ #
+/ban # $$1 3
+/kick # $$1 $$?="Enter reason for kick/ban"
+/callback 301 [TEMPBAN]
+/callback 311 [TEMPBAN]
+/callback 319 [TEMPBAN]
+/callback 312 [TEMPBAN]
+/callback 313 [TEMPBAN]
+/callback 317 [TEMPBAN]
+/callback 318 [TEMPBAN]
+/whois $$1
+--------------------------------------------------------------------------------------------------------------- }
+$timer := $temptimer
+$wn := $bchan   		{ THIS IS THE CHANNEL TO BE KICKED FROM }
+$msg := *2;
+$namemsg := *8
+{ $test := $0 }
+$cde := strtoken($msg);
+$x := strtoken($msg);		{requesting nick}
+$nick := strtoken($msg);		{whois nick}
+code := strtoint($cde);		{RPL CODE}
+if code = 301 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\17,,$msg);
+	end
+else if code = 311 then
+	begin
+		
+		$id := strtoken($msg);			{userid}
+		$port :=strtoken($msg);			{portserver}
+		$break :=strtoken($msg);			{break}
+		$username :=strtoken($msg);			{user name}
+		command('/timer ',$nick,'BAN',' 1 ',$temptimer,' /mode ',$wn,' -b *!*@',$port);
+		command('/display > ',$wn,' ',\16,\2,$nick,\2,'  ',$nick,'!',$id,'@',$port,' ',$break,' ',$namemsg);
+	end
+else if code = 319 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\16,$msg);
+	end
+else if code = 312 then
+	begin
+		command('/display > ',$wn,' ',\16,$msg);
+	end
+else if code = 313 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\18,\2,'IRCop:  ',\2,\22,\31,$nick,\31,' ',$msg,\22);
+	end
+else if code = 317 then
+	begin
+		$idl := strtoken($msg);
+		$tm := strtoken($msg);
+		command('/display > ',$wn,' ',\16,$idl,' seconds idle, logged in at ', $tm);
+	end
+else if code = 318 then
+	begin
+		strdel($msg,1,1);
+		command('/display > ',$wn,' ',\16,$msg);
+command('/callback -d 301');
+command('/callback -d 311');
+command('/callback -d 319');
+command('/callback -d 312');
+command('/callback -d 313');
+command('/callback -d 317');
+command('/callback -d 318');
+command('/undefine temptimer');
+command('/undefine bchan');
+end;

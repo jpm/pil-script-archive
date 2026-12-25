@@ -1,0 +1,62 @@
+
+    Ever wanted to send a command to everyone in the channel? It's
+really easy actually. Here's an example script that does a /whois on
+the whole channel.
+
+Example-
+[MASSWHOIS]
+
+	$s:='';
+	for x:=1 to strtoint($members) do
+	begin
+		$s:=nicklist($audience,x);
+		if $s <> $me then
+		command('/whois ',$s);
+	end;
+
+    First we declare $s as nada. Next we take $members, which returns
+the number of people on the channel, and turn it into an integer by
+means of strtoint. Then a repetitive staement. $s will return the
+nick in ($audience at index x. If that nick is greater then or less
+than $me, we give the command /whois nick. The repetitive statement
+repeats until x is equal to the number of people on the channel.
+
+
+    Here's one for a mass version...
+
+
+
+Example-
+[MASSVERSION]
+
+	$s:='';
+	for q:=1 to strtoint($members) do
+	begin
+		$s:=nicklist($audience,q);
+		if $s <> $me then
+		command('/ctcp ',$s,' version');
+	end;
+
+
+
+    Here's one that will kick all NonOps from the channel...
+
+
+
+Example-
+[NONOPKICK]
+
+	$s:='';
+	count:=strtoint($members);
+	for w:=1 to count do
+	begin
+		$s:=nicklist($audience,w);
+		if isop($audience,$s)=0 and $s <> $me then
+		command('/kick ',$audience,' ',$s,' MassNonOpKick');
+	end;
+
+
+    Use your imagination.
+
+jellowe@usa.net
+3/28/98

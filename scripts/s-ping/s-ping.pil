@@ -1,0 +1,10 @@
+{----ShAdOw SpAwN AutoPingSysrtem----}
+{by: Darius ( http://www.hom.net/~darius ) }
+{for info E-mail Darius at: darius@hom.net }
+{Usage: ON CTCPREPLY:*:/runscript [pt2] $2 $nick $nick}
+{NOTE: you can type /ping #channel to ping the whole channel.. }
+{Tip: it is also nice if you have the event: ON TEXT:*ping me*:*:/ping $nick
+{Note: if you have any other ON CTCPREPLY events active this wil not work}
+Secs := unixtime - strtoint($1);
+command('/display > ',$activewin,' -=[ShAdOwSpAwN Auto[PING:',$2,' [ ',\22,Secs,\22,' Secs]]]=-')
+command('/notice ',$3,' -=[ShAdOwSpAwN Auto[PING:',$2,' [ ',\22,Secs,\22,' Secs]]]=-')

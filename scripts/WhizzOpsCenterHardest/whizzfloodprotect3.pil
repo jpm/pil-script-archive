@@ -1,0 +1,414 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+-It is designed to be called by another WhizzBanger script.
+-Called by WhizzOpsCenter, if enabled in options, and then hidden. Unhidden if WhizzOpsCenter closed.
+}
+$timerFile:=$pirchPath+'Wtimers.txt';
+$wTF:=$pirchPath+'Wtools.ini';
+$q:='WhizzOpsControl';
+$wFC:='WhizzFloodCenter';
+$on:='(On)';
+$off:='(Off)';
+$floodFrvrBnLbl:='floodforeverban';
+$floodTmdBnLbl:='floodtimedban';
+$floodTmdLvl1lbl:='floodtimedlevel1';
+$floodTmdLvl2Lbl:='floodtimedlevel2';
+$floodTmdLvl3Lbl:='floodtimedlevel3';
+$floodTmdLvl4Lbl:='floodtimedlevel4';
+$floodTmdLvl5lbl:='floodtimedlevel5';
+$floodTmdLvl6Lbl:='floodtimedlevel6';
+$floodTmdLvl7Lbl:='floodtimedlevel7';
+$floodTmdLvl8Lbl:='floodtimedlevel8';
+$floodTmdLvl9Lbl:='floodtimedlevel9';
+$floodTmdLvl10Lbl:='floodtimedlevel10';
+$floodNtcLvL1Lbl:='floodnoticelevel1';
+$floodNtclvl2Lbl:='floodnoticelevel2';
+$floodNtcLvl3Lbl:='floodnoticelevel3';
+$floodNtcLvl4Lbl:='floodnoticelevel4';
+$floodWrnLvlLbl:='floodwarnlevel';
+$floodKckBnLvlLbl:='floodkickbanlevel';
+$floodIgnrLvlLbl:='floodgnorelevel';
+$fldNckHpprLvlLbl:='floodnickhopper';
+$fldAntiWarfareLvlLbl:='antiwarfare';
+$floodctcpOffLvlLbl:='floodctcpofflevel';
+$floodctcpTmdOffLbl:='floodctcptimedoff';
+$floodNtcOffndrLbl:='floodnoticeoffender';
+$msg:=*1;
+$cmd:=StrToken($msg);
+if $cmd='create' then begin
+	IniWrite($wTF,$wFC,'floodprotectalreadyon',$on);
+	f3Wn:=CreateWindow('WizzFloodProtect',0,0,146,224);
+	SetWindowAttr(f3Wn,7,0);
+	SetEvent(f3Wn,1,'/runscript [whizzfloodprotect3] close');
+		{Level1}
+	nLv1:=CreateGadget(f3Wn,7,0,0,140,20);
+		{Level2}
+	nLv2:=CreateGadget(f3Wn,7,0,20,140,20);
+		{Level3}
+	nLv3:=CreateGadget(f3Wn,7,0,40,140,20);
+		{Level4}
+	nLv4:=CreateGadget(f3Wn,7,0,60,140,20);
+		{Level5}
+	nLv5:=CreateGadget(f3Wn,7,0,0,80,20);
+		{Level6}
+	nLv6:=CreateGadget(f3Wn,7,0,50,100,20);
+		{Level7}
+	nLv7:=CreateGadget(f3Wn,7,0,100,120,20);
+		{Level8}
+	nLv8:=CreateGadget(f3Wn,7,0,150,140,20);
+		{Level9}
+	nLv9:=CreateGadget(f3Wn,7,0,100,160,20);
+		{Level10}
+	nLv10:=CreateGadget(f3Wn,7,0,150,180,20);
+{	Command('/timer WhizzBangFlood3 -1 10 /runscript [whizzfloodprotect3] delnicklevel1 dunno dunno');}
+end else if $cmd='close' then begin
+	IniWrite($wTF,$wFC,'floodprotectalreadyon',$off);
+end else if $cmd='unhide' then begin
+	SetWindowAttr(f3Wn,7,1);
+end else if $cmd='ignore' then begin
+	$mNick := StrToken($msg);
+	$mIdent := StrToken($msg);
+	$mPort := StrToken($msg);
+	$mDomain := StrToken($msg);
+	$mAddress := StrToken($msg);
+	$t := StrCopy($mDomain,StrLen($mDomain) - 1,1);
+	n:=0;
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then
+			n := 1;
+	end;
+	if n then $nIdent:='*!'+$mIdent+'@'+$mDomain+'.*'
+	else $nIdent:='*!'+$mIdent+'@*.'+$mDomain;
+	Command('/ignore ',$nIdent);
+	Command('/display > ',$activeWin,' > 4,0',$mNick,' has been ignored.');
+	if IniRead($wTF,$wFC,$floodNtcOffndrLbl,$off)=$on then begin
+		Command('/notice ',$mNick,' You have been ignored for flooding. Please refrain from flooding or I will AKICK you!');
+	end;
+end else if $cmd='kickban' then begin
+	$mNick := StrToken($msg);
+	$mIdent := StrToken($msg);
+	$mPort := StrToken($msg);
+	$mDomain := StrToken($msg);
+	$mAddress := StrToken($msg);
+	$t := StrCopy($mDomain,StrLen($mDomain) - 1,1);
+	n:=0;
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then
+			n := 1;
+	end;
+	if n then $nIdent:='*!'+$mIdent+'@'+$mDomain+'.*'
+	else $nIdent:='*!'+$mIdent+'@*.'+$mDomain;
+	if IsOp(IniRead($wTF,$q,'mainchannel','#1'),$mNick) then begin
+		Command('/mode ',IniRead($wTF,$q,'mainchannel','#1'),' -o ',$mNick);
+	end;
+	if IniRead($wTF,$wFC,$floodFrvrBnLbl,$off)=$on then begin
+		Command('/ban ',IniRead($wTF,$q,'mainchannel','#1'),' ',$nIdent);
+		Command('/display > ',$activeWin,' > 4,0',$mNick,' has been banned for the day for flooding.');
+	end else if IniRead($wTF,$wFC,$floodTmdBnLbl,'1')<>'0' then begin
+		i:=FileRead($timerFile,0,$s);
+		Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdBnLbl,'10'),' /unban ',IniRead($wTF,$q,'mainchannel','#1'),' ',$nIdent);
+		Command('/ban ',IniRead($wTF,$q,'mainchannel','#1'),' ',$nIdent);
+		Command('/display > ',$activeWin,' > 4,0',$mNick,' has been banned for ',IniRead($wTF,$wFC,$floodTmdBnLbl,'0'),' seconds for flooding.');
+	end;
+	Command('/kick ',IniRead($wTF,$q,'mainchannel','#1'),' ',$mNick,' ','No Flooding!');
+	Command('/runscript [whizzopscenter] partupdate ',IniRead($wTF,$q,'mainchannel','#1'),' ',$mNick);
+	Command('/runscript [whizzsnoopcenter] partwarn ',IniRead($wTF,$q,'mainchannel','#1'),' ',$mNick);
+	Command('/runscript [whizzkickcenter] part ',IniRead($wTF,$q,'mainchannel','#1'),' ',$mNick);
+	if IniRead($wTF,$wFC,$floodNtcOffndrLbl,$off)=$on then begin
+		if IniRead($wTF,$wFC,$floodNtcOffndrLbl,$off)=$on then begin
+			if IniRead($wTF,$wFC,$floodFrvrBnLbl,$off)=$on then begin
+				Command('/notice ',$mNick,' You have been banned for the day for flooding. Please refrain from flooding or I will AKICK you!');
+			end else if IniRead($wTF,$wFC,$floodTmdBnLbl,'1')<>'0' then begin
+				Command('/notice ',$mNick,' You have been banned for ',IniRead($wTF,$wFC,$floodTmdBnLbl,'0'),' seconds for flooding. Please refrain from flooding or I will be forced to extend the time or even AKICK you!');
+			end;
+		end;
+	end;
+end else if $cmd='setctcpon' then begin
+	$nick:=StrToken($msg);
+	Command('/set ctcp on');
+	Command('/display > ',$activeWin,' > 4,0CTCP has been enabled, ',$nick,' caused the CTCP to be turned off.');
+end else if $cmd='addnick' then begin
+	$nick:=StrToken($msg);
+	if $nick<>'MemoServ' AND $nick<>'ChanServ' AND $nick<>'NickServ' then begin
+		if ListSearch(nLv10,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='11' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodctcpOffLvlLbl,'0')='11' then begin
+				Command('/set ctcp off');
+				i:=FileRead($timerFile,0,$s);
+				Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodctcpTmdOffLbl,'0'),' /runscript [whizzfloodprotect3] setctcpon ',$nick);
+				Command('/display > ',$activeWin,' > 4,0CTCP has been turned off for ',IniRead($wTF,$wFC,$floodctcpTmdOffLbl,'0'),' seconds, due to possible flooding from ',$nick);
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='11' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='11' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl4Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 10.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='11' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListDelete(nLv10,ListSearch(nLv10,$nick));
+		end else if ListSearch(nLv9,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='10' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='10' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='10' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 9.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='10' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv10,$nick);
+			i:=ListDelete(nLv9,ListSearch(nLv9,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl10Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev10 ',$nick);
+		end else if ListSearch(nLv8,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='9' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='9' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='9' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 8.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='9' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv9,$nick);
+			i:=ListDelete(nLv8,ListSearch(nLv8,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl9Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev9 ',$nick);
+		end else if ListSearch(nLv7,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='8' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='8' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='8' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 7.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='8' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv8,$nick);
+			i:=ListDelete(nLv7,ListSearch(nLv7,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl8Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev8 ',$nick);
+		end else if ListSearch(nLv6,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='7' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='7' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='7' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 6.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='7' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv7,$nick);
+			i:=ListDelete(nLv6,ListSearch(nLv6,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl7Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev7 ',$nick);
+		end else if ListSearch(nLv5,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='6' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='6' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='6' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 5.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='6' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv6,$nick);
+			i:=ListDelete(nLv5,ListSearch(nLv5,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl6Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev6 ',$nick);
+		end else if ListSearch(nLv4,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='5' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='5' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='5' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 4.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='5' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv5,$nick);
+			i:=ListDelete(nLv4,ListSearch(nLv4,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl5Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev5 ',$nick);
+		end else if ListSearch(nLv3,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='4' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='4' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='4' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl3Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 3.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='4' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv4,$nick);
+			i:=ListDelete(nLv3,ListSearch(nLv3,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl4Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev4 ',$nick);
+		end else if ListSearch(nLv2,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='3' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='3' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='3' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl2Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 4.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='3' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv3,$nick);
+			i:=ListDelete(nLv2,ListSearch(nLv2,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl3Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev3 ',$nick);
+		end else if ListSearch(nLv1,$nick) then begin
+			if IniRead($wTF,$wFC,$floodWrnLvlLbl,'0')='2' then begin
+				Command('/display > ',$activeWin,' > 4,0',$nick,' has been warned for flooding.');
+				Command('/notice ',$nick,' You are being warned for flooding. Please refrain from flooding or I will be forced to kick, ban, ignore or even AKICK you!');
+			end;
+			if IniRead($wTF,$wFC,$floodIgnrLvlLbl,'0')='2' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] ignore $nick $ident $port $domain $address');
+			end;
+			if IniRead($wTF,$wFC,$floodKckBnLvlLbl,'0')='2' then begin
+				Command('/userhost ',$nick,' > /runscript [whizzfloodprotect3] kickban $nick $ident $port $domain $address');
+			end else begin
+				if IniRead($wTF,$wFC,$floodNtcLvl1Lbl,$off)=$on then begin
+					Command('/display > ',$activeWin,' > 4,0',$nick,' has violated flood protect level 4.');
+				end;
+			end;
+			if IniRead($wTF,$wFC,$fldNckHpprLvlLbl,'0')='2' then begin
+				Command('/runscript [whizznickhopper] create ',$nick);
+			end;
+			i:=ListAppend(nLv2,$nick);
+			i:=ListDelete(nLv1,ListSearch(nLv1,$nick));
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl2Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev2 ',$nick);
+		end else begin
+			i:=ListAppend(nLv1,$nick);
+			i:=FileRead($timerFile,0,$s);
+			Command('/timer ',$s,' 1 ',IniRead($wTF,$wFC,$floodTmdLvl1Lbl,'0'),' /runscript [whizzfloodprotect3] delnicklev1 ',$nick);
+		end;
+	end;
+end else if $cmd='delnicklev1' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv1,$nick) then begin
+		i:=ListDelete(nLv1,ListSearch(nLv1,$nick));
+	end;
+end else if $cmd='delnicklev2' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv2,$nick) then begin
+		i:=ListDelete(nLv2,ListSearch(nLv2,$nick));
+	end;
+end else if $cmd='delnicklev3' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv3,$nick) then begin
+		i:=ListDelete(nLv3,ListSearch(nLv3,$nick));
+	end;
+end else if $cmd='delnicklev4' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv4,$nick) then begin
+		i:=ListDelete(nLv4,ListSearch(nLv4,$nick));
+	end;
+end else if $cmd='delnicklev5' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv5,$nick) then begin
+		i:=ListDelete(nLv5,ListSearch(nLv5,$nick));
+	end;
+end else if $cmd='delnicklev6' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv6,$nick) then begin
+		i:=ListDelete(nLv6,ListSearch(nLv6,$nick));
+	end;
+end else if $cmd='delnicklev7' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv7,$nick) then begin
+		i:=ListDelete(nLv7,ListSearch(nLv7,$nick));
+	end;
+end else if $cmd='delnicklev8' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv8,$nick) then begin
+		i:=ListDelete(nLv8,ListSearch(nLv8,$nick));
+	end;
+end else if $cmd='delnicklev9' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv9,$nick) then begin
+		i:=ListDelete(nLv9,ListSearch(nLv9,$nick));
+	end;
+end else if $cmd='delnicklev10' then begin
+$nick:=StrToken($msg);
+	if ListSearch(nLv10,$nick) then begin
+		i:=ListDelete(nLv10,ListSearch(nLv10,$nick));
+	end;
+end;

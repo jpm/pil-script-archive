@@ -1,0 +1,132 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : ZeroMail, irc based message - password protected. This is
+		actually very easy to use. Just make the user type one of the
+		commands in the channel, a message or a DCC chat and the
+		script will do most of the work. The scriptAvailable commands at the moment:
+		More stuff   : You might want to add the following events...
+--------------------
+ON TEXT:sendmail*:*:/runscript [message] $nick *1
+ON CHAT:sendmail*:/runscript [message] $nick *1
+ON TEXT:getmail*:*:/runscript [message] $nick $address *1
+ON CHAT:getmail*:/runscript [message] $nick $address *1
+ON TEXT:checkmail*:*:/runscript [message] $nick *1
+ON CHAT:checkmail*:/runscript [message] $nick *1
+ON TEXT:validate*:*:/runscript [message] $nick $address *1
+ON CHAT:validate*:/runscript [message] $nick $address *1
+--------------------
+}
+$UserList := $PirchDir + 'msg_dir\users.ini';
+if not fileexists($UserList) then
+begin
+	$Message:= $OriginUser + ' -> ' + $Message;
+	$BlankFile := $PirchDir + 'msg_dir\message.dir';
+	command('/filecopy ',$BlankFile,' ',$UserList);
+end;
+{}
+$Commands := *1;
+{}
+$SendMail := '*sendmail*';
+$GetMail := '*getmail*';
+$CheckMail := '*checkmail*';
+$ValidateMail := '*validate*';
+{}
+$OriginUser := strtoken($Commands);
+if StrMatch($SendMail,$Commands) then
+Begin
+	$Dummy := strtoken($Commands);
+	$TargetUser := strtoken($Commands);
+	$Message := $Commands;
+	$OutputFile := $PirchDir + 'msg_dir\' + $TargetUser + '.txt';
+	$BlankFile := $PirchDir + 'msg_dir\message.dir';
+	if not fileexists($OutputFile) then
+	begin
+		command('/filecopy ',$BlankFile,' ',$OutputFile);
+		$Message:= $OriginUser + ' -> ' + $Message;
+		begin
+			if filewrite($OutputFile,0,$Message) then writeln('operation complete')
+			else writeln('operation failed');
+		end;
+	end
+	else if fileexists($OutputFile) then
+	begin
+		$Message:= $OriginUser + ' -> ' + $Message;
+		begin
+			if filewrite($OutputFile,0,$Message) then writeln('operation complete')
+			else writeln('operation failed');
+		end;
+	end;
+end;
+if StrMatch($GetMail,$Commands) then
+Begin
+	$AddrDummy := strtoken($Commands);
+	$Dummy := strtoken($Commands);
+	$RequestingUser := strtoken($Commands);
+	$MessageCode := strtoken($Commands);
+	$RequestedFile := $PirchDir + 'msg_dir\' + $RequestingUser + '.txt';
+	$UserCheck := '***';
+	$Addr := AddressMask($AddrDummy,2);
+	begin
+		$ThisUser := iniread($UserList,$RequestingUser,$Addr,$Check);
+		if $ThisUser = 'ON' then
+		begin
+			if not fileexists($RequestedFile) then
+			begin
+				command('/notice ',$OriginUser,' I`m sorry, but there are no pending messages for ',$RequestingUser,' at this moment.');
+			end
+			else if fileexists($RequestedFile) then
+			Begin
+				PreSize := filesize($RequestedFile);
+				$Size := IntToStr(PreSize);
+				If StrMatch($MessageCode,$Size) then
+				begin
+					command('/notice ',$OriginUser,' Messagecode accepted, preparing to send.');
+					command('/dcc send ',$OriginUser,' ',$RequestedFile);
+				end
+				else
+				begin
+					command('/notice ',$OriginUser,' Message is *NOT* ready to be sent. (wrong code)');
+				end;
+			end;
+		end
+		else
+		Begin
+			command('/notice ',$OriginUser,' You do not seem to be the person this message was meant for. Message me if you suspect a mistake.');
+		end;
+	end;
+end;
+if StrMatch($CheckMail,$Commands) then
+Begin
+	$Dummy := strtoken($Commands);
+	$RequestingUser := strtoken($Commands);
+	$RequestedFile := $PirchDir + 'msg_dir\' + $RequestingUser + '.txt';
+	if not fileexists($RequestedFile) then
+	begin
+		command('/notice ',$OriginUser,' I`m sorry, but there are no pending messages for ',$RequestingUser,' at this moment.');
+	end
+	else if fileexists($RequestedFile) then
+	Begin
+		PreSize := filesize($RequestedFile);
+		$Size := IntToStr(PreSize);
+		command('/notice ',$OriginUser,' There are message(s) waiting here for you.');
+		command('/notice ',$OriginUser,' To retrieve them type: /msg ',$me,' getmail ',$RequestingUser,' ',$Size);
+	end;
+end;
+if StrMatch($ValidateMail,$Commands) then
+Begin
+	$AddrDummy := strtoken($Commands);
+	$Dummy := strtoken($Commands);
+	$RequestingUser := strtoken($Commands);
+	$Addr := AddressMask($AddrDummy,2);
+	begin
+		$value := iniread($UserList,$RequestingUser,$Addr,'notfound');
+		if $value='notfound' then
+		begin
+			iniwrite($UserList, $RequestingUser, $Addr,'ON');
+		end
+		else
+		begin
+			command('/notice ',$OriginUser,' The nick you are trying to register already exists.');
+		end
+	end;
+end;

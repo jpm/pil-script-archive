@@ -1,0 +1,91 @@
+{=-=-=-=jb2.pil with plamedia and multidir 28/3/1997  Gigetto=-=-=-=
+Credits: improved from what I saw in 
+jb3 (Captive and _Raz_), plamedia (MtnMan)}
+$file := whereis('midlist.txt', $soundpath);
+s:=0;
+p:=0;
+$spar:='';
+$star:='';
+$trgt:='';
+$target:='';
+$letter:=strupper(strcopy($2,2,1));
+$number:=strcopy($2,3,1);
+{if $letter='' or $number='' then halt;}
+$border:='0,14 0,15 0,14 '; 
+$st:='10,1 ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
+$sp:='7,1  1234567890  ';
+s := strpos($letter,$st);
+p := 6+strpos($number,strcopy($sp,7,11));
+if s=0 or p=6 then
+begin;
+halt;
+end;
+for i:=1 to s-1 do
+begin;
+	$target:=$target+strcopy($st,i,1);
+end;
+for i:=1 to p-1 do
+begin;
+	$trgt:=$trgt+strcopy($sp,i,1);
+end;
+$bletter:='11,1'+$letter+'10,1'
+$bnumber:='8,17'+$number+'7,17';
+for i:=s+1 to strlen($st) do
+begin;
+	$star:=$star+strcopy($st,i,1);
+end;
+for i:=p+1 to strlen($sp) do
+begin;
+	$spar:=$spar+strcopy($sp,i,1);
+end;
+
+c := random(6)+1;
+if c=1 then $ju:=',15l6l7l11,1I3l2l5l7l6l5l2l3l9l2l7l';
+if c=2 then $ju:=',15l6l7l11,1I3l2l5l7l6l5l2l3ll2l7l';
+if c=3 then $ju:=',15l6l7l11,1I3l2l4l7l6l5l2l3ll2l7l';
+if c=4 then $ju:=',15l6l7l11,1I3l2l5l8l6l5l2l3ll2l7l';
+if c=5 then $ju:=',15l6l7l11,1I3l12l5l7l6l5l2l3ll2l7l';
+if c=6 then $ju:=',15l6l7l11,1I3l2l5l7l13l5l2l3ll2l7l';
+$target:=$border+$target+$bletter+$star+$border+$ju+$border+$trgt+$bnumber+$spar+$border;
+Pos:=10*(ord($letter)-65)+strtoint($number)+1;
+if not fileexists($file) then
+	begin
+	command('/display > ',$activewin,' ',char(15),'Warning - the file for selection ',$letter,$number,' doesnt exist');
+	halt;
+	end;
+if fileread($file,Pos,$mid) then
+	begin
+	command('/msg ', $audience,' ', $1,' pressed ',$target);
+	$mid:=strupper($mid);
+{begin ============ taken from plamedia (mtnman)}
+	$sz := inttostr(filesize(whereis($mid, $soundpath)));
+	if strlen($sz) <= 3 then
+		$sz := $sz + ' bytes'
+	else
+	if strlen($sz) = 4 then
+	begin
+		strdel($sz,2,3);
+		$sz := $sz + ' k';
+	end
+	else if strlen($sz) = 5 then
+	begin
+		strdel($sz,3,3);
+		$sz := $sz + ' k';
+	end
+	else if strlen($sz) = 6 then
+	begin
+		strdel($sz,4,3);
+		$sz := $sz + ' k';
+	end
+	else if strlen($sz) = 7 then
+	begin
+		strins(',',$sz,2);
+		strdel($sz,6,3);
+		$sz := $sz + ' k';
+	end;
+{end ============ taken from plamedia (mtnman)}
+if $sz='-1 bytes' then $sz:='Unable to read file size!';
+	command('/sound ',$audience, ' ',$mid,' ',$bletter,$bnumber,'2,15 ',$mid,' ',$bletter,$bnumber,'14,14l0,6 ',$sz,' 14,14l6,0 selected');
+	end
+	else
+	command('/display > ',$activewin,' ',char(15),'Warning - selection ',$letter,$number,' is not available, your list is shorter than ',Pos,' lines');

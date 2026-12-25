@@ -1,0 +1,171 @@
+{
+this is Budman and Aixa's  VerticalNick1 pil
+******************************************
+useage 
+*********      
+popup      VN1:/runscript [VN1]  $?="text or nick 9 characters maximum"
+alias         VN1   and insert into alias VN1  /runscript [VN1] *1
+******************************************************************************
+need help find us here
+#popups_for_fun             neato.org:6667
+#KoachsArtShop             MIC1.microsoft.com:6667
+********************************************************
+}
+$targeta :='';
+$targetb :='';
+$targetc :='';
+$targetd :='';
+$targete :='';
+$targetf :='';
+$targetg :='';
+$targeth :='';
+$targeti :='';
+$targetj :='';
+$targetk :='';
+$targetl :='';
+$targetm :='';
+$targetn :='';
+$targeto :='';
+$target2a :='';
+$target2b :='';
+$target2c :='';
+$target2d :='';
+$target2e :='';
+$target2f :='';
+$target2g :='';
+$target2h :='';
+$target2i :='';
+$target2j :='';
+$target2k :='';
+$target2l :='';
+$target2m :='';
+$target2n :='';
+$target2o :='';
+$target3a :='';
+$target3o :='';
+$chan:=$activewin
+$source := $1 ;
+if strlen($source) =1 then
+$source:='    '+$source+'    ';
+if strlen($source) =2 then
+$source:='   '+$source+'    ';
+if strlen($source) =3 then
+$source:='   '+$source+'   ';
+if strlen($source) =4 then
+$source:='  '+$source+'   ';
+if strlen($source) =5 then
+$source:='  '+$source+'  ';
+if strlen($source) =6 then
+$source:=' '+$source+'  ';
+if strlen($source) =7 then
+$source:=' '+$source+' ';
+if strlen($source) =8 then
+$source:=''+$source+' ';
+if strlen($source) =9 then
+$source:=''+$source+'';
+i:=1;
+while i<(strlen($source)+1) do
+begin
+$targeta := $targeta + '1,1.........0HELLO1.........';
+$targetb := $targetb + '1,1.6,6.....................1,1.';
+$targetc := $targetc + '1,1.6,6......1,8©1,12®1,8©1,7®1,8©1,7®1,8©1,12®1,8©6,6......1,1.';
+$target2a := $target2a + '1,1.........13HELLO1........';
+$target2b := $target2b + '13,13.....................1,1';
+$target2c := $target2c + '13,13......1,8©1,12®1,8©1,7®1,8©1,7®1,8©1,12®1,8©13,13......1,1';
+$targetm := $targetm + '1,1.6,6......1,8©1,12®1,8©1,7®1,8©1,7®1,8©1,12®1,8©6,6......1,1.';
+$targetn := $targetn + '1,1.6,6.....................1,1.';
+$targeto := $targeto + '1,1.........13HELLO1.........';
+$target2m := $target2m + '13,13......1,8©1,12®1,8©1,7®1,8©1,7®1,8©1,12®1,8©13,13......1,1';
+$target2n := $target2n + '13,13.....................1,1';
+$target2o := $target2o + '1,1........0HELLO1........';
+$target3a := $target3a + '1,1.........0HELLO1.........';
+$target3o := $target3o + '1,1.........13HELLO1.........';
+if i<(strlen($source)+1) then
+begin
+		$targetd := '1,1.6,6.....1,8©1,12®1,7®1,9©4,0 '+StrCopy($source,i,1)+ ' 1,9©1,7®1,12®1,8©6,6.....1,1.';
+		$target2d := '13,13.....1,8©1,12®1,7®1,9©4,0 '+StrCopy($source,i,1)+ ' 1,9©1,7®1,12®1,8©13,13.....1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targete := '1,1.6,6....1,8©1,12®1,7®1,9©1,4®1,0 '+StrCopy($source,i,1)+ ' 1,4®1,9©1,7®1,12®1,8©6,6....1,1.';
+		$target2e := '13,13....1,8©1,12®1,7®1,9©1,4®1,0 '+StrCopy($source,i,1)+ ' 1,4®1,9©1,7®1,12®1,8©13,13....1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targetf := '1,1.6,6...1,8©1,12®1,7®1,9©1,4®1,13©12,0 '+StrCopy($source,i,1)+ ' 1,13©1,4®1,9©1,7®1,12®1,8©6,6...1,1.';
+		$target2f := '13,13...1,8©1,12®1,7®1,9©1,4®1,13©12,0 '+StrCopy($source,i,1)+ ' 1,13©1,4®1,9©1,7®1,12®1,8©13,13...1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targetg := '1,1.6,6..1,8©1,12®1,7®1,9©1,4®1,13©1,11®7,0 '+StrCopy($source,i,1)+ ' 1,11®1,13©1,4®1,9©1,7®1,12®1,8©6,6..1,1.';
+		$target2g := '13,13..1,8©1,12®1,7®1,9©1,4®1,13©1,11®7,0 '+StrCopy($source,i,1)+' 1,11®1,13©1,4®1,9©1,7®1,12®1,8©13,13..1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targeth := '1,1.6,6.1,8©1,12®1,7®1,9©1,4®1,13©1,11®1,15©9,0 '+StrCopy($source,i,1)+ ' 1,15©1,11®1,13©1,4®1,9©1,7®1,12®1,8©6,6.1,1.';
+		$target2h := '13,13.1,8©1,12®1,7®1,9©1,4®1,13©1,11®1,15©9,0 '+StrCopy($source,i,1)+ ' 1,15©1,11®1,13©1,4®1,9©1,7®1,12®1,8©13,13.1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targeti := '1,1.6,6..1,8©1,12®1,7®1,9©1,4®1,13©1,11®4,0 '+StrCopy($source,i,1)+ ' 1,11®1,13©1,4®1,9©1,7®1,12®1,8©6,6..1,1.';
+		$target2i := '13,13..1,8©1,12®1,7®1,9©1,4®1,13©1,11®4,0 '+StrCopy($source,i,1)+ ' 1,11®1,13©1,4®1,9©1,7®1,12®1,8©13,13..1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targetj := '1,1.6,6...1,8©1,12®1,7®1,9©1,4®1,13©13,0 '+StrCopy($source,i,1)+ ' 1,13©1,4®1,9©1,7®1,12®1,8©6,6...1,1.';
+		$target2j := '13,13...1,8©1,12®1,7®1,9©1,4®1,13©13,0 '+StrCopy($source,i,1)+ ' 1,13©1,4®1,9©1,7®1,12®1,8©13,13...1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targetk := '1,1.6,6....1,8©1,12®1,7®1,9©1,4®1,0 '+StrCopy($source,i,1)+ ' 1,4®1,9©1,7®1,12®1,8©6,6....1,1.';
+		$target2k := '13,13....1,8©1,12®1,7®1,9©1,4®1,0 '+StrCopy($source,i,1)+ ' 1,4®1,9©1,7®1,12®1,8©13,13....1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+		$targetl := '1,1.6,6.....1,8©1,12®1,7®1,9©12,0 '+StrCopy($source,i,1)+ ' 1,9©1,7®1,12®1,8©6,6.....1,1.';
+		$target2l := '13,13.....1,8©1,12®1,7®1,9©12,0 '+StrCopy($source,i,1)+ ' 1,9©1,7®1,12®1,8©13,13.....1,1';
+		i := i + 1;
+end;
+if i<(strlen($source)+1) then
+begin
+writeln('invalid length 9 characters maximum');
+halt;
+end;
+command('/msg ',$chan,' ',$targeta);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetb);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetc);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetd);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targete);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetf);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetg);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targeth);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targeti);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetj);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetk);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetl);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetm);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targetn);
+for s := 1 to 30000 do breathe;
+command('/msg ',$chan,' ',$targeto);
+end

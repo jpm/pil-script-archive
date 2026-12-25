@@ -1,0 +1,1087 @@
+$cmd := $1;
+$letter := $2;
+$smartnick := $2;
+$mynick := $me;
+if $cmd = 'start' then
+	begin
+		{---------Change here-----------}
+		$pirchpathh := 'c:\intern~1\pirch32\';
+		$notevent := '500';
+		$soundpathh := 'c:\sounds\wavs\';
+		$oo := 'online.wav';
+		{---------Don't change anything after here Please!-----------}
+		$onlinesound := $soundpath+$oo;
+		$notlist := $pirchpathh+'address.an1';
+		$aafile := $pirchpathh+'aactions.an1';
+	end
+else if $cmd = 'list' then
+	begin
+		$nowitis := $letter;
+		command('/runscript [an1add] filladdlist');
+	end
+else if $cmd = 'closedaddwin' then
+	begin
+		$awopened := 'no';
+	end
+else if $cmd = 'addresswin' then
+	begin
+	if $awopened <> 'yes' then
+	begin
+	$awopened := 'yes';
+	$nowitis := '!';
+	if $notwinactive = 'yes' then
+		begin
+			$notwinactive := 'no';
+			setwindowattr(smartnotifymain,7,0);
+			destroywindow(smartnotifymain);
+		end;
+	addressmainwin:=CreateWindow('Address Book',182,102,266,250);
+	setevent(addressmainwin,1,'/runscript [an1add] closedaddwin');
+	ButtonA:=CreateGadget(addressmainwin,4,0,0,20,20);
+	SetWindowText(ButtonA,'A');
+	SetEvent(ButtonA,1,'/runscript [an1add] list a');
+	ButtonB:=CreateGadget(addressmainwin,4,20,0,20,20);
+	SetWindowText(ButtonB,'B');
+	SetEvent(ButtonB,1,'/runscript [an1add] list b');
+	ButtonC:=CreateGadget(addressmainwin,4,40,0,20,20);
+	SetWindowText(ButtonC,'C');
+	SetEvent(ButtonC,1,'/runscript [an1add] list c');
+	ButtonD:=CreateGadget(addressmainwin,4,60,0,20,20);
+	SetWindowText(ButtonD,'D');
+	SetEvent(ButtonD,1,'/runscript [an1add] list d');
+	ButtonE:=CreateGadget(addressmainwin,4,80,0,20,20);
+	SetWindowText(ButtonE,'E');
+	SetEvent(ButtonE,1,'/runscript [an1add] list e');
+	ButtonF:=CreateGadget(addressmainwin,4,100,0,20,20);
+	SetWindowText(ButtonF,'F');
+	SetEvent(ButtonF,1,'/runscript [an1add] list f');
+	ButtonG:=CreateGadget(addressmainwin,4,120,0,20,20);
+	SetWindowText(ButtonG,'G');
+	SetEvent(ButtonG,1,'/runscript [an1add] list g');
+	ButtonH:=CreateGadget(addressmainwin,4,140,0,20,20);
+	SetWindowText(ButtonH,'H');
+	SetEvent(ButtonH,1,'/runscript [an1add] list h');
+	ButtonI:=CreateGadget(addressmainwin,4,160,0,20,20);
+	SetWindowText(ButtonI,'I');
+	SetEvent(ButtonI,1,'/runscript [an1add] list i');
+	ButtonJ:=CreateGadget(addressmainwin,4,180,0,20,20);
+	SetWindowText(ButtonJ,'J');
+	SetEvent(ButtonJ,1,'/runscript [an1add] list j');
+	ButtonK:=CreateGadget(addressmainwin,4,199,0,20,20);
+	SetWindowText(ButtonK,'K');
+	SetEvent(ButtonK,1,'/runscript [an1add] list k');
+	ButtonL:=CreateGadget(addressmainwin,4,220,0,20,20);
+	SetWindowText(ButtonL,'L');
+	SetEvent(ButtonL,1,'/runscript [an1add] list l');
+	ButtonM:=CreateGadget(addressmainwin,4,240,0,20,20);
+	SetWindowText(ButtonM,'M');
+	SetEvent(ButtonM,1,'/runscript [an1add] list m');
+	ButtonN:=CreateGadget(addressmainwin,4,0,20,20,20);
+	SetWindowText(ButtonN,'N');
+	SetEvent(ButtonN,1,'/runscript [an1add] list n');
+	ButtonO:=CreateGadget(addressmainwin,4,20,20,20,20);
+	SetWindowText(ButtonO,'O');
+	SetEvent(ButtonO,1,'/runscript [an1add] list o');
+	ButtonP:=CreateGadget(addressmainwin,4,40,20,20,20);
+	SetWindowText(ButtonP,'P');
+	SetEvent(ButtonP,1,'/runscript [an1add] list p');
+	ButtonQ:=CreateGadget(addressmainwin,4,60,20,20,20);
+	SetWindowText(ButtonQ,'Q');
+	SetEvent(ButtonQ,1,'/runscript [an1add] list q');
+	ButtonR:=CreateGadget(addressmainwin,4,80,20,20,20);
+	SetWindowText(ButtonR,'R');
+	SetEvent(ButtonR,1,'/runscript [an1add] list r');
+	ButtonS:=CreateGadget(addressmainwin,4,100,20,20,20);
+	SetWindowText(ButtonS,'S');
+	SetEvent(ButtonS,1,'/runscript [an1add] list s');
+	ButtonT:=CreateGadget(addressmainwin,4,120,20,20,20);
+	SetWindowText(ButtonT,'T');
+	SetEvent(ButtonT,1,'/runscript [an1add] list t');
+	ButtonU:=CreateGadget(addressmainwin,4,140,20,20,20);
+	SetWindowText(ButtonU,'U');
+	SetEvent(ButtonU,1,'/runscript [an1add] list u');
+	ButtonV:=CreateGadget(addressmainwin,4,160,20,20,20);
+	SetWindowText(ButtonV,'V');
+	SetEvent(ButtonV,1,'/runscript [an1add] list v');
+	ButtonW:=CreateGadget(addressmainwin,4,180,20,20,20);
+	SetWindowText(ButtonW,'W');
+	SetEvent(ButtonW,1,'/runscript [an1add] list w');
+	ButtonX:=CreateGadget(addressmainwin,4,200,20,20,20);
+	SetWindowText(ButtonX,'X');
+	SetEvent(ButtonX,1,'/runscript [an1add] list x');
+	ButtonY:=CreateGadget(addressmainwin,4,220,20,20,20);
+	SetWindowText(ButtonY,'Y');
+	SetEvent(ButtonY,1,'/runscript [an1add] list y');
+	ButtonZ:=CreateGadget(addressmainwin,4,240,20,20,20);
+	SetWindowText(ButtonZ,'Z');
+	SetEvent(ButtonZ,1,'/runscript [an1add] list z');
+	acp123:=CreateGadget(addressmainwin,10,163,46,97,182);
+	addnewabb:=CreateGadget(acp123,4,0,0,93,25);
+	SetWindowText(addnewabb,'Add New');
+	SetEvent(addnewabb,1,'/runscript [an1add] neweditentry');
+	editentryb:=CreateGadget(acp123,4,0,25,93,25);
+	SetWindowText(editentryb,'Edit...');
+	SetEvent(editentryb,1,'/runscript [an1add] editentry');
+	removeentryb:=CreateGadget(acp123,4,0,50,93,25);
+	SetWindowText(removeentryb,'Remove');
+	SetEvent(removeentryb,1,'/runscript [an1add] rementryadd');
+	minimizeaddb:=CreateGadget(acp123,4,0,75,93,25);
+	SetWindowText(minimizeaddb,'Minimize');
+	SetEvent(minimizeaddb,1,'/runscript [an1add] minimizeaddressbook');
+	listallb:=CreateGadget(acp123,4,0,100,93,25);
+	SetWindowText(listallb,'List All');
+	SetEvent(listallb,1,'/runscript [an1add] list !');
+	namelist:=CreateGadget(addressmainwin,9,0,41,162,187);
+	SetWindowText(namelist,'List :');
+	SetWindowAttr(namelist,7,1);
+	ListBox :=CreateGadget(namelist,7,4,12,154,172);
+	command('/runscript [an1add] filladdlist');
+	end
+	end
+else if $cmd = 'minimizeaddressbook' then
+	begin
+		setwindowattr(addressmainwin,7,0);
+		miniaddbook := createwindow('AddBook',0,540,100,0);
+		setevent(miniaddbook,1,'/runscript [an1add] maximizeaddressbook');
+	end
+else if $cmd ='maximizeaddressbook' then
+	begin
+		setwindowattr(addressmainwin,7,1);
+	end
+else if $cmd = 'rementryadd' then
+	begin
+		index := listselection(listbox);
+		if index <> 0 then
+		begin
+			indexxx := index;
+			$nickn := listget(listbox,index);
+			$ncount := iniread($notlist,'nicks','count','1');
+			ncount := strtoint($ncount);
+			for seeing := 1 to ncount do
+				begin
+					$now := inttostr(seeing);
+					$duhuh := 'nick'+$now;
+					$matchnick := iniread($notlist,'nicks',$duhuh,'');
+					if strupper($matchnick) = strupper($nickn) then $thatsit := $now
+				end;
+			thatsit := strtoint($thatsit);
+			if thatsit <> ncount then 
+			begin
+			thatit := thatsit + 1;
+			for akoutiyan := thatit to ncount do
+				begin
+					$nowitis := inttostr(akoutiyan);
+					itbecomes := akoutiyan - 1;
+					$itbecomes := inttostr(itbecomes);
+					$getnick := 'nick'+$nowitis;
+					$putit := 'nick'+$itbecomes;
+					$okdoki := iniread($notlist,'nicks',$getnick,'');
+					iniwrite($notlist,'nicks',$putit,$okdoki);
+					if akoutiyan = ncount then
+						begin
+							newcount := ncount - 1;
+							command('/remini ',$notlist,' nicks ',$getnick);
+							$newcount := inttostr(newcount);
+							iniwrite($notlist,'nicks','count',$newcount);
+							command('/remini ',$notlist,' ',$nickn);
+						end
+				end;
+			end
+			else
+				begin
+					newcount := ncount - 1;
+					$killit := 'nick'+$ncount;
+					command('/remini ',$notlist,' nicks ',$killit);
+					$newcount := inttostr(newcount);
+					iniwrite($notlist,'nicks','count',$newcount);
+					command('/remini ',$notlist,' ',$nickn);
+				end;
+			dkla := listdelete(listbox,indexxx);
+			if iniread($notlist,$nickn,'smartnotify','0') <> '0' then
+				begin
+					command('/notify -d ',$nickn);
+					command('/remuser ',$notevent,' ',$nickn,'!*@* 4');
+				end;
+		end
+	end
+else if $cmd = 'filladdlist' then
+	begin
+	$notcount := iniread($notlist,'nicks','count','0');
+	if $notcount <> '0' then
+		begin
+			listclear(listbox);
+			SetWindowText(namelist,strupper($nowitis)+' List :');
+			notcount := strtoint($notcount);
+			for klm := 1 to notcount do
+			begin
+			$klm := inttostr(klm);
+			$jkl := 'nick'+$klm;
+			$doit := iniread($notlist,'nicks',$jkl,'');
+			if $nowitis <> '!' then
+				begin
+					$firstletter := strcopy($doit,1,1);
+					if strlower($firstletter) = $nowitis then
+							didit := listappend(listbox,$doit)
+				end
+			else
+				didit := listappend(listbox,$doit)
+			end
+		end
+	end
+else if $cmd = 'notifywin' then
+	begin
+		if $notwinactive <> 'yes' then
+		begin
+			$notwinactive := 'yes';
+			smartnotifymain:=CreateWindow('Smart Notify',170,150,365,262);
+			setevent(smartnotifymain,1,'/runscript [an1add] notwinclosed');
+			abngroup:=CreateGadget(smartnotifymain,9,0,0,155,235);
+			SetWindowText(abngroup,'Address Book Nicks');
+			sngroup:=CreateGadget(smartnotifymain,9,202,0,155,235);
+			SetWindowText(sngroup,'Smart Notify');
+			addlist:=CreateGadget(abngroup,7,4,12,147,219);
+			smartlist:=CreateGadget(sngroup,7,4,12,147,219);
+			addtosmartbutton:=CreateGadget(smartnotifymain,4,164,75,30,30);
+			SetWindowText(addtosmartbutton,'>>>');
+			setevent(addtosmartbutton,1,'/runscript [an1add] addnicktosmart');
+			remsmartbutton:=CreateGadget(smartnotifymain,4,164,111,30,30);
+			SetWindowText(remsmartbutton,'<<<');
+			setevent(remsmartbutton,1,'/runscript [an1add] remnickfromsmart');
+			{fill list}
+			$notcount := iniread($notlist,'nicks','count','0');
+			if $notcount <> '0' then
+			begin
+			notcount := strtoint($notcount);
+			for klm := 1 to notcount do
+			begin
+			$klm := inttostr(klm);
+			$jkl := 'nick'+$klm;
+			$doit := iniread($notlist,'nicks',$jkl,'');
+			$checkit := iniread($notlist,$doit,'smartnotify','0');
+			if $checkit <> '0' then
+				didit := listappend(smartlist,$doit)
+			else didit := listappend(addlist,$doit);
+			end
+			end;
+			{end filling}
+		end
+	end
+else if $cmd = 'addnicktosmart' then
+	begin
+		index := listselection(addlist);
+		if index <> 0 then 
+			begin
+			$snmnick := listget(addlist,index);
+			lkj := listdelete(addlist,index);
+			lkj := listappend(smartlist,$snmnick);
+			iniwrite($notlist,$snmnick,'smartnotify','1');
+			command('/notify ',$snmnick);
+			command('/adduser ',$notevent,' ',$snmnick,'!*@* 4');
+			end
+	end
+else if $cmd = 'remnickfromsmart' then
+	begin
+		index := listselection(smartlist);
+		if index <> 0 then 
+			begin
+			$snmnick := listget(smartlist,index);
+			lkj := listdelete(smartlist,index);
+			lkj := listappend(addlist,$snmnick);
+			iniwrite($notlist,$snmnick,'smartnotify','0');
+			command('/notify -d ',$snmnick);
+			command('/remuser ',$notevent,' ',$snmnick,'!*@* 4');
+			end
+	end
+else if $cmd = 'notwinclosed' then
+	begin
+		$notwinactive := 'no';
+	end
+else if $cmd = 'emailhim' then
+	begin
+		$hisnick := getwindowtext(nickbox);
+		$hisemail := getwindowtext(emailbox);
+		if $hisnick <> '' and $hisemail <> '' then
+			command('/loadurl mailto:'+$hisemail);
+	end
+else if $cmd = 'hishomepage' then
+	begin
+		$hisnick := getwindowtext(nickbox);
+		$hishp := getwindowtext(hpbox);
+		if $hisnick <> '' and $hishp <> '' then
+			command('/loadurl '+$hishp);
+	end
+else if $cmd = 'neweditentryclosed' then
+	begin
+		$openednn := 'no';
+	end
+else if $cmd = 'editentry' then
+	begin
+		if listselection(listbox) <> 0 then
+		begin
+		$itsanedit := 'yes';
+		command('/runscript [an1add] neweditentry');
+		end
+	end
+else if $cmd = 'neweditentry' then
+	begin
+		if $openednn <> 'yes' then
+			begin
+			$openednn := 'yes';
+			$currentview := 'basic';
+			notentry:=CreateWindow('New/Edit Entry',200,200,341,242);
+			setevent(notentry,1,'/runscript [an1add] neweditentryclosed');
+			basicgroup:=CreateGadget(notentry,9,0,0,335,198);
+			SetWindowText(basicgroup,'Basic');
+			nick:=CreateGadget(basicgroup,1,4,12,100,20);
+			SetWindowText(nick,'Nick Name :');
+			realname:=CreateGadget(basicgroup,1,4,32,100,20);
+			SetWindowText(realname,'ReaL Name :');
+			email:=CreateGadget(basicgroup,1,4,52,100,20);
+			SetWindowText(email,'E-Mail Address :');
+			homepage:=CreateGadget(basicgroup,1,4,72,100,20);
+			SetWindowText(homepage,'HomePage :');
+			notes:=CreateGadget(basicgroup,1,4,92,100,20);
+			SetWindowText(notes,'Notes :');
+			sendmailbutton := creategadget(basicgroup,4,40,125,75,20);
+			setwindowtext(sendmailbutton,'Send E-Mail');
+			setevent(sendmailbutton,1,'/runscript [an1add] emailhim');
+			visithpbutton := creategadget(basicgroup,4,40,145,75,20);
+			setwindowtext(visithpbutton,'Check HP');
+			setevent(visithpbutton,1,'/runscript [an1add] hishomepage');
+			contactgroup:=CreateGadget(notentry,9,0,1,335,198);
+			SetWindowText(contactgroup,'Contact');
+			SetWindowAttr(contactgroup,7,0);
+			nickbox:=CreateGadget(basicgroup,2,150,12,180,20);
+			SetWindowAttr(nickbox,1,-2147483640);
+			SetWindowAttr(nickbox,2,-2147483643);
+			realnamebox:=CreateGadget(basicgroup,2,150,32,180,20);
+			SetWindowAttr(realnamebox,1,-2147483640);
+			SetWindowAttr(realnamebox,2,-2147483643);
+			emailbox:=CreateGadget(basicgroup,2,150,52,180,20);
+			SetWindowAttr(emailbox,1,-2147483640);
+			SetWindowAttr(emailbox,2,-2147483643);
+			hpbox:=CreateGadget(basicgroup,2,150,72,180,20);
+			SetWindowAttr(hpbox,1,-2147483640);
+			SetWindowAttr(hpbox,2,-2147483643);
+			notesbox:=CreateGadget(basicgroup,3,150,92,180,103);
+			SetWindowAttr(notesbox,1,-2147483640);
+			SetWindowAttr(notesbox,2,-2147483643);
+			addone:=CreateGadget(contactgroup,1,4,12,100,20);
+			SetWindowText(addone,'Address 1 :');
+			addtwo:=CreateGadget(contactgroup,1,4,32,100,20);
+			SetWindowText(addtwo,'Address 2 :');
+			city:=CreateGadget(contactgroup,1,4,52,100,20);
+			SetWindowText(city,'City :');
+			state:=CreateGadget(contactgroup,1,4,72,100,20);
+			SetWindowText(state,'State :');
+			zip:=CreateGadget(contactgroup,1,4,92,100,20);
+			SetWindowText(zip,'Zip :');
+			country:=CreateGadget(contactgroup,1,4,112,100,20);
+			SetWindowText(country,'Country :');
+			workphone:=CreateGadget(contactgroup,1,4,132,100,20);
+			SetWindowText(workphone,'Work Phone :');
+			fax:=CreateGadget(contactgroup,1,4,152,100,20);
+			SetWindowText(fax,'Fax :');
+			homephone:=CreateGadget(contactgroup,1,4,172,100,20);
+			SetWindowText(homephone,'Home Phone :');
+			addonebox:=CreateGadget(contactgroup,2,150,12,180,20);
+			SetWindowAttr(addonebox,1,-2147483640);
+			SetWindowAttr(addonebox,2,-2147483643);
+			addtwobox:=CreateGadget(contactgroup,2,150,32,180,20);
+			SetWindowAttr(addtwobox,1,-2147483640);
+			SetWindowAttr(addtwobox,2,-2147483643);
+			citybox:=CreateGadget(contactgroup,2,150,52,180,20);
+			SetWindowAttr(citybox,1,-2147483640);
+			SetWindowAttr(citybox,2,-2147483643);
+			statebox:=CreateGadget(contactgroup,2,150,72,180,20);
+			SetWindowAttr(statebox,1,-2147483640);
+			SetWindowAttr(statebox,2,-2147483643);
+			zipbox:=CreateGadget(contactgroup,2,150,92,180,20);
+			SetWindowAttr(zipbox,1,-2147483640);
+			SetWindowAttr(zipbox,2,-2147483643);
+			countrybox:=CreateGadget(contactgroup,2,150,112,180,20);
+			SetWindowAttr(countrybox,1,-2147483640);
+			SetWindowAttr(countrybox,2,-2147483643);
+			workpbox:=CreateGadget(contactgroup,2,150,132,180,20);
+			SetWindowAttr(workpbox,1,-2147483640);
+			SetWindowAttr(workpbox,2,-2147483643);
+			faxbox:=CreateGadget(contactgroup,2,150,152,180,20);
+			SetWindowAttr(faxbox,1,-2147483640);
+			SetWindowAttr(faxbox,2,-2147483643);
+			homepbox:=CreateGadget(contactgroup,2,150,172,180,20);
+			SetWindowAttr(homepbox,1,-2147483640);
+			SetWindowAttr(homepbox,2,-2147483643);
+			ipgroup:=CreateGadget(notentry,9,0,0,335,198);
+			SetWindowText(ipgroup,'User IP');
+			SetWindowAttr(ipgroup,7,0);
+			hisnickip:=CreateGadget(ipgroup,1,4,12,100,20);
+			SetWindowText(hisnickip,'Nick Name :');
+			nickipbox:=CreateGadget(ipgroup,2,150,12,180,20);
+			SetWindowAttr(nickipbox,1,-2147483640);
+			SetWindowAttr(nickipbox,2,-2147483643);
+			gotipbox:=CreateGadget(ipgroup,2,150,32,180,20);
+			gotip:=CreateGadget(ipgroup,1,4,32,100,20);
+			SetWindowText(gotip,'Got IP :');
+			ipListBox:=CreateGadget(ipgroup,7,4,76,328,118);
+			addipb:=CreateGadget(ipgroup,4,10,54,75,20);
+			SetWindowText(addipb,'Add IP');
+			SetEvent(addipb,1,'/runscript [an1add] addip');
+			remipb:=CreateGadget(ipgroup,4,85,54,75,20);
+			SetWindowText(remipb,'Remove IP');
+			SetEvent(remipb,1,'/runscript [an1add] remip');
+			getipb:=CreateGadget(ipgroup,4,300,300,1,1);
+			SetWindowText(getipb,'hidden');
+			SetWindowAttr(getipb,9,1);
+			SetEvent(getipb,1,'/runscript [an1add] getaddip');
+			smartnotifycb:=CreateGadget(ipgroup,5,180,54,150,20);
+			SetWindowText(smartnotifycb,'Smart Notify Enabled');
+			SetWindowAttr(smartnotifycb,8,0);
+			basicbutton:=CreateGadget(notentry,4,94,200,75,20);
+			SetWindowText(basicbutton,'Basic');
+			SetEvent(basicbutton,1,'/runscript [an1add] showbasic');
+			contactbutton:=CreateGadget(notentry,4,169,200,75,20);
+			SetWindowText(contactbutton,'Contact');
+			SetEvent(contactbutton,1,'/runscript [an1add] showcontact');
+			ipbutton:=CreateGadget(notentry,4,244,200,75,20);
+			SetWindowText(ipbutton,'IP');
+			SetEvent(ipbutton,1,'/runscript [an1add] showip');
+			savenicknote:=CreateGadget(notentry,4,18,200,75,20);
+			SetWindowText(savenicknote,'Save');
+			SetEvent(savenicknote,1,'/runscript [an1add] savenickadd');
+			if $itsanedit = 'yes' then
+				begin
+					$itsanedit := 'no';
+					index := listselection(listbox);
+					$nickname := listget(listbox,index);
+					setwindowtext(nickbox,$nickname);
+					$realname := iniread($notlist,$nickname,'realname',$realname);
+					setwindowtext(realnamebox,$realname);
+					$email := iniread($notlist,$nickname,'email',$email);
+					setwindowtext(emailbox,$email);
+					$homepage := iniread($notlist,$nickname,'homepage',$hpurl);
+					setwindowtext(hpbox,$homepage);
+					$notes := iniread($notlist,$nickname,'notes',$notes);
+					setwindowtext(notesbox,$notes);
+					$add1 := iniread($notlist,$nickname,'address1',$address1);
+					setwindowtext(addonebox,$add1);
+					$add2 := iniread($notlist,$nickname,'address2',$address2);
+					setwindowtext(addtwobox,$add2);
+					$city := iniread($notlist,$nickname,'city',$city);
+					setwindowtext(citybox,$city);
+					$state := iniread($notlist,$nickname,'state',$state);
+					setwindowtext(statebox,$state);
+					$zip := iniread($notlist,$nickname,'zip',$zip);
+					setwindowtext(zipbox,$zip);
+					$country := iniread($notlist,$nickname,'country',$country);
+					setwindowtext(countrybox,$country);
+					$workp := iniread($notlist,$nickname,'workphone',$workphone);
+					setwindowtext(workpbox,$workp);
+					$fax := iniread($notlist,$nickname,'fax',$fax);
+					setwindowtext(faxbox,$fax);
+					$homep := iniread($notlist,$nickname,'homephone',$homephone);
+					setwindowtext(homepbox,$homep);
+					setwindowtext(nickipbox,$nickname);
+					$statsofsmartnot := iniread($notlist,$nickname,'smartnotify','0');
+					smartnotstats := strtoint($statsofsmartnot);
+					setwindowattr(smartnotifycb,8,smartnotstats);
+					$ipnumber := iniread($notlist,$nickname,'ipcount','0');
+					ipnumber := strtoint($ipnumber);
+					if ipnumber <> 0 then
+					begin
+						for ghjkl := 1 to ipnumber do
+							begin
+								$num := inttostr(ghjkl);
+								$ipp := 'ip'+$num;
+								$nickip := iniread($notlist,$nickname,$ipp,'');
+								ahaha := listappend(iplistbox,$nickip);
+							end;
+					end;
+				end
+			end
+	end
+else if $cmd = 'addip' then
+	begin
+		$ipofnick := getwindowtext(gotipbox);
+		index := listsearch(iplistbox,$ipofnick);
+		if index = 0 then alo := listappend(iplistbox,$ipofnick);
+	end
+else if $cmd = 'remip' then
+	begin
+		index := listselection(iplistbox);
+		if index <> 0 then alo := listdelete(iplistbox,index);
+	end
+else if $cmd = 'savenickadd' then
+	begin
+		$nickname := getwindowtext(nickbox);
+		if $nickname = '' then $nickname := getwindowtext(nickipbox);
+		if $nickname <> '' then
+		begin
+			if iniread($notlist,$nickname,'working','0') <> '1' then
+				begin
+					$nnickcount := iniread($notlist,'nicks','count','1');
+					nnickcount := strtoint($nnickcount);
+					newnc := nnickcount + 1;
+					$newnc := inttostr(newnc);
+					$nicktoadd := 'nick'+$newnc;
+					iniwrite($notlist,'nicks','count',$newnc);
+					iniwrite($notlist,'nicks',$nicktoadd,$nickname);
+					command('/runscript [an1add] filladdlist');
+				end;
+			$realname := getwindowtext(realnamebox);
+			$email := getwindowtext(emailbox);
+			$hpurl := getwindowtext(hpbox);
+			$notes := getwindowtext(box);
+			$address1 := getwindowtext(addonebox);
+			$address2 := getwindowtext(addtwobox);
+			$city := getwindowtext(citybox);
+			$state := getwindowtext(statebox);
+			$zip := getwindowtext(zipbox);
+			$country := getwindowtext(countrybox);
+			$workphone := getwindowtext(workpbox);
+			$fax := getwindowtext(faxbox);
+			$homephone := getwindowtext(homepbox);
+			iniwrite($notlist,$nickname,'realname',$realname);
+			iniwrite($notlist,$nickname,'email',$email);
+			iniwrite($notlist,$nickname,'homepage',$hpurl);
+			iniwrite($notlist,$nickname,'notes',$notes);
+			iniwrite($notlist,$nickname,'address1',$address1);
+			iniwrite($notlist,$nickname,'address2',$address2);
+			iniwrite($notlist,$nickname,'city',$city);
+			iniwrite($notlist,$nickname,'state',$state);
+			iniwrite($notlist,$nickname,'zip',$zip);
+			iniwrite($notlist,$nickname,'country',$country);
+			iniwrite($notlist,$nickname,'workphone',$workphone);
+			iniwrite($notlist,$nickname,'fax',$fax);
+			iniwrite($notlist,$nickname,'homephone',$homephone);
+			ipnumber := listcount(iplistbox);
+			$ipnumber := inttostr(ipnumber);
+				if ipnumber <> 0 then
+				begin
+					for ghjkl := 1 to ipnumber do
+						begin
+							$num := inttostr(ghjkl);
+							$ipp := 'ip'+$num;
+							$nickip := listget(iplistbox,ghjkl);
+							iniwrite($notlist,$nickname,$ipp,$nickip);
+						end;
+					iniwrite($notlist,$nickname,'ipcount',$ipnumber);
+				end;
+			statusofsmartnotify := getwindowattr(smartnotifycb,8);
+			$statusofsmartnotify := inttostr(statusofsmartnotify);
+			iniwrite($notlist,$nickname,'smartnotify',$statusofsmartnotify);
+			iniwrite($notlist,$nickname,'working','1');
+			setwindowattr(notentry,7,0);
+			destroywindow(notentry);
+			if iniread($notlist,$nickname,'smartnotify','0') <> '0' then
+				begin
+					command('/notify ',$nickname);
+					command('/adduser ',$notevent,' ',$nickname,'!*@* 4');
+				end
+		end
+	end
+else if $cmd = 'showip' then
+	begin
+		if $currentview = 'basic' then setwindowattr(basicgroup,7,0)
+		else if $currentview = 'contact' then setwindowattr(contactgroup,7,0);
+		if $currentview <> 'ip' then setwindowattr(ipgroup,7,1);
+		$currentview := 'ip';
+	end
+else if $cmd = 'showcontact' then
+	begin
+		if $currentview = 'basic' then setwindowattr(basicgroup,7,0)
+		else if $currentview = 'ip' then setwindowattr(ipgroup,7,0);
+		if $currentview <> 'contact' then setwindowattr(contactgroup,7,1);
+		$currentview := 'contact';
+	end
+else if $cmd = 'showbasic' then
+	begin
+		if $currentview = 'ip' then setwindowattr(ipgroup,7,0)
+		else if $currentview = 'contact' then setwindowattr(contactgroup,7,0);
+		if $currentview <> 'basic' then setwindowattr(basicgroup,7,1);
+		$currentview := 'basic';
+	end
+else if $cmd = 'getaddip' then
+	begin
+	$anick := getwindowtext(nickipbox);
+	if $anick <> '' then
+		command('/userhost ',$anick,' > /runscript [an1add] gotit $address $domain $port $ident $nick')
+	end
+else if $cmd = 'gotit' then
+	begin
+		$add := $2;
+		$dom := $3;
+		$por := $4;
+		$id := $5;
+		$nic := $6;
+		$hum := $dom+'.'+$por;
+		if $add = $hum then
+			begin
+			$thingy := strcopy($id,1,1);
+			if $thingy = '~' then
+				begin
+					strdel($id,1,1);
+					$id := '*'+$id;
+				end
+			else
+				$id := '*'+$id;
+				$itis := $id+'@'+$dom+'.*';
+				setwindowtext(gotipbox,$itis);
+			end
+		else
+			begin
+			$thingy := strcopy($id,1,1);
+			if $thingy = '~' then 
+				begin
+					strdel($id,1,1);
+					$id := '*'+$id;
+				end
+			else
+				$id := '*'+$id;
+				$itis := $id+'@*.'+$dom;
+				setwindowtext(gotipbox,$itis);
+			end
+	end
+else if $cmd = 'getsmart' then
+	begin
+		$shjgh := iniread($notlist,$smartnick,'working','0');
+		if $shjgh <> '0' then
+			command('/userhost ',$smartnick,' > /runscript [an1add] gotitsmart $address $domain $port $ident $nick');
+	end
+else if $cmd = 'gotitsmart' then
+	begin
+		$add := $2;
+		$dom := $3;
+		$por := $4;
+		$id := $5;
+		$nic := $6;
+		$hum := $dom+'.'+$por;
+		if $add = $hum then
+			begin
+			$thingy := strcopy($id,1,1);
+			if $thingy = '~' then
+				begin
+					strdel($id,1,1);
+					$id := '*'+$id;
+				end
+			else
+				$id := '*'+$id;
+				$itis := $id+'@'+$dom+'.*';
+			end
+		else
+			begin
+			$thingy := strcopy($id,1,1);
+			if $thingy = '~' then 
+				begin
+					strdel($id,1,1);
+					$id := '*'+$id;
+				end
+			else
+				$id := '*'+$id;
+				$itis := $id+'@*.'+$dom;
+			end;
+		$ipcountofn := iniread($notlist,$nic,'ipcount','0');
+		if $ipcountofn <> '0' then
+			begin
+				ipcountofn := strtoint($ipcountofn);
+				for ipchecking := 1 to ipcountofn do
+					begin
+						$ipchecking := inttostr(ipchecking);
+						$ipp := 'ip'+$ipchecking;
+						$iptocompare := iniread($notlist,$nic,$ipp,'');
+						if $iptocompare = $itis then $theymatch := 'yes'
+						else $theymatch := 'no'
+					end;
+				if $theymatch = 'yes' then
+					begin
+						if iniread($notlist,$nic,'smartnotify','0') <> '0' then
+							begin
+							$nmbnick := $nic;
+							command('/runscript [an1add] notifyhim');
+							end
+						else
+							command('/display > ',$activewin,' ',\16,' ',$nic,'(',$itis,') has joined IRC');
+						if iniread($aafile,$nic,'doitonnotify','0') <> '0' then
+						begin
+						if iniread($aafile,$nic,'notesenabled','0') <> '0' then
+						begin
+							$howmanynotes := iniread($aafile,$nic,'notescount','1');
+							howmanynotes := strtoint($howmanynotes);
+							for oksendthem := 1 to howmanynotes do
+								begin
+									$oksendthem := inttostr(oksendthem);
+									$akhh := 'note'+$oksendthem;
+									$sendnote := iniread($aafile,$nic,$akhh,'');
+									command('/notice ',$nic,' ',$sendnote);
+								end
+						end;
+						if iniread($aafile,$nic,'actionsenabled','0') <> '0' then
+						begin
+							$howmanyactions := iniread($aafile,$nic,'actionscount','1');
+							howmanyactions := strtoint($howmanyactions);
+							for okdothem := 1 to howmanyactions do
+							begin
+								$okdothem := inttostr(okdothem);
+								$akhh := 'action'+$okdothem;
+								$actiondo := iniread($aafile,$nic,$akhh,'');
+								command($actiondo);
+							end
+						end
+						end
+					end
+				else if $theymatch <> 'yes' then
+					begin
+						command('/display > ',$activewin,' ',\16,' ',$nic,'(',$itis,') is not the one you know!');
+					end;
+			end
+	end
+else if $cmd = 'notifyhim' then
+	begin
+		smartnotifyhim:=CreateWindow('Smart Notify :)',267,187,146,41);
+		givenickbox:=CreateGadget(smartnotifyhim,10,0,0,140,18);
+		SetWindowAttr(givenickbox,1,0);
+		SetWindowAttr(givenickbox,2,65280);
+		setwindowtext(givenickbox,$nmbnick+' Is On Line');
+		$itsnotifying := 'yes';
+		command('/playmedia ',$onlinesound);
+	end
+else if $cmd = 'mainaactionsclosed' then
+	$aactionson := 'no'
+else if $cmd = 'aactions' then
+	begin
+		if $aactionson <> 'yes' then
+		begin
+		$aactionson := 'yes';
+		aactionsmainwin:=CreateWindow('AutoMated Actions',266,144,160,225);
+		setevent(aactionsmainwin,1,'/runscript [an1add] mainaactionsclosed');
+		aanicksongroup:=CreateGadget(aactionsmainwin,9,0,0,154,181);
+		SetWindowText(aanicksongroup,'Nick Names:');
+		aanickslist:=CreateGadget(aanicksongroup,7,3,14,147,163);
+		aaaddb:=CreateGadget(aactionsmainwin,4,0,183,50,20);
+		SetWindowText(aaaddb,'Add');
+		SetEvent(aaaddb,1,'/runscript [an1add] aaaddnewedit');
+		aaremb:=CreateGadget(aactionsmainwin,4,50,183,53,20);
+		SetWindowText(aaremb,'Remove');
+		SetEvent(aaremb,1,'/runscript [an1add] aarem');
+		aaeditb:=CreateGadget(aactionsmainwin,4,104,183,50,20);
+		SetWindowText(aaeditb,'Edit');
+		SetEvent(aaeditb,1,'/runscript [an1add] aaedit');
+		command('/runscript [an1add] fillaalist');
+		end
+	end
+else if $cmd = 'fillaalist' then
+	begin
+		$aacount := iniread($aafile,'nicks','count','0');
+		if $aacount <> '0' then
+			begin
+				aacount := strtoint($aacount);
+				for fillaa := 1 to aacount do
+				begin
+					$fillaa := inttostr(fillaa);
+					$aba := 'nick'+$fillaa;
+					$aanick := iniread($aafile,'nicks',$aba,'');
+					doit := listappend(aanickslist,$aanick);
+				end
+			end
+	end
+else if $cmd = 'aarem' then
+	begin
+		index := listselection(aanickslist);
+		if index <> 0 then
+		begin
+			indexxx := index;
+			$aanick := listget(aanickslist,index);
+			$aacount := iniread($aafile,'nicks','count','1');
+			aacount := strtoint($aacount);
+			for seeing := 1 to aacount do
+				begin
+					$now := inttostr(seeing);
+					$duhuh := 'nick'+$now;
+					$matchnick := iniread($aafile,'nicks',$duhuh,'');
+					if strupper($matchnick) = strupper($aanick) then $thatsit := $now
+				end;
+			thatsit := strtoint($thatsit);
+			if thatsit <> aacount then 
+			begin
+			thatit := thatsit + 1;
+			for akoutiyan := thatit to aacount do
+				begin
+					$nowitis := inttostr(akoutiyan);
+					itbecomes := akoutiyan - 1;
+					$itbecomes := inttostr(itbecomes);
+					$getnick := 'nick'+$nowitis;
+					$putit := 'nick'+$itbecomes;
+					$okdoki := iniread($aafile,'nicks',$getnick,'');
+					iniwrite($aafile,'nicks',$putit,$okdoki);
+					if akoutiyan = aacount then
+						begin
+							newcount := aacount - 1;
+							command('/remini ',$aafile,' nicks ',$getnick);
+							$newcount := inttostr(newcount);
+							iniwrite($aafile,'nicks','count',$newcount);
+							command('/remini ',$aafile,' ',$aanick);
+						end
+				end;
+			end
+			else
+				begin
+					newcount := aacount - 1;
+					$newcount := inttostr(newcount);
+					$killit := 'nick'+$aacount;
+					iniwrite($aafile,'nicks','count',$newcount);
+					command('/remini ',$aafile,' nicks ',$killit);
+					command('/remini ',$aafile,' ',$aanick);
+				end;
+			dkla := listdelete(aanickslist,indexxx);
+		end
+	end
+else if $cmd = 'addaa' then
+	begin
+		$aanick := getwindowtext(aanickbox);
+		if $aanick <> '' then
+		begin
+			nofnotes := listcount(aanotelist);
+			if nofnotes <> 0 then
+			begin
+				for getnotes := 1 to nofnotes do
+				begin
+					$nnnn := inttostr(getnotes);
+					$nnote := 'note'+$nnnn;
+					$whatsnote := listget(aanotelist,getnotes);
+					iniwrite($aafile,$aanick,$nnote,$whatsnote);
+					nonoff := getwindowattr(aanenabledcb,8);
+					$nonoff := inttostr(nonoff);
+					iniwrite($aafile,$aanick,'notesenabled',$nonoff);
+				end;
+				$nofnotes := inttostr(nofnotes);
+				iniwrite($aafile,$aanick,'notescount',$nofnotes);
+			end;
+			nofactions := listcount(aaactionlist);
+			if nofactions <> 0 then
+			begin
+				for getactions := 1 to nofactions do
+				begin
+					$annn := inttostr(getactions);
+					$naction := 'action'+$annn;
+					$whatsaction := listget(aaactionlist,getactions);
+					iniwrite($aafile,$aanick,$naction,$whatsaction);
+					aonoff := getwindowattr(aaaenabledcb,8);
+					$aonoff := inttostr(aonoff);
+					iniwrite($aafile,$aanick,'actionsenabled',$aonoff);
+				end;
+				$nofactions := inttostr(nofactions);
+				iniwrite($aafile,$aanick,'actionscount',$nofactions);
+			end;
+			doitonnotify := getwindowattr(aanotifycb,8);
+			doitonmsg := getwindowattr(aamsgcb,8);
+			doitonchan := getwindowattr(aachancb,8);
+			$doitonnotify := inttostr(doitonnotify);
+			$doitonmsg := inttostr(doitonmsg);
+			$doitonchan := inttostr(doitonchan);
+			iniwrite($aafile,$aanick,'doitonnotify',$doitonnotify);
+			iniwrite($aafile,$aanick,'doitonmsg',$doitonmsg);
+			iniwrite($aafile,$aanick,'doitonchan',$doitonchan);
+			index := listsearch(aanickslist,$aanick);
+			if index = 0 then 
+			begin
+			doit := listappend(aanickslist,$aanick);
+			$nofnicks := iniread($aafile,'nicks','count','0');
+			newnofnick := strtoint($nofnicks) + 1;
+			$newnofnick := inttostr(newnofnick);
+			$aghjkl := 'nick'+$newnofnick;
+			iniwrite($aafile,'nicks',$aghjkl,$aanick);
+			iniwrite($aafile,'nicks','count',$newnofnick);
+			end;
+			setwindowattr(newaaction,7,0);
+			destroywindow(newaaction);
+			$aanewedit := 'no';
+		end
+	end
+else if $cmd = 'aaanote' then
+	begin
+		$notea := getwindowtext(aanotebox);
+		index := listsearch(aanotelist,$notea);
+		if index = 0 then doit := listappend(aanotelist,$notea);
+		setwindowtext(aanotebox,'');
+	end
+else if $cmd = 'aarnote' then
+	begin
+		index := listselection(aanotelist);
+		if index <> 0 then doit := listdelete(aanotelist,index);
+	end
+else if $cmd = 'aaenote' then
+	begin
+		index := listselection(aanotelist);
+		if index <> 0 then 
+		begin
+				$notee := listget(aanotelist,index);
+				doit := listdelete(aanotelist,index);
+		end;
+		setwindowtext(aanotebox,$notee);
+	end
+else if $cmd = 'aaaaction' then
+	begin
+		$actiona := getwindowtext(aaactionbox);
+		index := listsearch(aaactionlist,$actiona);
+		if index = 0 then doit := listappend(aaactionlist,$actiona);
+		setwindowtext(aaactionbox,'');
+	end
+else if $cmd = 'aaraction' then
+	begin
+		index := listselection(aaactionlist);
+		if index <> 0 then doit := listdelete(aaactionlist,index);
+	end
+else if $cmd = 'aaeaction' then
+	begin
+		index := listselection(aaactionlist);
+		if index <> 0 then 
+		begin
+				$actione := listget(aaactionlist,index);
+				doit := listdelete(aaactionlist,index);
+		end;
+		setwindowtext(aaactionbox,$actione);
+	end
+else if $cmd = 'aaedit' then
+	begin
+			index := listselection(aanickslist);
+			if index <> 0 then
+			begin
+				$thisisanedit := 'yes';
+				command('/runscript [an1add] aaaddnewedit');
+			end
+	end
+else if $cmd = 'aaaddnewedit' then
+	begin
+		if $aanewedit <> 'yes' then
+		begin
+		$aanewedit := 'yes';
+		newaaction:=CreateWindow('Automated Action',101,95,361,322);
+		setevent(newaaction,1,'/runscript [an1add] closeaanewedit');
+		Label1:=CreateGadget(newaaction,1,0,0,100,20);
+		SetWindowText(Label1,'Nick Name :');
+		aanickbox:=CreateGadget(newaaction,2,99,0,250,20);
+		setaab:=CreateGadget(newaaction,4,140,280,75,20);
+		SetWindowText(setaab,'Set It!');
+		setevent(setaab,1,'/runscript [an1add] addaa');
+		somegroup:=CreateGadget(newaaction,9,0,202,355,76);
+		SetWindowText(somegroup,'Action is done When :');
+		aanotifycb:=CreateGadget(somegroup,5,4,13,250,20);
+		SetWindowText(aanotifycb,'User Joins IRC (Needs Smart Notify)');
+		SetWindowAttr(aanotifycb,8,0);
+		aamsgcb:=CreateGadget(somegroup,5,4,32,250,20);
+		SetWindowText(aamsgcb,'User Msged U (Needs to be set away)');
+		SetWindowAttr(aamsgcb,8,0);
+		aachancb:=CreateGadget(somegroup,5,4,53,250,20);
+		SetWindowText(aachancb,'User Mentioned U (Needs to be set away)');
+		SetWindowAttr(aachancb,8,0);
+		aanotesgroup:=CreateGadget(newaaction,9,0,20,354,162);
+		SetWindowText(aanotesgroup,'Note(s)');
+		aaactionsgroup:=CreateGadget(newaaction,9,0,20,354,162);
+		SetWindowText(aaactionsgroup,'Action(s) :');
+		SetWindowAttr(aaactionsgroup,7,0);
+		aanotebox:=CreateGadget(aanotesgroup,2,4,13,346,20);
+		aaanoteb:=CreateGadget(aanotesgroup,4,4,139,80,20);
+		SetWindowText(aaanoteb,'Add Note');
+		setwindowattr(aaanoteb,9,1);
+		SetEvent(aaanoteb,1,'/runscript [an1add] aaanote');
+		aarnoteb:=CreateGadget(aanotesgroup,4,84,139,80,20);
+		SetWindowText(aarnoteb,'Remove Note');
+		SetEvent(aarnoteb,1,'/runscript [an1add] aarnote');
+		aaenoteb:=CreateGadget(aanotesgroup,4,164,139,80,20);
+		SetWindowText(aaenoteb,'Edit Note');
+		SetEvent(aaenoteb,1,'/runscript [an1add] aaenote');
+		aanotelist:=CreateGadget(aanotesgroup,7,4,33,346,104);
+		aaactionbox:=CreateGadget(aaactionsgroup,2,4,13,346,20);
+		aaactionlist:=CreateGadget(aaactionsgroup,7,4,33,346,104);
+		aaaactionb:=CreateGadget(aaactionsgroup,4,4,139,80,20);
+		SetWindowText(aaaactionb,'Add Action');
+		setwindowattr(aaaactionb,9,1);
+		SetEvent(aaaactionb,1,'/runscript [an1add] aaaaction');
+		aaractionb:=CreateGadget(aaactionsgroup,4,84,139,80,20);
+		SetWindowText(aaractionb,'Remove Action');
+		SetEvent(aaractionb,1,'/runscript [an1add] aaraction');
+		aaeactionb:=CreateGadget(aaactionsgroup,4,164,139,80,20);
+		SetWindowText(aaeactionb,'Edit Action');
+		SetEvent(aaeactionb,1,'/runscript [an1add] aaeaction');
+		aanenabledcb:=CreateGadget(aanotesgroup,5,270,141,63,17);
+		SetWindowText(aanenabledcb,'Enabled');
+		SetWindowAttr(aanenabledcb,1,12632256);
+		SetWindowAttr(aanenabledcb,8,0);
+		aaaenabledcb:=CreateGadget(aaactionsgroup,5,266,141,63,17);
+		SetWindowText(aaaenabledcb,'Enabled');
+		SetWindowAttr(aaaenabledcb,8,0);
+		switchnab:=CreateGadget(newaaction,4,140,185,80,20);
+		SetWindowText(switchnab,'Action(s)');
+		SetEvent(switchnab,1,'/runscript [an1add] switchna');
+		$whichoneon := 'notes';
+		if $thisisanedit = 'yes' then
+		begin
+			$thisisanedit := 'no';
+			index := listselection(aanickslist);
+			if index <> 0 then
+			begin
+				$nicke := listget(aanickslist,index);
+				setwindowtext(aanickbox,$nicke);
+				{getting notes}
+				$aancount := iniread($aafile,$nicke,'notescount','0');
+				aancount := strtoint($aancount);
+				if $aancount <> '0' then
+				begin
+					for getnotes := 1 to aancount do
+					begin
+						$abc145 := inttostr(getnotes);
+						$notestring := 'note'+$abc145;
+						$okgetting := iniread($aafile,$nicke,$notestring,'');
+						doit := listappend(aanotelist,$okgetting);
+					end;
+					$onoff := iniread($aafile,$nicke,'notesenabled','0');
+					onoff := strtoint($onoff);
+					setwindowattr(aanenabledcb,8,onoff);
+				end;
+				{getting actions}
+				$aaacount := iniread($aafile,$nicke,'actionscount','0');
+				aaacount := strtoint($aaacount);
+				if $aaacount <> '0' then
+				begin
+					for getactions := 1 to aaacount do
+					begin
+						$abc154 := inttostr(getactions);
+						$actionstring := 'action'+$abc154;
+						$okgetting := iniread($aafile,$nicke,$actionstring,'');
+						doit := listappend(aaactionlist,$okgetting);
+					end;
+					$onoff := iniread($aafile,$nicke,'actionsenabled','0');
+					onoff := strtoint($onoff);
+					setwindowattr(aaaenabledcb,8,onoff);
+				end;
+				$put1 := iniread($aafile,$nicke,'doitonnotify','0');
+				$put2 := iniread($aafile,$nicke,'doitonmsg','0');
+				$put3 := iniread($aafile,$nicke,'doitonchan','0');
+				put1 := strtoint($put1);
+				put2 := strtoint($put2);
+				put3 := strtoint($put3);
+				setwindowattr(aanotifycb,8,put1);
+				setwindowattr(aamsgcb,8,put2);
+				setwindowattr(aachancb,8,put3);
+			end
+		end
+		end
+	end
+else if $cmd = 'closeaanewedit' then
+			$aanewedit := 'no'
+else if $cmd = 'switchna' then
+	begin
+		if $whichoneon = 'notes' then
+			begin
+				setwindowattr(aanotesgroup,7,0);
+				setwindowattr(aaactionsgroup,7,1);
+				setwindowtext(switchnab,'Note(s)');
+				$whichoneon := 'actions';
+			end
+		else
+			begin
+				setwindowattr(aanotesgroup,7,1);
+				setwindowattr(aaactionsgroup,7,0);
+				setwindowtext(switchnab,'Action(s)');
+				$whichoneon := 'notes';
+			end
+	end

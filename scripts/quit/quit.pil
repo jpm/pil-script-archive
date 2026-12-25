@@ -1,0 +1,90 @@
+{Quit PIL Version 1.5 Created by bbb and Dot}
+{usage /runscript [quit] start}
+{if you need help.. or just want a few more PIL's you can find them at...
+http://www.adorable.com/sunscript}
+$raiders:= $1;
+if strupper($raiders)='START' then
+begin
+quitter:=createwindow('SunScript Quit Timer',4,270,208,120);
+turnturn:=creategadget(quitter,1,20,4,2,100);
+setwindowtext(turnturn,'Minutes until you quit');
+shaq:=creategadget(quitter,2,154,2,30,20);
+baby:=creategadget(quitter,4,2,24,198,20);
+setwindowtext(baby,'Click to begin countdown');
+setwindowtext(shaq,'0');
+wowerz:=creategadget(quitter,2,2,46,95,20);
+kiss:=creategadget(quitter,2,97,46,65,20);
+cuddle:=creategadget(quitter,2,162,46,38,20);
+quitmessage:=creategadget(quitter,2,2,76,198,20);
+setwindowattr(quitmessage,2,14000380);
+setwindowattr(quitmessage,1,0);
+setwindowtext(quitmessage,'Enter your new quit message here');
+setwindowattr(wowerz,2,61440);
+setwindowattr(wowerz,1,0);
+setwindowattr(kiss,2,3600892);
+setwindowattr(kiss,1,0);
+setwindowattr(cuddle,2,252);
+setwindowattr(cuddle,1,0);
+setwindowattr(shaq,2,14000380);
+setwindowattr(shaq,1,0);
+setevent(baby,1,'/runscript [quit] ladoda');
+end;
+if strupper($raiders)='LADODA' then
+begin
+setwindowtext(baby,'Click to cancel shutdown');
+setevent(baby,1,'/runscript [quit] yikes3');
+$timbrown:=getwindowtext(shaq);
+$tim:=getwindowtext(shaq);
+command('/timer surprise -1',' ',$tim,' /runscript [quit] yikes1');
+command('/timer err -1 60 /runscript [quit] yikes2');
+$timbrown:='yay';
+a:=0;
+end;
+if strupper($raiders)='YIKES1' then
+begin
+a:=a+1;
+if a <= 30 then
+begin
+$letter:=getwindowtext(wowerz);
+$hmm:=$letter + 'I';
+setwindowtext(wowerz,$hmm);
+end;
+if a >= 30 and a <=50 then
+begin
+$letter2:=getwindowtext(kiss);
+$hmm2:=$letter2 + 'I';
+setwindowtext(kiss,$hmm2);
+end;
+if a >= 50 then
+begin
+$letter3:=getwindowtext(cuddle);
+$hmm3:=$letter3 + 'I';
+setwindowtext(cuddle,$hmm3);
+end;
+end;
+if a=60 then
+begin
+$saying:=getwindowtext(quitmessage);
+command('/timer surprise die');
+command('/quit',' ',$saying)
+end;
+if strupper($raiders)='YIKES2' then
+begin
+$wee:=getwindowtext(shaq);
+value := strtoint($wee);
+newvalue:= value -1;
+$ur:=inttostr(newvalue);
+setwindowtext(shaq,$ur);
+end;
+if strupper($raiders)='YIKES3' then
+begin
+setwindowtext(baby,'Click here to close the Quit PIL');
+setevent(baby,1,'/runscript [quit] stopyou');
+command('/timer err die');
+command('/timer surprise die');
+end;
+if strupper($raiders)='STOPYOU' then
+begin
+destroywindow(quitter);
+end;
+setevent(quitter,1,'/runscript [QUIT] YIKES3')

@@ -1,0 +1,66 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$cmd:=$1;
+$nick:=$2;
+if $cmd='candobetter' then begin
+	Command('·:.° ·:.°·:.°     4Anything 11mIRC4 Can Do...');
+	Command('        °..·:°·:.°     12PIRCH® 4Can Do Better !');
+	Command('           ·:.° °·.°         4And 11mIRC4 Cant Swim.....');
+	Command('                  °·.°');
+	Command('              9><12(4(12(4º11>                 12PIRCH® 4- 12 A better IRC experience');
+	Command('4Get it today at: http://www.wwd.net/user/whiz ');
+end else if $cmd='4letterword' then begin
+	Command('                                                       4..·:12°4·::12° 4·::12°4·:.12°4:12°4.·::12°4·:. ');
+	Command('                                                  4·:.12°4· 11mIRC4 ·:.12°4··:.12°4· : ');
+	Command('                                          4·:.12° 1is 4..·:12°4·:·: ');
+	Command('                               4·:.12° 1a 4..·:12°4·::12°4·::12°4·: ');
+	Command('                      12°4·:. 1four 4..·:12°4·::12° 4·:.12° ');
+	Command('            12°4·:. 1letter 4..·:12°4·::12° 4·::12°4·:.12° ');
+	Command('     12°4·:. 4WORD!!! ..·:12°4·::12° 4·::12°');
+	Command('  4·:.12° 4·:.12°4··:.12°4· ··:: ');
+	Command('  10<4º12))))2><           12PIRCH 4Rules! 11mIRC 12Drools!');
+	Command('4Get it today at: http://www.wwd.net/user/whiz ');
+end else if $cmd='ocean' then begin
+	Command('13loves all the little pirchers on the net!');
+	Command('12.·´¯`·9><12(4(12(4º11>12.¸¸.·´¯`·.¸.9><12(4(12(4º11>12·´¯`·.¸¸.9><12(4(12(4º11>12·´¯`·.¸.·9><12(4(12(4º11>12´¯`·.¸¸.·´¯`·9><12(4(12(4º11>12.¸.·´¯`·¸.·9><12(4(12(4º11>');
+	Command('9><12(4(12(4º11>12.¸¸.·´¯`·.¸.9><12(4(12(4º11>12·´¯`·.¸¸.9><12(4(12(4º11>12·´¯`·.¸.·9><12(4(12(4º11>12´¯`·.¸¸.·´¯`·9><12(4(12(4º11>12.¸.·´¯`·¸.·9><12(4(12(4º11>12.·´¯`·');
+	Command('12.¸¸.·´¯`·9><12(4(12(4º11>12.¸¸.·´¯`·.¸.9><12(4(12(4º11>12·´¯`·.¸¸.9><12(4(12(4º11>12·´¯`·.¸.·9><12(4(12(4º11>12´¯`·.¸¸.·´¯`·9><12(4(12(4º11>12.¸.·´¯`·¸.·9><12(4(12(4º11>');
+	Command('12.¸¸.·´¯`·9><12(4(12(4º11>12.¸¸.·´¯`·.¸.12PIRCH® 4- 12 A better IRC experience12·´¯`·.¸¸.·´¯`·.¸.·');
+	Command('4Get it today at: http://www.wwd.net/user/whiz ');
+end else if $cmd='bait' then begin
+	Command('10<4º12))))2><');
+	Command('            4·:.12°');
+	Command('             12°4..·:12°');
+	Command('              12°4·.12°');
+	Command('    9><12(4(12(4º11> 12Pirch 4- 6 A new IRC experience 12Pirch6©4 - 12Pirch 4Rules! 6All the rest are just 4BAIT!!!');
+	Command('4Get it today at: http://www.wwd.net/user/whiz ');
+end else if $cmd='fence' then begin
+	Command('                                     4»8\\\\\\ //////4«');
+	Command('                                     8///5( 12Õ4..12Õ5 )8\\\');
+	Command(' 5=============o00o=====o00o=============');
+	Command('                                 12Pirch v90a is Kewl!!!');
+	Command('    12get it at http://www.wwd.net/user/whiz');
+	Command(' 5=======================================');
+end else if $cmd='pirch' then begin
+	Command('10,10!0,0!10,10!!!!!!!!0,0!!!!!!!!!!!!!!!!2 Get Version 0.90a Of Pirch at');
+	Command('10,10!0,0!10,10!!!!!!!!!0,0!!!4 http://www.wwd.net/user/whiz');
+	Command('10,10!0,0!10,10!!!0,0!10,10!!!!!0,0!!!!!!!!!!!!!!4 Pirch is the ultimate IRC client');
+	Command('10,10!0,0!10,10!!!0,0!10,10!!!!!0,0!!!!!!!!!!!!!!!!!!!!!!!!!!5 It has Video, Kewl');
+	Command('10,10!0,0!10,10!!!0,0!10,10!!!!0,0!!!!!!!!!12 Many, Many Features, Too many to list!!!!!');
+	Command('10,10!0,0!10,10!!!0,0!!!!!!!!!!!!!!!!!!!!!!!!!!14><7((((2"5>0,0!!!!!!!!!!!!!!!!!!!!5 <2"7))))14><');
+	Command('10,10!0,0!10,10!!!0,0!!!!!!!!!10WhizzBanger ver 1.0©1996 (Ops Control Center) Whizz Bang Productions');
+end else if $cmd='rocks' then begin
+	Command(' 10,10OOOO');
+	Command(' 10,10O0,0O10,10OO');
+	Command(' 10,10OOOO');
+	Command(' 10,10O');
+	Command(' 10,10O 10I R C H 5,0 R O C K S');
+	Command('    12get it at http://www.wwd.net/user/whiz');
+end else if $cmd='lovepirch' then begin
+	Command(' 3><((((10°3>10ú10,10B10éü');
+	Command(' 3><((((10°3>10ú10,10B10ëþ');
+	Command(' 3><((((10°3>10ú10,10B');
+	Command(' 4,0 4,0© I LOVE MY NEW 3><(((°>4');
+	Command('    12get it at http://www.wwd.net/user/whiz');
+end;

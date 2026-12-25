@@ -1,0 +1,256 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+If your Pirch is in a different directory than "c:\Pirch32\" then change the $fpath variable below.
+}
+$fPath:='c:\PirchBeta\';
+$wNF:=$fPath+'Wopsctrlnicks.txt';
+$wTF:=$fPath+'Wtools.ini';
+$wKR:=$fPath+'Wkicks.txt';
+$q:='WhizzOpsControl';
+$y:='WhizzKickCenter';
+$wholeMsg:=*1;
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3
+$nwNick:=$4;
+$servMsg:=*4;
+$on:='(On)';
+$off:='(Off)';
+dBnH:=21;
+dBnW:=40;
+dBnHS:=2;
+dBnVS:=2;
+{$nick:=IniRead($wTF,'WhizzOpsControl','nick','nonick');}
+$kAOn:=IniRead($wTF,$y,'alreadyon',$off);
+if $kAOn=$off then begin
+	$kAOn:=$on;
+	IniWrite($wTF,$y,'alreadyon',$on);
+	$cmd:='create';
+end;
+if $cmd='create' then begin
+	kWnL:=StrToInt(IniRead($wTF,$y,'kWnL','0'));
+	kWnT:=StrToInt(IniRead($wTF,$y,'kWnT','52'));
+	kWnW:=321;
+	kWnH:=120;
+	kWn:=CreateWindow('WhizzKick Control Center for '+$ch,kWnL,kWnT,kWnW,kWnH);
+	SetWindowAttr(kWn,7,0);
+	SetEvent(kWn,1,'/runscript [whizzkickcenter] close ');
+	kPn:=CreateGadget(kWn,10,1,1,kWnW-8,kWnH-24);
+		{DeOpBtn}
+	dOBnL:=dBnHS;
+	dOBnT:=dBnVS;
+	dOBn:=CreateGadget(kPn,4,dOBnL,dOBnT,dBnW,dBnH);
+	SetWindowText(dOBn,'DeOp');
+	SetEvent(dOBn,1,'/runscript [whizzkickcenter] deop '+$ch+' '+$nick) ;
+		{banBtn}
+	banBnL:=dBnHS;
+	banBnT:=dOBnT+dBnH+dBnVS;
+	banBn:=CreateGadget(kPn,4,banBnL,banBnT,dBnW,dBnH);
+	SetWindowText(banBn,'Ban');
+	SetEvent(banBn,1,'/runscript [whizzkickcenter] ban '+$ch+' '+$nick) ;
+		{kckBtn}
+	kBnL:=dBnHS;
+	kBnT:=banBnT+dBnH+dBnVS;
+	kBn:=CreateGadget(kPn,4,kBnL,kBnT,dBnW,dBnH);
+	SetWindowText(kBn,'Kick');
+	SetEvent(kBn,1,'/runscript [whizzkickcenter] kick '+$ch+' '+$nick) ;
+		{nckLst}
+	nLsL:=kBnL+dBnW+dBnHS;
+	nLsW:=138;
+	nLs:=CreateGadget(kPn,8,nLsL,dBnVS,nLsW,dBnH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wTNF,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(nLs,$s);
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(nLs,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(nLs,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(nLs,$nick);
+		{OpBtn}
+	opBnL:=nLsL+nLsW+dBnHS;
+	opBn:=CreateGadget(kPn,4,opBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(opBn,'Op');
+	SetEvent(opBn,1,'/runscript [whizzkickcenter] op '+$ch+' '+$nick) ;
+		{uBanBtn}
+	uBanBnL:=opBnL+dBnW+dBnHS;
+	uBanBn:=CreateGadget(kPn,4,uBanBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(uBanBn,'UnBan');
+	SetEvent(uBanBn,1,'/runscript [whizzkickcenter] unban '+$ch+' '+$nick) ;
+		{aKckBtn}
+	aKBnL:=uBanBnL+dBnW+dBnHS;
+	aKBn:=CreateGadget(kPn,4,aKBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(aKBn,'A-Kick');
+	SetEvent(aKBn,1,'/runscript [whizzkickcenter] akick '+$ch+' '+$nick) ;
+		{KickReason}
+	kRnLsL:=kBnL+dBnW+dBnHS;
+	kRnLsW:=210;
+	kRnLs:=CreateGadget(kPn,8,kRnLsL,banBnT,kRnLsW,dBnH);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wKR,resNum,$s) then begin
+			resNum := resNum+1;
+			index := ListAppend(kRnLs,$s);
+		end else
+			z := false;
+	end;
+	SetWindowText(kRnLs,IniRead($wTF,$y,'kickreason','noreason'));
+		{rAKckBtn}
+	rAKBnL:=kRnLsL+kRnLsW+dBnHS;
+	rAKBn:=CreateGadget(kPn,4,rAKBnL,banBnT,dBnW+12,dBnH);
+	SetWindowText(rAKBn,'Del A-K');
+	SetEvent(rAKBn,1,'/runscript [whizzkickcenter] rakick '+$ch+' '+$nick) ;
+		{BanMask}
+	bMskLsL:=banBnL+dBnW+dBnHS;
+	bMskLsW:=210;
+	bMskLs:=CreateGadget(kPn,8,bMskLsL,kBnT,bMskLsW,dBnH);
+		{GetMskBtn}
+	gMskBnL:=bMskLsL+bMskLsW+dBnHS;
+	gMskBnW:=dBnW+12;
+	gMskBn:=CreateGadget(kPn,4,gMskBnL,kBnT,gMskBnW,dBnH);
+	SetWindowText(gMskBn,'Get Mask');
+	SetEvent(gMskBn,1,'/runscript [whizzkickcenter] getmask '+$ch+' '+$nick) ;
+		{HideBtn}
+	hBnL:=160;
+	hBnT:=kBnT+dBnH+dBnVS;
+	hBn:=CreateGadget(kPn,4,hBnL,hBnT,dBnW,dBnH);
+	SetWindowText(hBn,'Hide');
+	SetEvent(hBn,1,'/runscript [whizzkickcenter] hide '+$ch+' '+$nick) ;
+	$s := GetWindowText(nLs);
+	Command('/userhost ',$s,' > /runscript [whizzkickcenter] nickmasks $ch $nick $nick $ident $port $domain $address');
+end else if $cmd='close' then begin
+	IniWrite($wTF,$y,'alreadyon',$off);
+end else if $cmd='newernick' then begin
+	$x:=StrToken($wholeMsg);
+	$x:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nwNick:=StrToken($wholeMsg);
+	n:=ListSearch(nLs,$nick);
+	if n>0 then begin
+		i:=ListDelete(nLs,n);
+		i:=ListInsert(nLs,1,$nwNick);
+		SetWindowText(nLs,ListGet(nLs,1));
+		Command('/runscript [whizzkickcenter] getmask ',$ch,' ',GetWindowText(nLs));
+	end;
+end else if $cmd='deletenick' then begin
+	Command('/display > #!!WhizzBanger!! Trying to delete nick=',$nick);
+	n:=ListSearch(nLs,$nick);
+	i:=ListDelete(nLs,n);
+	SetWindowText(nLs,ListGet(nLs,1));
+	Command('/runscript [whizzkickcenter] getmask ',$ch,' ',GetWindowText(nLs));
+end else if $cmd='onquit' then begin
+	$mainCH:=IniRead($wTF,$q,'mainchannel','nochannel');
+	if $mainCH=$ch then begin
+		n:=ListSearch(nLs,$nick);
+		i:=ListDelete(nLs,n);
+		SetWindowText(nLs,ListGet(nLs,1));
+		Command('/runscript [whizzkickcenter] getmask ',$mainCH,' ',GetWindowText(nLs));
+	end;
+end else if $cmd='join' then begin
+	ListClear(nLs);
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wTNF,resNum,$s) then begin
+			resNum := resNum+1;
+			if $s<>'' then begin
+				index := ListAppend(nLs,$s);
+			end;
+		end else
+			z := false;
+	end;
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(nLs,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(nLs,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(nLs,$nick);
+end else if $cmd='part' then begin
+	ListClear(nLs);
+	for x := 1 to StrToInt($members) do begin
+		if (nicklist($audience,x) <> 'X') and (nicklist($audience,x) <> 'W') then begin
+			if ListSearch(nLs,nickList($audience,x)) = 0 then begin
+				i :=  ListInsert(nLs,1,nicklist($audience,x));
+			end;
+		end;
+	end;
+	SetWindowText(nLs,ListGet(nLs,1));
+end else if $cmd='hide' then begin
+	SetWindowAttr(kWn,7,0);
+end else if $cmd='unhide' then begin
+	SetWindowAttr(kWn,7,1);
+end else if $cmd='deop' then begin
+	Command('/mode ',$ch,' -o ',GetWindowText(nLs));
+end else if $cmd='ban' then begin
+	Command('/mode ',$ch,' -o ',GetWindowText(nLs));
+	Command('/ban ',$ch,' ',GetWindowText(bMskLs));
+end else if $cmd='kick' then begin
+	Command('/kick ',$ch,' ',GetWindowText(nLs),' ',GetWindowText(kRnLs));
+	$nick:=GetWindowText(nLs);
+	n:=ListSearch(nLs,$nick);
+	i:=ListDelete(nLs,n);
+	SetWindowText(nLs,ListGet(nLs,1));
+	Command('/runscript [whizzopscenter] deletenick ',$ch,' ',$nick);
+	Command('/runscript [whizzsnoopcenter] deletenick ',$ch,' ',$nick);
+	Command('/runscript [whizzkickcenter] getmask ',$ch,' ',$nick);
+end else if $cmd='op' then begin
+	Command('/mode ',$ch,' +o ',GetWindowText(nLs));
+end else if $cmd='unban' then begin
+	Command('/mode ',$ch,' -b ',GetWindowText(bMskLs));
+end else if $cmd='akick' then begin
+	Command('/mode ',$ch,' -o ',GetWindowText(nLs));
+	Command('/ban ',$ch,' ',GetWindowText(bMskLs));
+	Command('/kick ',$ch,' ',GetWindowText(nLs),' ',GetWindowText(kRnLs));
+	Command('/msg chanserv AKICK ',$ch,' ADD ',GetWindowText(bMskLs));
+end else if $cmd='rakick' then begin
+	Command('/msg chanserv AKICK ',$ch,' DEL ',GetWindowText(bMskLs));
+	Command('/mode ',$ch,' -b ',GetWindowText(bMskLs));
+end else if $cmd = 'getmask' then begin
+	$s := GetWindowText(nLs);
+	Command('/userhost ',$s,' > /runscript [whizzkickcenter] nickmasks $ch $nick $nick $ident $port $domain $address');
+end else if $cmd = 'nickmasks' then begin
+	n := 0;
+	$mNick := StrToken($servMsg);
+	$mIdent := StrToken($servMsg);
+	$mPort := StrToken($servMsg);
+	$mDomain := StrToken($servMsg);
+	$mAddress := StrToken($servMsg);
+	$t1 := StrCopy($mDomain,StrLen($mDomain) - 1,StrLen($mDomain) - 1);
+	$t := StrCopy($mDomain,StrLen($mDomain),StrLen($mDomain));
+	{WriteLn('$t1 = ',$t1);
+	WriteLn('$t = ',$t);
+	WriteLn('$servMsg = ',$servMsg);}
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then
+			n := 1
+		else if $x = $t1 then
+			n := 1;
+	end;
+	ListClear(bMskLs);
+	i := ListAppend(bMskLs,$mNick+'!'+$mIdent+'@'+$mAddress);
+	i := ListAppend(bMskLs,'*!'+$mIdent+'@'+$mAddress);
+	if n = 0 then
+		i := ListAppend(bMskLs,'*!'+$mIdent+'@*.'+$mDomain)
+	else
+		i := ListAppend(bMskLs,'*!'+$mIdent+'@'+$mDomain+'.*');
+	i := ListAppend(bMskLs,'*!*@'+$mAddress);
+	i := ListAppend(bMskLst,$mNick+'!*@*');
+	if n = 0 then
+		i := ListAppend(bMskLs,'*!*@*.'+$mDomain)
+	else
+		i := ListAppend(bMskLs,'*!*@'+$mDomain+'.*');
+	$mask := ListGet(bMskLs,3);
+	SetWindowText(bMskLs,$mask);
+end;

@@ -1,0 +1,29 @@
+{Art-O-Matic Ver 1.2 by cls on #pirchPIL [now supports DCC CHAT 
+playing of your art files(UnderNet is the official home of #pirchPIL). 
+All you have to do is save your ART in a .txt. Then use /runscript 
+[artomat] <name of art .txt file>, this will automatically detect wether 
+to use /DCCMSG or /QUERY to the window this PIL is executed from. 
+edit $artpath = $pirchpath and replace it with the path to your art files}
+$artpath := $pirchpath;
+$artfile := $1;
+$artfp := $artpath+$artfile;
+if fileexists($artfp) then
+begin
+	i := 1;
+	while fileread($artfp,i,$art) = 1 do
+	begin
+		if fileread($artfp,i,$art) then
+		begin
+			if strmatch('DCC-*',$audience) then
+			begin
+				command('/timer ',$artfile,i,' 1 ',i * 2,' /dccmsg ',$audience,' ',$art);
+				i:=i+1;
+			end
+			else
+			begin
+				command('/timer ',$artfile,i,' 1 ',i * 2,' /query ',$audience,' ',$art);
+				i:=i+1;
+			end;			
+		end;
+	end;
+end;

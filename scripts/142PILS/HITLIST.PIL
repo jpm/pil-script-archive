@@ -1,0 +1,184 @@
+{Before using Hit List, please read this!!!!
+In order to provide the ability to have access to the config file at
+all times, it is reccomended that you put this in your autoexec
+/define pirchpath=(Your path to pirch)
+EX: /define pirchpil=c:\pirch\
+	SiLVEiN}
+$cmd := strlower($1);
+$param1 := strlower($2);
+$cfgfile := $pirchpath + 'hitlist.ini';
+if not fileexists($cfgfile) then begin
+		iniwrite($cfgfile,'PirchPIL','Program','Hit List v' + $htver);
+		iniwrite($cfgfile,'PirchPIL','Author','SiLVEiN');
+		iniwrite($cfgfile,'PirchPIL','RelGroup','n/a');
+		iniwrite($cfgfile,'PirchPIL','Purpose','Random "slap" control');
+		iniwrite($cfgfile,'Actions','ActCount','0');
+		iniwrite($cfgfile,'Slaps','SlpCount','0');
+		end;
+$htver := '1.0g';
+ActC := 0;
+ActR := 0;
+SlpC := 0;
+SlpR := 0;
+if $cmd = 'edit' then begin
+		hitwin := createwindow('Hit List v' + $htver + ' by SiLVEiN',100,100,400,200);
+		actp := creategadget(hitwin,10,1,1,195,40);
+			setwindowattr(actp,1,rgb(0,0,0));
+		actb := creategadget(hitwin,4,50,10,100,20);
+			setwindowtext(actb,'&Actions');
+			setevent(actb,1,'/runscript [HITLIST] actions null');
+		slpp :=creategadget(hitwin,10,200,1,195,40);
+			setwindowattr(slpp,1,rgb(0,0,0));
+		slpb := creategadget(hitwin,4,250,10,100,20);
+			setwindowtext(slpb,'&Slaps');
+			setevent(slpb,1,'/runscript [HITLIST] slaps null');
+		hll := creategadget(hitwin,1,1,40,400,20);
+			setwindowtext(hll,'Hit List v' + $htver + ' by SiLVEiN - Not responsable for loss of freindship or blood.');
+		infolist := creategadget(hitwin,7,1,60,295,115);
+			if listappend(infolist,'Hit List v' + $htver + ' - Random "Slap" control by SiLVEiN') then
+			if listappend(infolist,'Find me in #pirchpil and #vkillers on UnderNet.') then
+			if listappend(infolist,' ') then
+			if listappend(infolist,'Please remeber, all in good fun...') then
+			if listappend(infolist,' ') then
+			if listappend(infolist,'(C) 1996 SiLVEiN') then;
+		addbut := creategadget(hitwin,4,300,60,95,20);
+			setwindowtext(addbut,'Append');
+			setwindowattr(addbut,6,0);
+			setevent(addbut,1,'/runscript [HITLIST] add null');
+		delbut := creategadget(hitwin,4,300,85,95,20);
+			setwindowtext(delbut,'Delete');
+			setwindowattr(delbut,6,0);
+			setevent(delbut,1,'/runscript [HITLIST] del null');
+		editbut := creategadget(hitwin,4,300,110,95,20);
+			setwindowtext(editbut,'Edit');
+			setwindowattr(editbut,6,0);
+			setevent(editbut,1,'/runscript [HITLIST] edt null');
+		quitbut := creategadget(hitwin,4,300,135,95,20);
+			setwindowtext(quitbut,'Quit');
+			setevent(quitbut,1,'/runscript [HITLIST] quit null');
+		comment := creategadget(hitwin,1,300,160,95,40);
+			setwindowtext(comment,'Muahahahahaha');
+	end
+else if $cmd = 'actions' then begin
+		listclear(infolist);
+		ActC := strtoint(iniread($cfgfile,'Actions','ActCount','0'));
+		for i := 1 to ActC do if listappend(infolist,iniread($cfgfile,'Actions','Act' + inttostr(i),'error')) then;
+		setwindowtext(hll,'Enter actions (ie,slaps, kicks, hits, beans,etc.)');
+		setwindowattr(addbut,6,1);
+		setwindowattr(delbut,6,1);
+		setwindowattr(editbut,6,1);
+		setwindowattr(actp,1,rgb(0,0,255));
+		setwindowattr(slpp,1,rgb(0,0,0));
+	end
+else if $cmd = 'slaps' then begin
+		listclear(infolist);
+		SlpC := strtoint(iniread($cfgfile,'Slaps','SlpCount','0'));
+		for i := 1 to SlpC do if listappend(infolist,iniread($cfgfile,'Slaps','Slp' + inttostr(i),'error')) then;
+		setwindowtext(hll,'Enter (with) what you do (ie,with a wet noodle,etc.)');
+		setwindowattr(addbut,6,1);
+		setwindowattr(delbut,6,1);
+		setwindowattr(editbut,6,1);
+		setwindowattr(slpp,1,rgb(0,0,255));
+		setwindowattr(actp,1,rgb(0,0,0));
+	end
+else if $cmd = 'add' then begin
+		fpos := listcount(infolist) + 1;
+		if getwindowattr(actp,1) = rgb(0,0,255) then begin
+			$sec := 'Actions';
+			$secf := 'Act';
+			end
+		else if getwindowattr(slpp,1) = rgb(0,0,255) then begin
+			$sec := 'Slaps';
+			$secf := 'Slp';
+			end;
+		addwin := createwindow('Appening to ' + strlower($sec),100,100,300,80);
+			addlabel := creategadget(addwin,1,5,5,285,20);
+			setwindowtext(addlabel,'Enter string to add:');
+			addtype := creategadget(addwin,2,5,30,220,20);
+			cbut := creategadget(addwin,4,230,30,60,20);
+			setwindowtext(cbut,'Continue');
+			setevent(cbut,1,'/runscript [HITLIST] addwrite ' + inttostr(fpos) + ' null');
+	end
+else if $cmd = 'addwrite' then begin
+		$addstring := getwindowtext(addtype);
+		if getwindowattr(actp,1) = rgb(0,0,255) then begin
+			$sec := 'Actions';
+			$secf := 'Act';
+			end
+		else if getwindowattr(slpp,1) = rgb(0,0,255) then begin
+			$sec := 'Slaps';
+			$secf := 'Slp';
+			end;
+		sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0')) + 1;
+		iniwrite($cfgfile,$sec,$secf + inttostr(sec),$addstring);
+		iniwrite($cfgfile,$sec,$secf + 'Count',inttostr(sec));
+		destroywindow(addwin);
+		command('/runscript [HITLIST] quit');
+		command('/runscript [HITLIST] edit');
+		command('/runscript [HITLIST] ' + $sec);
+	end
+else if $cmd = 'del' then begin
+		del := listselection(infolist);
+		if getwindowattr(actp,1) = rgb(0,0,255) then begin
+			$sec := 'Actions';
+			$secf := 'Act';
+			end
+		else if getwindowattr(slpp,1) = rgb(0,0,255) then begin
+			$sec := 'Slaps';
+			$secf := 'Slp';
+			end;
+		sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+		for i := del to sec do	iniwrite($cfgfile,$sec,$secf + inttostr(i),iniread($cfgfile,$sec,$secf + inttostr(i + 1),'error'));
+		iniwrite($cfgfile,$sec,$secf + (iniread($cfgfile,$sec,$secf + 'Count','0')),'');
+		iniwrite($cfgfile,$sec,$secf + 'Count',inttostr(strtoint(iniread($cfgfile,$sec,$secf + 'Count','0')) - 1));
+		command('/runscript [HITLIST] quit');
+		command('/runscript [HITLIST] edit');
+		command('/runscript [HITLIST] ' + $sec);
+	end
+else if $cmd = 'edt' then begin
+		edt := listselection(infolist);
+		if getwindowattr(actp,1) = rgb(0,0,255) then begin
+			$sec := 'Actions';
+			$secf := 'Act';
+			end
+		else if getwindowattr(slpp,1) = rgb(0,0,255) then begin
+			$sec := 'Slaps';
+			$secf := 'Slp';
+			end;
+		sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+		edtwin := createwindow('Editing ' + strlower($sec),100,100,300,80);
+			edtlabel := creategadget(edtwin,1,5,5,285,20);
+			setwindowtext(edtlabel,'Edit string:');
+			edttype := creategadget(edtwin,2,5,30,220,20);
+			setwindowtext(edttype,iniread($cfgfile,$sec,$secf + inttostr(listselection(infolist)),'error'));
+			cbut := creategadget(edtwin,4,230,30,60,20);
+			setwindowtext(cbut,'Continue');
+			setevent(cbut,1,'/runscript [HITLIST] edtwrite ' + inttostr(edt) + ' null');
+	end
+else if $cmd = 'edtwrite' then begin
+		$editstring := getwindowtext(edttype);
+		if getwindowattr(actp,1) = rgb(0,0,255) then begin
+			$sec := 'Actions';
+			$secf := 'Act';
+			end
+		else if getwindowattr(slpp,1) = rgb(0,0,255) then begin
+			$sec := 'Slaps';
+			$secf := 'Slp';
+			end;
+		sec := strtoint(iniread($cfgfile,$sec,$secf + 'Count','0'));
+		if listdelete(xwin,edt) then if listinsert(xwin,edt,$editstring) then;
+		iniwrite($cfgfile,$sec,$secf + inttostr(edt),$editstring);
+		destroywindow(edtwin);
+		command('/runscript [HITLIST] quit');
+		command('/runscript [HITLIST] edit');
+		command('/runscript [HITLIST] ' + $sec);
+	end
+else if $cmd = 'slap' then begin
+		$target := $2;
+		ActC := strtoint(iniread($cfgfile,'Actions','ActCount','0'));
+		ActR := random(ActC - 1) + 1;
+		SlpC := strtoint(iniread($cfgfile,'Slaps','SlpCount','0'));
+		SlpR := random(SlpC - 1) + 1;
+		command('/me ' + iniread($cfgfile,'Actions','Act' + inttostr(ActR),'error') + ' ' + $target + ' ' + iniread($cfgfile,'Slaps','Slp' + inttostr(SlpR),'error') + ' [Hit List v' + $htver +']');
+	end
+else if $cmd = 'quit' then destroywindow(hitwin);

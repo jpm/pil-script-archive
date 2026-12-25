@@ -1,0 +1,548 @@
+{Services Pil version .95 - by GhoS 4/23/98 (fixes bug found in listing SOP,AOP or AKICK)
+Basically much of how to use this must come from reading its supplied help or
+through your knowledge of how services work.  Updates will come that should 
+improve upon the current interface as I learn Pil more. The help file can be read separately, /runscript [services] help
+but you are better of reading it while looking at each section. As well 
+as each section can be run independently if you prefer it that way.
+Services: /runscript [services] create
+Chanserv: /runscript [services] chanserv
+Nickserv: /runscript [services] nickserv
+Memoserv: /runscript [services] memoserv
+Enjoy
+By the way, as near as I have been able to tell this will work with all forms of Services
+that are derived from the DALnet version of services.  There may be some instances
+where they don't work.  Only tested on DALnet and Chatcircuit.
+}
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Services',672,159,162,209);
+	SetWindowAttr(Design,12,1);
+	chanbtn:=CreateGadget(Design,4,76,77,75,25);
+	SetWindowText(chanbtn,'ChanServ');
+	SetEvent(chanbtn,1,'/runscript [services] CHANSERV');
+	nickbtn:=CreateGadget(Design,4,76,103,75,25);
+	SetWindowText(nickbtn,'NickServ');
+	SetEvent(nickbtn,1,'/runscript [services] NICKSERV');
+	memobtn:=CreateGadget(Design,4,75,129,75,25);
+	SetWindowText(memobtn,'MemoServ');
+	SetEvent(memobtn,1,'/runscript [services] MEMOSERV');
+	helpbtn:=CreateGadget(Design,4,76,156,75,25);
+	SetWindowText(helpbtn,'Help');
+	SetEvent(helpbtn,1,'/runscript [services] HELP');
+	currentnickbox:=CreateGadget(Design,2,46,3,107,21);
+	SetWindowText(currentnickbox,'Nick');
+	SetWindowAttr(currentnickbox,1,0);
+	SetWindowAttr(currentnickbox,2,65408);
+	currentchanbox:=CreateGadget(Design,2,47,28,106,21);
+	SetWindowText(currentchanbox,'Channel');
+	SetWindowAttr(currentchanbox,1,0);
+	SetWindowAttr(currentchanbox,2,65408);
+	Label1:=CreateGadget(Design,1,1,2,45,20);
+	SetWindowText(Label1,'Nick');
+	SetWindowAttr(Label1,1,12632256);
+	Label2:=CreateGadget(Design,1,1,27,45,21);
+	SetWindowText(Label2,'Channel');
+	SetWindowAttr(Label2,1,12632256);
+	currentserverbox:=CreateGadget(Design,2,47,53,107,21);
+	SetWindowText(currentserverbox,'Server');
+	SetWindowAttr(currentserverbox,1,0);
+	SetWindowAttr(currentserverbox,2,65408);
+	Label3:=CreateGadget(Design,1,0,53,45,21);
+	SetWindowText(Label3,'Server');
+	SetWindowAttr(Label3,1,12632256);
+	Image1:=CreateGadget(Design,14,2,78,69,102);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,14,1);
+	SetEvent(Design,1,'/runscript [services] ending');
+	if LoadFromFile(Image1,$pirchpath+'light.bmp') then;
+	$delay := '3';
+	command('/timer showme -1 ',$delay,' /runscript [services] tracking');
+end;
+if strlower($1) = 'ending' then begin
+command('/timer showme die'); end;
+if strlower($1)='tracking' then
+begin
+$now := $activewin;
+$nickname := $me;
+$serving := $server;
+SetWindowText(currentnickbox,$nickname);
+SetWindowText(currentchanbox,$now);
+SetWindowText(currentserverbox,$serving);
+end;
+if StrUpper($1)='CHANSERV' then
+begin
+	$channel := $activewin;
+	$nicknow := $me;
+	Design:=CreateWindow('CHANSERV',344,173,288,238);
+	SetWindowAttr(Design,12,1);
+	passwordbox:=CreateGadget(Design,2,189,2,88,21);
+	SetWindowText(passwordbox,'Password/modes');
+	SetWindowAttr(passwordbox,1,0);
+	SetWindowAttr(passwordbox,2,255);
+	channelnamebox:=CreateGadget(Design,2,37,3,97,21);
+	SetWindowText(channelnamebox,$channel);
+	SetWindowAttr(channelnamebox,1,0);
+	SetWindowAttr(channelnamebox,2,255);
+	Label1:=CreateGadget(Design,1,133,3,55,19);
+	SetWindowText(Label1,'Pass/modes');
+	SetWindowAttr(Label1,1,12632256);
+	Label2:=CreateGadget(Design,1,2,4,33,19);
+	SetWindowText(Label2,'# Now');
+	SetWindowAttr(Label2,1,12632256);
+	identifybtn:=CreateGadget(Design,4,0,77,47,25);
+	SetWindowText(identifybtn,'Identify');
+	SetEvent(identifybtn,1,'/runscript [services] identifyc');
+	newpassbtn:=CreateGadget(Design,4,0,106,87,24);
+	SetWindowText(newpassbtn,'New Password');
+	SetEvent(newpassbtn,1,'/runscript [services] newpass');
+	topiclkbtn:=CreateGadget(Design,4,1,133,86,21);
+	SetWindowText(topiclkbtn,'TopicLock');
+	SetEvent(topiclkbtn,1,'/runscript [services] topic');
+	unbanbtn:=CreateGadget(Design,4,1,158,87,20);
+	SetWindowText(unbanbtn,'Unban');
+	SetEvent(unbanbtn,1,'/runscript [services unban');
+	invitebtn:=CreateGadget(Design,4,48,77,40,25);
+	SetWindowText(invitebtn,'Invite');
+	SetEvent(invitebtn,1,'/runscript [services] invite');
+	addsopbtn:=CreateGadget(Design,4,203,75,28,19);
+	SetWindowText(addsopbtn,'Add');
+	SetEvent(addsopbtn,1,'/runscript [services] addsop');
+	Label3:=CreateGadget(Design,1,0,54,89,16);
+	SetWindowText(Label3,'.Founder Controls.');
+	SetWindowAttr(Label3,1,128);
+	SetWindowAttr(Label3,2,16776960);
+	Label4:=CreateGadget(Design,1,170,54,108,17);
+	SetWindowText(Label4,'->\Channel Control/<-');
+	SetWindowAttr(Label4,1,128);
+	SetWindowAttr(Label4,2,16776960);
+	Label5:=CreateGadget(Design,1,171,84,26,20);
+	SetWindowText(Label5,'SOP');
+	SetWindowAttr(Label5,1,12632256);
+	SetWindowAttr(Label5,2,0);
+	remsopbtn:=CreateGadget(Design,4,236,74,43,18);
+	SetWindowText(remsopbtn,'Remove');
+	SetEvent(remsopbtn,1,'/runscript [services] delsop');
+	Label6:=CreateGadget(Design,1,171,129,27,22);
+	SetWindowText(Label6,'AOP');
+	SetWindowAttr(Label6,1,12632256);
+	SetWindowAttr(Label6,2,8388608);
+	addaopbtn:=CreateGadget(Design,4,202,121,28,19);
+	SetWindowText(addaopbtn,'Add');
+	SetEvent(addaopbtn,1,'/runscript [services] addaop');
+	remaopbtn:=CreateGadget(Design,4,234,121,46,19);
+	SetWindowText(remaopbtn,'Remove');
+	SetEvent(remaopbtn,1,'/runscript [services] delaop');
+	addakickbtn:=CreateGadget(Design,4,203,167,30,17);
+	SetWindowText(addakickbtn,'Add');
+	SetEvent(addakickbtn,1,'/runscript [services] addakick');
+	listakickbtn:=CreateGadget(Design,4,202,187,78,15);
+	SetWindowText(listakickbtn,'List All');
+	SetEvent(listakickbtn,1,'/runscript [services] akicklist');
+	remakickbtn:=CreateGadget(Design,4,235,167,44,17);
+	SetWindowText(remakickbtn,'Remove');
+	SetEvent(remakickbtn,1,'/runscript [services] delakick');
+	Label7:=CreateGadget(Design,1,170,175,31,20);
+	SetWindowText(Label7,'AKick');
+	SetWindowAttr(Label7,1,12632256);
+	SetWindowAttr(Label7,2,255);
+	listaopbtn:=CreateGadget(Design,4,201,143,79,15);
+	SetWindowText(listaopbtn,'List them all');
+	SetEvent(listaopbtn,1,'/runscript [services] aoplist');
+	listsopbtn:=CreateGadget(Design,4,202,98,78,16);
+	SetWindowText(listsopbtn,'List them all');
+	SetEvent(listsopbtn,1,'/runscript [services] soplist');
+	setmodebtn:=CreateGadget(Design,4,1,180,87,22);
+	SetWindowText(setmodebtn,'Channel Mode');
+	SetEvent(setmodebtn,1,'/runscript [services] chanmode');
+	infobuttn:=CreateGadget(Design,4,101,177,56,24);
+	SetWindowText(infobuttn,'INFO');
+	SetEvent(infobuttn,1,'/runscript [services] infoc');
+	Label8:=CreateGadget(Design,1,99,142,59,15);
+	SetWindowText(Label8,'OP Y or N ?');
+	SetWindowAttr(Label8,1,0);
+	SetWindowAttr(Label8,2,65408);
+	opyesbtn:=CreateGadget(Design,4,99,159,18,15);
+	SetWindowText(opyesbtn,'yes');
+	SetEvent(opyesbtn,1,'/runscript [services] opy');
+
+	opnobtn:=CreateGadget(Design,4,138,159,18,15);
+	SetWindowText(opnobtn,'no');
+	SetEvent(opnobtn,1,'/runscript [services] opn');
+	registerbtn:=CreateGadget(Design,4,99,115,59,25);
+	SetWindowText(registerbtn,'Register');
+	SetEvent(registerbtn,1,'/runscript [services] regchan');
+	Image1:=CreateGadget(Design,14,98,51,65,65);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,13,1);
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1,$pirchpath+'chanserv.bmp') then;
+	Label9:=CreateGadget(Design,1,160,53,8,150);
+	SetWindowAttr(Label9,1,8421376);
+	Label10:=CreateGadget(Design,1,89,54,8,149);
+	SetWindowAttr(Label10,1,8421376);
+	Label11:=CreateGadget(Design,1,0,46,279,8);
+	SetWindowAttr(Label11,1,8421376);
+	Label12:=CreateGadget(Design,1,2,203,279,9);
+	SetWindowAttr(Label12,1,8421376);
+	Label13:=CreateGadget(Design,1,122,159,13,15);
+	SetWindowText(Label13,'.?.');
+	SetWindowAttr(Label13,1,10485760);
+	SetWindowAttr(Label13,2,33023);
+	Label14:=CreateGadget(Design,1,168,114,112,6);
+	SetWindowAttr(Label14,1,0);
+	Label15:=CreateGadget(Design,1,168,159,112,7);
+	SetWindowAttr(Label15,1,0);
+	descriptionbox:=CreateGadget(Design,2,3,25,169,20);
+	SetWindowText(descriptionbox,'Enter Description here if registering');
+	SetWindowAttr(descriptionbox,1,8421504);
+	SetWindowAttr(descriptionbox,2,16777215);
+	nicklbl:=CreateGadget(Design,1,174,26,30,18);
+	SetWindowText(nicklbl,'Nick->');
+	nicknamebox:=CreateGadget(Design,2,209,23,67,21);
+	SetWindowText(nicknamebox,$nicknow);
+	SetWindowAttr(nicknamebox,1,0);
+	SetWindowAttr(nicknamebox,2,16777215);
+	Label16:=CreateGadget(Design,1,0,70,89,7);
+	SetWindowAttr(Label16,1,0);
+	Label17:=CreateGadget(Design,1,169,68,110,6);
+	SetWindowAttr(Label17,1,0);
+end;
+if StrUpper($1)='NICKSERV' then
+begin
+	$nicknow := $me;
+	Design:=CreateWindow('NICKSERV',316,142,112,291);
+	SetWindowAttr(Design,12,1);
+	nickbox:=CreateGadget(Design,2,7,18,92,21);
+	SetWindowText(nickbox,$me);
+	SetWindowAttr(nickbox,1,0);
+	SetWindowAttr(nickbox,2,255);
+	Label1:=CreateGadget(Design,1,15,2,65,12);
+	SetWindowText(Label1,'Current Nick');
+	regbtn:=CreateGadget(Design,4,8,43,89,19);
+	SetWindowText(regbtn,'Register');
+	SetEvent(regbtn,1,'/runscript [services] register');
+	infobtn:=CreateGadget(Design,4,7,244,91,20);
+	SetWindowText(infobtn,'Info');
+	SetEvent(infobtn,1,'/runscript [services] infon');
+	ghostbtn:=CreateGadget(Design,4,8,66,41,23);
+	SetWindowText(ghostbtn,'Ghost');
+	SetEvent(ghostbtn,1,'/runscript [services] ghost');
+	identbtn:=CreateGadget(Design,4,52,65,46,24);
+	SetWindowText(identbtn,'Identify');
+	SetEvent(identbtn,1,'/runscript [services] identifyn');
+	Image1:=CreateGadget(Design,14,6,93,91,23);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1,$pirchpath+'nick.bmp') then;
+	pwordbox:=CreateGadget(Design,2,6,122,91,21);
+	SetWindowText(pwordbox,'Password Here');
+	SetWindowAttr(pwordbox,1,16777215);
+	changepwdbtn:=CreateGadget(Design,4,8,147,90,21);
+	SetWindowText(changepwdbtn,'Change Passwd');
+	SetEvent(changepwdbtn,1,'/runscript [services] changepass');
+	Label2:=CreateGadget(Design,1,15,229,77,13);
+	SetWindowText(Label2,'-For other Nicks-');
+	SetWindowAttr(Label2,1,33023);
+	Label3:=CreateGadget(Design,1,13,173,25,13);
+	SetWindowText(Label3,'KILL');
+	SetWindowAttr(Label3,1,12632256);
+	SetWindowAttr(Label3,2,16711680);
+	killonbtn:=CreateGadget(Design,4,47,172,18,15);
+	SetWindowText(killonbtn,'ON');
+	SetEvent(killonbtn,1,'/runscript [services] killon');
+	killoffbtn:=CreateGadget(Design,4,72,172,26,15);
+	SetWindowText(killoffbtn,'OFF');
+	SetEvent(killoffbtn,1,'/runscript [services] killoff');
+	Label4:=CreateGadget(Design,1,22,189,56,13);
+	SetWindowText(Label4,'-=Access=-');
+	SetWindowAttr(Label4,1,8388736);
+	SetWindowAttr(Label4,2,65408);
+	addaccessbtn:=CreateGadget(Design,4,7,205,27,21);
+	SetWindowText(addaccessbtn,'ADD');
+	SetEvent(addaccessbtn,1,'/runscript [services] accessadd');
+	listaccessbtn:=CreateGadget(Design,4,37,205,30,21);
+	SetWindowText(listaccessbtn,'LIST');
+	SetEvent(listaccessbtn,1,'/runscript [services] accesslist');
+	delaccessbtn:=CreateGadget(Design,4,69,205,28,21);
+	SetWindowText(delaccessbtn,'DEL');
+	SetEvent(delaccessbtn,1,'/runscript [services] accessdel');
+	Label5:=CreateGadget(Design,1,0,2,7,262);
+	SetWindowAttr(Label5,1,8421376);
+	Label6:=CreateGadget(Design,1,98,2,6,261);
+	SetWindowAttr(Label6,1,8421376);
+end;
+if StrUpper($1)='MEMOSERV' then
+begin
+	Design:=CreateWindow('MEMOSERV',356,139,185,250);
+	SetWindowAttr(Design,12,1);
+	listbtn:=CreateGadget(Design,4,8,7,75,25);
+	SetWindowText(listbtn,'List');
+	SetEvent(listbtn,1,'/runscript [services] list');
+	forwardbtn:=CreateGadget(Design,4,88,7,75,25);
+	SetWindowText(forwardbtn,'Forward');
+	deletebtn:=CreateGadget(Design,4,9,84,49,23);
+	SetWindowText(deletebtn,'Delete');
+	SetEvent(deletebtn,1,'/runscript [services] delete');
+	memobox1:=CreateGadget(Design,2,67,84,45,24);
+	SetWindowText(memobox1,'Memo #');
+	SetWindowAttr(memobox1,1,0);
+	SetWindowAttr(memobox1,2,12632256);
+	readbtn:=CreateGadget(Design,4,117,83,48,24);
+	SetWindowText(readbtn,'Read');
+	SetEvent(readbtn,1,'/runscript [services] read');
+	Image1:=CreateGadget(Design,14,0,1,177,224);
+	SetWindowText(Image1,'Image1');
+	SetWindowAttr(Image1,14,1);
+	if LoadFromFile(Image1,$pirchpath+'legalpad.bmp') then;
+	sendbtn:=CreateGadget(Design,4,107,121,63,25);
+	SetWindowText(sendbtn,'Send');
+	SetEvent(sendbtn,1,'/runscript [services] send');
+	nicksendbox:=CreateGadget(Design,2,7,122,96,24);
+	SetWindowText(nicksendbox,'To Nick');
+	SetWindowAttr(nicksendbox,1,0);
+	SetWindowAttr(nicksendbox,2,65408);
+	memoentrybox:=CreateGadget(Design,3,5,149,167,71);
+	SetWindowAttr(memoentrybox,1,16777215);
+	passbox:=CreateGadget(Design,2,71,43,96,23);
+	SetWindowText(passbox,'for forwarding');
+	SetWindowAttr(passbox,1,0);
+	SetWindowAttr(passbox,2,16777215);
+	Passwordlbl:=CreateGadget(Design,1,9,42,58,23);
+	SetWindowText(Passwordlbl,'Password');
+end;
+if StrUpper($1)='HELP' then
+begin
+	Help:=CreateWindow('Help is here',393,130,291,221);
+	SetWindowAttr(Help,12,2);
+	closeme:=CreateGadget(Help,4,27,4,223,17);
+	SetWindowText(closeme,'CLOSE ME I am Done');
+	SetEvent(closeme,1,'/runscript [services] killhelp');
+	ListBox1:=CreateGadget(Help,7,2,23,278,166);
+	Dummy:=ListAppend(ListBox1,'This will quickly explain what each part does. '); 
+	Dummy:=ListAppend(ListBox1,'Some boxes are self explanatory, others are not.');
+	Dummy:=ListAppend(ListBox1,'CHANSERV:');
+	Dummy:=ListAppend(ListBox1,'You do not need enter the channelname if you are ');
+	Dummy:=ListAppend(ListBox1,'currently in the channel you want for the commands. ');
+	Dummy:=ListAppend(ListBox1,'Currently you need to type the actually modes such ');
+	Dummy:=ListAppend(ListBox1,'as +nt or -s for channels.');
+	Dummy:=ListAppend(ListBox1,'For channel controls put only nicks/address in nickbox. ');
+	Dummy:=ListAppend(ListBox1,'Likewise other buttons need the proper info entered to ');
+	Dummy:=ListAppend(ListBox1,'work.');
+	Dummy:=ListAppend(ListBox1,'NICKSERV:');
+	Dummy:=ListAppend(ListBox1,'Pretty self-explantory, your nick will appeaer in the box.  ');
+	Dummy:=ListAppend(ListBox1,'Change for info on other nicks. Password require to ');
+	Dummy:=ListAppend(ListBox1,'ghost(not all nets), identify and register.');
+	Dummy:=ListAppend(ListBox1,'To add, delete access currently you must enter the ');
+	Dummy:=ListAppend(ListBox1,'mask manually in the nickbox.');
+	Dummy:=ListAppend(ListBox1,'MEMOSERV:');
+	Dummy:=ListAppend(ListBox1,'You should be able to figure out the functions easy enough.');
+	Dummy:=ListAppend(ListBox1,'  Currently you have to read memos in Pirch, hopefully will ');
+	Dummy:=ListAppend(ListBox1,'get it so the PIL will import them.');
+	Dummy:=ListAppend(ListBox1,'');
+	Dummy:=ListAppend(ListBox1,'That is all, enjoy using it.  Any questions can be directed');
+	Dummy:=ListAppend(ListBox1,' to ghos@chatcircuit.com');
+end;
+if strlower($1)='regchan' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rchan := getwindowtext(channelnamebox);
+	$pass := getwindowtext(passwordbox);
+	$descript := getwindowtext(descriptionbox);
+	command('/msg chanserv register ',$rchan,' ',$pass,' ',$descript);
+	iniwrite($file,'channel',$rchan,$pass);
+end;
+if strlower($1)='identifyc' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rchan := getwindowtext(channelnamebox);
+	$pass := iniread($file,'channel',$rchan,'pass');
+	command('/msg chanserv identify ',$rchan,' ',$pass);
+end;
+if strlower($1)='infoc' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	command('/msg chanserv info ',$rchan);
+end;
+if strlower($1)='newpass' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rchan := getwindowtext(channelnamebox);
+	$pass := getwindowtext(passwordbox);
+	command('/msg chanserv set ',$pass);
+	iniwrite($file,'channel',$rchan,$pass);
+end;
+if strlower($1)='unban' then
+begin
+	
+	$rchan := getwindowtext(channelnamebox);
+	command('/msg chanserv unban ',$rchan,$me);
+end;
+if strlower($1)='topic' then    {need to enter in the description box, Founder, SOP or OFF}
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$descript := getwindowtext(descriptionbox);
+	command('/msg chanserv set ',$rchan,' ',$descript);
+end;
+if strlower($1)='chanmode' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$cmode := getwindowtext(passwordbox);
+	command('/msg chanserv set ',$rchan,' mlock ',$cmode);
+end;
+if strlower($1)='invite' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv invite ',$rchan,' ',$n);
+end;
+if strlower($1)='addsop' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv sop ',$rchan,' add ',$n);
+end;
+if strlower($1)='delsop' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv sop ',$rchan,' del ',$n);
+end;
+if strlower($1)='soplist' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	command('/msg chanserv sop ',$rchan,' list');
+end;
+if strlower($1)='addaop' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv aop ',$rchan,' add ',$n);
+end;
+if strlower($1)='delaop' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv aop ',$rchan,' del ',$n);
+end;
+if strlower($1)='aoplist' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	command('/msg chanserv aop ',$rchan,' list');
+end;
+if strlower($1)='addakick' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv akick ',$rchan,' add ',$n);
+end;
+if strlower($1)='delakick' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv akick ',$rchan,' del ',$n);
+end;
+if strlower($1)='akicklist' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	command('/msg chanserv akick ',$rchan,' list');
+end;
+if strlower($1)='opy' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv op ',$rchan,' ',$n);
+end;
+if strlower($1)='opn' then
+begin
+	$rchan := getwindowtext(channelnamebox);
+	$n := getwindowtext(nicknamebox);
+	command('/msg chanserv op ',$rchan,' -',$n);
+end;
+if strlower($1)='register' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rnick := getwindowtext(nicknamebox);
+	$pass := getwindowtext(pwordbox);
+	command('/msg nickserv register ',$rnick,' ',$pass);
+	iniwrite($file,'nick',$rnick,$pass);
+end;
+if strlower($1)='infon' then
+begin
+	$rnick := getwindowtext(nickbox);
+	command('/msg nickserv info ',$rnick);
+end;
+if strlower($1)='ghost' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rnick := getwindowtext(nickbox);
+	$ghost := iniread($file,'nick',$rnick,'pass');
+	command('/msg nickserv ghost ',$rnick,' ',$ghost)
+	
+end;
+if strlower($1)='identifyn' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rnick := getwindowtext(nickbox);
+	$passident := iniread($file,'nick',$rnick,'pass');
+	command('/msg nickserv identify ',$passident);
+end;
+if strlower($1)='changepass' then
+begin
+	$file := $pirchpath+'passwords.ini';
+	$rnick := getwindowtext(nickbox);
+	$pass := getwindowtext(pwordbox);
+	command('/msg nickserv set passwd ',$pass);
+	iniwrite($file,'nick',$rnick,$pass);
+end;
+if strlower($1)='killon' then
+begin
+	command('/msg nickserv set kill on');
+end;
+if strlower($1)='killoff' then
+begin
+	command('/msg nickserv set kill off');
+end;
+if strlower($1)='accessadd' then   {for now have to put access in manually}
+begin
+	$access := getwindowtext(nickbox);
+	command('/msg nickserv access add ',$nickbox);
+end;
+if strlower($1)='accessdel' then
+begin
+	$access := getwindowtext(nickbox);
+	command('/msg nickserv access del ',$nickbox);
+end;
+if strlower($1)='accesslist' then
+begin
+	command('/msg nickserv access list');
+end;
+if strlower($1)='list' then
+begin
+	command('/msg memoserv list');
+end;
+if strlower($1)='forward' then
+begin
+	$n := getwindowtext(nicksendbox);
+	$pass := getwindowtext(passbox);
+	command('/msg memoserv forward ',$n,' ',$pass);
+end;
+if strlower($1)='delete' then
+begin
+	$del := getwindowtext(memobox1);
+	command('/msg memoserv del ',$del);
+end;
+if strlower($1)='read' then
+begin
+	$readme := getwindowtext(memobox1);
+	command('/msg memoserv read ',$readme);
+end;
+if strlower($1)='send' then
+begin
+	$n := getwindowtext(nicksendbox);
+	$memo := getwindowtext(memoentrybox);
+	command('/msg memoserv send ',$n,' ',$memo);
+end;
+if strlower($1)='killhelp' then
+begin
+	destroywindow(help);
+end;

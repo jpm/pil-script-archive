@@ -1,0 +1,29 @@
+{ ON CTCPREPLY:*:/runscript [lagntime] $nick *1		}
+{ Yeah, by CWAIV						}
+$name := $1 ;
+$ctcp := $2 ;
+if $ctcp = 'PING' then begin
+	secs := unixtime - strtoint( $3 );
+	$bar := '1,1 ';
+	for a := 1 to 7 do if a <= secs then $bar := $bar + '9l' else $bar := $bar + '3l';
+	for a := 8 to 14 do if a <= secs then $bar := $bar + '8l' else $bar := $bar + '7l';
+	for a := 15 to 20 do if a <= secs then $bar := $bar + '4l' else $bar := $bar + '5l';
+	$bar := $bar + ' ';
+	$nik := $name;
+	$name := '11,1' + $name; 
+	$border:='14,14.15,15.0,0.15,15.14,14.'; 
+	if secs <> 1 then $s := 's' else $s := '';
+	$secs := inttostr(secs)+' Sec'+$s;
+	command('/verbose NOTICE ',$nik,' :',$border,'4,1LagMeter for ' ,$name,$border,$bar,$border,'4,1 ',$secs,$border);
+	command('/display > ',$activewin,' ',\8,'',$border,'4,1LagMeter for ' ,$name,$border,$bar,$border,'4,1 ',$secs,$border);
+end
+else if $ctcp = 'TIME' then begin
+	$tim := *4 ;
+	$nik := $name;
+	$name := '11,1' + $name; 
+	$border:='14,14.15,15.0,0.15,15.14,14.'; 
+	if secs <> 1 then $s := 's' else $s := '';
+	$secs := inttostr(secs)+' Sec'+$s;
+	command('/verbose NOTICE ',$nik,' :',$border,'4,1Time for ' ,$name,$border,'4,1 '+$tim+' ',$border);
+	command('/display > ',$activewin,' ',\8,'',$border,'4,1Time for ' ,$name,$border,'4,1 '+$tim+' ',$border);
+end;

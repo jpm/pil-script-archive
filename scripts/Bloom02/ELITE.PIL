@@ -1,0 +1,71 @@
+{Text Elite 1.0 made by bbb on anothernet  8/18/96 dedicated to Dot}
+{usage /runscript [elite] <text>}
+$lado := '';
+$snuggle := *1 ;
+bbb:=1;
+$cutie:= '';
+while bbb<(strlen($snuggle)+1) do
+begin
+	$lado:= strcopy ($snuggle,bbb,1);
+	bbb:= bbb+1;
+	if $lado = '?' then
+		$lado:= '¿';
+	if $lado ='a' then 
+		$lado:= 'å';
+	if $lado ='A' then 
+		$lado:= 'Å';
+	if $lado ='B' then 
+		$lado:= 'ß';
+	if $lado = 'C' then
+		$lado:= 'Ç';
+	if $lado = 'c' then
+		$lado:= 'ç';
+	if $lado = 'D' then
+		$lado:= 'Ð';
+	if $lado = 'E' then
+		$lado:= 'Ê';
+	if $lado = 'e' then
+		$lado:= 'ë';
+	if $lado = 'f' then
+		$lado:= 'ƒ';
+	if $lado = 'H' then
+		$lado:= '}{';
+	if $lado = 'I' then
+		$lado:= 'Ï';
+	if $lado = 'i' then
+		$lado:= 'î';
+	if $lado = 'N' then
+		$lado:= 'Ñ';
+	if $lado = 'n' then
+		$lado:= 'ñ';
+	if $lado = 'O' then
+		$lado:= 'Ó';
+	if $lado = 'o' then
+		$lado:= 'ô';
+	if $lado = 'P' then
+		$lado:= 'Þ';
+	if $lado = 'p' then
+		$lado:= 'þ';
+	if $lado = 'S' then
+		$lado:= '§';
+	if $lado = 's' then
+		$lado:= 'š';
+	if $lado = 'U' then
+		$lado:= 'Ü';
+	if $lado = 'u' then
+		$lado:= 'ü';
+	if $lado = 'x' then
+		$lado:= '×';
+	if $lado = 'Y' then
+		$lado:= 'Ý';
+	if $lado = 'y' then
+		$lado:= 'ý';
+	if $lado = '1' then
+		$lado:= '¹';
+	if $lado = '2' then
+		$lado:= '²';
+	if $lado = '3' then
+		$lado:= '³';
+		$cutie:= $cutie + $lado;
+end;
+command('/msg ',$audience,' ',$cutie);

@@ -1,0 +1,33 @@
+{ Color Thanx PIL
+Version: 1.0
+Date    : 2/3/97 Modified 07/06/98
+Author : FULL CREDIT AND SOURCE OF HONOR goz 2 RB_on_Ice & TOOLS CUZZ THEY ROCK Modified by _D_E_A_D_F_I_S_H_
+:
+It requires the following EVENT in level 000
+	ON TEXT:*:*: /runscript [COLORTHANX] $nick # *1
+:
+Set GRATZGOAL below to how many color changes allowed
+:
+you can change the CONGRATULATIONS line as well
+:
+Like _D_E_A_D_F_I_S_H_ and all the _D_E_A_D_F_I_S_H_ Toyz this one is very distubing irritating and annoying   IT WILL GET YOU KICKED 
+}
+GRATZGOAL := 8;
+$snick := $1;
+$chan := $2;
+if isop($chan,$snick) then
+halt;
+$line := *3;
+llen := strlen($line);
+colorcnt := 0;
+for x := 1 to llen do
+begin
+	ascii := ord(strcopy($line,x,1));
+	if ascii = 3 then
+		colorcnt := colorcnt + 1;
+end;
+if colorcnt > GRATZGOAL then
+begin
+allowed := colorcnt - GRATZGOAL;
+command('/msg ',$chan,' ',$snick,' 13CONGRATULATIONS <',$nick,'>  12Your Fish used  ',inttostr(colorcnt),' 13 COLORS.12  here in ',$audience,'  we  here like to see at least  ',inttostr(allowed),' 12   in every line KEEP UP THE GREAT WORK  & THANX! Your Fish 12><))))4*12> 13RuleZ!!!'); 
+end;

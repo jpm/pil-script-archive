@@ -1,0 +1,21 @@
+{
+this is my redclub pil
+useage       
+popup      redclub:/runscript [redclub] $?="message"
+alias         redclub:/runscript [redclub] *1
+---------------------------------------------------------------------------------
+need help find me here
+#popups_for_fun             neato.org:6667
+#pirch / #chatcircuit        irc.mscomm.com:6667
+----------------------------------------------------------------------------------
+budman   
+}
+$target := '';
+$source := *1 ;
+$add := ' 4§2 ';
+for i := 1 to strlen($source) do
+begin
+	$letter := \2+\3+strupper(strcopy($source,i,1))+\2+\3;
+	$target := $target+$letter+$add;
+end;
+command('/msg ',$audience,' ',$target);

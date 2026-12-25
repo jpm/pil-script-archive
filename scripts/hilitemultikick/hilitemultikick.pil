@@ -1,0 +1,33 @@
+{-[HILITEMULTIKICK] was written by WhizzBang at Whizz Bang Productions, 8/21/96.
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put HiliteMultiKick in the subject before e-mailing, thanks.
+-Or Join #!!WhizzBanger!! on DALnet, ask for WhizzBanger.
+-
+-Usage - /runscript [hilitemultikick] # <times> <reason> - Kicks every highlighted nick in the channel, repeatedly, except you. Gotta have ops!
+}
+$chan := $1;
+$ktimes := $2;
+$reason := *3;
+$s := '';
+$k :='';
+opsonly := true;
+for x := 1 to snickcount($chan) do begin
+	$thisnick :=  snicklist($chan,x); 
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+		if strlen($thisnick) > 0 then begin
+			$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + $reason;
+		end;
+		if strlen($thisnick) > 0 then
+			for y := 1 to strtoint($ktimes) do begin
+				command($k);
+				for z := 1 to 30000 do
+					z := z + 1;
+				for z := 1 to 30000 do
+					z := z + 1;
+				for z := 1 to 30000 do
+					z := z + 1;
+				for z := 1 to 30000 do
+					z := z + 1;
+			end;
+	end;
+end;

@@ -1,0 +1,25 @@
+{ 3d.pil written by samis }
+{ requires a standard alias ----> /runscript [3d] *1 }
+$space := ' ';
+$spc := '   ';
+$top := '_';
+$bot := '¯';
+$word := strupper(*1);
+$fixed := '';
+$txt := $space + $spc + $word +$spc + $space;
+lgth := strlen($txt)-2;
+if lgth > 50 then
+	begin
+		writeln('length too long');
+		halt;
+	end;
+for x := 1 to lgth do
+	begin
+		$topline := $topline + $top;
+		$botline := $botline + $bot;
+	end;
+command('/msg ',$audience,' ',\3,1,',',1,$space,\3,0,',',0,$space,$fixed,\3,1,',',15,'\',$topline,\3,0,',',15,'/',$fixed,\3,0,',',0,$space,\3,1,',',1,$space);
+command('/msg ',$audience,' ',\3,1,',',1,$space,\3,0,',',0,$space,$fixed,\3,1,',',15,$txt,$fixed,\3,0,',',0,$space,\3,1,',',1,$space);
+command('/msg ',$audience,' ',\3,1,',',1,$space,\3,0,',',0,$space,$fixed,\3,1,',',15,'/',\3,0,',',15,$botline,'\',$fixed,\3,0,',',0,$space,\3,1,',',1,$space);
+$topline := '';
+$botline := '';

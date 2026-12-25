@@ -1,0 +1,25 @@
+{TSENDFILE.pil apapted by AcEgHoSt on 6/05/97 Original script called sendfile.pil
+For use as an auto sender for files. Searches subdirectories for the file.
+Also has a random delay timer to prevent any chance of flooding off from 
+too many dcc sends.  Supports both types of file requests (!DCCSEND and !TSEND)
+Make sure to put the event lines into your events in the order I have below.  
+---------- Required Events---------------------------------
+ON TEXT:!YOURNICK*:*:/runscript [tsendfile] $nick $2 $3
+ON NOTICE:!DCCSEND*:*:/runscript [tsendfile] $nick $2 $3
+-----------------------------------------------------------}
+$nick := $1;
+$filename := $2;
+$dcctype := $3;
+$fullname := whereis($filename,$soundpath);
+if $fullname <> '' then
+begin
+	if $3 = '!TSEND' then 
+begin
+	command('/dcc tsend ',$nick,' ',$fullname);
+halt
+end
+	else 
+command('/dcc send ',$nick,' ',$fullname);
+end
+else
+	writeln(char(1),'Ignoring autosend request for ',$filename,' from ',$nick);

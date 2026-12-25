@@ -1,0 +1,9 @@
+val1 := strtoint($1);
+$type := $2;
+val2 := strtoint($3);
+done := 0
+if $type = '+' then done := val1 + val2;
+if $type = '-' then done := val1 - val2;
+if $type = '*' then done := val1 * val2;
+if $type = '/' then done := val1 / val2;
+command('/msg ',$audience,' The answer is ',done);

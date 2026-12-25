@@ -1,0 +1,42 @@
+{CONVERTER By Wheat_Bran
+Aliase:
+CONVERT:/runscript [convert] create
+}
+if StrUpper($1)='CREATE' then
+begin
+Design:=CreateWindow('Converter',194,183,243,126);
+Panel1:=CreateGadget(Design,10,0,0,237,104);
+	SetWindowAttr(Panel1,1,12632256);
+SetWindowAttr(Panel1,3,5);
+Button1:=CreateGadget(Panel1,4,154,72,75,25);
+	SetWindowText(Button1,'Convert');
+SetEvent(button1,1,'/runscript [convert] convert');
+Label1:=CreateGadget(Panel1,1,5,7,62,13);
+	SetWindowText(Label1,'IP or Long IP');
+	SetWindowAttr(Label1,1,12632256);
+Edit1:=CreateGadget(Panel1,2,69,3,158,21);
+	SetWindowAttr(Edit1,1,8421440);
+	SetWindowAttr(Edit1,2,16777215);
+Label2:=CreateGadget(Panel1,1,4,30,60,13);
+	SetWindowText(Label2,'Converted');
+	SetWindowAttr(Label2,1,12632256);
+Edit2:=CreateGadget(Panel1,2,69,26,159,21);
+	SetWindowAttr(Edit2,1,8421440);
+	SetWindowAttr(Edit2,2,16777215);
+end;
+if StrUpper($1)='CONVERT' then
+begin
+$before:= getwindowtext(edit1);
+convert:=0;
+if StrMatch('*.*', $before) then
+	begin		
+		Convert:= 1;
+		$converted:= iptolongip($before);
+		SetWindowText(Edit2,$converted);
+	end;
+if Convert=0 then
+	begin
+		$converted:= longiptoip($before);
+		SetWindowText(Edit2,$converted);
+	end;	
+end;

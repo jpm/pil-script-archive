@@ -1,0 +1,47 @@
+{
+deamon, #pIRCh/#pIRChPIL, ChatNet
+}
+{
+email:
+deamon@myownemail.com 
+{
+thanks:
+Pachunka, PsYcHo^BiKeR
+}
+{
+popup(names list):
+&op:/runscript [mode] op #
+&voice:/runscript [mode] voice #
+}
+var
+cmd,channel:string;
+procedure op();
+begin
+	if isop(channel,$me) then
+	begin
+		for i:=1 to snickcount(channel) do
+		begin
+			if isop(channel,snicklist(channel,i)) then command('/mode '+channel+' -o '+snicklist(channel,i));
+			if not isop(channel,snicklist(channel,i)) then command('/mode '+channel+' +o '+snicklist(channel,i));
+		end;
+	end;
+end;
+procedure voice();
+var 
+snickname:string;
+i:value;
+begin
+	if isop(channel,$me) then 
+	begin
+		for i:=1 to snickcount(channel) do
+		begin
+			snickname:=snicklist(channel,i);
+			if hasvoice(channel,snickname) then command('/mode '+channel+' -v '+snickname);
+			if not hasvoice(channel,snickname) then command('/mode '+channel+' +v '+snickname);
+		end;
+	end;
+end;
+cmd:=$1;
+channel:=$activewin;
+if cmd='op' then op();
+if cmd='voice' then voice();

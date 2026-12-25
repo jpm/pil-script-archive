@@ -1,0 +1,13 @@
+{ 	Author        : ZeroFlow
+	E-mail         : ZeroFlow@Follower.com
+	Description : Fix the requesting so it'll always match your nick
+}
+$Commands := *1;
+$OriginUser := strtoken($Commands);
+$Request := strtoken($Commands);
+{}
+$BioRequest := '!' + $me + 'bio';
+if StrMatch($Request,$BioRequest) then
+Begin
+	command('/notice ',$OriginUser,' you definately win!');
+end;

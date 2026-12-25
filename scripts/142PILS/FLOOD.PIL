@@ -1,0 +1,92 @@
+{
+	A flood event has occured, check & take action
+	args: event-type nick address chan/dummy [newnick]
+}
+$ar := *1;
+$et := strtoken($ar);
+$ni := strtoken($ar);
+$ad := strtoken($ar);
+$ch := strtoken($ar);
+$nn := strtoken($ar);
+flag := 0;							{ default: no offense yet }
+$cname := $et + $server + ' ' + $ch;				{ name of the sublist to look in }
+tnow := unixtime;						{ get a timestamp }
+if ($et = 'chan') then tmax := 5 else tmax:= 20;			{ max time }
+nlidx := listsearch(strtoint($cachelist), 'nicks ' + $cname);		{ get index for this server & chan }
+if (nlidx <> 0) then begin
+	sicklist := strtoint(listget(strtoint($cacheval), nlidx));		{ get gadget# }
+	tlidx := listsearch(strtoint($cachelist), 'times ' + $cname);
+	timelist := strtoint(listget(strtoint($cacheval), tlidx));		{ get gadget# for time-values }
+	index := listsearch(sicklist,$ni);
+	if (index <> 0) then begin
+		$tt := listget(timelist, index);				{ get the actual times }
+		tt := 0;
+		tc := 1;
+		$tn := inttostr(tnow);
+		while (strlen($tt) > 0) do begin				
+{ count offenses and total time }
+			tx := strtoint(strtoken($tt));
+			tt := tt + (tnow - tx);
+			tc := tc + 1;
+			if ((tnow - tx) <= tmax) then $tn := $tn + ' ' + inttostr(tx);
+		end;
+		if ((tc >= 5) and (tt >= tmax)) then begin			{ beyond limit? }
+			flag := 1;
+			$tt := inttostr(tnow);
+		end else begin
+			$tt := strtoken($tn);				{ no its OK }
+			while (strlen($tn) > 0) do $tt := $tt + ' ' + strtoken($tn);
+		end;
+		tmp := listdelete(timelist, index);
+		tmp := listinsert(timelist, index, $tt);
+		if ($et = 'nick') then begin			{ replace nickname with new one }
+			tmp := listdelete(sicklist, index);
+			tmp := listinsert(sicklist, index, $nn);
+		end;
+	end;
+end else begin						{ no list for this server or chan }
+	$cn := 'nicks times';
+	while (strlen($cn) > 0) do begin
+		$cc := strtoken($cn);
+		winid := createwindow($cc + ' ' + $cname,0,0,200,100);		{ create a window }
+		setwindowattr(winid,7,0);					{ make invisible }
+		tmp := listappend(strtoint($cachewin), inttostr(winid));		{ window# }
+		gadid := creategadget(winid, 7, 2, 2, 196, 96);			{ create a gadget }
+		setwindowattr(gadid,7,0);					{ make invisible }
+		tmp := listappend(strtoint($cacheval), inttostr(gadid));		{ gadget# }
+		if ($cc = 'nicks') then sicklist := gadid else timelist := gadid;		{ set values... }
+		tmp := listappend(strtoint($cachelist), $cc + ' ' + $cname);		{ add the name }
+	end;
+	index := 0;
+end;
+if ($et = 'nick') then $ni := $nn;					{ special for nick-flood }
+       if (index = 0) then begin					{ first time offense for this user }
+	tmp := listappend(sicklist, $ni);
+	tmp := listappend(timelist, inttostr(tnow));
+end;
+{ store for easy removal }
+tlidx := listsearch(strtoint($cachelist), 'floodremove times');		{ get index for the removal list }
+if (tlidx <> 0) then begin
+	rtimelst := strtoint(listget(strtoint($cacheval), tlidx));		{ get gadget# }
+	nlidx := listsearch(strtoint($cachelist),'floodremove values');
+	rvallst := strtoint(listget(strtoint($cacheval), nlidx));
+end else begin
+	$cn := 'times values';
+	while (strlen($cn) > 0) do begin
+		$cc := strtoken($cn);
+		winid := createwindow('floodremove ' + $cc,0,0,200,100);		{ create a window }
+		setwindowattr(winid,7,0);					{ make invisible }
+		tmp := listappend(strtoint($cachewin), inttostr(winid));		{ window# }
+		gadid := creategadget(winid, 7, 2, 2, 196, 96);			{ create a gadget }
+		setwindowattr(gadid,7,0);					{ make invisible }
+		tmp := listappend(strtoint($cacheval), inttostr(gadid));		{ gadget# }
+		if ($cc = 'times') then rtimelst := gadid else rvallst := gadid;		{ set values... }
+		tmp := listappend(strtoint($cachelist), 'floodremove ' + $cc);		{ add the name }
+	end;
+end;
+tmp := listappend(rtimelst, inttostr(tnow + tmax));
+tmp := listappend(rvallst, $ni + ' ' + inttostr(sicklist) + ' ' + inttostr(timelist) + ' ' + $et + ' ' + $server + ' ' + $ch+' '+inttostr(tmax));
+{ now do something about it }
+if flag then begin						{ too offensive user? }
+	command('/runscript [',$et,'ACT] ',$ni,' ',$ad,' ',$ch);
+end;

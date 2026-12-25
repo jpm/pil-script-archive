@@ -1,0 +1,14 @@
+$string := *2;
+$copy := '';
+$character := $1;
+for i := 1 to strlen($string) do
+begin
+$S := strcopy($string,i,1);
+if $S = char(32) then
+{writeln('A space has been reached');}
+$copy := $copy + $character
+else
+$copy := $copy + strcopy($string,i,1);
+end;
+{writeln($copy);}
+command('/msg ',$audience,' ',$copy);

@@ -1,0 +1,136 @@
+{
+	JukeBox v1.2 by WinBorg95:
+	
+	Place all *,txt files into your Sound directory
+	Change the $path Variable to your Sound Dir.
+	Use following POPUP:
+	JukeBox:/runscript [jukebox] start #
+}
+{Enter Your Sound Path Below}
+{-------------------------------------------------------------------------}
+$path := 'c:\netstuff\pirch32\sounds\';
+{-------------------------------------------------------------------------}
+x := 75;
+y := 25;
+w := 406;
+h := 72;
+$msg := *1;
+$cmd := strtoken($msg);
+$chan := strtoken($msg);
+{Main Window and Panel}
+begin
+if $cmd = 'start' then
+begin
+	jukeboxwin := createwindow('WinBorg95`s JukeBox v1.2',x,y,w,h);
+	jukeboxpanel := creategadget(jukeboxwin,10,0,0,w-6,h-22);
+	setwindowattr(jukeboxpanel,1,8421376);
+	setwindowattr(jukeboxpanel,2,65535);
+	PlayButton := creategadget(jukeboxpanel,4,1,2,49,22);
+	setevent(PlayButton,1,'/runscript [jukebox] play');
+	setwindowtext(PlayButton,'Sound');
+	RefreshButton := creategadget(jukeboxpanel,4,1,24,49,22);
+	setevent(RefreshButton,1,'/runscript [jukebox] refresh ');
+	setwindowtext(RefreshButton,'Refresh');
+	chanpanel := creategadget(jukeboxpanel,10,50,0,100,22);
+	setwindowattr(chanpanel,2,0);
+	channelbox := creategadget(chanpanel,2,0,0,100,20);
+	setwindowtext(channelbox,$chan);
+	extpanel := creategadget(jukeboxpanel,10,150,0,43,22);
+	setwindowattr(extpanel,2,0);
+	extbox := creategadget(extpanel,8,0,0,42,20);
+	setwindowtext(extbox,'all');
+	TimePlayButton := creategadget(jukeboxpanel,4,194,2,45,22);
+	setevent(TimePlayButton,1,'/runscript [jukebox] timeplay');
+	setwindowtext(TimePlayButton,'Timer');
+	StopButton := creategadget(jukeboxpanel,4,194,24,45,22);
+	setevent(StopButton,1,'/runscript [jukebox] stop');
+	setwindowtext(StopButton,'Stop');
+	timerpanel := creategadget(jukeboxpanel,10,240,0,50,22);
+	setwindowattr(timerpanel,2,0);
+	timerbox := creategadget(timerpanel,8,0,0,49,20);
+	setwindowtext(timerbox,'jbox');
+	runpan := creategadget(jukeboxpanel,10,290,0,30,22);
+	setwindowattr(runpan,2,0);
+	runbox := creategadget(runpan,2,0,0,30,22);
+	setwindowtext(runbox,'5');
+	secpan := creategadget(jukeboxpanel,10,320,0,30,22);
+	setwindowattr(secpan,2,0);
+	secbox := creategadget(secpan,2,0,0,40,22);
+	setwindowtext(secbox,'60');
+	HelpButton := creategadget(jukeboxpanel,4,351,2,45,22);
+	setevent(HelpButton,1,'/run notepad '+$path+'jukehelp.txt');
+	setwindowtext(HelpButton,'Help');
+	for cc := 1 to 8 do
+	begin
+		$extfile := $path+'s-type.txt';
+		if fileread($extfile,cc,$extind) then
+			index := listappend(extbox,$extind)
+		else
+			writeln('fileread error ',$extfile);
+	end;
+end
+else if $cmd = 'timeplay' then
+begin
+	$chan := getwindowtext(channelbox);
+	$timer := getwindowtext(timerbox);
+	index := listappend(timerbox,$timer);
+	$rep := getwindowtext(runbox);
+	$sec := getwindowtext(secbox);
+	$timerstring := '/timer '+$timer+' '+$rep+' '+$sec+' /runscript [jukebox] play';
+	command($timerstring);
+end
+else if $cmd = 'play' then
+begin
+	$chan := getwindowtext(channelbox);
+	$ext := getwindowtext(extbox);
+	if $ext = 'all' then
+		$ext := 'dir'
+	else
+		writeln('');
+	$filename := $path + $ext + 'list.txt';
+	$textname := $path + 'random.txt';
+	if fileread($filename,0,$sound) then
+	begin
+		if fileread($textname,0,$text) then	
+		begin
+			$command4 := '/sound '+$chan+' '+$sound+' '+$text;
+			command($command4);
+			command('/display > ',$chan,' ',\11,' ',$me,' ',$text);
+		end
+		else
+			writeln('unable to read a line ',$textname);
+	end
+	else
+		writeln('unable to read a line ',$filename);
+end
+else if $cmd = 'refresh' then
+begin
+	$ext := getwindowtext(extbox);
+	$ext2 := $ext;
+	if $ext2 = 'all' then
+	begin
+		$ext2 := 'dir';
+		$ext := '*';
+	end
+	else
+		writeln('');	
+	$chan := getwindowtext(channelbox);
+	$command1 := '/run c:\command.com /c del '+$path+$ext2+'list.txt';
+	command($command1);
+	setwindowattr(jukeboxpanel,1,255);
+	$command2 := '/timer jukebox 1 5 /run c:\command.com /c dir /b/a-d '+$path+'*.'+$ext+' > '+$path+$ext2+'list.txt';
+	command($command2);
+	command('/timer jukebox2 1 6 /runscript [jukebox] restart ',$chan);
+end
+else if $cmd = 'stop' then
+begin
+	$timer := getwindowtext(timerbox);
+	index := listsearch(timerbox,$timer);
+	xx := listdelete(timerbox,index);
+	command('/timer ',$timer,' die');
+end
+else if $cmd = 'restart' then
+begin
+	setwindowattr(jukeboxpanel,1,8421376);
+end
+end

@@ -1,0 +1,336 @@
+{ 	PIL : CLCntrl (ChookLag Control)
+	Date: 8/April/97
+	 Author : Chook (AKA Michael Anthon)
+	e-mail : anthonm@ats.com.au
+This PIL implements a control for chooklag.pil
+See the chooklag.pil file for more detail
+To open the control panel, use the following alias
+	
+	/runscript [CLCntrl] create
+	
+}
+if (ControlOpen=0) and StrUpper($1)='CREATE' then
+begin
+	ControlOpen:=1;
+	LagMeterControl:=CreateWindow('Chook'+char(39)+'s Lag Meter Control Centre V1.1',100,100,496,340);
+	SetWindowAttr(LagMeterControl,12,2);
+	SetWindowAttr(LagMeterControl,7,0);
+	SetEvent(LagMeterControl,1,'/runscript [CLCntrl] CLOSESETUP');
+	Group1:=CreateGadget(LagMeterControl,9,185,0,303,284);
+	SetWindowText(Group1,'Trend Plot Settings');
+	SetWindowAttr(Group1,3,5);
+	Group2:=CreateGadget(LagMeterControl,9,0,0,185,284);
+	SetWindowText(Group2,'General Settings');
+	SetWindowAttr(Group2,3,3);
+	Panel1:=CreateGadget(LagMeterControl,10,0,284,488,27);
+	SetWindowAttr(Panel1,3,2);
+	BtnApply:=CreateGadget(Panel1,4,100,0,50,23);
+	SetWindowText(BtnApply,'Apply');
+	SetWindowAttr(BtnApply,3,3);
+	SetWindowAttr(BtnApply,9,1);
+	SetEvent(BtnApply,1,'/runscript [CLCntrl] APPLY');
+	GUIOn:=CreateGadget(Group2,5,14,38,151,17);
+	SetWindowText(GUIOn,'Show Graphics Meter');
+	SetWindowAttr(GUIOn,8,0);
+	TitleOn:=CreateGadget(Group2,5,14,61,152,17);
+	SetWindowText(TitleOn,'Show Result in Title Bar');
+	SetWindowAttr(TitleOn,8,0);
+	BtnClose:=CreateGadget(Panel1,4,434,0,50,23);
+	SetWindowText(BtnClose,'Close');
+	SetWindowAttr(BtnClose,3,4);
+	SetEvent(BtnClose,1,'/runscript [CLCntrl] BTNCLOSE');
+	Label4:=CreateGadget(Group2,1,6,156,130,13);
+	SetWindowText(Label4,'Selected Server');
+	BtnPingDown:=CreateGadget(Group2,4,13,107,14,14);
+	SetWindowText(BtnPingDown,'-');
+	SetEvent(BtnPingDown,1,'/runscript [CLCntrl] BTN PING -1');
+	BtnPingUp:=CreateGadget(Group2,4,13,92,14,14);
+	SetWindowText(BtnPingUp,'+');
+	SetEvent(BtnPingUp,1,'/runscript [CLCntrl] BTN PING +1');
+	PingDelay:=CreateGadget(Group2,2,28,96,39,22);
+	Label5:=CreateGadget(Group2,1,71,93,103,13);
+	SetWindowText(Label5,'Seconds');
+	TrendOn:=CreateGadget(Group2,5,14,17,127,17);
+	SetWindowText(TrendOn,'Show Trend Plot');
+	SetWindowAttr(TrendOn,8,0);
+	BGColour:=CreateGadget(Group1,1,8,20,30,20);
+	SetWindowAttr(BGColour,1,12632256);
+	GridColour:=CreateGadget(Group1,1,8,42,30,20);
+	SetWindowAttr(GridColour,1,8421504);
+	BGColourEdit:=CreateGadget(Group1,2,40,20,60,21);
+	GridColourEdit:=CreateGadget(Group1,2,40,42,60,21);
+	PingColourEdit:=CreateGadget(Group1,2,40,64,60,21);
+	AvgColourEdit:=CreateGadget(Group1,2,40,86,60,21);
+	Label7:=CreateGadget(Group1,1,103,47,39,13);
+	SetWindowText(Label7,'Grid');
+	Label8:=CreateGadget(Group1,1,103,68,58,13);
+	SetWindowText(Label8,'Ping Times');
+	Label9:=CreateGadget(Group1,1,103,91,55,13);
+	SetWindowText(Label9,'Average');
+	Label10:=CreateGadget(Group1,1,103,25,64,13);
+	SetWindowText(Label10,'Background');
+	ServerList:=CreateGadget(Group2,8,7,171,170,21);
+	EditTop:=CreateGadget(Group1,2,170,20,50,21);
+	EditLeft:=CreateGadget(Group1,2,170,42,50,21);
+	EditHeight:=CreateGadget(Group1,2,170,64,50,21);
+	EditWidth:=CreateGadget(Group1,2,170,86,50,21);
+	Label11:=CreateGadget(Group1,1,224,47,29,13);
+	SetWindowText(Label11,'Left');
+	Label12:=CreateGadget(Group1,1,224,24,36,13);
+	SetWindowText(Label12,'Top');
+	Label13:=CreateGadget(Group1,1,224,68,45,13);
+	SetWindowText(Label13,'Height');
+	Label14:=CreateGadget(Group1,1,224,92,39,13);
+	SetWindowText(Label14,'Width');
+	EditTHeight:=CreateGadget(Group1,2,170,108,50,21);
+	EditBorder:=CreateGadget(Group1,2,170,130,50,21);
+	Label15:=CreateGadget(Group1,1,224,112,62,13);
+	SetWindowText(Label15,'Title Height');
+	Label16:=CreateGadget(Group1,1,224,133,70,13);
+	SetWindowText(Label16,'Border Width');
+	BtnStart:=CreateGadget(Panel1,4,0,0,50,23);
+	SetWindowText(BtnStart,'Start');
+	SetWindowAttr(BtnStart,3,3);
+	SetEvent(BtnStart,1,'/runscript [chooklag] START');
+	BtnStop:=CreateGadget(Panel1,4,50,0,50,23);
+	SetWindowText(BtnStop,'Stop');
+	SetWindowAttr(BtnStop,3,3);
+	SetEvent(BtnStop,1,'/runscript [chooklag] STOP');
+	PingOn:=CreateGadget(Group1,5,8,64,30,20);
+	SetWindowAttr(PingOn,8,0);
+	AvgOn:=CreateGadget(Group1,5,8,86,30,20);
+	SetWindowAttr(AvgOn,8,0);
+	XMax:=CreateGadget(Group1,2,40,152,50,21);
+	XDivs:=CreateGadget(Group1,2,40,185,50,21);
+	YMax:=CreateGadget(Group1,2,40,216,50,21);
+	YDivs:=CreateGadget(Group1,2,40,248,50,21);
+	Label15:=CreateGadget(Group2,1,71,107,100,13);
+	SetWindowText(Label15,'between Pings');
+	Label16:=CreateGadget(Group1,1,95,156,155,13);
+	SetWindowText(Label16,'Horizontal Range (minutes)');
+	Label17:=CreateGadget(Group1,1,95,189,127,13);
+	SetWindowText(Label17,'Horizontal Divisions');
+	Label18:=CreateGadget(Group1,1,96,220,134,13);
+	SetWindowText(Label18,'Vertical Range (seconds)');
+	Label19:=CreateGadget(Group1,1,96,252,100,13);
+	SetWindowText(Label19,'Vertical Divisions');
+	XDUP:=CreateGadget(Group1,4,25,148,14,14);
+	SetWindowText(XDUP,'+');
+	SetEvent(XDUP,1,'/runscript [CLCntrl] BTN XS +1');
+	XDDN:=CreateGadget(Group1,4,25,163,14,14);
+	SetWindowText(XDDN,'-');
+	SetEvent(XDDN,1,'/runscript [CLCntrl] BTN XS -1');
+	XSUP:=CreateGadget(Group1,4,25,180,14,14);
+	SetWindowText(XSUP,'+');
+	SetEvent(XSUP,1,'/runscript [CLCntrl] BTN XD +1');
+	XSDN:=CreateGadget(Group1,4,25,195,14,14);
+	SetWindowText(XSDN,'-');
+	SetEvent(XSDN,1,'/runscript [CLCntrl] BTN XD -1');
+	YDUP:=CreateGadget(Group1,4,25,244,14,14);
+	SetWindowText(YDUP,'+');
+	SetEvent(YDUP,1,'/runscript [CLCntrl] BTN YD +1');
+	YDDN:=CreateGadget(Group1,4,25,259,14,14);
+	SetWindowText(YDDN,'-');
+	SetEvent(YDDN,1,'/runscript [CLCntrl] BTN YD -1');
+	YSUP:=CreateGadget(Group1,4,25,212,14,14);
+	SetWindowText(YSUP,'+');
+	SetEvent(YSUP,1,'/runscript [CLCntrl] BTN YS +1');
+	YSDN:=CreateGadget(Group1,4,25,227,14,14);
+	SetWindowText(YSDN,'-');
+	SetEvent(YSDN,1,'/runscript [CLCntrl] BTN YS -1');
+	AvgDown:=CreateGadget(Group2,4,13,142,14,14);
+	SetWindowText(AvgDown,'-');
+	SetEvent(AvgDown,1,'/runscript [CLCntrl] BTN AVG -1');
+	AvgUp:=CreateGadget(Group2,4,13,127,14,14);
+	SetWindowText(AvgUp,'+');
+	SetEvent(AvgUp,1,'/runscript [CLCntrl] BTN AVG +1');
+	AvgLength:=CreateGadget(Group2,2,28,131,40,21);
+	Label20:=CreateGadget(Group2,1,72,136,100,13);
+	SetWindowText(Label20,'Average Length');
+	SetWindowAttr(AvgLength,6,0);
+	SetWindowAttr(AvgUp,6,0);
+	SetWindowAttr(AvgDown,6,0);
+{******** Set Gadget States from INI files **********}	
+	setwindowtext( ServerList ,iniread($PirchPath+$netid+'Chooklag.INI','Setup','Server',$server));
+	$ServersFile:=$PirchPath+'\servers.ini';
+	if fileexists( $ServersFile ) then
+	begin
+		count := StrToInt(iniread( $ServersFile , $netid , 'count' , '0'));
+		for i := 1 to count do
+		begin
+			$temp := iniread( $ServersFile , $netid , IntToStr(i) , 'Not Found');
+			result := listappend ( ServerList , strcopy( $temp ,1, strpos( ':' , $temp ) -1 ));
+		end;
+	end;
+{****** SETUP Section *******}
+	SetWindowText(PingDelay,iniread($PirchPath+$netid+'Chooklag.INI','Setup','PingDelay','2'));
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0')<>'0' then SetWindowAttr(TitleOn,8,1);
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','0')<>'0' then SetWindowAttr(GUIOn,8,1);
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','0')<>'0' then SetWindowAttr(TrendOn,8,1);
+{****** TREND Section *******}
+	SetWindowText(BGColourEdit,iniread($PirchPath+$netid+'Chooklag.INI','Trend','BGColour','12632256'));
+	SetWindowText(GridColourEdit,iniread($PirchPath+$netid+'Chooklag.INI','Trend','GridColour','0'));
+	SetWindowText(PingColourEdit,iniread($PirchPath+$netid+'Chooklag.INI','Trend','PingColour','16711680'));
+	SetWindowText(AvgColourEdit,iniread($PirchPath+$netid+'Chooklag.INI','Trend','AvgColour','65535'));
+	SetWindowAttr(BGColour,1,StrToint(GetWindowText(BGColourEdit)));
+	SetWindowAttr(GridColour,1,StrToint(GetWindowText(GridColourEdit)));
+	SetWindowAttr(PingOn,1,StrToint(GetWindowText(PingColourEdit)));
+	SetWindowAttr(AvgOn,1,StrToint(GetWindowText(AvgColourEdit)));
+	SetWindowText(EditTop,iniread($PirchPath+$netid+'Chooklag.INI','Trend','Top','100'));
+	SetWindowText(EditLeft,iniread($PirchPath+$netid+'Chooklag.INI','Trend','Left','100'));
+	SetWindowText(EditHeight,iniread($PirchPath+$netid+'Chooklag.INI','Trend','Height','100'));
+	SetWindowText(EditWidth,iniread($PirchPath+$netid+'Chooklag.INI','Trend','Width','300'));
+	SetWindowText(EditTHeight,iniread($PirchPath+$netid+'Chooklag.INI','Trend','TitleWidth','21'));
+	SetWindowText(EditBorder,iniread($PirchPath+$netid+'Chooklag.INI','Trend','BorderWidth','3'));
+	XSecs:=StrToInt(iniread($PirchPath+$netid+'Chooklag.INI','Trend','XScale','600'));
+	XMins:=XSecs / 60;
+	SetWindowText(XMax,IntToStr(XMins));
+	SetWindowText(XDivs,iniread($PirchPath+$netid+'Chooklag.INI','Trend','HorzDivs','5'));
+	SetWindowText(YMax,iniread($PirchPath+$netid+'Chooklag.INI','Trend','YScale','5'));
+	SetWindowText(YDivs,iniread($PirchPath+$netid+'Chooklag.INI','Trend','VertDivs','5'));
+	SetWindowText(AvgLength,iniread($PirchPath+$netid+'Chooklag.INI','Trend','Average','10'));
+	if iniread($PirchPath+$netid+'Chooklag.INI','Trend','ShowPing','0')<>'0' then SetWindowAttr(PingOn,8,1);
+	if iniread($PirchPath+$netid+'Chooklag.INI','Trend','ShowAvg','0')<>'0' then SetWindowAttr(AvgOn,8,1);
+{Show Window}
+	SetWindowAttr(LagMeterControl,7,1);
+end;
+if StrUpper($1)='BTNCLOSE' then
+begin
+	DestroyWindow(LagMeterControl);
+	halt;
+end;
+if StrUpper($1)='CLOSESETUP' then
+begin
+	ControlOpen:=0;
+	halt;
+end;
+if StrUpper($1)='BTN' then
+begin
+	if StrUpper($2)='PING' then 
+		begin
+			temp:=StrToInt(GetWindowText(PingDelay))+ StrToInt($3);
+			if temp>30 then temp:=30;
+			if temp<0 then temp:=0;
+			SetWindowText(PingDelay,IntToStr(temp));
+		end;
+	if StrUpper($2)='XS' then 
+		begin
+			temp:=StrToInt(GetWindowText(XMax))+ StrToInt($3);
+			if temp>30 then temp:=30;
+			if temp<0 then temp:=0;
+			SetWindowText(XMax,IntToStr(temp));
+		end;
+	if StrUpper($2)='XD' then 
+		begin
+			temp:=StrToInt(GetWindowText(XDivs))+ StrToInt($3);
+			if temp>10 then temp:=10;
+			if temp<0 then temp:=0;
+			SetWindowText(XDivs,IntToStr(temp));
+		end;
+	if StrUpper($2)='YS' then 
+		begin
+			temp:=StrToInt(GetWindowText(YMax))+ StrToInt($3);
+			if temp>30 then temp:=30;
+			if temp<0 then temp:=0;
+			SetWindowText(YMax,IntToStr(temp));
+		end;
+	if StrUpper($2)='YD' then 
+		begin
+			temp:=StrToInt(GetWindowText(YDivs))+ StrToInt($3);
+			if temp>10 then temp:=10;
+			if temp<0 then temp:=0;
+			SetWindowText(YDivs,IntToStr(temp));
+		end;
+	if StrUpper($2)='AVG' then 
+		begin
+			temp:=StrToInt(GetWindowText(AvgLength))+ StrToInt($3);
+			if temp>50 then temp:=50;
+			if temp<0 then temp:=0;
+			SetWindowText(AvgLength,IntToStr(temp));
+		end;
+end;
+if StrUpper($1)='TOGGLETREND' then
+begin
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','0')<>'0' then
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','0');
+			command('/runscript [chooklag] killtrend');
+		end
+	else
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn','1');
+			command('/runscript [chooklag] showtrend');
+		end;
+	command('/runscript [chooklag] apply');
+	command('/runscript [chooklag] update');
+end;
+if StrUpper($1)='TOGGLEGUI' then
+begin
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','0')<>'0' then
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','0');
+			command('/runscript [chooklag] killgui');
+		end
+	else
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn','1');
+			command('/runscript [chooklag] showgui');
+		end;
+	command('/runscript [chooklag] apply');
+	command('/runscript [chooklag] update');
+end;
+if StrUpper($1)='TOGGLETITLE' then
+begin
+	if iniread($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0')<>'0' then
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','0');
+			command('/runscript [chooklag] killtitle');
+		end
+	else
+		begin
+			iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn','1');
+			command('/runscript [chooklag] showtitle');
+		end;
+	command('/runscript [chooklag] apply');
+	command('/runscript [chooklag] update');
+end;
+if StrUpper($1)='APPLY' then
+begin
+	SetWindowAttr(BGColour,1,StrToint(GetWindowText(BGColourEdit)));
+	SetWindowAttr(GridColour,1,StrToint(GetWindowText(GridColourEdit)));
+	SetWindowAttr(PingOn,1,StrToint(GetWindowText(PingColourEdit)));
+	SetWindowAttr(AvgOn,1,StrToint(GetWindowText(AvgColourEdit)));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','PingDelay',GetWindowText(PingDelay));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TitleOn',IntToStr(GetWindowAttr(TitleOn,8)));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','GUIOn',IntToStr(GetWindowAttr(GUIOn,8)));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','TrendOn',IntToStr(GetWindowAttr(TrendOn,8)));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Setup','Server',GetWindowtext(ServerList));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','BGColour',GetWindowText(BGColourEdit));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','GridColour',GetWindowText(GridColourEdit));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','PingColour',GetWindowText(PingColourEdit));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','AvgColour',GetWindowText(AvgColourEdit));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','Top',GetWindowText(EditTop));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','Left',GetWindowText(EditLeft));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','Height',GetWindowText(EditHeight));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','Width',GetWindowText(EditWidth));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','TitleWidth',GetWindowText(EditTHeight));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','BorderWidth',GetWindowText(EditBorder));
+	XSecs := StrToInt(GetWindowText(XMax)) * 60;
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','XScale',IntToStr(XSecs));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','HorzDivs',GetWindowText(XDivs));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','YScale',GetWindowText(YMax));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','VertDivs',GetWindowText(YDivs));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','Average',GetWindowText(AvgLength));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','ShowPing',IntToStr(GetWindowAttr(PingOn,8)));
+	iniwrite($PirchPath+$netid+'Chooklag.INI','Trend','ShowAvg',IntToStr(GetWindowAttr(AvgOn,8)));
+	$newpingserver := GetWindowText(ServerList);
+	PingTimer:=StrToInt(GetWindowText(PingDelay));
+	if (GetWindowAttr(TitleOn,8)=1) then command('/runscript [chooklag] showtitle');
+	if (GetWindowAttr(TitleOn,8)=1) then command('/runscript [chooklag] killtitle');
+	command('/runscript [chooklag] killgui');
+	if (GetWindowAttr(GUIOn,8)=1) then command('/runscript [chooklag] showgui');
+	command('/runscript [chooklag] killtrend');
+	if (GetWindowAttr(TrendOn,8)=1) then command('/runscript [chooklag] showtrend');
+	command('/runscript [chooklag] apply');
+	command('/runscript [chooklag] update');
+end;

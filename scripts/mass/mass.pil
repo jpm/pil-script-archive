@@ -1,0 +1,196 @@
+{
+
+Mass
+.mass op:/runscript [mass] op
+.mass deop:/runscript [MASS] deop
+.mass kick:/runscript [MASS] kick #
+.mass kick ban:/runscript [MASS] kickban #
+.mass kick no op:/runscript [MASS] kicknoop #
+.mass kick ban no op:/runscript [MASS] kickbannoop #
+.mass kick op:/runscript [MASS] kickop #
+.mass kick ban op:/runscript [MASS] kickbanop #
+
+}
+
+
+{---------------------------------------------------------------------------------OP----------------------------------------------------------------------------}
+
+if StrUpper($1)='OP' then
+begin
+usercount := strtoint($members);
+$nonops := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	 if $s <> $me then
+begin
+$nonops := $nonops + $s + ' ';
+end
+end;
+command('/mode ',$audience,' +oooooooooooooooooooooooooooooooooooooooooooooooooo ',$nonops);
+end;
+
+{---------------------------------------------------------------------------------DEOP----------------------------------------------------------------------------}
+
+if StrUpper($1)='DEOP' then
+begin
+usercount := strtoint($members);
+$ops := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if (isop($audience,$s)) and ($s <> $me) then
+begin
+$ops := $ops + $s + ' ';
+end
+end;
+command('/mode ',$audience,' -oooooooooooooooooooooooooooooooooooooooooooooooooooo ',$ops);
+end;
+
+{---------------------------------------------------------------------------------KICK----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICK' then
+begin
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if $thisnick <> $me then 
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ',';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/masskick ',$chan,' ',$s,' 3');
+end;
+end;
+
+{---------------------------------------------------------------------------------KICKBAN----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICKBAN' then
+begin
+	command('/runscript [mass] deop');
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if $thisnick <> $me then 
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ',';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/massban ',$chan,' ',$s,'');
+	command('/runscript [mass] kick ',$chan,'');
+end;
+end;
+
+{---------------------------------------------------------------------------------KICKBANNOOP----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICKBANNOOP' then
+begin
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if (isop($audience,$thisnick) = 0) and ($thisnick <> $me) then
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ',';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/massban ',$chan,' ',$s,'');
+	command('/runscript [mass] kicknoop ',$chan,'');
+end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/massban ',$chan,' ',$s,'');
+	command('/runscript [mass] kicknoop ',$chan,'');
+end;
+
+{---------------------------------------------------------------------------------KICKNOOP----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICKNOOP' then
+begin
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if (isop($audience,$thisnick) = 0) and ($thisnick <> $me) then
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ',';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/masskick ',$chan,' ',$s,'');
+end;
+end;
+
+{---------------------------------------------------------------------------------KICKBANOP----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICKBANOP' then
+begin
+	command('/runscript [mass] deop');
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if (isop($audience,$thisnick)) and ($thisnick <> $me) then	
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ' ';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/massban ',$chan,' ',$s,'');
+	command('/runscript [mass] kickop ',$chan,'');
+end;
+end;
+
+{---------------------------------------------------------------------------------KICKOP----------------------------------------------------------------------------}
+
+if StrUpper($1)='KICKOP' then
+begin
+$chan := $2;
+$s := '';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick := nicklist($audience,i);
+	if (isop($audience,$thisnick)) and ($thisnick <> $me) then	
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ',';
+			$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/masskick ',$chan,' ',$s,'');
+end;
+end;

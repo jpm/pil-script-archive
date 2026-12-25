@@ -1,0 +1,22 @@
+$space := ' ';
+$spc := '   ';
+$word := strupper(*1);
+$fixed := '';
+$txt := $spc + $word +$spc;
+lgth := strlen($txt);
+if lgth > 50 then
+	begin
+		writeln('length too long');
+		halt;
+	end;
+for x := 1 to lgth do
+	begin
+		$topline := $topline +$space;
+	end;
+$botline := $topline + $spc$fixed + $ft + $bbot + $fm;
+command('/msg ',$audience,' ',$fixed,\3,1,',',12,$topline);
+command('/msg ',$audience,' ',$fixed,\3,1,',',12,$txt,\3,1,',',1,$spc);
+command('/msg ',$audience,' ',$fixed,\3,1,',',12,$topline,\3,1,',',1,$spc);
+command('/msg ',$audience,' ',$fixed,$spc,\3,1,',',1,$topline);
+$topline := '';
+$bbot := '';

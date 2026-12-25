@@ -1,0 +1,79 @@
+{ usage: add the following alias called:  LAG
+-------------------------------
+/runscript [lagmeter] create $1
+-------------------------------
+then just type    /lag <update speed in sec>    to open it
+example:   /lag 5
+if no speed is indicated   2   is default....
+-------------------------------
+Update by ...MONKEY BRAINS....
+I did not right this pil.....
+I only modified it to suit my needs !!!
+}
+if $1 = 'create' then
+begin
+	$lag:= $2;
+	if $lag = '' then
+	$lag:= '2';
+	if $lag = '0' then
+	begin
+		writeln(char(15),$lag,' is a invalid delay time');
+		writeln('-');
+		halt;
+	end;
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'LAGMETER window already open');
+		writeln('-');
+		halt;
+	end;
+	command('/define lagmeter=0');
+	command('/define lagstatus=0');
+	winid := createwindow($server,880,7,80,45); 
+	lagpanel := creategadget(winid,10,2,2,76,22);
+	setevent(winid,1,'/runscript [lagmeter] close');
+	setwindowattr(lagpanel,3,5);
+	setwindowattr(lagpanel,1,rgb(0,0,0));
+	lagmeter := creategadget(lagpanel,1,2,2,76,20);
+	setwindowattr(lagmeter,2,rgb(255,0,0));
+	command('/callback PONG [lagmeter]');
+	if lagstatus = 0 then
+		begin
+		lagstatus := 1;
+		command('/verbose PING '+inttostr(unixtime));
+		end;
+	command('/timer lagometer -1 ',$lag,' /runscript [lagmeter] ping');
+end
+else if *1 = 'close' then
+begin
+	winid := 0;
+	command('/timer lagometer die');
+end
+else if (*1 = 'ping') then
+begin
+	if lagstatus = 0 then
+	begin
+		lagstatus := 1;
+		command('/verbose PING '+inttostr(unixtime));
+	end;
+end
+else
+begin
+	$s := *1;
+	p := strpos(':',$s);
+	strdel($s,1,p);
+	seconds := unixtime-strtoint($s);
+	{writeln('computed seconds = ',seconds);}
+	if seconds > 11 then seconds := 11;
+	if seconds < 0 then seconds := 0;
+	if seconds < 5 then setwindowattr(lagmeter,2,rgb(0,255,0))
+	else if seconds < 7 then setwindowattr(lagmeter,2,rgb(255,255,0))
+	else setwindowattr(lagmeter,2,rgb(255,0,0));
+	$newlabel := '';
+	for i := 1 to seconds do
+		$newlabel := $newlabel + ' ';
+	if $newlabel = '' then $newlabel := '·´¯`·._.·´¯`·._.·';
+	setwindowtext(lagmeter,$newlabel);
+	lagstatus := 0;
+	scriptresult := 0;
+end;

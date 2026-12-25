@@ -1,0 +1,97 @@
+{============================================================================
+lwwEdit v1.0 by LWW 1997/7/16
+Usage: /runscript [lwwedit] create (file name)
+If you find any bugs please report to hinet@cyberspace.org}
+$PILName := 'lwwEdit'; {You can change this line if you want to rename this PIL.(don't like my name?.}
+$txtdir := $pirchpath; { If you save your text files in other directories,you can change this line.} 
+{============================================================================}
+If StrUpper($1)='CREATE' then
+begin
+	lwwedit:=CreateWindow('',169,109,410,289);
+	SetWindowAttr(lwwedit,12,2);
+	buttons:=CreateGadget(lwwedit,10,0,0,192,25);
+	bold:=CreateGadget(buttons,4,0,0,26,21);
+	SetWindowText(bold,'^B');
+	underline:=CreateGadget(buttons,4,26,0,26,21);
+	SetWindowText(underline,'^U');
+	italic:=CreateGadget(buttons,4,52,0,26,21);
+	SetWindowText(italic,'^I');
+	colorful:=CreateGadget(buttons,4,78,0,26,21);
+	SetWindowText(colorful,'^K');
+	colors:=CreateGadget(buttons,8,105,0,84,21);
+	save:=CreateGadget(lwwedit,4,356,0,46,24);
+	SetWindowText(save,'Save');
+	load:=CreateGadget(lwwedit,4,311,0,45,24);
+	SetWindowText(load,'Load');
+	filename:=CreateGadget(lwwedit,2,192,0,117,21);
+	nothing := ListAppend(colors,'None');
+	nothing := ListAppend(colors,'0-White');
+	nothing := ListAppend(colors,'1-Black');
+	nothing := ListAppend(colors,'2-Navy');
+	nothing := ListAppend(colors,'3-Green');
+	nothing := ListAppend(colors,'4-Red');
+	nothing := ListAppend(colors,'5-Maroon');
+	nothing := ListAppend(colors,'6-Purple');
+	nothing := ListAppend(colors,'7-Olive');
+	nothing := ListAppend(colors,'8-Yellow');
+	nothing := ListAppend(colors,'9-Lime');
+	nothing := ListAppend(colors,'10-Teal');
+	nothing := ListAppend(colors,'11-Aqua');
+	nothing := ListAppend(colors,'12-Blue');
+	nothing := ListAppend(colors,'13-Fucia');
+	nothing := ListAppend(colors,'14-Grey');
+	nothing := ListAppend(colors,'15-Silver');
+	SetWindowText(colors,'Color Codes');
+	text :=CreateGadget(lwwedit,3,0,23,402,239);
+	SetEvent(bold,1,'/runscript ['+$pilname+'] b');
+	SetEvent(underline,1,'/runscript ['+$pilname+'] u');
+	SetEvent(italic,1,'/runscript ['+$pilname+'] i');
+	SetEvent(colorful,1,'/runscript ['+$pilname+'] k');
+	SetEvent(save,1,'/runscript ['+$pilname+'] save');
+	SetEvent(load,1,'/runscript ['+$pilname+'] load');
+	SetEvent(lwwedit,1,'/runscript ['+$pilname+'] close');
+	If $2 ='' then
+	begin
+		SetWindowText(filename,'Untitled');
+		SetWindowText(lwwedit,$pilname+'-Untitled');
+	end
+	else begin
+		nothing := LoadFromFile(text,$txtdir+$2);
+		SetWindowText(lwwedit,$pilname+'-'+$2);
+	end;
+	halt;
+end;
+$text := GetWindowText(text);
+If $1='b' then
+	SetWindowText(text,$text+'');
+If $1='u' then
+	SetWindowText(text,$text+'');
+If $1='i' then
+	SetWindowText(text,$text+'');
+If $1='k' then
+begin
+	ccode := ListSearch(colors,GetWindowText(colors));
+	If ccode=0 then
+		halt
+	else
+		ccode := ccode-2;
+	If ccode = -1 then
+		SetWindowText(text,$text+'')
+	else begin
+		len := StrLen($text);
+		If StrCopy($text,len,1)=',' then
+			SetWindowText(text,$text+inttostr(ccode))
+		else
+			SetWindowText(text,$text+''+inttostr(ccode)+',');
+	end;
+end;
+If $1='save' and GetWindowText(filename)<>'' then
+	nothing := SaveToFile(text,$txtdir+GetWindowText(filename));
+If $1='load' and GetWindowText(filename)<>'' then
+	nothing := LoadFromFile(text,$txtdir+GetWindowText(filename));
+If $1='close' then
+begin
+	$txtdir := '';
+	$text := '';
+	ccode :=0;
+end;

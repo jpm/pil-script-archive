@@ -1,0 +1,111 @@
+{This script will prevent pirch to close the channel window
+when you get kicked.
+
+I really hate when it happens, so I decided to work on
+something that would stop that.
+
+PolarGeek after someone asked to make pirch to not close 
+the window on kicks, replied something like that: 
+
+"I want that window to close" ... well I DO NOT ;-)))
+
+This script is based on the /callback system, and
+as for any other callback-script the results really not 
+guaranteed. It is working right now. That is all.
+
+Well, enough for a comment.
+Enjoy it.
+
+corVONero 
+manu@cappelleri.net
+
+Usage: 
+
+to activate the feature:
+/runscript [SHOWKICK] START
+(I have it in the autoexec command list)
+
+to deactivate the feature:
+/runscript [SHOWKICK] STOP
+}
+
+$autorejoin := '1';
+
+{set to 1 if you want to autorejoin after being kicked
+0 to not autorejoin - in that case the window will not 
+close but will have to close it manually}
+
+if $1 = 'START' then begin
+	command('/callback KICK [SHOWKICK]');
+	halt;
+end;
+
+if $1 = 'STOP' then begin
+	command('/callback -d KICK');
+	halt;
+end;
+
+{Stupid stuff....}
+
+$all := *1;
+$kicker := strtoken($all);
+$dummy := strtoken($all);
+$chan := strtoken($all);
+$kicked := strtoken($all);
+$reason := $all;
+strdel($reason,1,1);
+index := strpos('!',$kicker);
+$knick := strcopy($kicker,1,index - 1 );
+
+{Advanced stuff}
+
+$mekickcmd := '';
+$otherkickcmd := '';
+
+{you can set some variables to execute certain commands after you have been kicked 
+or someone else has been kicked
+That will partially simulate ON KICK/ON KICKED events. 
+I suggest to use that ONLY if really understand it.}
+
+if strupper($kicked) = strupper($me) or strupper($knick) = strupper($kicked) then begin
+
+	scriptresult := False;
+	command('/display > ',$chan,' ',\6,$knick,' has kicked YOU from ',$chan,' (',$reason,')');
+	command('/beep');
+	
+	if strupper($activewin) <> strupper($chan) then begin
+		command('/display > ',$activewin,' ',\6,$knick,' has kicked YOU from ',$chan,' (',$reason,')');
+	end;
+
+	if $autorejoin = '1' then begin
+		command('/display > ',$chan,' ',\16,'Attempting rejoin...');
+		command('/quote JOIN ',$chan); 
+		command('/display JOIN ',$mode,' sss'); 
+	end;
+
+	command('/callback KICK [SHOWKICK]');
+	{^^^^ That callback is really needed!!!!!}
+
+	if $mekickcmd <> '' then begin
+		command($mekickcmd);
+	end;
+
+	halt;
+
+end;
+
+if strupper($kicked) <> strupper($me) then begin
+
+	scriptresult := True;
+	command('/callback KICK [SHOWKICK]');
+	{^^^^ That callback is really needed!!!!!}
+
+	if $otherkickcmd <> '' then begin
+		command($otherkickcmd);
+	end;
+
+	halt;
+end;
+
+{In this pil script you will notice a lot of wasted code lines and expressions....
+well they are all needed for it to work, unless I am not stupid at all :-)) }

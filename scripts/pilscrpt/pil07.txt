@@ -1,0 +1,189 @@
+
+	You should now be familiar with what a string variable is and
+how it works. A string simply represents, and is used in place of, a
+value. Strings can also be manipulated by use of STRCOPY, STRDEL, 
+STRINS, STRUPPER, STRLOWER, etc. Look at the following list (or skip
+it if you get bored =Þ ):
+
+ Our string will be "Artistic", represented by the variable "$phrase".
+
+
+StrCopy(variable,x,y) - StrCopy will copy characters from "variable"
+			starting at character number "x" stops copying
+			when the number of characters copied is "y".
+
+	StrCopy($phrase,1,3) would be equal to "Art"
+
+
+StrDel(variable,x,y) -  StrDel deletes chars from "variable" starting 
+			with char number "x" and stops when the number
+			of chars deleted is "y".
+
+	StrDel($phrase,2,4) would equal "Astic"
+
+
+StrIns('whatever',variable,x) - StrIns inserts "'whatever'" into
+				"variable" at position "x".
+
+	NOTE: Spaces count as characters! "My Art" is SIX chars long,
+		NOT 5!
+	
+	StrIns('chokeona',$phrase,5) would be "Artichokeonastic"
+
+
+StrLen(variable)  -  StrLen simply returns the number of characters in
+			a variable.
+
+	StrLen($phrase) would equal "8"
+
+
+StrLower(variable)  -   StrLower puts all the characters in "variable"
+			in lowercase letters.
+
+	StrLower($phrase) would be "artistic"
+
+
+StrUpper(variable)  -   StrUpper puts all the characters in "variable"
+			in uppercase letters.
+
+	StrUpper($phrase) would be "ARTISTIC"
+
+
+StrMatch('*whatever*',variable)  -   StrMatch checks to see if
+				     "variable" contains '*whatever*'.
+				     Asteriks or ?'s can be used as
+				     wildcards.
+
+	StrMatch('*tic*',$phrase) would return true, and
+
+	StrMatch('*bus*',$phrase) would return false
+
+
+StrPos('whatever',variable) -  returns the position of the searchstring
+				"'whatever'" in "variable".
+
+	
+	StrPos('ist',$phrase) would return "4"
+
+
+StrToken(variable)  -  StrToken removes the first word from "variable"
+
+	StrToken('Hello World') would return "world"
+
+
+
+
+
+	If you read that whole thing I'm suprised. Let's look at some
+examples. 
+
+
+Example9 -
+[UPPERLOWER]
+
+
+	$message := *1;
+	$upper := StrUpper($message);
+	$lower := StrLower($message);
+	command($upper,' <-- This is UpperCase');
+	command($lower,' <-- This is LowerCase');
+
+
+
+	
+If you type "/runscript [upperlower] Look!" you'll get this:
+
+	LOOK!  <-- This is UpperCase
+	look!  <-- This is LowerCase
+		
+
+
+
+
+Example10 -
+
+	This is the [SCREAM] (scream talk) pil by GTi. It takes
+all vowels and changes them to lowercase and all the consonants to
+uppercase LiKe THiS. This was copied EXACTLY from the pil itself, so
+if you use it, please don't modify it at all. Leave it just like this.
+
+
+			* * * * * * * * * * *
+
+
+{ SCReaM TaLK - Ported to Pirch by GTi,  Original MIRC version by Adraken.
+EVENTS - 
+015-SCReaM TaLK
+Users - *!*@*
+ON INPUT:*:*:/runscript [SCREAM] *1 :-
+Popups -
+.SCReaM TaLK
+..SCReaM oN:/enable -q 015 
+/display > $activewin \-1 \-2 SCReaM TaLK \-22 aCTiVaTeD!
+..SCReaM oFF:/disable -q 015 
+/display > $activewin \-1 \-2 SCReaM TaLK \-22 DeaCTiVaTeD! 
+}
+$msg := *1;
+$test := '';
+$result := '';
+msglen := strlen($msg)
+for i := 1 to msglen do
+		begin
+			$t := strcopy($msg,i,1);
+			$test := strupper($t);
+			if $test = 'A' then $test := 'a';
+			if $test = 'E' then $test := 'e';
+			if $test = 'I' then $test := 'i';
+			if $test = 'O' then $test := 'o';
+			if $test = 'U' then $test := 'u';
+			if $test = 'Y' then $test := 'y';
+			$result := $result + $test;
+		end;
+command($result);
+		
+			
+
+			* * * * * * * * * * *
+
+
+	First you will notice the comments at the top. you can insert
+comments as long as they are enclosed in curly-brackets { }. The PIL
+compiler will ignore everything inside those curly-brackets.
+
+	Ok, the first line of actual code declares the variable "$msg"
+as all text typed after the pilname (/runscript [scream] look at me -
+"look at me" equals *1). Next "$test" and "$result" are both declared
+as "nothing", blank, nada. There's a reason for this. Now "msglen" is
+declared as the string-length (StrLen) of $msg. 
+
+	NOTE: StrLen returns in integer form, so we use "msglen" 
+	instead of "$msglen". 
+	      String variables are named by $string. Integer values are
+	named without a "$". Only numbers can be Integers.
+
+Now we have "for i:= 1 to msglen do". This is a repetitive statement.
+Let's say you type "/runscript [scream] Hello". msglen would 
+equal 5 because "Hello" is 5 chars long. The following "begin -- end;"
+section would repeat, each time increasing the value of "i" until "i"
+was equal to 5 (in this case), then the script would finally execute
+the "command..." part.
+
+	In the "begin" section $t is declared as StrCopy($msg starting
+with char number 1 ("i" will equal 1 the first time the repetitive
+statement is run) and being 1 char long. Because of the repetitive 
+statement, this will copy each char one by one. 
+
+	Now $test is declared as an uppercase "whatever-$t-was". This
+part will put ALL the chars into uppercase letters, one by one. But
+the vowels are to be all lowercase, so...
+
+	IF statements. You should know this part already. 
+
+	Now $result is modified to be $result(nada, nothing) plus 
+whatever-$test-was. All the chars will be added together again one by
+one. Finally when $result equals the modified version of the original
+text, the "command" is executed.
+
+
+jellowe@usa.net
+3/3/98

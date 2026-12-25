@@ -1,0 +1,76 @@
+{
+.x. ` Whisper ` .x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.
+.×.						           	          .×.
+.x.	Name: 		ClearBans		                          .x.
+.×.	Usage: 		ChanPop <Chan Options> ClearBans .×.
+.x.	Version:	Mk III -- R v0.5 -- U v.92	            	          .x.
+.×.						           	          .×.
+.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.×.x.× The Ultimate PIRCH Experience .x.
+}
+if $1='flush' then 
+	halt;
+if $1='initiate' then
+begin
+	clearedbans:=0;
+	clearbans:=CreateWindow('Clearing the banlist', 150, 76, 116, 39);
+	Label1:=CreateGadget(clearbans, 1, 0, 0, 101, 13);
+		SetWindowText(Label1,' ~~> In Progress <~~');
+		SetWindowAttr(Label1,1, 12632256);
+		SetWindowAttr(Label1,2, 0);
+	command('/callback 367 [clearbans]');
+	command('/callback 368 [clearbans]');
+	currentban:=0;
+	command('/mode ' + $audience + ' +b');
+end
+else
+begin
+	$data:=*1;
+	$blah:=strtoken($data);
+	$type:=strtoken($data);
+	if $type='368'  then
+	begin
+		command('/callback -d 367');
+		$chan:=strtoken($data);
+		$chan:=strtoken($data);
+		if currentban=1 then
+			command('/mode ' + $chan + ' -b ' + $firstban)
+		else if currentban=2 then
+			command('/mode ' + $chan + ' -bb ' + $firstban + ' ' + $secondban)
+		else if currentban=3 then
+			command('/mode ' + $chan + ' -bbbb ' + $firstban + ' ' + $secondban + ' ' + $thirdban);
+		if not clearedbans=0 then
+		begin
+			command('/display > ' + $chan + ' <' + ' Wolf ' + '> 10A Clear Banlist brought to you by 1 ',$me);
+			command('/verbose privmsg ' + $chan + ' :10A Clear Banlist brought to you by 1 ',$me);
+		end
+		else
+			command('/display > ' + $chan + ' ' + \16 + 'Ban List is empty.');
+		destroywindow(clearbans);
+		command('/callback -d 368');
+		halt;
+	end;
+	$blah:=strtoken($data);
+	$chan:=strtoken($data);
+	$ban:=strtoken($data);
+	if currentban=0 then
+	begin
+		$firstban := $ban;
+		currentban:=1;
+	end
+	else if currentban=1 then
+	begin
+		$secondban:=$ban;
+		currentban:=2;
+	end
+	else if currentban=2 then
+	begin
+		$thirdban:=$ban;
+		currentban:=3;
+	end
+	else if currentban=3 then
+	begin
+		currentban:=0;
+		command('/mode ' + $chan + ' -bbbb ' + $firstban + ' ' + $secondban + ' ' + $thirdban + ' ' + $ban);
+	end;
+	clearedbans:=1;
+end;

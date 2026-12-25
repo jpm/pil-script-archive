@@ -1,0 +1,150 @@
+$wNF:=$pirchPath+'Wnicks.txt';
+$wTF:=$pirchPath+'Wtools.ini';
+$wFC:='WhizzFloodCenter';
+$fldNckHpprLvlLbl:='floodnickhopper';
+$fldAntiWarfareLvlLbl:='antiwarfare';
+$fldAntiPingLbl:='antiping';
+$fldAntiTimeLbl:='antitime';
+$fldAntiVersionLbl:='antiversion';
+$fldAntiFingerLbl:='antifinger';
+$fldAntiUserInfoLbl:='antiuserinfo';
+$fldAntiClientInfoLbl:='anticlientinfo';
+$fldAntiNoticeLbl:='antinotice';
+$fldAntiPingNumLbl:='antipingnum';
+$fldAntiTimeNumLbl:='antitimenum';
+$fldAntiVersionNumLbl:='antiversionnum';
+$fldAntiFingerNumLbl:='antifingernum';
+$fldAntiUserInfoNumLbl:='antiuserinfonum';
+$fldAntiClientInfoNumLbl:='anticlientinfonum';
+$fldAntiNoticeNumLbl:='antinoticenum';
+$on:='(On)';
+$off:='(Off)';
+$msg:=*1;
+$cmd:=StrToken($msg);
+$nick:=StrToken($msg);
+if $cmd='create' then begin
+	nckHpprWn:=CreateWindow('NickHopper',0,0,100,48);
+	SetEvent(nckHpprWn,1,'/runscript [whizznickhopper] end '+$nick);
+	nckHpprNckLst:=CreateGadget(nckHpprWn,7,0,0,1,1);
+	ListClear(nckHpprNcklst);
+		{1=fldAntiWarfareLvlLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiWarfareLvlLbl,$off));
+		{2=$fldAntiPingLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiPingLbl,$off));
+		{3=$fldAntiPingNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiPingNumLbl,$off));
+		{4=$fldAntiTimeLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiTimeLbl,$off));
+		{5=$fldAntiTimeNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiTimeNumLbl,$off));
+		{6=$fldAntiVersionLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiVersionLbl,$off));
+		{7=$fldAntiVersionNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiVersionNumLbl,$off));
+		{8=$fldAntiFingerLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiFingerLbl,$off));
+		{9=$fldAntiFingerNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiFingerNumLbl,$off));
+		{10=$fldAntiUserInfoLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiUserInfoLbl,$off));
+		{11=$fldAntiUserInfoNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiUserInfoNumLbl,$off));
+		{12=$fldAntiClientInfoLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiClientInfoLbl,$off));
+		{13=$fldAntiClientInfoNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiClientInfoNumLbl,$off));
+		{14=$fldAntiNoticeLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiNoticeLbl,$off));
+		{15=$fldAntiNoticeNumLbl}
+	i:=ListAppend(nckHpprNcklst,IniRead($wTF,$wFC,$fldAntiNoticeNumLbl,$off));
+	i:=FileRead($wNF,0,$s);
+	Command('/disable WhizzctcpReplies');
+	Command('/nick ',$s);
+	Command('/timer WhizzNickHopper1 1 2 /runscript [whizznickhopper] change1 ',$nick);
+end else if $cmd='change1' then begin
+	i:=FileRead($wNF,0,$s);
+	Command('/nick ',$s);
+	Command('/timer WhizzNickHopper2 1 2 /runscript [whizznickhopper] change2 ',$nick);
+	if ListGet(nckHpprNckLst,1)=$on then begin
+		if ListGet(nckHpprNckLst,2)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,3)) do begin
+				Command('/PING ',$nick);
+			end;
+		end;
+		if ListGet(nckHpprNckLst,4)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,5)) do begin
+				Command('/ctcp ',$nick,' Time');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,6)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,7)) do begin
+				Command('/ctcp ',$nick,' Version');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,8)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,9)) do begin
+				Command('/ctcp ',$nick,' Finger');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,10)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,11)) do begin
+				Command('/ctcp ',$nick,' userinfo');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,12)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,13)) do begin
+				Command('/ctcp ',$nick,' clientinfo');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,14)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,15)) do begin
+				Command('/notice ',$nick,' Ha ha ha!!!');
+			end;
+		end;
+	end;
+end else if $cmd='change2' then begin
+	i:=FileRead($wNF,0,$s);
+	Command('/nick ',$s);
+	Command('/timer WhizzNickHopper1 1 2 /runscript [whizznickhopper] change1 ',$nick);
+	if ListGet(nckHpprNckLst,1)=$on then begin
+		if ListGet(nckHpprNckLst,2)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,3)) do begin
+				Command('/PING ',$nick);
+			end;
+		end;
+		if ListGet(nckHpprNckLst,4)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,5)) do begin
+				Command('/ctcp ',$nick,' Time');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,6)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,7)) do begin
+				Command('/ctcp ',$nick,' Version');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,8)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,9)) do begin
+				Command('/ctcp ',$nick,' Finger');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,10)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,11)) do begin
+				Command('/ctcp ',$nick,' userinfo');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,12)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,13)) do begin
+				Command('/ctcp ',$nick,' clientinfo');
+			end;
+		end;
+		if ListGet(nckHpprNckLst,14)=$on then begin
+			for x:= 1 to StrToInt(ListGet(nckHpprNckLst,15)) do begin
+				Command('/notice ',$nick,' Ha ha ha!!!');
+			end;
+		end;
+	end;
+end else if $cmd='end' then begin
+	Command('/timer WhizzNickHopper1 die');
+	Command('/timer WhizzNickHopper2 die');
+	Command('/enable WhizzctcpReplies');
+end;

@@ -1,0 +1,71 @@
+{ CoolTopic, written for Pirch .90a }
+{ Simon Windmill, 26/12/96 }
+{ Suggest you put a popup in the main channel window; CoolTopic:/runscript [COOLTOPIC] $$?=Enter text to coolify:
+{ Find me on #truespace, SiW }
+$newtext := ' ';
+{ clears the last run }
+$origtext := *1;
+{ grab what you type }
+{ Now the main loop.. it checks every letter, and substitutes it for a "cool" }
+{ character if one is available. }
+{ Then it creates a new string composed of the substituted (or original) char. }
+for i := 1 to strlen($origtext) do
+begin
+	$chartemp:=strcopy($origtext,i,1);
+	if $chartemp='a' then $chartemp:='å';
+	if $chartemp='A' then $chartemp:='Â';
+	if $chartemp='b' then $chartemp:='ß';
+	if $chartemp='B' then $chartemp:='ß';
+	if $chartemp='c' then $chartemp:='ç';
+	if $chartemp='C' then $chartemp:='Ç';
+	if $chartemp='d' then $chartemp:='Ð';
+	if $chartemp='D' then $chartemp:='Ð';
+	if $chartemp='e' then $chartemp:='ë';
+	if $chartemp='E' then $chartemp:='Ë';
+	if $chartemp='f' then $chartemp:='ƒ';
+	if $chartemp='F' then $chartemp:='ƒ';
+	if $chartemp='g' then $chartemp:='g';
+	if $chartemp='G' then $chartemp:='G';
+	if $chartemp='h' then $chartemp:='h';
+	if $chartemp='H' then $chartemp:='H';
+	if $chartemp='i' then $chartemp:='¡';
+	if $chartemp='I' then $chartemp:='¡';
+	if $chartemp='j' then $chartemp:='j';
+	if $chartemp='J' then $chartemp:='J';
+	if $chartemp='k' then $chartemp:='k';
+	if $chartemp='K' then $chartemp:='K';
+	if $chartemp='l' then $chartemp:='l';
+	if $chartemp='L' then $chartemp:='L';
+	if $chartemp='m' then $chartemp:='m';
+	if $chartemp='M' then $chartemp:='M';
+	if $chartemp='n' then $chartemp:='Ñ';
+	if $chartemp='N' then $chartemp:='Ñ';
+	if $chartemp='o' then $chartemp:='ø';
+	if $chartemp='O' then $chartemp:='Ø';
+	if $chartemp='p' then $chartemp:='þ';
+	if $chartemp='P' then $chartemp:='Þ';
+	if $chartemp='q' then $chartemp:='q';
+	if $chartemp='Q' then $chartemp:='Q';
+	if $chartemp='r' then $chartemp:='®';
+	if $chartemp='R' then $chartemp:='®';
+	if $chartemp='s' then $chartemp:='§';
+	if $chartemp='S' then $chartemp:='Š';
+	if $chartemp='t' then $chartemp:='†';
+	if $chartemp='T' then $chartemp:='†';
+	if $chartemp='u' then $chartemp:='ü';
+	if $chartemp='U' then $chartemp:='Ü';
+	if $chartemp='v' then $chartemp:='v';
+	if $chartemp='V' then $chartemp:='V';
+	if $chartemp='w' then $chartemp:='w';
+	if $chartemp='W' then $chartemp:='W';
+	if $chartemp='x' then $chartemp:='×';
+	if $chartemp='X' then $chartemp:='×';
+	if $chartemp='y' then $chartemp:='Y';
+	if $chartemp='Y' then $chartemp:='¥';
+	if $chartemp='z' then $chartemp:='z';
+	if $chartemp='Z' then $chartemp:='Z';
+	$newtext:=$newtext+$chartemp;
+end;
+{ Finally we change the channel topic with the new string. }
+$newtopic:='(¯`·.¸(¯`·.¸ '+$newtext+' ¸.·´¯)¸.·´¯)';
+command('/topic ',$audience,' ',$newtopic);

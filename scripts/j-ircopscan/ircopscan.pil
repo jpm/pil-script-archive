@@ -1,0 +1,69 @@
+{
+Script: [IrcopScan] by Jellowe
+============================================
+Scans for Ircops either globally or on the current channel.
+============================================
+Usage:
+	/runscript [ircopscan] -g		to scan globally
+	/runscript [ircopscan] -c		to scan channel
+============================================
+http://users.leading.net/~kirkland/index.html
+mailto://jellowe@usa.net
+============================================
+}
+var
+	total : value;
+	data, rpl, s : string;
+	info1, info2 : string;
+procedure InitGlobal();
+	begin
+		command('/display > ',$activewin,' ',\16,'[Scanning for Ircops on ',$netid,']');
+		command('/callback 352 [IRCOPSCAN]');
+		command('/callback 315 [IRCOPSCAN]');
+		command('/who 0 o');
+	end;
+procedure InitChan();
+	begin
+		command('/display > ',$activewin,' ',\16,'[Scanning for Ircops in ',$activewin,']');
+		command('/callback 352 [IRCOPSCAN]');
+		command('/callback 315 [IRCOPSCAN]');
+		command('/who * o');
+	end;
+procedure  ShowOps(Info1, Info2 : string);
+	begin
+		total := total + 1;
+		command('/display > ',$activewin,' ',\16,'[Ircop2 ',total,'] ',info1,' on ',info2);
+	end;
+procedure MinusD();
+	begin
+		command('/callback -d 352');
+		command('/callback -d 315');
+		command('/display > ',$activewin,' ',\16,'[End of Ircop scan]');
+		command('/display > ',$activewin,' -');
+		total := 0;
+	end;
+{$p-}
+begin
+	{ for [TheUnknown] 4 users only
+	$ver := iniread($pirchpath+'system\versions.bin','Main','Ircopscan','0');
+	if $ver <> '0.2' then iniwrite($pirchpath+'system\versions.bin','Main','Ircopscan','0.2');
+	}
+	case strlower($1) of
+		'-g' : InitGlobal();
+		'-c' : InitChan();
+	end;
+	data := *2;
+	rpl := strtoken(data);
+	s := strtoken(data);
+	s := strtoken(data);
+	s := strtoken(data);
+	s := strtoken(data);
+	info2 := strtoken(data);
+	info1 := strtoken(data);
+	s := strtoken(data);
+	case rpl of
+		'352' : ShowOps(info1, info2);
+		'315' : MinusD();
+	end;
+end;
+{}

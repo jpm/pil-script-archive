@@ -1,0 +1,166 @@
+{=====================DCCCOUNT==========================
+written by D Stevens (samis)
+this pil will keep a total of how many sounds are sent to each person
+you can limit the number of DCC's to a set amount
+to set the limit type /runscript [dcccount] setup number
+where number = the limit
+to reset a persons counter type /runscript [dcccount] reset nick
+where nick = the persons nickname
+this pil requires you to replace your ON NOTICE command for autosends with this one..
+--
+ON NOTICE:!DCCSEND*:#:/runscript [dcccount] $2 $nick $date
+--
+also change the ON TEXT:!nickname    one if you have it...
+example
+--
+ON TEXT:!samis*:#:/runscript [dcccount] $2 $nick $date
+replace samis with your nick
+--
+a password can be added by typing /runscript [dcccount] setpass password
+where password = a password (no spaces in password)
+then is someone sends you a notice   eg /notice <yournick> !password password
+then it will reset their counter.. 
+this event is required for that function to work
+--
+ON NOTICE:!PASSWORD*:#:/runscript [dcccount] password $nick $2
+--
+no soundpath required
+have fun :)
+============================================================}
+$spath := $soundpath;
+$path := $pirchpath;
+$inifile := 'count.ini';
+$lpath := $path + $inifile;
+$dud := 'XXX';
+$spc := ' ';
+$file := $1;
+$nick := $2;
+$datetday := $3;
+if $file = 'reset' then
+	begin
+		$tring := iniread($lpath,'name',$nick,$dud);
+		$reset := strtoken($tring);
+		$reset := '0';
+		iniwrite($lpath,'name',$nick,$reset + $spc + $tring);
+		halt;
+	end;
+if $file = 'setup' then				
+	begin
+		$times := $nick;
+		iniwrite($lpath,'times','limit',$times);
+		halt;
+	end;
+if $file = 'setpass' then				
+	begin
+		$password := $nick;
+		iniwrite($lpath,'password','current',$password);
+		command('/display > ',$audience,' ',\9,' PASSWORD CHANGED TO ',$password);
+		halt;
+	end;
+if $file = 'password' then				
+	begin
+		$nick := $2;
+		$password := $3;
+		$check := iniread($lpath,'password','current',$dud);
+		if $check = $password then
+		begin
+			command('/notice ',$nick,' ',$password,' is accepted --- ressetting your DCC totals for today');
+			$nckdate := iniread($lpath,'name',$nick,$dud);
+			$ncknum := strtoken($nckdate);
+			ncknum := 0;
+			$ncknum := inttostr(ncknum);
+			iniwrite($lpath,'name',$nick,$ncknum + $spc + $nckdate);
+		end
+		else
+		begin
+			command('/notice ',$nick,' WRONG ',$password,' is NOT the current password');
+		end;
+	halt;
+	end;
+lgth := strlen($file);
+$type := strupper(strcopy($file,lgth-2,3));
+if ($type <> 'WAV') and ($type <> 'MID') and ($type <> 'AVI') and ($type <> 'RMI') then
+begin
+	command('/display > ',$audience,' ',\9,' THIS TYPE OF FILE NOT SUPPORTED WITH [DCCCOUNT] ---- EXECUTION HALTED');
+	command('/notice ',$nick,' THIS TYPE OF FILE NOT SUPPORTED WITH [DCCCOUNT] ---- EXECUTION HALTED');
+	halt;
+end;
+$times := iniread($lpath,'times','limit',$dud);
+if $times = $dud then				
+	begin
+		$times := '10';
+		iniwrite($lpath,'times','limit',$times);
+	end;
+times := strtoint($times);
+$strtdate := iniread($lpath,'date','start',$dud);
+if $strtdate = $dud then				
+	begin
+		iniwrite($lpath,'date','start',$datetday);
+		$strtdate := $datetday;
+	end;
+$num := iniread($lpath,'type',$type,$dud);
+$total := iniread($lpath,'type','total',$dud);
+$nckdate := iniread($lpath,'name',$nick,$dud);
+$test := $nckdate;
+$ncknum := strtoken($nckdate);
+flag := 0;
+if strlen($nckdate) < 2 then
+	begin
+		$nckdate := $datetday;
+	end;
+if $nckdate <> $datetday then
+	begin
+		$olddate := $nckdate;
+		$oldnum := $ncknum;
+		flag := 1;
+		$ncknum := '0';
+		$nckdate := $datetday;
+	end;
+if $num <> $dud then
+	begin
+		num := strtoint($num);
+		num := num + 1;
+		$num := inttostr(num);
+		iniwrite($lpath,'type',$type,$num);
+	end
+	else
+	begin
+		num := 1;
+		$num := inttostr(num);
+		iniwrite($lpath,'type',$type,$num);
+	end;
+if $total <> $dud then
+	begin
+		all := strtoint($total);
+		all := all + 1;
+		$total := inttostr(all);
+		iniwrite($lpath,'type','total',$total);
+	end
+	else
+	begin
+		all := 1;
+		$total := inttostr(all);
+		iniwrite($lpath,'type','total',$total);
+	end;
+if $test <> $dud then
+	begin
+		if (ncknum = times) and ($nckdate = $datetday) then
+			begin
+				command('/notice',' ',$nick,' you have reached your limit of ',times,' DCCs for today');
+			halt;
+			end;
+		ncknum := strtoint($ncknum);
+		ncknum := ncknum + 1;
+		$ncknum := inttostr(ncknum);
+		iniwrite($lpath,'name',$nick,$ncknum + $spc + $datetday);
+	end
+	else
+	begin
+		ncknum := 1;
+		$ncknum := inttostr(ncknum);
+		iniwrite($lpath,'name',$nick,$ncknum + $spc + $datetday);
+	end;
+command('/notice ',$nick,' This is file number ',num,' of type ',$type,' of a total of ',$total,' since ',$strtdate);
+command('/notice ',$nick,' This is file number ',ncknum,' that i have sent to you on ',$datetday,' you are allowed ',times,' per day');
+command('/dcc send ',$nick,' ',$spath,$file);
+writeln($soundpath,' is the sound dir');

@@ -1,0 +1,121 @@
+{Real Audio PLAYER v.211 By MAC-11}
+{First off I wanna Thank MtnMan for all the help 
+cause I would have never figured most this shit out}
+{=======================================
+What you need:
+-----------------------------------------------------------------------------
+1) YOU MUST HAVE A Real Audio PLAYER INSTALLED!!
+-----------------------------------------------------------------------------
+2) You MUST add ra to the D/L extension map with the DIR the PIL are in (AND THE MP3 DIR 
+HAS TO BE UNDER THE PIRCH SOUNDS DIR!!!) with the RA Player in the Helper App
+-----------------------------------------------------------------------------
+3) Event Level 014 (Or Change the $event Verable to a differant number)
+ON NOTICE:!DCCSEND*:*:/dcc send $nick c:\sounds\ $+ $2
+make sure that there is a *!*@* in the top box :)
+-----------------------------------------------------------------------------
+4) Add the Aliase RAPLAY with /runscript [RAPLAYER] create
+-----------------------------------------------------------------------------
+5) Change the Dirs in the script, there are 3 of them and they are clearly marked :)
+=======================================
+Questions a Comments MAC11@INREACH.COM or on the undernet #pirchpil
+=======================================}
+{CHANGE THE DIR BELOW}
+$SONGDIR := 'c:\westside\soundz\songs\'
+{=======================}
+$dbatfn := $songdir+'raplayer.bat';
+$batfn := '"'+$dbatfn+'"';
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Real Audio Player v.211 By MAC-11',324,138,230,210);
+	SetWindowAttr(Design,12,4);
+	FileList:=CreateGadget(Design,7,4,5,218,115);
+	Panel1:=CreateGadget(Design,10,4,155,218,29);
+	PlayChannel:=CreateGadget(Panel1,4,0,0,105,25);
+	SetWindowText(PlayChannel,'Play in Channel');
+	SetEvent(PlayChannel,1,'/runscript [RAPLAYER] channel');
+	PlayLocal:=CreateGadget(Panel1,4,109,0,105,25);
+	SetWindowText(PlayLocal,'Play Local');
+	SetEvent(PlayLocal,1,'/runscript [RAPLAYER] local');
+	Panel2:=CreateGadget(Design,10,4,125,218,29);
+	Button3:=CreateGadget(Panel2,4,0,0,105,25);
+	SetWindowText(Button3,'Refresh');
+	SetEvent(Button3,1,'/runscript [RAPLAYER] refresh');
+	Button4:=CreateGadget(Panel2,4,109,0,105,25);
+	SetWindowText(Button4,'Minimize');
+	SetEvent(Button4,1,'/runscript [RAPLAYER] min');
+	Filename := loadfromfile(Filelist,$songdir+'sndsort.txt');
+end;
+if StrUpper($1)='LOCAL' then
+begin
+	findex := listselection(filelist);
+	$song := listget(filelist,findex);
+	$fullname := whereis($song,$soundpath);
+	if fileexists($fullname) then
+	begin
+		command('/playmedia ',$song);
+	end;
+end;
+if StrUpper($1)='CHANNEL' then
+begin
+	findex := listselection(filelist);
+	$song := listget(filelist,findex);
+	$fullname := whereis($song,$songdir);
+	if fileexists($fullname) then
+	begin
+	command('/sound ',$activewin,' ',$song,' Iz be Playing ',$song,' 8,1-=(11,1R8,1eal11,1A8,1udio PLAYER 4,1v.2118,1 By 12,1MAC-118,1)=- ');
+end;
+end;
+if strupper($1) = 'REFRESH' then
+begin
+		begin
+		batgad := creategadget(design,7,10,10,40,40);	
+		setwindowattr(batgad,7,0);
+		bid := listappend(batgad,'@Echo off');
+		bid := listappend(batgad,'if %1==/A goto allsort');
+		bid := listappend(batgad,'if %1==/D goto dirsort');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':allsort');
+		bid := listappend(batgad,$pirchdrive);
+	{Change to the DIR your RA files are in}
+		bid := listappend(batgad,'cd\westside\soundz\songs');
+	{==============================}
+		bid := listappend(batgad,'dir /a-d /b /l > ~alltemp.txt');
+		bid := listappend(batgad,'sort ~alltemp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~alltemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':dirsort');
+		bid := listappend(batgad,$pirchdrive);
+	{Change to the DIR your RA files are in}
+		bid := listappend(batgad,'cd\westside\soundz\songs');
+	{==============================}
+		bid := listappend(batgad,'dir /b /l > ~dirtemp.txt');
+		bid := listappend(batgad,'sort ~dirtemp.txt > dirsort.txt');
+		bid := listappend(batgad,'del ~dirtemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':end');
+		bid := listappend(batgad,'exit');
+		bat := savetofile(batgad,$dbatfn);
+	end;
+	command('/run ',$batfn,' /A "',$SONGDIR,'*."');
+		for y := 1 to 10000 do breathe;
+		ptag := 0;
+	listclear(Filelist);	
+	wavlist := loadfromfile(Filelist,$songpath+'sndsort.txt');
+	count := listcount(Filelist);
+	if count = 0 then wavlist := loadfromfile(Filelist,$songdir+'sndsort.txt');
+end;
+if strupper($1) = 'MIN' then
+begin
+	Min:=CreateWindow('RA Player',210,63,89,54);
+	SetWindowAttr(Min,12,5);
+	Button1:=CreateGadget(Min,4,3,3,75,25);
+	SetWindowText(Button1,'Maximize');
+	SetWindowAttr(Button1,9,1);
+	SetEvent(Button1,1,'/runscript [RAPLAYER] max');
+	setwindowattr(Design,7,0);
+end;
+if strupper($1)= 'MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;

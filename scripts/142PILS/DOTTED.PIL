@@ -1,0 +1,14 @@
+{Dotted v.1 by: eLiXiR}
+{add an aliase: .  <----yes the aliase is a sinlgle period.
+/runscript [dotted] $1 *2
+------------------
+eg: /runscript - this is a test    :would tuen out to be-> t-h-i-s- -i-s- -a- -t-e-s-t-}
+$a := *2;
+$b :='';
+$c := $1;
+for i := 1 to strlen($a) do
+begin
+$b := $b + strcopy($a,i,1);
+$b := $b + $c;
+end;
+command('/msg ',$audience,' ',$b); 

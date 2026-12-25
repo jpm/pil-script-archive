@@ -1,0 +1,150 @@
+{ usage: add the following alias: called SOUNDER
+-------------------------------
+/runscript [SOUNDER] create
+required event: ON NOSOUND:*.*:#:/runscript [sounder] add $filename $nick #
+-------------------------------
+then just type /sounder to open it
+-----------------------------------------------------------------------------------------------------------------------------
+mods done to sounder by samis........
+added some extra buttons to clear one item, replace the last item acted on, and a tdcc button
+the tddc button reuires other ppl to have this line in events :
+ON NOTICE:!TSEND*:#:/dcc tsend $nick c:\wavdir\ $+ $2 <---------- put your sound dir here  
+also changed the layout of the buttons.
+-
+i take no credit for Sounder.pil, i think its brilliant and many thanks to the author and hope he/she is not 
+offended by the changes i made, i also feel it works well as a alias to a function key.
+--------------------------------------------------------------------------------------------------------------------------------
+}
+down := 1;
+right := 555;
+width := 300;
+height := 80;
+winwidth := 800;
+$cmd := $1;
+$params := *2;
+maxlistsize := 30;
+if ($cmd = 'remoteclose') and (winid <> 0) then
+	begin
+		destroywindow(winid);
+	end;
+if $cmd = 'create' then
+begin
+	if winid <> 0 then 
+	begin
+		writeln(char(15),'SOUND GRABBER window already open');
+		writeln('-');
+		halt;
+	end;
+	$title := 'Sound Grabber 1.0  enhanched ' + $audience;
+	winid := createwindow($title,winwidth-width,down,width,height);
+	setevent(winid,1,'/runscript [sounder] close');
+	buttonpanel := creategadget(winid,10,1,1,49,44);  
+	setwindowattr(buttonpanel,3,3);
+	buttonpanel1 := creategadget(winid,10,1,1,49,44);  
+	setwindowattr(buttonpanel1,3,4);
+	Filelistbox := creategadget(winid,7,2,2,100,148);
+	setwindowattr(filelistbox,3,5);
+	control := creategadget(ButtonPanel,4,0,0,45,18);
+	setevent(control,1,'/runscript [sounder] getc');
+	setwindowtext(control,'!Nick');
+	control := creategadget(ButtonPanel,4,0,18,45,18);
+	setevent(control,1,'/runscript [sounder] getn');
+	setwindowtext(control,'!DCC');
+	control := creategadget(ButtonPanel,4,0,36,45,18);
+	setevent(control,1,'/runscript [sounder] gettdcc');
+	setwindowtext(control,'!TSEND');
+	control := creategadget(ButtonPanel1,4,0,0,45,18);
+	setevent(control,1,'/runscript [sounder] clearitem');
+	setwindowtext(control,'Clr Item');
+	control := creategadget(ButtonPanel1,4,0,18,45,18);
+	setevent(control,1,'/runscript [sounder] clear');
+	setwindowtext(control,'Clr All');
+	control := creategadget(ButtonPanel1,4,0,36,45,18);
+	setevent(control,1,'/runscript [sounder] replace');
+	setwindowtext(control,'Replace');
+end
+else if winid <> 0 then
+begin
+	if $cmd = 'close' then
+	begin
+		winid := 0;
+		writeln(\1,'SOUND GRABBER is shutdown');
+	end
+	else if $cmd = 'add' then
+	begin
+		if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+		index := listinsert(filelistbox,1,strtoken($params)+' > '+strtoken($params)+' in '+strtoken($params));
+	end
+	else if $cmd = 'replace' then
+	begin
+		if ($replace <> '!') and ($replace <> '') then
+		begin	
+			if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+			index := listinsert(filelistbox,1,$replace);
+			$replace := '!';
+		end
+	end
+	else if $cmd = 'getc' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			command('/msg ',$chan,' !',$nick,' ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'getn' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			
+			command('/notice ',$nick,' !DCCSEND ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'gettdcc' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			
+			command('/notice ',$nick,' !TSEND ',$filename);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if $cmd = 'clear' then
+	begin
+		listclear(filelistbox);
+	end
+else if $cmd = 'clearitem' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$replace := listget(filelistbox,index);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else 
+		writeln('SOUNDER GRABBER: Unknown command ('+$cmd+')');
+end;

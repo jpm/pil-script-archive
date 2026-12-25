@@ -1,0 +1,14 @@
+{GameDice by EvilSlash requiered event ON TEXT:!dice:#:/runscript [gamedice] dice $nick #}
+$nik := $2;
+$dicechan := $3;
+$cmd := strlower($1);
+die1 := random(6)+1;
+die2 := random(6)+1;
+if $cmd='dice' then begin
+if (die1 = die2) then
+command('/msg ',$dicechan,' 1 ',$nik,' rolls the dice and they land on [',\2,die1,\2,'] and [',\2,die2,\2,'] ',$nik,' WINS! ');
+if (die1 > die2) then
+command('/msg ',$dicechan,' 1 ',$nik,' rolls the dice and they land on [',\2,die1,\2,'] and [',\2,die2,\2,'] ',$nik,' LOSES ');
+if (die1 < die2) then
+command('/msg ',$dicechan,' 1 ',$nik,' rolls the dice and they land on [',\2,die1,\2,'] and [',\2,die2,\2,'] ',$nik,' LOSES ');
+end;

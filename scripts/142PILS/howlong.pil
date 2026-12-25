@@ -1,0 +1,22 @@
+{ computes the number of days, hours, minutes, seconds to a specifc date & time.
+Usage: /runscript [howlong] <date> [time] [am/pm] 
+time & am/pm parameteres are optional
+Example: /runscript [howlong] 12/25/96 8:00 pm
+}
+value := strtounixtime(*2);
+if value = 0 then
+begin
+	writeln(char(1),'error');
+end
+else
+begin	
+	spd := 86400;
+	seconds := value-unixtime;
+	days := seconds / spd;
+	seconds := seconds mod spd;
+	hours := seconds / 3600;
+	seconds := seconds mod 3600;
+	minutes := seconds / 60;
+	seconds := seconds mod 60;
+	command('/msg ',$1,' There is ',days,' days ',hours,' hours ',minutes,' minutes ', seconds,' seconds until ', *2 );
+end;

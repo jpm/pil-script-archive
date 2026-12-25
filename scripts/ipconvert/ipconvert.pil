@@ -1,0 +1,29 @@
+{==================================================================================
+Just another Long IP converter using a GUI window. Designed by WrATh, Pirch master of:
+			--==ScRiPTaZ==--
+for more cool PILs, BOTZ, addons and Scriptz visit our site on the web:
+http://www.geocities.com/
+Usage: /runscript [ipconvert] start
+==================================================================================}
+$cmd:=$1
+if $cmd = 'start' then
+begin
+main:=createwindow('IP Converter',150,150,200,80); setwindowattr(main,11,0); setwindowattr(main,12,1);
+line1:=creategadget(main,1,2,2,193,20);
+line2:=creategadget(main,2,2,18,150,20);
+setwindowtext(line1,'Enter IP to convert:');
+setwindowattr(line2,1,0);
+setwindowattr(line2,2,8388736);
+ipshow:=creategadget(main,10,2,38,193,20);
+setwindowattr(ipshow,1,0);
+setwindowattr(ipshow,2,16776960);
+button:=creategadget(main,4,153,18,40,20);
+setwindowtext(button,'Go!!');
+setevent(button,1,'/runscript [ipconvert] getip ');
+end
+if $cmd = 'getip' then
+begin
+$fullip:=getwindowtext(line2);
+$ipaddr := iptolongip($fullip);
+setwindowtext(ipshow,$ipaddr);
+end;

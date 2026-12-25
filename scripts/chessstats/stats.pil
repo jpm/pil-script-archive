@@ -1,0 +1,79 @@
+{Chess Statistics v1.0 by ^Zew^ need help E-mail me <Zoopunk@ix.netcom.com>
+This is a must have for IRC-Chess users
+its easy to setup (popups and a ini file)
+	--==POPUPS==--
+	Chess Rating
+	.Add win:/runscript [stats] win
+	.Add loss:/runscript [stats] loss
+	.Add draw:/runscript [stats] draw
+	.Play Stats:/runscript [stats] stats
+	.Display Stats:/runscript [stats] display
+	.Rest Stats
+	..Rest Stats?:/runscript [stats] reset (have not tested this command)
+	--==INI.FILE==--
+	chess.ini
+<<<<<Note>>>>> change $pirchpath to the full path to chess.ini (i.e- c:\pirch32\chess.ini)
+		BTW you might want to change -=Zew Stats=- to your nick or whatever	}
+$cmd := $1;
+$inipath := $pirchpath + 'chess.ini';
+if $cmd = 'win' then begin
+	$num := iniread($inipath,'Wins','Games','0');
+	num := strtoint($num);
+	total := (num + 1);
+		iniwrite($inipath,'Wins','Games',inttostr(total));
+end;
+if $cmd = 'loss' then begin
+	$num1 := iniread($inipath,'Loss','GamesLost','0');
+	num := strtoint($num1);
+	total := (num + 1);
+		iniwrite($inipath,'Loss','GamesLost',inttostr(total));
+end;
+if $cmd = 'draw' then begin
+	$num2 := iniread($inipath,'Draw','Draws','0');
+	num := strtoint($num2);
+	total := (num + 1);
+		iniwrite($inipath,'Draw','Draws',inttostr(total));
+end;
+if $cmd = 'display' then begin
+	$num := iniread($inipath,'Wins','Games','0');
+	num := strtoint($num);
+	$numb := iniread($inipath,'Loss','GamesLost','0');
+	numb := strtoint($numb);
+	$draw := iniread($inipath,'Draw','Draws','0');
+	draw := strtoint($draw);
+	totgames := num + numb + draw;
+		command('/display  Total Games:4 ',totgames);
+		command('/display  Total Wins:4 ',num);
+		command('/display  Total Lost:4 ',numb);
+		command('/display  Total Draws:4 ',draw);
+end;
+if $cmd = 'stats' then begin
+	$num := iniread($inipath,'Wins','Games','0');
+	num := strtoint($num);
+	$numb := iniread($inipath,'Loss','GamesLost','0');
+	numb := strtoint($numb);
+	$draw := iniread($inipath,'Draw','Draws','0');
+	draw := strtoint($draw);
+	totgames := num + numb + draw;
+		command('/msg ',$audience,' -=5,15Zew Stats=- Started on August 22, 1997');
+		command('/msg ',$audience,' -=5,15Zew Stats=- ',num,'-Wins ',numb,'-Lost ',draw,'-Draw ',totgames,'-Total Games');
+			if num + numb + draw = 0 then begin
+		command('/msg ',$audience,'  -=5,15Zew Stats=- 0% of Games Won');
+	end;
+	begin
+		win1:=num * 100;
+		loss1 :=numb * 100;
+		draw1 :=draw * 100;
+		winpercent:= win1 / totgames;
+		losspercent:= loss1 / totgames;
+		drawpercent:= draw1 / totgames;
+		command('/msg ',$audience,'   -=5,15Zew Stats=- ',winpercent,'% of Games Won');
+		command('/msg ',$audience,'   -=5,15Zew Stats=- ',losspercent,'% of Games Lost');
+		command('/msg ',$audience,'   -=5,15Zew Stats=- ',drawpercent,'% Draws');
+	end;
+	if $cmd = 'reset' then begin
+		command('/remini ',$inipath,' Wins','Games');
+		command('/remini ',$inipath,' Loss','Games');
+		command('/remini ',$inipath,' Draw','Games');
+	end;
+end;

@@ -1,0 +1,49 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wTF:=$pirchPath+'Wtools.ini';
+$wWF:=$pirchPath+'Wwarns.txt';
+$wKF:=$pirchPath+'Wkicks.txt';
+$wBOF:=$pirchPath+'Wbadones.txt';
+$off:='(Off)';
+$on:='(On)';
+$cmd:=$1;
+$ch:=$2;
+dBnH:=21;
+dBnW:=40;
+dBnHS:=2;
+dBnVS:=2;
+$kAOn:=IniRead($wTF,'WhizzEditCenter','alreadyon',$off);
+if $kAOn=$off then begin
+	$kAOn:=$on;
+	IniWrite($wTF,'WhizzEditCenter','alreadyon',$on);
+	$cmd:='create';
+end;
+if $cmd='create' then begin
+	mWnL:=StrToInt(IniRead($wTF,'WhizzEditCenter','mWnL','510'));
+	mWnT:=StrToInt(IniRead($wTF,'WhizzEditCenter','mWnT','201'));
+	mWnW:=95;
+	mWnH:=98;
+	mWn:=CreateWindow('WhizzEdits',mWnL,mWnT,mWnW,mWnH);
+	SetWindowAttr(mWn,7,0);
+	SetEvent(mWn,1,'/runscript [whizzeditcenter] close');
+	mPn:=CreateGadget(mWn,10,1,1,mWnW-8,mWnH-24);
+		{EditWarnsBtn}
+	eWrnBnT:=dBnVS;
+	eWrnBn:=CreateGadget(mPn,4,dBnHS,eWrnBnT,dBnW+40,dBnH);
+	SetWindowText(eWrnBn,'Edit Warns');
+	SetEvent(eWrnBn,1,'/run '+IniRead($wTF,'WhizzEditCenter','edittool','notool')+' '+$wWF);
+		{EditKicksBtn}
+	eKBnT:=eWrnBnT+dBnH+dBnVS;
+	eKBn:=CreateGadget(mPn,4,dBnHS,eKBnT,dBnW+40,dBnH);
+	SetWindowText(eKBn,'Edit Kicks');
+	SetEvent(eKBn,1,'/run '+IniRead($wTF,'WhizzEditCenter','edittool','notool')+' '+$wKF);
+		{EditBadOnesBtn}
+	bOBnT:=eKBnT+dBnH+dBnVS;
+	bOBn:=CreateGadget(mPn,4,dBnHS,bOBnT,dBnW+40,dBnH);
+	SetWindowText(bOBn,'Edit Language');
+	SetEvent(bOBn,1,'/run '+IniRead($wTF,'WhizzEditCenter','edittool','notool')+' '+$wBOF);
+	SetWindowAttr(mWn,7,1);
+end else if $cmd='close' then begin
+	IniWrite($wTF,'WhizzEditCenter','alreadyon',$off);
+end;

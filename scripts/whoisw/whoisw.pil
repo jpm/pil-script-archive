@@ -1,0 +1,339 @@
+{SunScript LuserCallback©  Version 1.0}
+{Created by Dot and bbb}
+{/runscript [whoisw] start}
+{if you need more help in running the script..please read the help file
+if you did not get one.. you can get one at
+http://www.adorable.com/sunscript}
+$whowill:=$1;
+$saveyour:=*2;
+$another:=strtoken($saveyour); 
+$blahblah:=*4;
+if $another = '401' then
+begin
+command('/runscript [whoisw] load0');
+end;
+if $another = '311' then
+begin
+$wee:=$blahblah;
+command('/runscript [whoisw] load');
+end;
+if $another = '313' then
+begin
+command('/runscript [whoisw] load2');
+end;
+if $another = '319' then
+begin
+$takeaway:=strtoken($blahblah);
+strdel($blahblah,1,1);
+$wee2:=$blahblah;
+command('/runscript [whoisw] load3');
+end;
+if $another = '317' then
+begin
+$asdf:=strtoken($blahblah);
+$asdf2:=strtoken($blahblah);
+$asdf3:=strtoken($blahblah);
+command('/runscript [whoisw] load4');
+end;
+if $another = '312' then
+begin
+$jkl:=strtoken($blahblah);
+$jkl2:=strtoken($blahblah);
+command('/runscript [whoisw] load5');
+end;
+if $another = '301' then
+begin
+$mskeyboard:=strtoken($blahblah);
+strdel($blahblah,1,1);
+$mskeyboard2:=$blahblah;
+command('/runscript [whoisw] load6');
+end;
+if $another = '318' then
+begin
+command('/callback -d 301');
+command('/callback -d 311');
+command('/callback -d 312');
+command('/callback -d 313');
+command('/callback -d 317');
+command('/callback -d 319');
+command('/callback -d 318');
+command('/callback -d 401');
+end;
+if strupper($whowill) = 'START' then
+begin
+soul:=createwindow('SunScript Whois PIL',150,100,260,250);
+pieces:=creategadget(soul,1,2,4,20,30);
+setwindowtext(pieces,'Info');
+littlesister:=creategadget(soul,2,60,2,190,20);
+setwindowattr(littlesister,1,0);
+setwindowattr(littlesister,2,16711935);
+foolishgames:=creategadget(soul,1,2,26,20,30);
+setwindowtext(foolishgames,'IRCOP');
+nearyou:=creategadget(soul,2,60,24,63,20);
+setwindowattr(nearyou,1,0);
+setwindowattr(nearyou,2,16711935);
+always:=creategadget(soul,1,2,48,20,30);
+setwindowtext(always,'Channels');
+morning:=creategadget(soul,2,60,46,190,20);
+setwindowattr(morning,1,0);
+setwindowattr(morning,2,16711935);
+painters:=creategadget(soul,1,2,70,20,30);
+setwindowtext(painters,'Idle Time');
+adrian:=creategadget(soul,2,60,68,63,20);
+setwindowattr(adrian,1,0);
+setwindowattr(adrian,2,16711935);
+imsensitive:=creategadget(soul,1,2,92,20,30);
+setwindowtext(imsensitive,'Server');
+youwere:=creategadget(soul,2,60,90,190,20);
+setwindowattr(youwere,1,0);
+setwindowattr(youwere,2,16711935);
+meantforme:=creategadget(soul,1,2,114,20,30);
+setwindowtext(meantforme,'Away');
+dont:=creategadget(soul,2,60,112,63,20);
+setwindowattr(dont,1,0);
+setwindowattr(dont,2,16711935);
+daddy:=creategadget(soul,1,2,136,20,30);
+setwindowtext(Daddy,'Message');
+angelstandingby:=creategadget(soul,2,60,134,190,20);
+setwindowattr(angelstandingby,1,0);
+setwindowattr(angelstandingby,2,16711935);
+stereo:=creategadget(soul,4,15,170,50,20);
+snoop:=creategadget(soul,4,65,193,50,20);
+dogg:=creategadget(soul,4,115,193,50,20);
+setwindowtext(stereo,'Whois');
+setwindowtext(snoop,'About');
+setwindowtext(dogg,' MIN');
+holdon:=creategadget(soul,8,70,170,90,20);
+setwindowtext(holdon,'Select Nick'); 
+releaseme:=listinsert(holdon,1,'Select Nick');
+impulsive:=listinsert(holdon,2,'Type Nick');
+nexttoyou:=creategadget(soul,2,163,170,80,20);
+setwindowattr(nexttoyou,1,0);
+setwindowattr(nexttoyou,2,16711935);
+setwindowtext(nexttoyou,'Nickname');
+setevent(stereo,1,'/runscript [whoisw] yep');
+setevent(snoop,1,'/runscript [whoisw] about');
+setevent(dogg,1,'/runscript [whoisw] minmin');
+setevent(soul,1,'/runscript [whoisw] stopstop');
+end;
+if $whowill = 'yep' and getwindowtext(holdon) = 'Select Nick' then
+begin
+$chan:=$activewin;
+$nameplease:=snicklist($chan,1);
+command('/callback 301 [whoisw]');
+command('/callback 311 [whoisw]');
+command('/callback 312 [whoisw]');
+command('/callback 313 [whoisw]');
+command('/callback 317 [whoisw]');
+command('/callback 319 [whoisw]');
+command('/callback 318 [whoisw]');
+command('/callback 401 [whoisw]');
+setwindowtext(angelstandingby,' ');
+setwindowtext(morning,'None');
+setwindowtext(dont,'      NO   ');
+setwindowtext(nearyou,'      NO     ');
+setwindowtext(youwere,' ');
+setwindowtext(adrian,'Unavailable');
+command('/whois ',$nameplease);
+end;
+if $whowill = 'yep' and getwindowtext(holdon) = 'Type Nick' then
+begin
+$nameagain:=getwindowtext(nexttoyou);
+command('/callback 301 [whoisw]');
+command('/callback 311 [whoisw]');
+command('/callback 312 [whoisw]');
+command('/callback 313 [whoisw]');
+command('/callback 317 [whoisw]');
+command('/callback 319 [whoisw]');
+command('/callback 318 [whoisw]');
+command('/callback 401 [whoisw]');
+setwindowtext(nearyou,'      NO     ');
+setwindowtext(dont,'      NO      ');
+setwindowtext(youwere,' ');
+setwindowtext(Morning,'None');
+setwindowtext(adrian,'Unavailable');
+command('/whois ',$nameagain);
+setwindowtext(angelstandingby,' ');
+end;
+if $whowill = 'load' then
+begin
+setwindowtext(littlesister,$wee);
+end;
+if $whowill = 'load2' then
+begin
+setwindowtext(nearyou,'    YES   ');
+end;
+if $whowill = 'load0' then
+begin
+setwindowtext(littlesister,'Nickname Not Available');
+end;
+if $whowill = 'load3' then
+begin
+setwindowtext(morning,$wee2);
+end;
+if $whowill = 'load4' then
+begin
+setwindowtext(adrian,$asdf2);
+end;
+if $whowill = 'load5' then
+begin
+setwindowtext(youwere,$jkl2);
+end;
+if $whowill = 'load6' then
+begin
+setwindowtext(dont,'    YES   ');
+setwindowtext(angelstandingby,$mskeyboard2);
+end;
+if strupper($whowill)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+thansk:=creategadget(sunscript,2,73,10,120,20);
+setwindowtext(thansk,'  Whois User Callback '); 
+setwindowattr(thansk,2,16777215);
+setwindowattr(thansk,1,0);
+lovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(lovers,2,16711935);
+setwindowattr(lovers,1,0);
+younme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(younme,2,16711935);
+setwindowattr(younme,1,0);
+sonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(sonyspeakers,2,16711935);
+setwindowattr(sonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer whoissmile -1 .07 /runscript [whoisw] woowoo');
+command('/timer whoisabout -1 .07 /runscript [whoisw] ewww');
+end;
+if strupper($whowill)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(thansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+end;
+if abc=2 then
+begin
+setwindowattr(thansk,2,255);
+setwindowattr(anotherlabel,2,255);
+end;
+if abc=3 then
+begin
+setwindowattr(thansk,2,16711680);
+setwindowattr(anotherlabel,2,16711680);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [whoisw] aboutstop');
+if strupper($whowill)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(lovers,'       Created by       ');
+setwindowtext(younme,'         Version          ');
+setwindowtext(sonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(lovers,'                             Dot and bbb');
+setwindowtext(younme,'                                   1.0 ');
+setwindowtext(sonyspeakers,'                              12/05/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$feedme:=getwindowtext(lovers);
+strdel($feedme,1,1);
+setwindowtext(lovers,$feedme);
+$felllikethis:=getwindowtext(younme);
+strdel($felllikethis,1,1);
+setwindowtext(younme,$felllikethis);
+$nec:=getwindowtext(sonyspeakers);
+strdel($nec,1,1);
+setwindowtext(sonyspeakers,$nec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(lovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(lovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(lovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(lovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(lovers,2,0);
+setwindowattr(younme,2,0);
+setwindowattr(sonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(lovers,2,16711935);
+setwindowattr(younme,2,16711935);
+setwindowattr(sonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$feedme3:=getwindowtext(lovers);
+strdel($feedme3,1,1);
+setwindowtext(lovers,$feedme3);
+$bemyfault:=getwindowtext(younme);
+strdel($bemyfault,1,1);
+setwindowtext(younme,$bemyfault);
+$neatoca:=getwindowtext(sonyspeakers);
+strdel($neatoca,1,1);
+setwindowtext(sonyspeakers,$neatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($whowill)='ABOUTSTOP' then 
+begin
+command('/timer whoissmile die');
+command('/timer whoisabout die');
+end;
+if $whowill = 'stopstop' then
+begin
+command('/callback -d 301');
+command('/callback -d 311');
+command('/callback -d 312');
+command('/callback -d 313');
+command('/callback -d 317');
+command('/callback -d 319');
+command('/callback -d 318');
+command('/callback -d 401');
+end;
+if $whowill = 'minmin' then
+begin
+destroywindow(soul);
+soul:=createwindow('min',0,0,45,43);
+maxmenow:=creategadget(soul,4,0,0,40,20);
+setwindowtext(maxmenow,'MAX');
+setevent(maxmenow,1,'/runscript [whoisw] maxmax');
+end;
+if $whowill = 'maxmax' then
+begin
+destroywindow(soul);
+command('/runscript [whoisw] start');
+end;

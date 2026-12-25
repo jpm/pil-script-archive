@@ -1,0 +1,15 @@
+{MassLK - This script will kick all NON OPS from the channel.
+Needed Popups:  .LK:/runscript [masslk] # $$?="What reason?"
+Pil by GTi   from Script: MyFault 1.0
+Enjoy}
+$chan := $1
+$reason := *2
+$s := ''
+count := nickcount($chan)
+i := 1
+for i := 1 to count do
+begin
+$s := nicklist($chan,i);
+if (isop($audience,$s) = 0) and ($s <> $me) then
+command('/kick ',$chan,' ',nicklist($chan,i),' ',$reason)
+end

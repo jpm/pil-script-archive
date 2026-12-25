@@ -1,0 +1,25 @@
+{-SuperHangMan was written by WhizzBang at Whizz Bang Productions.
+-
+-If you have any problems and/or comments, please e-mail WhizzBang at whiz@wwd.net
+-Please put SuperHangman in the subject before e-mailing, thanks.
+-
+-Super Hangman is a multi-script game, see [SHMRULES] for detailed information on all the scripts.
+-
+----------SuperHangmanStartGetPlayers----------
+-Usage /runscript [SHMSTARTGP]
+}
+	{Disable Not Joining}
+command('/disable 201');
+	{Enable Joining}
+command('/enable 200');
+	{Initialize players list=' ', scores=' ', and num of players=0}
+$localplayers := ' ';
+command('/define shmplayers=',$localplayers);
+$localscores := ' ';
+command('/define shmscores=',$localscores);
+command('/define shmnplayers=',0);
+	{Invite nicks to play Super Hangman}
+command(\3,'***** ',\3,\2,'Accepting new players for Super Hangman right now!',\2,\3,' *****',\3);
+command(\3,' Type ',\3,\31,\2,\31,\2,'!joinshm',\31,\2,\31,\2,\3,' to add yourself to game ',\3);
+command(\3,' Order of play is determined by who signs up first!!! ',\3);
+command(\3,' Play will begin when all players have signed up. ',\3);

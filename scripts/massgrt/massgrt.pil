@@ -1,0 +1,31 @@
+{
+Dunno who wrote this originally, it wasn't moi so I ain't takin credit for it okay!  8-p
+it came w/ that Great Whisper script  8-)
+I just added some cool? pirchin colors to it.
+change your ' GreetingHERE' and ' wordOuT ' to the one greeting and wordOuT you want to say ONE Word in each spot only!  okay?   8-)
+revised by:  Wraith   ...on or around 11/97
+}
+$s := '';
+opsonly := true;
+$statement1:= ' GreetingHERE ';
+$statement2:= ' wordOuT ';
+k := strtoint($members);
+for i := 1 to k do
+begin
+	$thisnick :=  nicklist($audience,i); 
+	if strlen($s+$thisnick) > 255 then
+	begin
+		command('/msg ',$audience,' 6,11 ',$statement1,' 12,8 ',$s,' 6,11 ',$statement2,' ');
+		$s := '';
+	end;
+	if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then
+	begin
+		if strlen($s) > 0 then
+			$s := $s + ', ';
+		$s := $s + $thisnick;		
+	end;
+end;
+if strlen($s) > 0 then
+begin
+	command('/msg ',$audience,' 6,11 ',$statement1,' 12,8  ',$s,' 6,11 ',$statement2,' ');
+end;

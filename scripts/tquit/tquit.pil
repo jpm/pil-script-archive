@@ -1,0 +1,231 @@
+{======================================================}
+{TQUIT  Version 2.0        by dot and bbb
+Quick start 
+1.unzip all files into pirch folder .. 
+2. install PIL
+3. /runscript [tquit] start 
+4. READ THE HELP FILE...it has important info and PROPER setup }
+{======================================================}
+$word := $1; $param2:=$2; $param3:=$3;
+if strupper($word) = 'START' then begin
+	Design:=CreateWindow('TQUIT -by dot and bbb',3,99,283,212);
+	SetWindowAttr(Design,7,0);
+	SetWindowAttr(Design,12,1);
+	Button17:=CreateGadget(Design,4,225,7,50,20);
+	SetWindowText(Button17,'Quit');
+	Setevent(Button17,1,'/runscript [tquit] begin2 quit2');
+	Group1:=CreateGadget(Design,9,0,0,223,63);
+	SetWindowText(Group1,'Quit Message');
+	Edit1:=CreateGadget(Group1,2,2,15,217,21);
+	SetWindowAttr(Edit1,1,0);
+	SetWindowAttr(Edit1,2,16711935);
+	Serverbutton1:=CreateGadget(Group1,4,4,40,43,18);
+	SetWindowText(Serverbutton1,'Server');
+	Setevent(Serverbutton1,1,'/runscript [tquit] add edit1 %server');
+	daybutton1:=CreateGadget(Group1,4,47,40,43,18);
+	SetWindowText(daybutton1,'Days');
+	Setevent(daybutton1,1,'/runscript [tquit] add edit1 %days');
+	hourbutton1:=CreateGadget(Group1,4,90,40,43,18);
+	SetWindowText(hourbutton1,'Hours');
+	Setevent(hourbutton1,1,'/runscript [tquit] add edit1 %hours');
+	minutebutton1:=CreateGadget(Group1,4,133,40,43,18);
+	SetWindowText(minutebutton1,'Minutes');
+	Setevent(minutebutton1,1,'/runscript [tquit] add edit1 %mins');
+	Secondbutton1:=CreateGadget(Group1,4,176,40,43,18);
+	SetWindowText(Secondbutton1,'Second');
+	Setevent(secondbutton1,1,'/runscript [tquit] add edit1 %secs');
+	Group2:=CreateGadget(Design,9,0,65,223,118);
+	SetWindowText(Group2,'Send in Channel');
+	Edit2:=CreateGadget(Group2,2,2,15,217,21);
+	SetWindowAttr(Edit2,1,0);
+	SetWindowAttr(Edit2,2,16711935);
+	Serverbutton2:=CreateGadget(Group2,4,4,40,43,18);
+	SetWindowText(Serverbutton2,'Server');
+	Setevent(Serverbutton2,1,'/runscript [tquit] add edit2 %server');
+	daybutton2:=CreateGadget(Group2,4,47,40,43,18);
+	SetWindowText(daybutton2,'Days');
+	Setevent(daybutton2,1,'/runscript [tquit] add edit2 %days');
+	hourbutton2:=createGadget(Group2,4,90,40,43,18);
+	SetWindowText(hourbutton2,'Hours');
+	Setevent(hourbutton2,1,'/runscript [tquit] add edit2 %hours');
+	Minutebutton2:=CreateGadget(Group2,4,133,40,43,18);
+	SetWindowText(Minutebutton2,'Minutes');
+	Setevent(Minutebutton2,1,'/runscript [tquit] add edit2 %mins');
+	secondbutton2:=CreateGadget(Group2,4,176,40,43,18);
+	SetWindowText(secondbutton2,'Second');
+	Setevent(secondbutton2,1,'/runscript [tquit] add edit2 %secs');
+	Colorbutton1:=CreateGadget(Group2,4,4,58,72,18);
+	SetWindowText(Colorbutton1,'Color');
+	Setevent(colorbutton1,1,'/runscript [tquit] add edit2 %color');
+	Fixedbutton1:=CreateGadget(Group2,4,76,58,72,18);
+	SetWindowText(Fixedbutton1,'Fixed');
+	Setevent(Fixedbutton1,1,'/runscript [tquit] add edit2 %fixed');
+	Symbolbutton1:=CreateGadget(Group2,4,148,58,71,18);
+	SetWindowText(Symbolbutton1,'Symbol');
+	Setevent(Symbolbutton1,1,'/runscript [tquit] add edit2 %symbol');
+	boldbutton1:=CreateGadget(Group2,4,4,76,72,18);
+	SetWindowText(boldbutton1,'Bold');
+	Setevent(boldbutton1,1,'/runscript [tquit] add edit2 %bold');
+	italicbutton1:=CreateGadget(Group2,4,76,76,72,18);
+	SetWindowText(italicbutton1,'Italic');
+	Setevent(italicbutton1,1,'/runscript [tquit] add edit2 %italic');
+	Underlinebutton1:=CreateGadget(Group2,4,148,76,71,18);
+	SetWindowText(Underlinebutton1,'Underline');
+	Setevent(underlinebutton1,1,'/runscript [tquit] add edit2 %under');
+	RadioButton1:=CreateGadget(Group2,6,4,97,82,17);
+	SetWindowText(RadioButton1,'Regular text');
+	RadioButton2:=CreateGadget(Group2,6,147,97,72,17);
+	SetWindowText(RadioButton2,'Action text');
+	Button18:=CreateGadget(Design,4,225,27,50,20);
+	SetWindowText(Button18,'Send');
+	setevent(Button18,1,'/runscript [tquit] begin2 send2');
+	Button19:=CreateGadget(Design,4,225,47,50,20);
+	SetWindowText(Button19,'Display');
+	SetEvent(Button19,1,'/runscript [tquit] begin2 display2');
+	Button20:=CreateGadget(Design,4,225,67,50,20);
+	SetWindowText(Button20,'Save');
+	SetEvent(Button20,1,'/runscript [tquit] begin2 save');
+	Button21:=CreateGadget(Design,4,225,87,50,20);
+	SetWindowText(Button21,'Reset');
+	SetEvent(Button21,1,'/runscript [tquit] count');
+	Button22:=CreateGadget(Design,4,225,107,50,20);
+	SetWindowText(Button22,'About');
+	SetEvent(button22,1,'/runscript [tquit] about');
+	setevent(Design,1,'/runscript [tquit] begin2 zero');
+	setwindowtext(edit1,iniread($pirchpath+'tquit.ini','sys','quitmsg1','Error loading file'));
+	setwindowtext(edit2,iniread($pirchpath+'tquit.ini','sys','quitmsg2','Error loading file'));
+	setwindowattr(RadioButton1,8,strtoint(iniread($pirchpath+'tquit.ini','sys','regular','1')));
+	setwindowattr(RadioButton2,8,strtoint(iniread($pirchpath+'tquit.ini','sys','action','0')));
+	if oldunix = 0 then begin
+	command('/runscript [tquit] count'); end;
+	SetWindowAttr(Design,7,1);
+end;
+if strupper($word) = 'COUNT' then begin
+oldunix:=unixtime;
+end;
+if $word = 'changingtxt' then begin
+$word2:=iniread($pirchpath+'tquit.ini','sys',$param2,'Error in loading file');
+while strpos('%server',$word2) <> 0 do begin tquitindex := strpos('%server',$word2);  strdel($word2,tquitindex,7); strins($server,$word2,tquitindex); end;
+while strpos('%days',$word2) <> 0 do begin tquitindex2 := strpos('%days',$word2);  strdel($word2,tquitindex2,5);  strins(inttostr(tday),$word2,tquitindex2); end;
+while strpos('%hours',$word2) <> 0 do begin tquitindex3 := strpos('%hours',$word2); strdel($word2,tquitindex3,6); strins(inttostr(thour),$word2,tquitindex3); end;
+while strpos('%mins',$word2) <> 0 do begin tquitindex4 := strpos('%mins',$word2); strdel($word2,tquitindex4,5); strins(inttostr(tmin),$word2,tquitindex4); end;
+while strpos('%secs',$word2) <> 0 do begin tquitindex5 := strpos('%secs',$word2); strdel($word2,tquitindex5,5); strins(inttostr(tsec),$word2,tquitindex5); end;
+while strpos('%me',$word2) <> 0 do begin tquitindex6 := strpos('%me',$word2); strdel($word2,tquitindex6,3); strins($me,$word2,tquitindex6); end;
+while strpos('%color',$word2) <> 0 do begin tquitindex7 := strpos('%color',$word2); strdel($word2,tquitindex7,6); strins('',$word2,tquitindex7); end;
+while strpos('%fixed',$word2) <> 0 do begin tquitindex8 := strpos('%fixed',$word2); strdel($word2,tquitindex8,6); strins('',$word2,tquitindex8); end;
+while strpos('%symbol',$word2) <> 0 do begin tquitindex9 := strpos('%symbol',$word2); strdel($word2,tquitindex9,7); strins('',$word2,tquitindex9); end;
+while strpos('%bold',$word2) <> 0 do begin tquitindex10 := strpos('%bold',$word2); strdel($word2,tquitindex10,5); strins('',$word2,tquitindex10); end;
+while strpos('%italic',$word2) <> 0 do begin tquitindex11 := strpos('%italic',$word2); strdel($word2,tquitindex11,7); strins('',$word2,tquitindex11); end;
+while strpos('%under',$word2) <> 0 do begin tquitindex12 := strpos('%under',$word2); strdel($word2,tquitindex12,6); strins('',$word2,tquitindex12); end;
+while strpos('%active',$word2) <> 0 do begin tquitindex13 := strpos('%active',$word2); strdel($word2,tquitindex13,7); strins($activewin,$word2,tquitindex13); end;
+if $param2 = 'quitmsg1' and $param3 = '0' then begin
+if Design <> 0 then begin
+destroywindow(Design); end;
+command('/quit ',$word2); 
+writeln(\7,'Quit message was -> ',$word2);
+end;
+if $param2 = 'quitmsg1' and $param3 = '1' then begin
+command('/display > ',$activewin,' ',\7,$word2); end;
+if $param2 = 'quitmsg2' and iniread($pirchpath+'tquit.ini','sys','regular','1') = '1' then begin
+command('/verbose PRIVMSG ',$activewin,' :',$word2); 
+command('/display > ',$activewin,' <',$me,'> ',$word2);
+end
+else if $param2 = 'quitmsg2' and iniread($pirchpath+'tquit.ini','sys','action','1') = '1' then begin
+command('/verbose PRIVMSG ',$activewin,' :',\1,'ACTION ',$word2); 
+command('/display > ',$activewin,' ',\14,$me,' ',$word2);
+end;
+end;
+if strupper($word) = 'BEGIN' then begin
+$word2:=''; tmin:=0; tsec:=0; thour:=0; tday:=0;
+timed:= unixtime - oldunix;
+while timed >= 86400 do begin
+tday:=tday+1; timed:=timed-86400;
+end;
+while timed >= 3600 do begin
+thour:=thour+1; timed:=timed-3600; 
+end;
+while timed >= 60 do begin
+tmin:=tmin+1; timed:=timed-60; 
+end;
+for a := 1 to timed do begin
+tsec:=tsec+1;
+end; {end of loop}
+if strupper($param2) = 'QUIT' then begin
+command('/runscript [tquit] changingtxt quitmsg1 0'); end;
+if strupper($param2) = 'SEND' then begin
+command('/runscript [tquit] changingtxt quitmsg2'); end;
+if $param2 = 'displaytime' then begin
+command('/runscript [tquit] changingtxt quitmsg1 1'); end;
+end;
+if $word = 'begin2' then begin
+iniwrite($pirchpath+'tquit.ini','sys','quitmsg1',getwindowtext(Edit1));
+iniwrite($pirchpath+'tquit.ini','sys','quitmsg2',getwindowtext(Edit2));
+iniwrite($pirchpath+'tquit.ini','sys','regular',inttostr(getwindowattr(Radiobutton1,8)));
+iniwrite($pirchpath+'tquit.ini','sys','action',inttostr(getwindowattr(Radiobutton2,8)));
+if $param2 = 'quit2' then begin
+command('/runscript [tquit] begin quit'); end;
+if $param2 = 'send2' then begin
+command('/runscript [tquit] begin send'); end;
+if $param2 = 'display2' then begin
+command('/runscript [tquit] begin displaytime'); end;
+if $param2 = 'save' then begin
+command('/display > ',$activewin,' ',\16,'Info has been saved'); end;
+if $param2 = 'zero' then begin
+Design:=0; end;
+end;
+if $word = 'add' and $param2 = 'edit1' then begin
+$tmsg1:=getwindowtext(Edit1);
+strins($param3+' ',$tmsg1,strlen($tmsg1)+1);
+setwindowtext(Edit1,$tmsg1);
+end;
+if $word = 'add' and $param2 = 'edit2' then begin
+$tmsg2:=getwindowtext(Edit2);
+strins($param3+' ',$tmsg2,strlen($tmsg2)+1);
+setwindowtext(Edit2,$tmsg2);
+end;
+if $word = 'about' then begin
+aboutwin:=CreateWindow('About Dot and bbb',208,196,375,163);
+aboutbox:=CreateGadget(aboutwin,3,0,0,302,136);
+SetWindowAttr(aboutbox,1,0);
+SetWindowAttr(aboutbox,2,16711935);
+aboutbutton2:=CreateGadget(aboutwin,4,305,0,60,20);
+SetWindowText(aboutbutton2,'Restart');
+aboutbutton3:=CreateGadget(aboutwin,4,305,20,60,20);
+SetWindowText(aboutbutton3,'Close');
+command('/timer abouttquit -1 .1 /runscript [tquit] aboutalttextpil');
+setevent(aboutwin,1,'/timer abouttquit die');
+setevent(aboutbutton2,1,'/runscript [tquit] abouttextrestart');
+setevent(aboutbutton3,1,'/runscript [tquit] aboutclosing'); 
+abouta:=1;aboutb:=6;aboutc:=strtoint(char(50)+char(48)+char(51));$wordagn:=char(110)+char(105)+char(102)+char(116)+char(121)+char(44);
+d:=0;
+end;
+if $word = 'aboutalttextpil' then begin
+$abouttxt:=iniread($pirchpath+'tquit.ini','sys','about','error error!');
+if strcopy($abouttxt,abouta,aboutb) <> $wordagn then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+if strlen($abouttxt) <> aboutc then begin
+$abouttxt:='You have edited this file manually... Please replace to the original text';
+end;
+aboutlen:=strlen($abouttxt);
+aboutlen2:=strlen($abouttxt)+100;
+d:=d+1;
+if d <= aboutlen then begin
+setwindowtext(aboutbox,strcopy($abouttxt,1,d));
+end;
+if d = aboutlen then begin
+if d <= aboutlen2 then breathe; end
+else if d > aboutlen2 then begin
+d:=0;
+setwindowtext(aboutbox,'');
+end; end;
+if $word = 'abouttextrestart' then begin
+command('/timer aboutalttext die');
+d:=0;
+setwindowtext(aboutbox,'');
+command('/timer abouttquit -1 .1 /runscript [tquit] aboutalttextpil');
+end;
+if $word = 'aboutclosing' then begin
+command('/timer aboutalttext die');
+d:=0; destroywindow(aboutwin);
+end;

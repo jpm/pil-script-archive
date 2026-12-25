@@ -1,0 +1,645 @@
+{-This script was written by WhizzBanger at Whizz Bang Productions, 12/1/96, version 1.0.
+***IMPORTANT***DO NOT use file manager to move theses files! Use Win95 file explorer!***IMPORTANT***
+}
+$wNF:=$pirchPath+'Wopsctrlnicks.txt';
+$wTF:=$pirchPath+'Wtools.ini';
+$wTNF:=$pirchPath+'Wtempnick.txt';
+$wNtcF:=$pirchPath+'Wnotices.txt';
+$wFPL:=$pirchPath+'wFriends.txt';
+$timerFile:=$pirchPath+'Wtimers.txt';
+$wKckPrtctMsgF:='wKckPrtctMsg.txt';
+$wKckWrnMsgF:='wKckWrnMsg.txt';
+$wKckPrtctCntr:='WhizzKickProtectCenter';
+$q:='WhizzOpsControl';
+$y:='WhizzKickCenter';
+$z:='WhizzSnoopCenter';
+$wFC:='WhizzFloodCenter';
+$wNtfyIni:='WhizzNotifyCenter';
+$lngML:='langmain';
+$nCkML:='nickcheckermain';
+$floodLbl:='flood';
+$frndsOnOffLbl:='friends';
+$slfOnOffLbl:='self'
+$slfMassOnOffLbl:='selfmass'
+$frndsKckOnOffLbl:='kickfriendoffender';
+$frndsTmdBnOnOffLbl:='timedbanfriendoffender';
+$frndsFrvrBnOnOffLbl:='foreverbanfriendoffender';
+$frndsPrvtWrnOnOffLbl:='privatewarnfriendoffender';
+$frndsPblcWrnOnOffLbl:='publicwarnfriendoffender';
+$frndsDeOpOnOffLbl:='deopfriendoffender';
+$frndsTmdBnScsLbl:='timedbanfriends';
+$frndsNvtOnOffLbl:='invitefriends';
+$frndsKckMsgLbl:='kickmessagefriends';
+$frndsWrnMsgLbl:='warnmessagefriends';
+$slfDeOpOnOffLbl:='selfdeopoffender';
+$slfTmdBnOnOffLbl:='selftimedbanoffender';
+$slfBnTmdScsLbl:='selfbantimedsecsoffender';
+$slfFrvrBanOnOffLbl:='selfforeverbanoffender';
+$slfKckOnOffLbl:='selfkickoffender';
+$slfPrvtNtcOnOffLbl:='selfprivatenoticeoffender';
+$slfPblcNtcOnOffLbl:='selfpublicnoticeoffender';
+$slfMassKckTmrOnOffLbl:='selfmasskicktimer';
+$slfMassDeOpOnOffLbl:='selfmassdeop';
+$slfMassTmdBnOnOffLbl:='selfmasstimedban';
+$slfMassFrvrBnOnOffLbl:='selfmassforeverban';
+$slfMassKckOnOffLbl:='selfmasskick';
+$wholeMsg:=*1;
+$cmd:=$1;
+$ch:=$2;
+$nick:=$3;
+$off:='(Off)';
+$on:='(On)';
+dBnH:=21;
+dBnW:=40;
+wdrBnW:=50;
+wdstBnW:=60;
+dBnHS:=2;
+dBnVS:=2;
+$tMode:=$mode;
+$tTopic:=$topic;
+$oAOn:=IniRead($wTF,$q,'alreadyon',$off);
+if ($oAOn=$off) AND ($cmd<>'closeopsmsgwin') then begin
+	$oAOn:=$on;
+	IniWrite($wTF,$q,'alreadyon',$on);
+	$cmd:='create';
+end;
+if $cmd='create' then begin
+	$s:='6 has started 4,15 W0h12i4z0z12O4p0s12C4e0n12t4e0r 5,0 6version 131.7, 4TOTAL5 channel control.';
+	Command(' ',$s);
+	$s:='';
+	options:=false;
+	if IniRead($wTF,$q,$lngML,$off)=$on then begin
+		options:=true;
+		$s:=' Language Control is ON.';
+	end;
+	if IniRead($wTF,$q,$nCkML,$off)=$on then begin
+		options:=true;
+		$s:=$s+' NickName Checker is ON.';
+	end;
+	if IniRead($wTF,$wFC,$floodLbl,$off)=$on then begin
+		options:=true;
+		$s:=$s+' Flood control is ON.';
+	end;
+	if IniRead($wTF,$wKckPrtctCntr,$frndsOnOffLbl,$off)=$on then begin
+		options:=true;
+		$s:=$s+' Kick Protection for Friends is ON.';
+	end;
+	if IniRead($wTF,$wKckPrtctCntr,$slfOnOffLbl,$off)=$on then begin
+		options:=true;
+		$s:=$s+' Kick Protection for Myself is ON.';
+	end;
+	if options then begin
+		Command($s);
+	end;
+	if IniRead($wTF,$wFC,'floodprotectalreadyon',$off)=$off then begin
+		Command('/runscript [whizzfloodprotect3] create');
+	end;
+	$ch:=$activeWin;
+	IniWrite($wTF,$q,'chan',$ch);
+	IniWrite($wTF,$q,'nick',$me);
+	mWnL:=StrToInt(IniRead($wTF,$q,'mWnL','0'));
+	mWnT:=StrToInt(IniRead($wTF,$q,'mWnT','0'));
+	mWnW:=430;
+	mWnH:=52;
+	mWn:=CreateWindow('WhizzOps Control Center for '+$ch,mWnL,mWnT,mWnW,mWnH);
+	SetWindowAttr(mWn,7,0);
+	SetEvent(mWn,1,'/runscript [whizzopscenter] close '+$ch+' '+$nick);
+	mPn:=CreateGadget(mWn,10,1,1,mWnW-8,mWnH-24);
+		{nckLst}
+	nLsL:=2;
+	nLsT:=4;
+	nLsW:=100;
+	nLs:=CreateGadget(mPn,8,nLsL,dBnVS,nLsW,dBnH);
+		{mask list}
+	maskLst:=CreateGadget(mPn,7,1,1,2,2);
+	SetWindowAttr(maskLst,7,0);
+	$ss:=IniRead($wTF,$q,'mainchannel','#1');
+	for x := 1 to NickCount($ss) do begin
+		if (NickList($ss,x) <> 'X') and (NickList($ss,x) <> 'W') then begin
+			if ListSearch(nLs,NickList($ss,x)) = 0 then begin
+				i :=  ListInsert(nLs,1,NickList($ss,x));
+				i :=  ListInsert(maskLst,1,'***');
+				$nick:=NickList($ss,x);
+				Command('/userhost ',NickList($ss,x),' > /runscript [whizzopscenter] addmasktolist $nick $ident $port $domain $address');
+			end;
+		end;
+	end;
+		{kick timer nick list}
+	kckRvngLst:=CreateGadget(mPn,7,1,1,2,2);
+	SetWindowAttr(kckRvngLst,7,0);
+	Command('/write -c ',$wTNF);
+	for x:=1 to ListCount(nLs) do begin
+		$s:=ListGet(nLs,x);
+		if $s<>'' then begin
+			i:=FileWrite($wTNF,1,$s);
+		end;
+	end;
+	SetWindowText(nLs,$nick);
+	IniWrite($wTF,'WhizzOpsControl','nick',GetWindowText(nLs));
+		{ControlBtn}
+	ctrlBnL:=nLsL+nLsW+dBnHS;
+	ctrlBn:=CreateGadget(mPn,4,ctrlBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(ctrlBn,'Control');
+	SetEvent(ctrlBn,1,'/runscript [whizzopscenter] kickcenter '+$ch+' '+$nick);
+		{SnoopBtn}
+	snpBnL:=ctrlBnL+dBnW+dBnHS;
+	snpBn:=CreateGadget(mPn,4,snpBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(snpBn,'Snoop');
+	SetEvent(snpBn,1,'/runscript [whizzopscenter] snoopcenter '+$ch+' '+GetWindowText(nLs));
+		{VoiceBtn}
+	vBnL:=snpBnL+dBnW+dBnHS;
+	vBn:=CreateGadget(mPn,4,vBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(vBn,'Voice');
+	SetEvent(vBn,1,'/runscript [whizzopscenter] voice '+$ch+' '+$nick);
+		{MassBtn}
+	massBnL:=vBnL+dBnW+dBnHS;
+	massBn:=CreateGadget(mPn,4,massBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(massBn,'Mass');
+	SetEvent(massBn,1,'/runscript [whizzopscenter] mass '+$ch+' '+$nick);
+		{NoticeBtn}
+	noticeBnL:=massBnL+dBnW+dBnHS;
+	noticeBn:=CreateGadget(mPn,4,noticeBnL,dBnVS,dBnW,dBnH);
+	SetWindowText(noticeBn,'Notice');
+	SetEvent(noticeBn,1,'/runscript [whizzopscenter] notice '+$ch+' '+$nick);
+		{DalnetServicesBtn}
+	dSvBnL:=noticeBnL+dBnW+dBnHS;
+	dSvBn:=CreateGadget(mPn,4,dSvBnL,dBnVS,wdrBnW,dBnH);
+	SetWindowText(dSvBn,'Services');
+	SetEvent(dSvBn,1,'/runscript [whizzopscenter] services '+$ch+' '+$nick);
+		{OptionsBtn}
+	optnBnL:=dSvBnL+wdrBnW+dBnHS;
+	optnBn:=CreateGadget(mPn,4,optnBnL,dBnVS,wdrBnW,dBnH);
+	SetWindowText(optnBn,'Options');
+	SetEvent(optnBn,1,'/runscript [whizzoptscenter] create '+$ch+' '+$nick);
+	SetWindowAttr(mWn,7,1);
+	Command('/runscript [whizzkickcenter] unhide ',$ch,' ',$nick);
+	Command('/runscript [whizzsnoopcenter] unhide ',$ch,' ',$nick);
+	if IniRead($wTF,$q,'floodbasic',$off)=$on then Command('/runscript [whizzfloodprotect3] create');
+{	if IniRead($wTF,$wKckPrtctCntr,$slfMassKckTmrOnOffLbl,$off)=$on then begin
+		Command('/timer WhizzKickTimer -1 10 /runscript[whizzopscenter] kicktimer');
+	end;}
+end else if $cmd='close' then begin
+	Command('/disable WhizzSnoop');
+	if IniRead($wTF,$q,'opsmsgalreadyon',$off)=$on then begin
+		Command('/runscript [whizzopscenter] opnotice ',$ch,' ',$nick);
+	end;
+	if IniRead($wTF,$y,'alreadyon',$off)=$on then begin
+		Command('/runscript [whizzopscenter] kickcenter ',$ch,' ',$nick);
+	end;
+	if IniRead($wTF,$z,'alreadyon',$off)=$on then begin
+		Command('/runscript [whizzopscenter] snoopcenter ',$ch,' ',$nick);
+	end;
+	if IniRead($wTF,$wFC,'floodprotectalreadyon',$off)=$on then begin
+		Command('/runscript [whizzopscenter] floodcenter ',$ch,' ',$nick);
+	end;
+	Command('/write -c ',$wTNF);
+	IniWrite($wTF,$q,'alreadyon',$off);
+end else if $cmd='selfkickprotect' then begin
+	$chan:=IniRead($wTF,$q,'mainchannel','#nochannel');
+	if IniRead($wTF,$wKckPrtctCntr,$slfMassOnOffLbl,$off)=$on then begin
+		if IniRead($wTF,$wKckPrtctCntr,$slfMassDeOpOnOffLbl,$off)=$on then begin
+			Command('/msg chanserv mdeop ',$chan);
+		end;
+		if IniRead($wTF,$wKckPrtctCntr,$slfMassKckOnOffLbl,$off)=$on then begin
+			Command('/msg chanserv mkick ',$chan);
+		end;
+	end else if IniRead($wTF,$wKckPrtctCntr,$slfOnOffLbl,$off)=$on then begin
+		if IniRead($wTF,$wKckPrtctCntr,$slfDeOpOnOffLbl,$off)=$on then begin
+			for x:=1 to ListCount(kckRvngLst) do begin
+				$nick:=ListGet(kckRvngLst,x);
+				nickNum:=ListSearch(kckRvngLst,$nick);
+				Command('/mode ',$chan,' -o ',$nick);
+				Command('/display > #!!WhizzBanger!! ',ListGet(maskLst,nickNum));
+			end;
+		end;
+		if IniRead($wTF,$wKckPrtctCntr,$slfTmdBnOnOffLbl,$off)=$on then begin
+			for x:=1 to ListCount(kckRvngLst) do begin
+				$nick:=ListGet(kckRvngLst,x);
+				nickNum:=ListSearch(kckRvngLst,$nick);
+				i:=FileRead($timerFile,0,$s);
+				Command('/timer ',$s,' 1 ',IniRead($wTF,$wKckPrtctCntr,$slfBnTmdScsLbl,'10'),' /mode ',$chan,' -b ',ListGet(maskLst,nickNum));
+				Command('/mode ',$chan,' +b ',ListGet(maskLst,nickNum));
+				Command('/display > #!!WhizzBanger!! ',ListGet(maskLst,nickNum));
+			end;
+		end;
+		if IniRead($wTF,$wKckPrtctCntr,$slfFrvrBnOnOffLbl,$off)=$on then begin
+			for x:=1 to ListCount(kckRvngLst) do begin
+				$nick:=ListGet(kckRvngLst,x);
+				nickNum:=ListSearch(kckRvngLst,$nick);
+				Command('/mode ',$chan,' +b ',ListGet(maskLst,nickNum));
+				Command('/display > #!!WhizzBanger!! ',ListGet(maskLst,nickNum));
+			end;
+		end;
+		if IniRead($wTF,$wKckPrtctCntr,$slfKckOnOffLbl,$off)=$on then begin
+			while ListCount(kckRvngLst) do begin
+				Command('/kick ',$chan,' ',ListGet(kckRvngLst,1),' Kicked by ',$me,', with the WhizzKicktimer...');
+				Command('/runscript [whizzkickcenter] deletenick ',$chan,' ',ListGet(kckRvngLst,1));
+				Command('/runscript [whizzsnoopcenter] deletenick ',$chan,' ',ListGet(kckRvngLst,1));
+				Command('/runscript [whizzopscenter] deletenick ',$chan,' ',ListGet(kckRvngLst,1));
+				i:=ListDelete(kckRvngLst,1);
+			end;
+		end;
+	end;
+end else if $cmd='iwaskicked' then begin
+	$nick:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	i:=ListAppend(kckRvngLst,$nick);
+end else if $cmd='addmasktolist' then begin
+	$mNick:=StrToken($wholeMsg);
+	$mNick := StrToken($wholeMsg);
+	$mIdent := StrToken($wholeMsg);
+	$mPort := StrToken($wholeMsg);
+	$mDomain := StrToken($wholeMsg);
+	$mAddress := StrToken($wholeMsg);
+	$t := StrCopy($mDomain,StrLen($mDomain) - 1,1);
+	n:=0;
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then n := 1;
+	end;
+	if n then $nIdent:='*!'+$mIdent+'@'+$mDomain+'.*'
+	else $nIdent:='*!'+$mIdent+'@*.'+$mDomain;
+	nickFound:=ListSearch(nLs,$mNick);
+	if nickFound then begin
+		i:=ListDelete(maskLst,nickFound);
+		i:=ListInsert(maskLst,nickFound,$nIdent);
+	end;
+end else if $cmd='massban' then begin
+	$ch:=IniRead($wTF,$q,'mainchannel','#nochannel');
+	for x:=1 to ListCount(nLs) do begin
+		$s:=ListGet(nLs,x);
+		if $s<>'' AND $s <> $me AND $s <> 'X' AND $s <> 'W' then begin
+			Command('/mode ',$ch,' -o ',$s);
+			Command('/mode ',$ch,' +b ',ListGet(maskLst,x));
+			Command('/kick ',$ch,' ',$s);
+			i:=ListDelete(nLs,x);
+			i:=ListDelete(maskLst,x);
+			Command('/runscript [whizzkickcenter] deletenick ',$ch,' ',$s);
+			Command('/runscript [whizzsnoopcenter] deletenick ',$ch,' ',$s);
+		end;
+	end;
+end else if $cmd='onquit' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	if IniRead($wTF,$q,'mainchannel','nochannel')=$chan then begin
+		n:=ListSearch(nLs,$nick);
+		i:=ListDelete(nLs,n);
+		i:=ListDelete(maskLst,n);
+		SetWindowText(nLs,ListGet(nLs,1));
+		{if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has quit IRC from ',$chan,'');
+		end;}
+	end;
+end else if $cmd='deletenick' then begin
+	n:=ListSearch(nLs,$nick);
+	i:=ListDelete(nLs,n);
+	i:=ListDelete(maskLst,n);
+	SetWindowText(nLs,ListGet(nLs,1));
+end else if $cmd='newernick' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nwNick:=StrToken($wholeMsg);
+	n:=ListSearch(nLs,$nick);
+	if n>0 then begin
+		i:=ListDelete(nLs,n);
+		i:=ListInsert(nLs,1,$nwNick);
+		SetWindowText(nLs,ListGet(nLs,1));
+	end;
+	if IniRead($wTF,$wNtfyIni,'onnick',$off)=$off then begin
+		if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has changed nick to ',$nwNick,' in ',$chan,'');
+		end;
+	end;
+end else if $cmd='joinupdate' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	if NOT ListSearch(nLs,$nick) then begin
+		i :=  ListInsert(nLs,1,$nick);
+		SetWindowText(nLs,$nick);
+		i :=  ListInsert(maskLst,1,'***');
+		Command('/userhost ',$nick,' > /runscript [whizzopscenter] addmasktolist $nick $ident $port $domain $address');
+	end;
+	if IniRead($wTF,$wNtfyIni,'onjoin',$off)=$on then begin
+		if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has joined ',$chan,'');
+		end;
+	end;
+end else if $cmd='partupdate' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	n:=ListSearch(nLs,$nick);
+	i:=ListDelete(nLs,n);
+	i:=ListDelete(maskLst,n);
+	SetWindowText(nLs,ListGet(nLs,1));
+	if IniRead($wTF,$wNtfyIni,'onpart',$off)=$on then begin
+		if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has parted ',$chan,'');
+		end;
+	end;
+end else if $cmd='waskicked' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nickVictum:=StrToken($wholeMsg);
+	if IniRead($wTF,$wNtfyIni,'onkick',$off)=$on then begin
+		if $nick='ChanServ' then begin
+			if IniRead($wTF,$wNtfyIni,'chanserv',$off)=$on then begin
+				if $chan<>$activeWin then begin
+					Command('/notice ',$me,' ',$nick,' has kicked ',$nickVictum,' from ',$chan,'');
+				end;
+			end;
+		end else if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has kicked ',$nickVictum,' from ',$chan,'');
+		end;
+	end;
+	nickProtected:=false;
+	resNum := 1;
+	z := true;
+	while z do begin
+		if FileRead($wFPL,resNum,$s) then begin
+			resNum := resNum+1;
+			$s:='*'+$s+'*';
+			if StrMatch($s,$nickVictum) then begin
+				nickProtected:=true;
+			end;
+		end else
+			z := false;
+	end;
+	if nickProtected then begin
+		if IniRead($wTF,$wKckPrtctCntr,$frndsOnOffLbl,$off)=$on then begin
+			if IniRead($wTF,$wKckPrtctCntr,$frndsPblcWrnOnOffLbl,$off)=$on then begin
+				Command(' 12[4',$nick,'12]6:, ',IniRead($wTF,$wKckPrtctCntr,$frndsWrnMsgLbl,'No kicking of friends'));
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsPrvtWrnOnOffLbl,$off)=$on then begin
+				Command('/notice ',$nick,' ',IniRead($wTF,$wKckPrtctCntr,$frndsWrnMsgLbl,'No kicking of friends'));
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsDeOpOnOffLbl,$off)=$on then begin
+				Command('/mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' -o ',$nick);
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsNvtOnOffLbl,$off)=$on then begin
+				Command('/invite ',$nickVictum,' ',IniRead($wTF,$q,'mainchannel','#nochannel'));
+				Command(' invite ',$nickVictum,' ',IniRead($wTF,$q,'mainchannel','#nochannel'));
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnOnOffLbl,$off)=$on then begin
+				nickFound:=ListSearch(nLs,$nick);
+				if nickFound then begin
+					Command('/timer ',$s,' 1 ',IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnScsLbl,'10'),' /mode ',$chan,' -b ',ListGet(maskLst,nickFound));
+					Command('/mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' +b ',ListGet(maskLst,nickFound));
+					{Command('/userhost ',$nick,' > /runscript [whizzopscenter] banbyident $nick $ident $port $domain $address');}
+				end;
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsFrvrBnOnOffLbl,$off)=$on then begin
+				nickFound:=ListSearch(nLs,$nick);
+				if nickFound then begin
+					Command('/mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' +b ',ListGet(maskLst,nickFound));
+					{Command('/userhost ',$nick,' > /runscript [whizzopscenter] banbyident $nick $ident $port $domain $address');}
+				end;
+			end;
+			if IniRead($wTF,$wKckPrtctCntr,$frndsKckOnOffLbl,$off)=$on then begin
+				i:=FileRead($timerFile,0,$s);
+				Command('/kick ',IniRead($wTF,$q,'mainchannel','#nochannel'),' ',$nick,' ',IniRead($wTF,$wKckPrtctCntr,$frndsKckMsgLbl,'No kicking of friends'));
+				Command('/runscript [whizzkickcenter] deletenick ',$chan,' ',$nick);
+				Command('/runscript [whizzsnoopcenter] deletenick ',$chan,' ',$nick);
+				Command('/runscript [whizzopscenter] deletenick ',$chan,' ',$nick);
+			end;
+		end;
+	end;
+end else if $cmd='banbyident' then begin
+	$mNick:=StrToken($wholeMsg);
+	$mNick := StrToken($wholeMsg);
+	$mIdent := StrToken($wholeMsg);
+	$mPort := StrToken($wholeMsg);
+	$mDomain := StrToken($wholeMsg);
+	$mAddress := StrToken($wholeMsg);
+	$t := StrCopy($mDomain,StrLen($mDomain) - 1,1);
+	n:=0;
+	for x := 0 to 9 do begin
+		$x := IntToStr(x);
+		if $x = $t then
+			n := 1;
+	end;
+	if n then $nIdent:='*!'+$mIdent+'@'+$mDomain+'.*'
+	else $nIdent:='*!'+$mIdent+'@*.'+$mDomain;
+	i:=FileRead($timerFile,0,$s);
+	if IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnOnOffLbl,$off)=$on then begin
+		Command('/timer ',$s,' 1 ',IniRead($wTF,$wKckPrtctCntr,$frndsTmdBnScsLbl,'10'),' /mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' -b ',$nIdent);
+		Command('/mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' +b ',$nIdent);
+	end else if IniRead($wTF,$wKckPrtctCntr,$frndsFrvrBnOnOffLbl,$off)=$on then begin
+		Command('/mode ',IniRead($wTF,$q,'mainchannel','#nochannel'),' +b ',$nIdent);
+	end;
+	if IniRead($wTF,$wKckPrtctCntr,$frndsKckOnOffLbl,$off)=$on then begin
+		Command('/kick ',IniRead($wTF,$q,'mainchannel','#nochannel'),' ',$mNick);
+		$chan:=IniRead($wTF,$q,'mainchannel','#nochannel');
+		Command('/runscript [whizzkickcenter] deletenick ',$chan,' ',$mNick);
+		Command('/runscript [whizzsnoopcenter] deletenick ',$chan,' ',$mNick);
+		Command('/runscript [whizzopscenter] deletenick ',$chan,' ',$mNick);
+	end;
+end else if $cmd='onop' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nickVictum:=StrToken($wholeMsg);
+	if IniRead($wTF,$wNtfyIni,'onop',$off)=$on then begin
+		if $nick='ChanServ' then begin
+			if IniRead($wTF,$wNtfyIni,'chanserv',$off)=$on then begin
+				if $chan<>$activeWin then begin
+					Command('/notice ',$me,' ',$nick,' has OPed ',$nickVictum,' in ',$chan,'');
+				end;
+			end;
+		end else if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has OPed ',$nickVictum,' in ',$chan,'');
+		end;
+	end;
+end else if $cmd='ondeop' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nickVictum:=StrToken($wholeMsg);
+	if IniRead($wTF,$wNtfyIni,'ondeop',$off)=$on then begin
+		if $nick='ChanServ' then begin
+			if IniRead($wTF,$wNtfyIni,'chanserv',$off)=$on then begin
+				if $chan<>$activeWin then begin
+					Command('/notice ',$me,' ',$nick,' has deOPed ',$nickVictum,' in ',$chan,'');
+				end;
+			end;
+		end else if $chan<>$activeWin then begin
+			Command('/notice ',$me,' ',$nick,' has deOPed ',$nickVictum,' in ',$chan,'');
+		end;
+	end;
+end else if $cmd='wasbanned' then begin
+	$x:=StrToken($wholeMsg);
+	$chan:=StrToken($wholeMsg);
+	$nick:=StrToken($wholeMsg);
+	$nickVictum:=StrToken($wholeMsg);
+	if IniRead($wTF,$wNtfyIni,'onjoin',$off)=$on then begin
+		if $chan=IniRead($wTF,$q,'mainchannel','#1') then begin
+			if $chan<>$activeWin then begin
+				Command('/notice ',$me,' ',$nick,' has banned ',$nickVictum,' from ',$chan,'');
+			end;
+		end;
+	end;
+end else if $cmd='kickcenter' then begin
+	$sOn:=IniRead($wTF,$y,'alreadyon',$off);
+	if $sOn=$off then begin
+		Command('/write -c ',$wTNF);
+		for x:=1 to ListCount(nLs) do begin
+			$s:=ListGet(nLs,x);
+			if $s<>'' then begin
+				i:=FileWrite($wTNF,1,$s);
+			end;
+		end;
+		Command('/runscript [whizzkickcenter] create '+$ch+' '+GetWindowText(nLs));
+	end else begin
+		Command('/runscript [whizzkickcenter] unhide '+$ch+' '+GetWindowText(nLs));
+	end;
+end else if $cmd='floodcenter' then begin
+	if IniRead($wTF,$wFC,'floodprotectalreadyon',$off)=$on then begin
+		Command('/runscript [whizzfloodprotect3] unhide');
+	end;
+end else if $cmd='snoopcenter' then begin
+	$sOn:=IniRead($wTF,$z,'alreadyon',$off);
+	if $sOn=$off then begin
+		Command('/write -c ',$wTNF);
+		for x:=1 to ListCount(nLs) do begin
+			$s:=ListGet(nLs,x);
+			if $s<>'' then begin
+				i:=FileWrite($wTNF,1,$s);
+			end;
+		end;
+		Command('/runscript [whizzsnoopcenter] create '+$ch+' '+GetWindowText(nLs));
+	end else begin
+		Command('/runscript [whizzsnoopcenter] unhide '+$ch+' '+GetWindowText(nLs));
+	end;
+end else if $cmd='voice' then begin
+	if HasVoice($ch,GetWindowText(nLs)) then begin
+		Command('/mode ',$ch,' -v ',GetWindowText(nLs));
+	end else begin
+		Command('/mode ',$ch,' +v ',GetWindowText(nLs));
+	end;
+end else if $cmd='mass' then begin
+	{Command('/runscript [whizzmasscenter] create ',$ch,' ',$nick);}
+	Command('/display > ',$ch,' WhizzOpsCenter>Mass: (not implemented) will enable you to warn/kick/ban all members in your channel, with an optional message.');
+end else if $cmd='notice' then begin
+	if IniRead($wTF,$q,'noticealreadyon',$off)=$off then begin
+		IniWrite($wTF,$q,'noticealreadyon',$on);
+			{NoticeMsgWin}
+		noticeWnL:=StrToInt(IniRead($wTF,$q,'noticeWnL','0'));
+		noticeWnT:=StrToInt(IniRead($wTF,$q,'noticeWnT','52'));
+		noticeWnW:=526;
+		noticeWnH:=52;
+		noticeWn:=CreateWindow('WhizzOps Notice Center for '+$ch,noticeWnL,noticeWnT,noticeWnW,noticeWnH);
+		SetEvent(noticeWn,1,'/runscript [whizzopscenter] closenoticewin '+$ch+' '+$nick);
+		noticePn:=CreateGadget(noticeWn,10,1,1,noticeWnW-8,noticeWnH-24);
+		IniWrite($wTF,$q,'noticealreadyon',$on);
+			{ClearNoticeBtn}
+		clearNtcBtnL:=dBnHS;
+		clearNtcBtn:=CreateGadget(noticePn,4,clearNtcBtnL,dBnVS,dBnW,dBnH);
+		SetWindowText(clearNtcBtn,'Clear');
+		SetEvent(clearNtcBtn,1,'/runscript [whizzopscenter] clearnotice '+$ch+' '+$nick);
+			{NoticeMsgEdit}
+		noticeELsL:=clearNtcBtnL+dBnW+dBnHS;
+		noticeELsW:=300;
+		noticeELs:=CreateGadget(noticePn,8,noticeELsL,dBnVS,noticeELsW,dBnH);
+		resNum := 1;
+		z := true;
+		while z do begin
+			if FileRead($wNtcF,resNum,$s) then begin
+				resNum := resNum+1;
+				if $s<>'' then begin
+					index := ListAppend(noticeELs,$s);
+				end;
+			end else
+				z := false;
+		end;
+			{OpsNoticeBtn}
+		opNoticeBnL:=noticeELsL+noticeELsW+dBnHS;
+		opNoticeBn:=CreateGadget(noticePn,4,opNoticeBnL,dBnVS,dBnW,dBnH);
+		SetWindowText(opNoticeBn,'Op');
+		SetEvent(opNoticeBn,1,'/runscript [whizzopscenter] sendopnotice '+$ch+' '+$nick);
+			{NonOpsNoticeBtn}
+		nonOpNoticeBnL:=opNoticeBnL+dBnW+dBnHS;
+		nonOpNoticeBn:=CreateGadget(noticePn,4,nonOpNoticeBnL,dBnVS,dBnW,dBnH);
+		SetWindowText(nonOpNoticeBn,'NonOp');
+		SetEvent(nonOpNoticeBn,1,'/runscript [whizzopscenter] sendnonopnotice '+$ch+' '+$nick);
+			{chanNoticeBtn}
+		chanNoticeBnL:=nonOpNoticeBnL+dBnW+dBnHS;
+		chanNoticeBn:=CreateGadget(noticePn,4,chanNoticeBnL,dBnVS,dBnW,dBnH);
+		SetWindowText(chanNoticeBn,'Chan');
+		SetEvent(chanNoticeBn,1,'/runscript [whizzopscenter] sendchannotice '+$ch+' '+$nick);
+			{nickNoticeBtn}
+		nickNoticeBnL:=chanNoticeBnL+dBnW+dBnHS;
+		nickNoticeBn:=CreateGadget(noticePn,4,nickNoticeBnL,dBnVS,dBnW,dBnH);
+		SetWindowText(nickNoticeBn,'Nick');
+		SetEvent(nickNoticeBn,1,'/runscript [whizzopscenter] sendnicknotice '+$ch+' '+$nick);
+	end else begin
+		SetWindowAttr(oMWn,7,1);
+	end;
+end else if $cmd='addnotice' then begin
+	if ListCount(noticeELs)<25 then begin
+		z:=true;
+		for x:=1 to ListCount(noticeELs) do begin
+			if GetWindowText(noticeELs)=ListGet(noticeELs,x) then z:=false;
+		end;
+		if z then begin
+			i:=ListInsert(noticeELs,1,GetWindowText(noticeELs));
+			if NOT FileExists($wNtcF) then begin
+				Command('/write -c ',$wNtcF);
+			end;
+			i:=FileWrite($wNtcF,1,GetWindowText(noticeELs));
+		end;
+	end else begin
+		i:=ListDelete(noticeELs,25);
+		i:=ListInsert(noticeELs,1,GetWindowText(noticeELs));
+		Command('/write -d25 ',$wNtcF);
+		i:=FileWrite($wNtcF,1,GetWindowText(noticeELs));
+	end;
+end else if $cmd='clearnotice' then begin
+	SetWindowText(noticeELs,' ');
+end else if $cmd='sendopnotice' then begin
+	Command('/opnotice ',$activeWin,' ',GetWindowText(noticeELs));
+	Command('/runscript [whizzopscenter] addnotice '+$ch+' '+$nick);
+end else if $cmd='sendnonopnotice' then begin
+	for x:=1 to ListCount(nLs) do begin
+		if ((ListGet(nLs,x))<>$me AND (NOT IsOp($ch,ListGet(nLs,x)))) then begin
+			Command('/notice ',ListGet(nLs,x),' ',GetWindowText(noticeELs));
+		end;
+	end;
+	Command('/runscript [whizzopscenter] addnotice '+$ch+' '+$nick);
+end else if $cmd='sendchannotice' then begin
+	Command('/verbose PRIVMSG ',$activewin,' ',GetWindowText(noticeELs));
+	Command('/display > ',$activewin,' > ',GetWindowText(noticeELs));
+	Command('/runscript [whizzopscenter] addnotice '+$ch+' '+$nick);
+end else if $cmd='sendnicknotice' then begin
+	Command('/notice ',GetWindowText(nLs),' ',GetWindowText(noticeELs));
+	Command('/runscript [whizzopscenter] addnotice '+$ch+' '+$nick);
+end else if $cmd='hideopsmsg' then begin
+		SetWindowAttr(noticeWn,7,0);
+end else if $cmd='closenoticewin' then begin
+	IniWrite($wTF,$q,'noticealreadyon',$off);
+end else if $cmd='services' then begin
+	dSvWnL:=StrToInt(IniRead($wTF,$q,'dSvWnL','323'));
+	dSvWnT:=StrToInt(IniRead($wTF,$q,'dSvWnT','52'));
+	dSvWnW:=187;
+	dSvWnH:=52;
+	dSvBnW:=dBnW+16;
+	dSvWn:=CreateWindow('WhizzServices for DALnet',dSvWnL,dSvWnT,dSvWnW,dSvWnH);
+	dSvPn:=CreateGadget(dSvWn,10,1,1,dSvWnW-8,dSvWnH-24);
+		{ChanServBtn}
+	chSvBn:=CreateGadget(dSvPn,4,dBnHS,dBnVS,dSvBnW,dBnH);
+	SetWindowText(chSvBn,'ChanServ');
+	SetEvent(chSvBn,1,'/runscript [whizzchanserv] notimplemented '+$ch+' '+$nick);
+		{NickServBtn}
+	nkSvBnL:=dBnHS+dSvBnW+dBnHS;
+	nkSvBn:=CreateGadget(dSvPn,4,nkSvBnL,dBnVS,dSvBnW,dBnH);
+	SetWindowText(nkSvBn,'NickServ');
+	SetEvent(nkSvBn,1,'/runscript [whizznickserv] '+$nick+' create '+$ch+' options');
+		{MemoServBtn}
+	mmSvBnL:=nkSvBnL+dSvBnW+dBnHS;
+	mmSvBn:=CreateGadget(dSvPn,4,mmSvBnL,dBnVS,dSvBnW,dBnH);
+	SetWindowText(mmSvBn,'MemoServ');
+	SetEvent(mmSvBn,1,'/runscript [whizzmemoserv] notimplemented '+$ch+' '+$nick);
+end;

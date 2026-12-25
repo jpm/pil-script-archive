@@ -1,0 +1,167 @@
+{=================================================================
+Run Command From a Combo box (RCFC) v2.2 by LWW; based on catseye's RCFC v1.0.
+type "/runscript [rcfc] create " to start this PIL
+If you find any bugs please report to chinjyur@ms9.hinet.net...
+You can use "$$1" and "#" in v2.1 now.
+If you want to run more than one command at the same time,please type ";" between commands
+==================================================================}
+$ini := $pirchpath+'rcfc.ini';
+$names := iniread($ini,$num,'Name','Not Found');
+$total := iniread($ini,'total','total','Not Found');
+If StrUpper($1)='CREATE' then
+begin
+	left := strtoint(iniread($ini,'Window','Left','399'));
+	top := strtoint(iniread($ini,'Window','Top','22'));
+	run:=CreateWindow('RCFC-'+$server,left,top,214,42);
+	start:=CreateGadget(run,4,157,0,52,21);
+	SetWindowText(start,'Run!');
+	nameslist:=CreateGadget(run,8,0,1,156,21);
+	SetWindowText(nameslist,'<Edit>');
+	SetEvent(start,1,'/runscript [rcfc] run');
+	ww := ListAppend(nameslist,'<Edit>');
+	i := 1;
+	while i <= strtoint($total) do
+	begin
+		$names := iniread($ini,inttostr(i),'Name','Not Found');
+		lww := ListAppend(nameslist,$names);
+		i := i+1;
+	end;
+	If not fileexists($ini) then writeln('Creating '+$ini+'.....');
+end;
+If StrUpper($1)='RUN' then
+begin
+	If GetWindowText(nameslist)='<Edit>' then
+	begin
+		command('/runscript [rcfc] edit');
+	end
+	else begin
+		$num := inttostr(ListSearch(nameslist,GetWindowText(nameslist))-1);
+		$cmd := iniread($ini,$num,'Cmd','Not Found');
+		If $cmd='Not Found' then halt;
+		While strmatch('*$$1*',$cmd) do
+		begin
+			index := strpos('$$1',$cmd);
+			strdel($cmd,index,3);
+			strins(snicklist($activewin,1),$cmd,index);
+		end; 
+		While strmatch('*#*',$cmd) do
+		begin
+			index := strpos('#',$cmd);
+			strdel($cmd,index,1);
+			strins('hey',$cmd,index);
+		end;
+		While strmatch('*hey*',$cmd) do
+		begin
+			index0 := strpos('hey',$cmd);
+			strdel($cmd,index0,3);
+			strins($activewin,$cmd,index0);
+		end;
+		While strmatch('*;*',$cmd) do
+		begin
+			index1 := strpos(';',$cmd);
+			$cmd2 := $cmd;
+			$cmd1 := strcopy($cmd,1,index1-1);
+			strdel($cmd2,1,index1); 
+			command($cmd1);
+			$cmd := $cmd2;
+		end;
+		command($cmd);
+	end;
+	halt;
+end;
+If StrUpper($1)='EDIT' then
+begin
+	edit:=CreateWindow('RCFC v2.2 edit window',71,68,319,120);
+	list:=CreateGadget(edit,8,8,6,134,21);
+	copy:=CreateGadget(edit,4,148,4,68,28);
+	SetWindowText(copy,'Copy');
+	ok:=CreateGadget(edit,4,224,4,80,28);
+	SetWindowText(ok,'O.K.');
+	title:=CreateGadget(edit,2,9,47,128,21);
+	cmd:=CreateGadget(edit,2,147,47,159,21);
+	Label1:=CreateGadget(edit,1,26,34,93,12);
+	SetWindowText(Label1,'Type Title Here');
+	Label2:=CreateGadget(edit,1,183,34,93,12);
+	SetWindowText(Label2,'Type Command Here');
+	options:=CreateGadget(edit,4,11,75,125,22);
+	EditINI:=CreateGadget(edit,4,147,75,150,22);
+	SetWindowText(options,'Options');
+	SetWindowText(editini,'Edit INI File'); 
+	SetWindowText(list,'<New>');
+	SetEvent(editini,1,'/run notepad.exe '+$ini);
+	SetEvent(copy,1,'/runscript [rcfc] copy');
+	SetEvent(ok,1,'/runscript [rcfc] ok');
+	SetEvent(Options,1,'/runscript [rcfc] options');
+	heehee := ListAppend(list,'<New>');
+	a := 1;
+	while a <= strtoint($total) do
+	begin
+		$num :=  inttostr(a);
+		$names := iniread($ini,$num,'Name','Not Found');
+		heehee := ListAppend(list,$names);
+		a := a+1;
+	end;
+	halt;
+end;
+If StrUpper($1)='COPY' then
+begin
+	If GetWindowText(list)='<New>' or GetWindowText(list)='' then halt;
+	$num := inttostr(ListSearch(nameslist,GetWindowText(list))-1);
+	$cmd := iniread($ini,$num,'Cmd','Not Found');
+	$Title := iniread($ini,$num,'Name','Not Found');
+	SetWindowText(title,$Title);
+	SetWindowText(cmd,$cmd);
+	halt;
+end; 
+If StrUpper($1)='OK' then
+begin
+	totalnew := strtoint($total);
+	If GetWindowText(list)='' or GetWindowText(title)='' then halt;
+	$cmd := GetWindowText(Cmd);
+	If GetWindowText(list)='<New>' then
+	begin
+		$newtotal := inttostr(totalnew+1);
+		iniwrite($ini,'Total','Total',$newtotal);
+		iniwrite($ini,$newtotal,'Name',GetWindowText(title));
+		iniwrite($ini,$newtotal,'Cmd',$cmd);
+	end
+	else begin
+		$newtotal := inttostr(totalnew);
+		$num := inttostr(ListSearch(list,GetWindowText(list))-1);
+		iniwrite($ini,'Total','Total',$newtotal);
+		iniwrite($ini,$num,'Name',GetWindowText(title));
+		iniwrite($ini,$num,'Cmd',$cmd);
+	end;
+	writeln('Saving to '+$ini+'......');
+	destroywindow(run);
+	destroywindow(edit);
+	command('/runscript [rcfc] create');
+	halt;
+end;
+If StrUpper($1)='OPTIONS' then
+begin
+	options:=CreateWindow('Options',115,120,111,100);
+	a:=CreateGadget(options,1,0,0,34,13);
+	SetWindowText(a,'Left');
+	b:=CreateGadget(options,1,0,16,36,13);
+	SetWindowText(b,'Top');
+	left:=CreateGadget(options,2,39,0,54,18);
+	top:=CreateGadget(options,2,38,19,55,18);
+	save:=CreateGadget(options,4,15,45,75,25);
+	SetWindowText(save,'Save');
+	SetWindowText(Left,iniread($ini,'Window','Left','399'));
+	SetWindowText(Top,iniread($ini,'Window','Right','22'));
+	SetEvent(save,1,'/runscript [rcfc] save');
+	halt;
+end;
+If StrUpper($1)='SAVE' then
+begin
+	iniwrite($ini,'Window','Left',GetWindowText(Left));
+	iniwrite($ini,'Window','Top',GetWindowText(Top));
+	writeln('Saving to '+$ini+'......');
+	destroywindow(edit);
+	destroywindow(options);
+	destroywindow(run);
+	command('/runscript [rcfc] create');
+	halt;
+end;

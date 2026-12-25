@@ -1,0 +1,160 @@
+
+    In this text I will cover channel/nicklist related functions.
+
+    I assume most people who have made their own aliases have made
+something like this at some point:
+
+	HELLO:/msg # Hey there!
+
+    If you were in #Pirch and typed this, the text would be sent to the
+channel (#Pirch) by means of the "#". In a pil script, "#" is replaced
+by "$audience". 
+
+	command('/msg ',$audience,' Hey there!');
+
+    This pil would be the exact equivalent of the above alias. In an 
+alias, you can use "$me" to display your name. The same is true in a
+pil script.
+
+	command('/msg ',$audience,' ',$me,' is here!');
+
+    Notice the space between $audience and $me. This keeps "#pirch", for 
+example, and "Jellowe" from being "#pirchJellowe". 
+
+
+
+************* ************* ************* ************ ************
+
+
+    Ok, let's get your brain in gear. Take a look at this pil. Let's 
+break it down and see what it does.
+    
+
+	begin
+		for i := 1 to nickcount($audience)do
+		     writeln(nicklist($audience,i));
+	end;
+
+    First of all we've got NICKCOUNT. NICKCOUNT returns the number of
+people in the channel. It is immediately followed by the channel name
+enclosed in parenthesis with no space inbetween. It's stuck in the 
+middle of a FOR-TO-DO loop. Let's say there are 6 people in the 
+channel. NICKCOUNT would then equal six. So "i" is gonna equal "1" while
+it does whatever statement comes after "do", then "i" is gonna equal
+"2" while it does the statement after "do" and so on and so forth until
+"i" equals "6", then it does the WRITELN for the last time.
+
+    Next we have WRITELN. This just writes text into the server window.
+Only you see the text. It doesn't get passed to the server.
+
+	writeln('Hey look over here!');
+
+    This pil would simply display the message in the server window. 
+
+    NICKLIST is just that. The nicklist. Let's say you're in #Pirch and
+the nicklist looks like this:
+
+					Audrey2
+					Billy
+					Jellowe
+					Sam
+					Xavier
+
+    If you were to write a pil like this:
+
+	writeln(nicklist('#pirch',2);
+
+you would get the nick "Billy" displayed in your server window. Remember
+- nicklist(channelname,nicknumber) 
+the first nick in the list is number1.
+- nicklist('#pirch',5);
+would display "Xavier". etc.
+
+
+
+    If you want to retrieve the number of people in the channel, use
+"$members". 
+
+	command('/msg ',$audience,' There are ',$members,' members in ',$audience);
+
+
+    If you were in #Pirch, and if there were seven members, you would
+get this - 
+	
+	"There are 7 members in #Pirch"
+
+
+
+    You can also check channel members' usermodes with "isop" and 
+"hasvoice" to check if they're an op or have voice. 
+
+	if isop($audience,$me) then
+		command('/msg ',$audience,' ',$me,' is an op!');
+	if hasvoice($audience,$me) then
+		command('/msg ',$audience,' ',$me,' has voice!');
+
+
+
+    "$topic" and "$mode" return the channel topic and mode, 
+respectively, when called from a channel window.
+
+	command('/msg ',$audience,' The channel mode is ',$mode,' and the topic is ',$topic);
+
+
+
+			* * * More Examples * * *
+
+
+
+Example11-
+
+   *the /OPNOTICE command sends a notice to
+    all ops in the channel. Here's a pil that
+    will send a notice to all NON-ops.
+[NONOPNOTICE]
+
+	$message := *1
+	usercount := strtoint($members);
+	for i := 1 to usercount do
+	begin
+		$s := nicklist($audience,i);
+		if (isop($audience,$s)=0) and ($s <> $me) then
+		begin
+			command('/notice ',$s,' ',$message);
+		end;
+	end
+
+    How it works. "i" equals 1 to begin with. Then "$s" is declared as
+nicklist($audience,1), the first nick in the list. Then "nick1" is
+checked to see if they are an Op, and also checks to see if "nick1" is
+not $me. If "nick1" is neither an Op nor $me, they are /notice'd with
+the message. Then it repeats until i equals the number of people in 
+the channel.
+
+
+
+Example12-
+[GETOPS]
+
+	$chan:=$1
+	usercount:=strtoint($members);
+	if usercount = 1 then
+		begin
+			if not isop($chan,$me) then
+			command('/part ',$chan);
+			command('/join ',$chan);
+	end;
+
+
+
+    Usage: (from an event like ON PART:#:/runscript [getops] #) 
+ 
+    In the third line, we check to see if there is only one person in
+the channel (which is you). If so, we then check to see if we have Ops.
+"if not", we part the channel, then rejoin, getting Ops.
+
+
+
+
+jellowe@usa.net
+3/9/98

@@ -1,0 +1,41 @@
+{Bcrypt v1.0 by Betaray
+Installation:
+Add this alias to encrypt your text:
+bcrypt: /runscript [bcrypt] *1
+And this event to decrypt your text:
+ON TEXT:* (¥)*:*:/runscript [bcrypt] DECRYPT $nick *1 :-
+Then edit your $keyphrase variable to make your secret key}
+$keyphrase := 'Inset key here';
+if strupper($1) = 'CRYPT' then
+begin
+	$text := *2;
+	$crypt := '';
+	for x := 1 to strlen($text)  do
+	begin
+		n := ord(strcopy($text,x,1));
+		y := (x mod strlen($keyphrase)) + 1;
+		n := n bitxor ord(strcopy($keyphrase,y,1)) + 65;
+		$crypt := $crypt + char(n);
+	end;
+	command('/display Encrypted:<1',$me,'> ',$text);
+	command('/verbose privmsg ',$audience,' :',$crypt,' (¥)');
+end;
+if strupper($1) = 'DECRYPT' then
+begin
+	$text := *3;
+	$decrypt := '';
+	index := strpos('(¥)',$text) - 1;
+	strdel($text,index,99);
+	for x := 1 to strlen($text)  do
+	begin
+		n := ord(strcopy($text,x,1));
+		y := (x mod strlen($keyphrase)) + 1;
+		n := n bitxor ord(strcopy($keyphrase,y,1)) + 65;
+		$decrypt := $decrypt + char(n);
+	end;
+	command('/display Encrypted:<1',$2,'> ',$decrypt);
+end;
+{Author's note:
+It's a very simple but much more powerful encryption pil than those crappy alphabet
+shifting ones that call themselves encryption. If you have any questions/comments
+or new ecryption schemes email me at betaray@emails.com.}

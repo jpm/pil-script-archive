@@ -1,0 +1,64 @@
+{Gi0rgi0s's Ban List Thing
+It'll show the banlist for the channel and clear it if you like
+
+Popups:
+
+BanList
+.Show Banlist:/runscript [banlist] go #
+.Clear Banlist:/runscript [banlist] go # yes
+
+you can reach me at Gi0rgi0s@hotmail.com or at server irc.msn.com}
+
+
+$smsg := *1;
+$ques := strupper($3);
+$job := strtoken($smsg);
+$temp := strtoken($smsg);
+if strupper($job) = 'GO' then
+begin
+$room := $temp;
+command('/callback 367 [banlist]');
+command('/callback 368 [banlist]');
+command('/callback 482 [banlist]');
+command('/mode ',$room,' +b');
+command('/verbose notice ',$room,' :4 -=(3Ban List For 12',$room,'4)=-');
+command('/display > ',$room,' ',\7,' 4 -=(3Ban List For 12',$room,'4)=-');
+bans := 0;
+if $ques = 'YES' then clear := 1 else clear := 0;
+end;
+if $temp = '367' then
+begin
+$banner := strtoken($smsg);
+$room := strtoken($smsg);
+$mask := strtoken($smsg);
+bans := bans + 1;
+command('/verbose notice ',$room,' :4 ',bans,'.12 ',$mask);
+command('/display > ',$room,' ',\7,' 4 ',bans,'.12 ',$mask);
+if clear = 1 then
+command('/mode ',$room,' -b ',$mask);
+end;
+if $temp = '482' then
+begin
+command('/verbose notice ',$room,' :12Nevermind, Im -o');
+command('/display > ',$room,' ',\7,' 12Nevermind, Im -o');
+command('/verbose notice ',$room,' :4Total Bans:12? 3End Of Banlist');
+command('/display > ',$room,' ',\7,' 4Total Bans:12? 3End Of Banlist');
+end;
+if $temp = '368' then
+begin
+command('/callback -d 367 [banlist]');
+command('/callback -d 368 [banlist]');
+command('/callback -d 482 [banlist]');
+if bans = 0 then 
+begin
+command('/verbose notice ',$room,' :4 Ban List Is Empty');
+command('/display > ',$room,' ',\7,' 4 Ban List Is Empty');
+end;
+command('/verbose notice ',$room,' :4 Total Bans:12 ',bans,' 3End Of Banlist');
+command('/display > ',$room,' ',\7,' 4 Total Bans:12 ',bans,' 3End Of Banlist');
+if clear = 1 then
+begin
+command('/verbose notice ',$room,' :4 Ban List Cleared!');
+command('/display > ',$room,' ',\7,' 4 Ban List Cleared!');
+end;
+end;

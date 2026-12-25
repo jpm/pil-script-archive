@@ -1,0 +1,39 @@
+{ Editor - Created by _HuH_
+This is a Simple GUI PIL Script for Editing HTML or txt files.... 
+Editor Usage
+	/runscript [editor] start <file>
+	The <file> is Optional.
+}
+$cmd := $1;
+$file := $2;
+if $cmd = 'start' then
+begin
+	mainwin := createwindow('Editor',30,30,400,310);
+	maineditor := creategadget(mainwin,3,20,20,350,200);
+	fileline := creategadget(mainwin,3,20,230,200,20);
+	loadbutton := creategadget(mainwin,4,260,230,60,25);
+	exitbutton := creategadget(mainwin,4,290,255,60,25);
+	savebutton := creategadget(mainwin,4,320,230,60,25);
+	setwindowtext(loadbutton,'&Load');
+	setevent(loadbutton,1,'/runscript [editor] load');
+	setevent(exitbutton,1,'/runscript [editor] exit');
+	setwindowtext(exitbutton,'E&xit');
+	setwindowtext(savebutton,'&Save');
+	setevent(savebutton,1,'/runscript [editor] save');
+	setwindowtext(fileline,$file);
+	command('/runscript [editor] load');
+end;
+if $cmd = 'load' then
+begin
+	$fileliner := getwindowtext(fileline);
+	index := loadfromfile(maineditor,$fileliner);
+end;
+if $cmd = 'save' then
+begin
+	$fileliner := getwindowtext(fileline);
+	index := savetofile(maineditor,$fileliner);
+end;
+if $cmd = 'exit' then
+begin
+	destroywindow(mainwin);
+end;

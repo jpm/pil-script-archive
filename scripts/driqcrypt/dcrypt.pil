@@ -1,0 +1,66 @@
+{
+This script is the decryptor for
+[CRYPT] by ^DrIQ^
+
+To use this script make an event:
+ON TEXT:Ð*:*:/runscript [dcrypt] # $nick *1
+The script will automatically trigger when 
+someone used my encryption script.
+
+This script works along with [CRYPT] 
+
+©1998 ^DrIQ^
+}
+
+$n := *3;
+$in := '';
+for i := 2 to strlen($n) do
+begin
+	$chr := strcopy($n,i,1);
+	$in := $in + $chr;
+end;
+$chn := $1
+$przn := $2
+$revpar := '';
+$outpre := '';
+$out := '';
+lngth := strlen($in);
+strln := lngth - 1;
+$key := strcopy($in,lngth,1);
+key := ord($key);
+num := strln;
+repeat
+	$revchar := strcopy($in,num,1);
+	$revpar := $revpar + $revchar;
+	num := num - 1;
+until num = 0;
+$in := $revpar;
+if (strln)mod(2) = 0 then begin
+	prt1 := strln / 2;
+end;
+if (strln)mod(2) = 1 then begin
+	prt1 := lngth / 2;
+end;
+if (strln)mod(2) = 0 then begin
+	for i := 1 to prt1 do
+	begin
+		$odd := strcopy($in,i,1);
+		$even := strcopy($in,i + prt1,1);
+		$outpre := $outpre + $even + $odd;
+	end;
+end;
+if (strln)mod(2) = 1 then begin
+	for i := 1 to prt1 do
+	begin
+		$odd := strcopy($in,i,1);
+		$even := strcopy($in,i + prt1,1);
+		$outpre := $outpre + $odd + $even;
+	end;
+end;
+for i := 1 to strlen($outpre) do
+begin
+	$letter := strcopy($outpre,i,1);
+	$letter := char(ord($letter) - key);
+	$out := $out + $letter;
+end;
+command('/display [',$przn,']:  ',$out);

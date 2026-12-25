@@ -1,0 +1,36 @@
+{ LAGMK2A   - version 2a
+a combination of pils (Ptime by MtnMan,  and Gigmeter by Gigetto]
+best parts of each combined by Koach on 02/22/97 - updated on 05/29/97 
+for help with this pil, come to #koachsWorkshop, mic2.microsoft.com:6667
+Shows ping responses to a channel or window in the form of a lagmeter.  
+(you can use /ping #channel to ping the whole channel)
+The line to send this as a notice instead is included but commented out, simply remove 
+curly brackets from notice line and include curly brackets on msg chan line
+------- Add to events -----------------------------------------------------------------------------
+ON CTCPREPLY:*:/runscript [lagmk2a] $activewin $nick *1
+}
+$chan := $1
+$n := $2
+$cmd := $3
+if $cmd = 'PING' then
+begin
+	$name := '11,1' + $n; 
+	Secs := unixtime - strtoint($4);
+	$border:=' 14,14 15,15 0,0 15,15 14,14 '; 
+	if secs=0 then $bar:='3,1  lllllllllllll7,1llllllllll5,1lllllll  ';
+	if secs=1 then $bar:='9,1  lll3,1llllllllll7,1llllllllll5,1lllllll  ';
+	if secs=2 then $bar:='9,1  llllll3,1lllllll7,1llllllllll5,1lllllll  ';
+	if secs=3 then $bar:='9,1  lllllllll3,1llll7,1llllllllll5,1lllllll  ';
+	if secs=4 then $bar:='9,1  llllllllllll3,1l7,1llllllllll5,1lllllll  ';
+	if secs=5 then $bar:='9,1  lllllllllllll8,1l7,1lllllllll5,1lllllll  ';
+	if secs=6 then $bar:='9,1  lllllllllllll8,1llll7,1llllll5,1lllllll  ';
+	if secs=7 then $bar:='9,1  lllllllllllll8,1lllllll7,1lll5,1lllllll  ';
+	if secs=8 then $bar:='9,1  lllllllllllll8,1llllllllll4,1l5,1llllll  ';
+	if secs=9 then $bar:='9,1  lllllllllllll8,1llllllllll4,1llll5,1lll  ';
+	if secs=10 then $bar:='9,1  lllllllllllll8,1llllllllll4,1lllllll  ';
+	if secs >10 then $bar:='9,1  lllllllllllll8,1llllllllll4,1lllllll  ';
+	$secs := inttostr(secs) + 'Secs';
+	command('/display > ', $chan , ' ', \11,$border+'8,1  LagMeter for ', $name, $border,$bar,$border, ' 9,1 ',secs, ' Secs', $border);
+	{command('/notice ', $n ,' ', \11,'  8,1  LagMeter for ', $name, $border,$bar,$border, ' 8,1 ',secs, ' Secs', $border);}
+	command('/msg ', $chan , ' ', \11,$border+'8,1  LagMeter for ' ,$name, $border,$bar,$border,' 8,1 ',secs, ' Secs', $border );
+end;

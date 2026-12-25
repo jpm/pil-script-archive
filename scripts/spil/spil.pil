@@ -1,0 +1,91 @@
+{Wampus made this in May 1997
+if you have any problems then fix em.
+/runscript [spil] go
+get rid of the brackets on the browser you use}
+{$browser :='NETSCAPE';}
+$browser :='IEXPLORE';
+$cmd := $1
+if $cmd = 'go' then
+begin
+	{Window Setup}
+	SearchWin := createwindow('SPIL by Wampus',1,1,340,165);
+	setwindowattr(SearchWin,7,0);
+	label1 := creategadget(SearchWin,1,5,8,55,18);
+	setwindowtext(label1,'Search for:');
+	inputfield := creategadget(SearchWin,2,60,5,200,18);
+	Submit := creategadget(SearchWin,4,270,6,55,20);
+	setwindowtext(Submit,'Search');
+	setwindowattr(Submit,9,1);
+	setevent(Submit,1,'/runscript [spil] getengine');
+	label2 := creategadget(SearchWin,1,5,25,55,18);
+	kill := creategadget(Searchwin,4,1,1,1,1);
+	setwindowattr(kill,10,1);
+	setwindowattr(kill,7,1);
+	setevent(kill,1,'/runscript [spil] kill');
+	setwindowtext(label2,'On:');
+	Panel := creategadget(SearchWin,10,0,40,400,110);
+	setwindowattr(panel,5,0);
+	setwindowattr(panel,1,16777215);
+	YahooButtn := creategadget(panel,6,5,10,25,25);
+	YahooImgGad := creategadget(panel,14,30,15,74,17);
+	YahooImg := loadfromfile(YahooImgGad,$pirchpath+'\yahoo.bmp');
+	setwindowattr(YahooButtn,8,1);
+	HotBotButtn := creategadget(panel,6,5,40,25,25);
+	HotBotImgGad := creategadget(panel,14,30,42,80,20);
+	HotBotImg := loadfromfile(HotBotImgGad,$pirchpath+'\hotbot.bmp');
+	MagButtn := creategadget(panel,6,5,70,25,25);
+	MagImgGad := creategadget(panel,14,30,72,80,20);
+	MagImg := loadfromfile(MagImgGad,$pirchpath+'\magellan.bmp');
+	ExciteButtn := creategadget(panel,6,115,10,25,25);
+	ExciteImgGad := creategadget(panel,14,140,12,80,20);
+	ExciteImg := loadfromfile(ExciteImgGad,$pirchpath+'\excite.bmp');
+	WCButtn := creategadget(panel,6,115,40,25,25);
+	WCImgGad := creategadget(panel,14,140,43,80,20);
+	WCImg := loadfromfile(WCImgGad,$pirchpath+'/webcrawl.bmp');
+	LycButtn := creategadget(panel,6,115,70,25,25);
+	LycImgGad := creategadget(panel,14,140,73,80,20);
+	LycImg := loadfromfile(LycImgGad,$pirchpath+'lycos.bmp');
+	AVButtn := creategadget(panel,6,220,10,25,25);
+	AVImgGad := creategadget(panel,14,245,10,80,20);
+	AVImg := loadfromfile(AvImgGad,$pirchpath+'altavista.bmp');
+	InfoButtn := creategadget(panel,6,220,40,25,25);
+	InfoImgGad := creategadget(panel,14,245,42,80,20);
+	InfoImg := loadfromfile(InfoImgGad,$pirchpath+'\infoseek.bmp');
+	NGButtn := creategadget(panel,6,220,70,25,25);
+	NGImgGad := creategadget(panel,14,245,72,80,20);
+	NGImg := loadfromfile(NGImgGad,$pirchpath+'\netguide.bmp');
+setwindowattr(SearchWin,7,1);
+halt;
+end;
+if $cmd = 'getengine' then
+begin
+if getwindowattr(YahooButtn,8) = 1 then search := 1;
+if getwindowattr(HotBotButtn,8)  = 1 then search := 2;
+if getwindowattr(MagButtn,8) = 1 then search := 3;
+if getwindowattr(ExciteButtn,8) = 1 then search := 4;
+if getwindowattr(WCButtn,8) = 1 then search := 5;
+if getwindowattr(LycButtn,8) = 1 then search := 6;
+if getwindowattr(AvButtn,8) = 1 then search := 7;
+if getwindowattr(InfoButtn,8) = 1 then search := 8;
+if getwindowattr(NGButtn,8) = 1 then search := 9;
+$newsearch := '';
+$searchstring := getwindowtext(inputfield);
+if strlen($searchstring) = 0 then halt;
+for i := 1 to strlen($searchstring) do
+	begin
+		$chartemp:=strcopy($searchstring,i,1);
+		if $chartemp=' ' then $chartemp:='+';
+		$newsearch:=$newsearch+$chartemp;
+		$chartemp:='';
+	end;
+if search = 1 then command('/ddepoke ',$browser,' WWW_OpenURL http://search.yahoo.com/bin/search?p=',$newsearch);
+if search = 2 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.hotbot.com/search.html?SM=MC&MT=',$newsearch);
+if search = 3 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.mckinley.com/search.gw?search=',$newsearch,'&c=web&look=magellan');
+if search = 4 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.excite.com/search.gw?collection=web&display=html2,lb&search=',$newsearch);
+if search = 5 then command('/ddepoke ',$browser,' WWW_OpenURL http://webcrawler.com/cgi-bin/WebQuery?text=',$newsearch,'&src=ms-allinone');
+if search = 6 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.lycos.com/cgi-bin/pursuit?cat=lycos&query=',$newsearch);
+if search = 7 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.altavista.digital.com/cgi-bin/query?pg=q&what=web&fmt=.&q=',$newsearch);
+if search = 8 then command('/ddepoke ',$browser,' WWW_OpenURLhttp://guide-p.infoseek.com/Titles?col=WW&sv=M1&lk=noframes&qt=',$newsearch);
+if search = 9 then command('/ddepoke ',$browser,' WWW_OpenURL http://www.netguide.com/server-java/NGPage/Search.Results?Search.Query=',$newsearch,'&searchwhat=Search&x=12&y=1');
+end;
+if $cmd ='kill' then destroywindow(SearchWin);

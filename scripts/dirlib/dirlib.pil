@@ -1,0 +1,48 @@
+{
+Path/Filename string manipulating functions - By Pachunka
+
+Take a look at the Popup Jungle2 pils for examples of using most of these
+}
+function HowMany(data, data2 : string) : value;
+	begin
+		while strpos(data, data2) do begin
+			strdel(data2, strpos(data, data2), strlen(data) );
+			i := i + 1;
+		end;
+		HowMany:=i;
+	end;
+function NoDir(data : string) : string;
+	begin
+		 z:=howmany('\',data);
+		if z > 0then for x:=1to (z-1)do strdel(data,strpos('\',data),1);
+		NoDir:=strcopy(data,strpos('\',data)+1,strlen(data)-strpos('\',data));
+	end;
+function NoFile(data : string) : string;
+	var
+		data2 : string;
+	begin
+		data2:=nodir(data);
+		NoFile:=strcopy(data,1,strlen(data)-strlen(data2))
+	end;
+function LastDir(data : string) : string;
+	begin
+		data:=strcopy(nofile(data),1,strlen(nofile(data))-1);
+		while strpos('\',data)do strdel(data,1,strpos('\',data));
+		LastDir:=data;
+	end;
+function LastDir2(data : string) : string;
+	begin
+		data:=strcopy(nofile(data),1,strlen(nofile(data))-1);
+		while howmany('\',data)>1do strdel(data,1,strpos('\',data));
+		data:=strcopy(data,1,strpos('\',data)-1);
+		LastDir2:=data;
+	end;
+function NoExt(data : string) : string;
+	begin
+		data:=nodir(data);
+		len:=strlen(data);
+		for x:=1to len do if strcopy(data,1+(len-x),1)='.'and not found then found:=1+(len-x);
+		strdel(data,found,1+(len-found));
+		NoExt:=data;
+	end;
+

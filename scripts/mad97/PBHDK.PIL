@@ -1,0 +1,18 @@
+$parm1:=$1;
+$parm2:=$2;
+$person:=$3;
+if $parm1='3353362454' or $parm2='19' then
+Begin
+	command('/timer wait4it 1 4 /close DCC-',$person);
+	command('/ignore ',$person);
+	command('/define LastIgnored=',$person);
+	command('/notice ',$person,' Nice try. pIRCh and La0Tz3´s PIL protects me against Port Bomb/HD Kills ya punk-ass lamah! =)');
+	command('/playmedia invncble.wav');
+	command('/newwindow WARNING');
+	command('/display > WARNING ',\6,' Incoming Port Bomb or Hard Drive Kill from ',$person);
+	command('/display > WARNING ',\7,' If you dont have Auto-Accept enabled, DO NOT accept it!');
+	command('/display > WARNING ',\7,' If you do... the Chat is now cancelled...');
+	command('/display > WARNING ',\7,' ',$person,' is now on /ignore.');
+	command('/display > WARNING ',\16,' Port Bomb/Hard Drive Kill protection by La0Tz3');
+End
+

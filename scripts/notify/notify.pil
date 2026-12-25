@@ -1,0 +1,470 @@
+{SunScripts Nickname Notify Version 2.0}
+{Required Events:
+ON TEXT:*yournickname*:#:/runscript [notify] nothing REGULAR $nick # $time $date *1
+ON ACTION:*yournickname*:#:/runscript [notify] nothing ACTION $nick # $time $date *1
+Of course replace "yournickname" with your nickname
+To start PIL Script type
+"/runscript [notify] start"        (Without Quotes)
+If you need more help in setting up..Please refer to the help file provided with this script
+if you did not receive a help file you can get one at:
+http://www.adorable.com/sunscript }
+$glasses:=$1;
+$contacts:=*2;
+if strupper($glasses) = 'START' then
+begin
+$ini:=$pirchpath+'pirch32.ini';
+$ini2:=$pirchpath+'notify.ini';
+$loggg:=$pirchpath+'notify.txt';
+$spath:=iniread($ini,'Sound','SoundPath','no sound path');
+$reading:=iniread($ini2,'Note','pos','120');
+$reading2:=iniread($ini2,'Note','down','40');
+readoh:=strtoint($reading);
+readoh2:=strtoint($reading2);
+newnote:=createwindow('Notify Nickname SunScript©',readoh,readoh2,415,160);
+wildflowers:=creategadget(newnote,2,5,5,80,20);
+setwindowattr(wildflowers,2,16711935);
+setwindowattr(wildflowers,1,0);
+youdontknow:=creategadget(newnote,2,85,5,80,20);
+setwindowattr(youdontknow,2,16711935);
+setwindowattr(youdontknow,1,0);
+howitfeels:=creategadget(newnote,2,165,5,80,20);
+setwindowattr(howitfeels,2,16711935);
+setwindowattr(howitfeels,1,0);
+timeto:=creategadget(newnote,2,245,5,80,20);
+setwindowattr(timeto,2,16711935);
+setwindowattr(timeto,1,0);
+moveon:=creategadget(newnote,2,325,5,80,20);
+setwindowattr(moveon,2,16711935);
+setwindowattr(moveon,1,0);
+wildflowers2:=creategadget(newnote,1,17,30,20,20);
+setwindowtext(wildflowers2,'Nickname');
+youdontknow2:=creategadget(newnote,1,100,30,20,20);
+setwindowtext(youdontknow2,'Channel');
+howitfeels2:=creategadget(newnote,1,189,30,20,20);
+setwindowtext(howitfeels2,'Time');
+timeto2:=creategadget(newnote,1,269,30,20,20);
+setwindowtext(timeto2,'Sound');
+moveon2:=creategadget(newnote,1,349,30,20,20);
+setwindowtext(moveon2,'Status');
+itsgood:=creategadget(newnote,13,2,50,405,50);
+iniwrite($ini2,'Note','system','On');
+systempower:=creategadget(newnote,4,55,110,60,20);
+wownifty:=creategadget(newnote,4,114,110,60,20);
+whatif:=creategadget(newnote,4,173,110,60,20);
+niftywow:=creategadget(newnote,4,232,110,60,20);
+ofus:=creategadget(newnote,4,291,110,60,20);
+setwindowtext(ofus,'About');
+setwindowtext(wownifty,'Clear');
+setwindowtext(niftywow,'Options');
+setwindowtext(whatif,'View Log');
+setwindowtext(systempower,'On/Off');
+setevent(newnote,1,'/runscript [notify] yepyepyep'); 
+$spath22:=iniread($ini2,'Note','Sound','none');
+setwindowtext(timeto,$spath22);
+$testing:=iniread($ini2,'Note','system','offon');
+setwindowtext(moveon,$testing);
+setevent(systempower,1,'/runscript [notify] yepyepyepyep'); 
+setevent(wownifty,1,'/runscript [notify] interesting');
+setevent(niftywow,1,'/runscript [notify] ohhh'); 
+setevent(whatif,1,'/runscript [notify] notenote');
+setevent(ofus,1,'/runscript [notify] about');
+end;
+if $glasses = 'ummm' and $testing = 'On' and iniread($ini2,'Note','water','off') = 'Log Off' then
+begin
+setwindowtext(wildflowers,$acard);
+setwindowtext(youdontknow,$bcard);
+setwindowtext(howitfeels,$ccard);
+$wowz:= '['+$ccard+']'+' '+'<'+$acard+'>'+' '+$ecard;
+wowworks:=listappend(itsgood,$wowz);
+end;
+if $glasses = 'ummmyah' and $testing = 'On' and iniread($ini2,'Note','water','off') = 'Log Off' then
+begin
+setwindowtext(wildflowers,$acard);
+setwindowtext(youdontknow,$bcard);
+setwindowtext(howitfeels,$ccard);
+$wowz:=\14+'['+$ccard+']'+' '+$acard+' '+$ecard;
+wowworks:=listappend(itsgood,$wowz);
+end;
+if $glasses = 'ummmyah' and $testing = 'On' and iniread($ini2,'Note','water','off') = 'Log On' then
+begin
+setwindowtext(wildflowers,$acard);
+setwindowtext(youdontknow,$bcard);
+setwindowtext(howitfeels,$ccard);
+$wowz:=\14+'['+$ccard+']'+' '+$acard+' '+$ecard;
+$wowz2:=$fcard+' '+'['+$ccard+']'+' Action '+$acard+' '+$ecard;
+wowworks:=listappend(itsgood,$wowz);
+command ('/write -I1 ',$loggg,' ',$wowz2);
+end;
+if $glasses = 'ummm' and $testing = 'On' and iniread($ini2,'Note','water','off') = 'Log On' then
+begin
+setwindowtext(wildflowers,$acard);
+setwindowtext(youdontknow,$bcard);
+setwindowtext(howitfeels,$ccard);
+$wowz:= '['+$ccard+']'+' '+'<'+$acard+'>'+' '+$ecard;
+$wowz2:= $fcard+' '+'['+$ccard+']'+' '+'<'+$acard+'>'+' '+$ecard;
+wowworks:=listappend(itsgood,$wowz);
+command ('/write -I1 ',$loggg,' ',$wowz2);
+end;
+if $glasses ='sound' and $testing = 'On' and iniread($ini2,'Note','pent','off') = 'Sound On' then
+begin
+$sname:=getwindowtext(timeto);
+command('/playmedia ',$spath,'\',$sname);
+end;
+$blind:=strtoken($contacts);
+$gte:=*3;
+if strupper($blind) = 'REGULAR' then 
+begin
+$acard:=strtoken($gte);
+$bcard:=strtoken($gte);
+$ccard:=strtoken($gte);
+$dcard:=strtoken($gte);
+$fcard:=strtoken($gte);
+$ecard:=$gte;
+command('/runscript [notify] ummm');
+command('/runscript [notify] sound');
+end;
+if strupper($blind) = 'ACTION' then 
+begin
+$acard:=strtoken($gte);
+$bcard:=strtoken($gte);
+$ccard:=strtoken($gte);
+$dcard:=strtoken($gte);
+$fcard:=strtoken($gte);
+$ecard:=$gte;
+command('/runscript [notify] ummmyah');
+command('/runscript [notify] sound');
+end;
+if $glasses = 'yepyepyepyep' then
+begin
+$testing:='Off';
+setwindowtext(moveon,$testing);
+iniwrite($ini2,'Note','system',$testing);
+if $glasses = 'yepyepyep' then
+iniwrite($ini2,'Note','Sound',$worksworks);
+setevent(systempower,1,'/runscript [notify] tomanyyeps'); 
+end;
+if $glasses = 'tomanyyeps' then
+begin
+$testing:='On';
+setwindowtext(moveon,$testing);
+iniwrite($ini2,'Note','system',$testing);
+setevent(systempower,1,'/runscript [notify] yepyepyepyep'); 
+end;
+begin
+if $glasses = 'yepyepyep' then
+$testing:='Off';
+$off:='Off';
+$worksworks:=getwindowtext(timeto);
+iniwrite($ini2,'Note','system',$off);
+iniwrite($ini2,'Note','Sound',$worksworks);
+end;
+if $glasses = 'interesting' then
+begin
+listclear(itsgood);
+end;
+if $glasses = 'ohhh' then
+begin
+$testingagain:=iniread($ini2,'Note','pent','off');
+$testpart2:=iniread($ini2,'Note','water','Log Off');
+$testpart3:=iniread($ini2,'Note','setting','Default');
+$testpart4:=iniread($ini2,'Note','max','Default');
+tonight:=createwindow('Options for Notify -SunScript',150,50,170,180);
+video:=creategadget(tonight,1,5,12,50,20);
+setwindowtext(video,'Sound');
+windows:=creategadget(tonight,8,60,10,100,20);
+setwindowtext(windows,$testingagain); 
+yeah2:=listinsert(windows,1,'Sound On');
+yeah3:=listinsert(windows,2,'Sound Off');
+nineteen:=creategadget(tonight,1,5,37,50,20);
+gettingold:=creategadget(tonight,1,5,62,50,20);
+setwindowtext(gettingold,'Position');
+windows95:=creategadget(tonight,8,60,35,100,20);
+yeah4:=listinsert(windows95,1,'Log On');
+yeah5:=listinsert(windows95,2,'Log Off');
+setwindowtext(windows95,$testpart2);
+setwindowtext(nineteen,'Logging');
+windowsnt:=creategadget(tonight,8,60,60,100,20);
+yeah6:=listinsert(windowsnt,1,'Default');
+yeah7:=listinsert(windowsnt,2,'Top Left');
+yeah8:=listinsert(windowsnt,3,'Bottom Left');
+yeah9:=listinsert(windowsnt,4,'Top Right');
+yeah10:=listinsert(windowsnt,5,'Bottom Right');
+yeah11:=listinsert(windowsnt,6,'Center');
+jayleno:=creategadget(tonight,4,5,100,50,20);
+scaryanimal:=creategadget(tonight,4,55,100,50,20);
+latenight:=creategadget(tonight,4,105,100,50,20);
+lovehides:=creategadget(tonight,4,5,120,50,20);
+davidletterman:=creategadget(tonight,4,55,120,50,20);
+tonightshow:=creategadget(tonight,4,105,120,50,20);
+setwindowtext(tonightshow,'Help');
+setwindowtext(lovehides,'Default');
+setwindowtext(scaryanimal,'Custom');
+setwindowtext(latenight,'Restart');
+setwindowtext(jayleno,'Change');
+setwindowtext(windowsnt,$testpart3);
+setwindowtext(itstooreal,$testpart4);
+setwindowtext(davidletterman,'Close');
+setevent(jayleno,1,'/runscript [notify] change'); 
+setevent(latenight,1,'/runscript [notify] longago');
+setevent(davidletterman,1,'/runscript [notify] closing'); 
+setevent(tonightshow,1,'/runscript [notify] summerdays');
+setevent(scaryanimal,1,'/runscript [notify] needname');
+setevent(lovehides,1,'/runscript [notify] finallyover');
+end;
+if $glasses = 'finallyover' then
+begin
+destroywindow(tonight);
+destroywindow(helpmeplease);
+destroywindow(newnote);
+destroywindow(scaryw);
+iniwrite($ini2,'Note','Sound','Page');
+iniwrite($ini2,'Note','pent','Sound On');
+iniwrite($ini2,'Note','water','Log Off');
+iniwrite($ini2,'Note','pos','120');
+iniwrite($ini2,'Note','down','40');
+iniwrite($ini2,'Note','setting','Default');
+command('/runscript [notify] start');
+end;
+if $glasses = 'summerdays' then
+begin
+helpmeplease:=createwindow('Help for notify options',150,100,290,350);
+helpmegad:=creategadget(helpmeplease,13,1,5,280,300);
+helpap:=listappend(helpmegad,'1.Sound: Sets notify sound on or off');
+helpap2:=listappend(helpmegad,'2.Logging: Sets notify box loggin on or off');
+helpap3:=listappend(helpmegad,'3.Position: Sets notify window starting position(based on a 640-480 screen)');
+helpap4:=listappend(helpmegad,'4.Change Button: If you made any changes.. you must press this button');
+helpap5:=listappend(helpmegad,'5.Custom Button: This allows you to customize the window start postion instead of using one of the defaults');
+helpap6:=listappend(helpmegad,'6.Restart Button: If you made any changes to "Position" scrollbox and want the changes to take affect now, Click on this box');
+helpap7:=listappend(helpmegad,'7.Default Button: Sets everything back to the default options');
+helpap8:=listappend(helpmegad,'8. Close Button: Closes options, doesnt save any thing');
+end;
+if $glasses = 'needname' then
+begin
+$learnword:=iniread($ini2,'Note','pos','120');
+$learndos:=iniread($ini2,'Note','down','40');
+scaryw:=createwindow('Customize Position',130,100,112,100);
+fonecomp:=creategadget(scaryw,1,5,7,30,20);
+setwindowtext(fonecomp,'Vertical');
+isee:=creategadget(scaryw,2,75,5,30,20);
+setwindowattr(isee,2,16711935);
+setwindowattr(isee,1,0);
+outoftime:=creategadget(scaryw,1,5,29,30,20);
+setwindowtext(outoftime,'Horizontal');
+radiosong:=creategadget(scaryw,2,75,26,30,20);
+setwindowattr(radiosong,2,16711935);
+setwindowattr(radiosong,1,0);
+setwindowtext(isee,$learnword);
+setwindowtext(radiosong,$learndos);
+doorbell:=creategadget(scaryw,4,5,55,50,20);
+knock:=creategadget(scaryw,4,55,55,50,20);
+setwindowtext(knock,'Cancel');
+setwindowtext(doorbell,'Change');
+setevent(doorbell,1,'/runscript [notify] changingwin');
+end;
+if $glasses = 'changingwin' then
+begin
+$low:=getwindowtext(isee);
+$low2:=getwindowtext(radiosong);
+iniwrite($ini2,'Note','pos',$low);
+iniwrite($ini2,'Note','down',$low2);
+iniwrite($ini2,'Note','setting','Custom');
+destroywindow(tonight);
+destroywindow(helpmeplease);
+destroywindow(newnote);
+destroywindow(scaryw);
+command('/runscript [notify] start');
+end;
+if $glasses = 'change' then
+begin
+$heylover:=getwindowtext(windowsnt);
+$under:=getwindowtext(windows);
+iniwrite($ini2,'Note','pent',$under);
+$pressure:=getwindowtext(windows95);
+iniwrite($ini2,'Note','water',$pressure);
+destroywindow(tonight);
+end;
+if $glasses = 'longago' then
+begin
+$heylover:=getwindowtext(windowsnt);
+$under:=getwindowtext(windows);
+iniwrite($ini2,'Note','pent',$under);
+$pressure:=getwindowtext(windows95);
+iniwrite($ini2,'Note','water',$pressure);
+command('/runscript [notify] gettinglate');
+end;
+if $heylover = 'Default' then
+begin
+iniwrite($ini2,'Note','pos','120');
+iniwrite($ini2,'Note','down','40');
+iniwrite($ini2,'Note','setting','Default');
+end;
+if $heylover = 'Top Left' then
+begin
+iniwrite($ini2,'Note','pos','0');
+iniwrite($ini2,'Note','down','0');
+iniwrite($ini2,'Note','setting','Top Left');
+end;
+if $heylover = 'Bottom Left' then
+begin
+iniwrite($ini2,'Note','pos','0');
+iniwrite($ini2,'Note','down','300');
+iniwrite($ini2,'Note','setting','Bottom Left');
+end;
+if $heylover = 'Top Right' then
+begin
+iniwrite($ini2,'Note','pos','223');
+iniwrite($ini2,'Note','down','0');
+iniwrite($ini2,'Note','setting','Top Right');
+end;
+if $heylover = 'Bottom Right' then
+begin
+iniwrite($ini2,'Note','pos','223');
+iniwrite($ini2,'Note','down','300');
+iniwrite($ini2,'Note','setting','Bottom Right');
+end;
+if $heylover = 'Center' then
+begin
+iniwrite($ini2,'Note','pos','115');
+iniwrite($ini2,'Note','down','150');
+iniwrite($ini2,'Note','setting','Center');
+end;
+if $glasses = 'gettinglate' then
+begin
+destroywindow(tonight);
+destroywindow(helpmeplease);
+destroywindow(newnote);
+destroywindow(scaryw);
+command('/runscript [notify] start');
+end;
+if $glasses = 'closing' then
+begin
+destroywindow(tonight);
+end;
+if $glasses = 'notenote' then
+begin
+command('/run notepad.exe ',$loggg);
+end;
+if strupper($glasses)='ABOUT' then 
+begin
+sunscript:=createwindow('About SunScript PILs',150,150,270,150);
+aboutthansk:=creategadget(sunscript,2,63,10,140,20);
+setwindowtext(aboutthansk,' SunScript Nickname Notify'); 
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(aboutthansk,1,0);
+aboutlovers:=creategadget(sunscript,2,24,40,100,20);
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutlovers,1,0);
+aboutyounme:=creategadget(sunscript,2,140,40,100,20);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutyounme,1,0);
+aboutsonyspeakers:=creategadget(sunscript,2,82,65,100,20);
+setwindowattr(aboutsonyspeakers,2,16711935);
+setwindowattr(aboutsonyspeakers,1,0);
+anotherlabel:=creategadget(sunscript,2,45,93,180,20);
+setwindowattr(anotherlabel,2,16777215);
+setwindowattr(anotherlabel,1,0);
+setwindowtext(anotherlabel,'http://www.adorable.com/sunscript');
+command('/timer notifysmile -1 .07 /runscript [notify] woowoo');
+command('/timer notifyabout23 -1 .07 /runscript [notify] ewww');
+end;
+if strupper($glasses)='WOOWOO' then 
+begin
+abc:=abc+1;
+if abc=1 then
+begin
+setwindowattr(aboutthansk,2,16711808);
+setwindowattr(anotherlabel,2,16711808);
+end;
+if abc=2 then
+begin
+setwindowattr(aboutthansk,2,16777215);
+setwindowattr(anotherlabel,2,16777215);
+abc:=0;
+end;
+end;
+setevent(sunscript,1,'/runscript [notify] aboutstop');
+if strupper($glasses)='EWWW' then 
+begin
+efg:=efg+1;
+if efg <= 30 then
+begin
+setwindowtext(aboutlovers,'       Created by       ');
+setwindowtext(aboutyounme,'         Version          ');
+setwindowtext(aboutsonyspeakers,'    Release Date      ');
+end;
+if efg = 31 then
+begin
+setwindowtext(aboutlovers,'                             Dot and bbb');
+setwindowtext(aboutyounme,'                                   2.0 ');
+setwindowtext(aboutsonyspeakers,'                              12/21/96 ');
+end;
+if efg > 32 and efg < 55 then
+begin
+$aboutfeedme:=getwindowtext(aboutlovers);
+strdel($aboutfeedme,1,1);
+setwindowtext(aboutlovers,$aboutfeedme);
+$felllikethis:=getwindowtext(aboutyounme);
+strdel($felllikethis,1,1);
+setwindowtext(aboutyounme,$felllikethis);
+$aboutnec:=getwindowtext(aboutsonyspeakers);
+strdel($aboutnec,1,1);
+setwindowtext(aboutsonyspeakers,$aboutnec);
+end;
+if efg >=56 and efg <=58  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=58 and efg <=60  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=62 and efg <=64  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=66 and efg <=68  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg >=68 and efg <=70  then
+begin
+setwindowattr(aboutlovers,2,0);
+setwindowattr(aboutyounme,2,0);
+setwindowattr(aboutsonyspeakers,2,0);
+end;
+if efg >=72 and efg <=74  then
+begin
+setwindowattr(aboutlovers,2,16711935);
+setwindowattr(aboutyounme,2,16711935);
+setwindowattr(aboutsonyspeakers,2,16711935);
+end;
+if efg > 75 and efg < 95 then 
+begin
+$aboutfeedme3:=getwindowtext(aboutlovers);
+strdel($aboutfeedme3,1,1);
+setwindowtext(aboutlovers,$aboutfeedme3);
+$aboutbemyfault:=getwindowtext(aboutyounme);
+strdel($aboutbemyfault,1,1);
+setwindowtext(aboutyounme,$aboutbemyfault);
+$aboutneatoca:=getwindowtext(aboutsonyspeakers);
+strdel($aboutneatoca,1,1);
+setwindowtext(aboutsonyspeakers,$aboutneatoca);
+end;
+if efg = 99 then
+begin
+efg:=0;
+end;
+end;
+if strupper($glasses)='ABOUTSTOP' then 
+begin
+command('/timer notifysmile die');
+command('/timer notifyabout23 die');
+end;

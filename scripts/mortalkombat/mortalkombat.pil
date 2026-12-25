@@ -1,0 +1,348 @@
+{
+MortalKombat V.03 By EvilSlash 
+to run type /runscript [mortalkombat] start <player1> #channelname <player2>
+when it starts if it doesnt display the names of the fighters type /clearcache 
+and run the script again required events ON TEXT:!hit:#:/runscript [mortalkombat] hit $nick #
+and ON TEXT:!finish*:#:/runscript [fatality] finish $nick # $2
+all questions go to evilslash@hotmail.com
+}
+$cmd := $1;
+$nick := $2;
+$chan := $3;
+$nick2 := $4;
+$color1 := '8,8';
+$color2 := '4,4';
+if $cmd='start' then begin
+$fighterA := $nick;
+$fighterB := $nick2;
+command('/define meterbar1=30');
+command('/define meterbar2=30');
+command('/define fighter1=',$fighterA);
+command('/define fighter2=',$fighterB);
+command('/msg ',$chan,' A fight between 4',$fighter1,' and 4',$fighter2,' is going to take place in ',$chan);
+command('/msg ',$chan,' 9',$fighter1,': 8,8-----------------------------');
+command('/msg ',$chan,' 9',$fighter2,': 8,8-----------------------------');
+command('/msg ',$chan,' 4Type !hit 4to hit');
+end;
+if $cmd='hit' then begin
+convert := strtoint($meterbar1);
+convert2 := strtoint($meterbar2);
+if ($nick=$fighter1) then begin
+hit := random(5)+1;
+damage1:= convert2 - hit;
+command('/define meterbar2=',damage1);
+command('/ignore ',$fighter1);
+command('/ignore -d ',$fighter2);
+if $meterbar2='30' then begin
+$life2 := $color1+''
+end;
+if $meterbar2='29' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='28' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='27' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='26' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='25' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='24' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='23' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='22' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='21' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='20' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='19' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='18' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='17' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='16' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='15' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='14' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='13' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='12' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='11' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='10' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='9' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='8' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='7' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='6' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='5' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='4' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='3' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='2' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='1' then begin
+$life2 := $color1+''+$color2+'';
+end;
+if $meterbar2='0' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar2='-1' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar2='-2' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar2='-3' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar2='-4' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar2='-5' then begin
+$life2 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter2,' to do your fatality ',$fighter1);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+command('/msg ',$chan,' 12',$fighter1,' 1hits 12',$fighter2,' 1for ',hit,' 1damage');
+command('/msg ',$chan,' 9',$fighter2,': ',$life2);
+end
+else if ($nick=$fighter2) then begin
+hit := random(5)+1;
+damage1:= convert - hit;
+command('/define meterbar1=',damage1);
+command('/ignore ',$fighter2);
+command('/ignore -d ',$fighter1);
+if $meterbar1='30' then begin
+$life1 := $color1+''
+end;
+if $meterbar1='29' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='28' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='27' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='26' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='25' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='24' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='23' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='22' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='21' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='20' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='19' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='18' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='17' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='16' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='15' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='14' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='13' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='12' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='11' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='10' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='9' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='8' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='7' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='6' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='5' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='4' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='3' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='2' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='1' then begin
+$life1 := $color1+''+$color2+'';
+end;
+if $meterbar1='0' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar1='-1' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar1='-2' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar1='-3' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar1='-4' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+if $meterbar1='-5' then begin
+$life1 := '4FINISH HIM';
+command('/ignore -d ',$fighter1,' ');
+command('/ignore -d ',$fighter2,' ');
+command('/msg ',$chan,' 4Type !finish ',$fighter1,' to do your fatality ',$fighter2);
+command('/undefine fighter1');
+command('/undefine fighter2');
+command('/undefine meterbar1');
+command('/undefine meterbar2');
+end;
+command('/msg ',$chan,' 12',$fighter2,' 1hits 12',$fighter1,' 1for ',hit,' 1damage');
+command('/msg ',$chan,' 9',$fighter1,': ',$life1);
+end
+end;

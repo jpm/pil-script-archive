@@ -1,0 +1,114 @@
+{read the streetfighter.txt if you want to know what to do IF YOU DONT READ IT YOU WILL BE LOST}
+$cmd := $1;
+$nik := $2;
+$fightchan := $3;
+$nik2 := $4;
+if $cmd='start' then begin
+$continue := 'true';
+$fighterA := $nik;
+$fighterB := $nik2;
+command('/define meter1=50');
+command('/define meter2=50');
+command('/define fighter1=',$fighterA);
+command('/define fighter2=',$fighterB);
+command('/msg ',$fightchan,' Battle between ',$fighter1,' and ',$fighter2,' has begun! type !punch to punch or !kick to kick ');
+end;
+if $continue <> 'true' then begin
+halt;
+end;
+if $cmd='punch' then begin
+hp1 := strtoint($meter1);
+hp2 := strtoint($meter2);
+if ($nik=$fighter1) and (hp1 > 0) and (hp2 > 0) then begin
+damage := random(5)+1;
+newhp2 := hp2-damage;
+command('/define meter2=',newhp2);
+command('/ignore ',$fighter1);
+command('/ignore -d ',$fighter2);
+if (damage = 0) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Warrior ',$fighter2,' has 4BLOCKED ',$fighter1,'s attack!')
+else if (damage <= 2) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' punches ',$fighter2,' with a glancing blow! a ',damage,' point HIT!')
+else if (damage <= 4) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' swings relentlessly at ',$fighter2,'! The blows resulting in a HIT of ',damage,' points!')
+else
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' delivers a 4CRUSHING punch! ',$fighter2,' staggers back at the force of the ',damage,' point HIT!');
+command('/msg ',$fightchan,' 4[Life Meter: ',$fighter1,':  ',$meter1,' ',$fighter2,':  ',$meter2,'4]');
+end
+else if ($nik = $fighter2) and (hp2 > 0) and (hp1 > 0) then begin
+damage := random(5)+1;
+newhp1 := hp1-damage;
+command('/define meter1=',newhp1);
+command('/ignore ',$fighter2);
+command('/ignore -d ',$fighter1);
+if (damage = 0) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' has 4BLOCKED ',$fighter2,'s attack!')
+else if (damage <= 2) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' punches ',$fighter1,' with a glancing blow! a ',damage,' point HIT!')
+else if (damage <= 4) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' punches relentlessly at ',$fighter1,'! The blows resulting in a HIT of ',damage,' points!')
+else
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' delivers a 4CRUSHING punch! ',$fighter1,' staggers back at the force of the ',damage,' point HIT!');
+command('/msg ',$fightchan,' 4[Life Meter: ',$fighter1,':  ',$meter1,' ',$fighter2,':  ',$meter2,'4]');
+end
+else if (hp2 <= 0) or (hp1 <=0) then begin
+$continue := 'false';
+if hp1 <= 0 then
+$winner := strupper($fighter2)
+else if hp2 <= 0 then
+$winner := strupper($fighter1);
+command('/ignore -d ',$fighter1);
+command('/ignore -d ',$fighter2);
+command('/msg ',$fightchan,' 8,1****11((((4 ',$winner,' WINS!! 11))))8****');
+end
+else
+writeln('Variables not defined... to play type /runscript [streetfighter] start nick1 channel nick2');
+end;
+if $cmd='kick' then begin
+hp1 := strtoint($meter1);
+hp2 := strtoint($meter2);
+if ($nik=$fighter1) and (hp1 > 0) and (hp2 > 0) then begin
+damage := random(7);
+newhp2 := hp2-damage;
+command('/define meter2=',newhp2);
+command('/ignore ',$fighter1);
+command('/ignore -d ',$fighter2);
+if (damage = 0) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' has 4BLOCKED ',$fighter1,'s attack!')
+else if (damage <= 2) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' kicks ',$fighter2,' with a glancing blow! a ',damage,' point HIT!')
+else if (damage <= 4) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' roundhouses ',$fighter2,'! The blows resulting in a HIT of ',damage,' points!')
+else
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' delivers a 4CRUSHING jumpkick! ',$fighter2,' staggers back at the force of the ',damage,' point HIT!');
+command('/msg ',$fightchan,' 4[Life Meter: ',$fighter1,':  ',$meter1,' ',$fighter2,':  ',$meter2,'4]');
+end
+else if ($nik = $fighter2) and (hp2 > 0) and (hp1 > 0) then begin
+damage := random(5)+1;
+newhp1 := hp1-damage;
+command('/define meter1=',newhp1);
+command('/ignore ',$fighter2);
+command('/ignore -d ',$fighter1);
+if (damage = 0) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter1,' has 4BLOCKED ',$fighter2,'s attack!')
+else if (damage <= 2) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' kicks ',$fighter1,' with a glancing blow! a ',damage,' point HIT!')
+else if (damage <= 4) and (hp1 > 0) and (hp2 > 0) then
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' roundhouses ',$fighter1,'! The blows resulting in a HIT of ',damage,' points!')
+else
+command('/msg ',$fightchan,' The Fighter ',$fighter2,' delivers a 4CRUSHING jumpkick! ',$fighter1,' staggers back at the force of the ',damage,' point HIT!');
+command('/msg ',$fightchan,' 4[Life Meter: ',$fighter1,':  ',$meter1,' ',$fighter2,':  ',$meter2,'4]');
+end
+else if (hp2 <= 0) or (hp1 <=0) then begin
+$continue := 'false';
+if hp1 <= 0 then
+$winner := strupper($fighter2)
+else if hp2 <= 0 then
+$winner := strupper($fighter1);
+command('/ignore -d ',$fighter1);
+command('/ignore -d ',$fighter2);
+command('/msg ',$fightchan,' 8,1****11((((4 ',$winner,' WINS!! 11))))8****');
+end
+else
+writeln('Variables not defined... to play type /runscript [streetfighter] start nick1 channel nick2');
+end;

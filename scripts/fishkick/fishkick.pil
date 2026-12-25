@@ -1,0 +1,39 @@
+{THIS PIL IS FOR OPS
+Yes, now you can let the JERK roll a pair of colorful dice for a KICK  If he rollZ over 7 he can stay  7 loser'Z or less will be KICKED
+A revamp by _D_E_A_D_F_I_S_H_
+Required Event for testing: ON INPUT:*!dice*:#:/runscript [fishkick] # $me  (allows YOU to test roll)
+Required event: ON TEXT:!dice:#:/runscript [fishkick] # $nick 
+/whois $nick 
+/ping $nick
+Required Popup: <*((((><roll 4 kick><))))*> : 4,14«7»8H9«11»13E4«7»8Y9«11»11 13 $$1 1313 4«7»8Y9«11»13O4«7»8U 9«12 I was going 2 kick you, but we think you should roll the dice and see. type13  !dice  12or be kick/ban...
+}
+$chan := $1;
+$nick := $2;
+die1 := random(5)+1;
+begin
+	if die1=1 then $die1:='1,0  ·  ';
+	if die1=2 then $die1:='1,0 ` . ';
+	if die1=3 then $die1:='1,0 `·. ';
+	if die1=4 then $die1:='1,0 : : ';
+	if die1=5 then $die1:='1,0 :·: ';
+	if die1=6 then $die1:='1,0 ::: ';
+end
+die2 := random(5)+1;
+begin
+	if die2=1 then $die2:='1,0  ·  ';
+	if die2=2 then $die2:='1,0 ` . ';
+	if die2=3 then $die2:='1,0 `·. ';
+	if die2=4 then $die2:='1,0 : : ';
+	if die2=5 then $die2:='1,0 :·: ';
+	if die2=6 then $die2:='1,0 ::: ';
+end
+begin
+	dietot :=die1 + die2
+end
+if dietot >= 7 then
+command('/msg ',$chan,' ','12,13 Needing a 7 or better to STAY HERE, 12,11<',$nick,'>','10,11 rolls a 4 [',die1+ 0,'] 10 and a 4 [',die2+ 0,'] 2 for a total of ',$die1,'8,11.',$die2,'4,11 [[',dietot,']] 6 Congrats - you can stay for now!!! -- 13 You must be one lucky son of a bitch !!!  ')
+else
+begin
+command('/msg ',$chan,' ','12,13 Needing a 7 or better to STAY HERE, 9,1<',$nick,'>','4,1 rolls a 8 [',die1+ 0,'] 4 and a 8 [',die2+ 0,'] 4 for a total of ',$die1,'1,1.',$die2,'8,1 [[',dietot,']] 13 Too bad - well thanx for stopping bye, you definitely engaged the attention of # in an interesting and pleasant way $nick Thanx again! you looser!  good bye!  ');
+command('/kick ',$chan,' ',$nick );
+end

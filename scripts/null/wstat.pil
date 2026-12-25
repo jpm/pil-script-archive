@@ -1,0 +1,13 @@
+{gui status pil}
+$woohoo := *1
+if $woohoo = 'create' then ugh := createwindow('Stats:',1,54,200,100) else destroywindow(ugh);
+title := creategadget(ugh,1,1,1,200,15);
+server := creategadget(ugh, 1,1,15,200,15);
+host := creategadget(ugh, 1,1,30,200,15);
+date := creategadget(ugh,1,1,45,200,15);
+time := creategadget(ugh,1,1,60,200,15);
+setwindowtext(title, ' IP: '+ $ip);
+setwindowtext(server, 'Server: '+ $server);
+setwindowtext(host, 'Host: '+$host);
+setwindowtext(date, 'Date: '+$date);
+setwindowtext(time, 'Time Started: '+$time);

@@ -1,0 +1,14 @@
+{hugmix.pil written by MtnMan 6/3/97
+Alias or popup - HM:/runscript [hugmix] $1
+}
+$source := *1;
+$target := '';
+k := strlen($source);
+for i := 1 to k do
+begin
+	rand := random(k-1) +1;
+	$target := $target + strcopy($source,rand,1);
+	strdel($source,rand,1);
+	k := k - 1;
+end;
+command('/msg ',$audience,' ',\2,$me,' hugs 6',*1,'5 so hard, he mixes them all up 4{{10',$target,'4}}',\2);

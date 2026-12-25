@@ -1,0 +1,377 @@
+{Usage: Add the following alias called GHB
+-----------------------------------------
+/runscript [greetshugsbyes] $1 $2
+-----------------------------------------
+then type /ghb create <channelname>
+}
+$cmd := $1;
+$chan := $2;
+$nummembers := $3;
+if $cmd = 'create' then begin
+	$t := 'WhizzBanger Greeter/Kick/Banner for--->'+$chan;
+	messid := createwindow($t,115,65,405,220);
+	control := creategadget(messid,1,5,8,50,18);
+	setevent(messid,1,'/runscript [greetshugsbyes] close');
+	massnickpane := creategadget(messid,7,5,5,100,140);
+	selectnickpane := creategadget(messid,7,295,5,100,140);	
+		{Refresh}
+	control := createGadget(messid,4,5,150,50,20);
+	setevent(control,1,'/runscript [greetshugsbyes] Refresh ' + $chan + ' ' + $members);
+	setwindowtext(control,'&Refresh');
+		{Select}
+	control := createGadget(messid,4,55,150,50,20);
+	setevent(control,1,'/runscript [greetshugsbyes] Select ' + $chan);
+	setwindowtext(control,'&Select');
+		{BanMethod}
+	control := creategadget(messid,1,110,153,60,20);
+	setwindowtext(control,'Ban method:');
+	banmethodbox := createGadget(messid,8,170,150,120,20);
+	setwindowtext(banmethodbox,iniread('c:\pirch32\tools.ini','MassStuff','BanMethod','2 Ident Server'));
+	index := listappend(banmethodbox,'0 User');
+	index := listappend(banmethodbox,'1 Ident Port Server');
+	index := listappend(banmethodbox,'2 Ident Server');
+	index := listappend(banmethodbox,'3 Port Server');
+	index := listappend(banmethodbox,'4 Nick Only');
+	index := listappend(banmethodbox,'5 Server Only');
+		{Delete}
+	control := createGadget(messid,4,295,150,50,20);
+	setevent(control,1,'/runscript [greetshugsbyes] Delete ' + $chan);
+	setwindowtext(control,'&Delete');
+		{Clear}
+	control := createGadget(messid,4,345,150,50,20);
+	setevent(control,1,'/runscript [greetshugsbyes] Clear ' + $chan);
+	setwindowtext(control,'&Clear');
+	$labels := '&MassGreet &MassHug &MassBye &MassKick &MassMultiKick &MassBan &MassKickBan';
+	$commands := 'MassGreet MassHug MassBye MassKick MassMultiKick MassBan MassKickBan';
+	for i := 0 to 6 do begin
+		control := creategadget(messid,4,110,(20*i)+5,80,20);
+		setevent(control,1,'/runscript [greetshugsbyes] '+strtoken($commands) + ' ' + $chan);
+		setwindowtext(control,strtoken($labels));
+	end;
+	$labels := '&SelectGreet &SelectHug &SelectBye &SelectKick &SelectMultiKick &SelectBan &SelectKickBan';
+	$commands := 'SelectGreet SelectHug SelectBye SelectKick SelectMultiKick SelectBan SelectKickBan';
+	for i := 0 to 6 do begin
+		control := creategadget(messid,4,210,(20*i)+5,80,20);
+		setevent(control,1,'/runscript [greetshugsbyes] '+strtoken($commands) + ' ' + $chan);
+		setwindowtext(control,strtoken($labels));
+	end;
+		{Kick reasons}
+	control := creategadget(messid,1,5,178,60,20);
+	setwindowtext(control,'Kick reason:');
+	kickreasonbox := creategadget(messid,8,65,175,250,20);
+	resnum := 1;
+	z := true;
+	while z do begin
+		if fileread('c:\pirch32\kickres.txt',resnum,$s) then begin
+			resnum := resnum+1;
+			index := listappend(kickreasonbox,$s);
+		end else
+			z := false;
+	end;
+	setwindowtext(kickreasonbox,iniread('c:\pirch32\tools.ini','MassStuff','KickReason','Just for the fun of it!'));
+		{multipane}
+	control := creategadget(messid,1,320,178,60,20);
+	setwindowtext(control,'Mulit-kicks:');
+	multipane := createGadget(messid,2,375,175,20,20);
+	setwindowtext(multipane,iniread('c:\pirch32\tools.ini','MassStuff','MultiKicks','32'));
+		{Build mass nick list}
+	for x := 1 to strtoint($members) do
+		if nicklist($audience,x) <> $me then
+			index :=  listappend(massnickpane,nicklist($audience,x))
+end else if $cmd = 'close' then begin
+	iniwrite('c:\pirch32\tools.ini','MassStuff','MultiKicks',getwindowtext(multipane));
+	iniwrite('c:\pirch32\tools.ini','MassStuff','KickReason',getwindowtext(kickreasonbox));
+	if listsearch(kickreasonbox,getwindowtext(kickreasonbox)) = 0 then 
+		index := filewrite('c:\pirch32\kickres.txt',0,getwindowtext(kickreasonbox));
+	iniwrite('c:\pirch32\tools.ini','MassStuff','BanMethod',getwindowtext(banmethodbox));
+end else if $cmd = 'Select' then begin
+	selectnum := listselection(massnickpane);
+{	$select := listget(massnickpane,selectnum);}
+	index := listappend(selectnickpane,listget(massnickpane,selectnum));
+end else if $cmd = 'Refresh' then begin
+	listclear(massnickpane);
+	for x := 1 to strtoint($nummembers) do
+		if nicklist($chan,x) <> $me then
+			index :=  listappend(massnickpane,nicklist($chan,x));
+	command('/msg ',$chan, ' Leaving Refresh');
+end else if $cmd = 'Delete' then begin
+	index := listselection(selectnickpane);
+	errornum :=  listdelete(selectnickpane,index); 
+end else if $cmd = 'Clear' then begin
+	listclear(selectnickpane);
+end else if $cmd = 'MassGreet' then begin
+	command('/display '+$chan+' Made itno MassGreet');
+	n := 0;
+	$b := 'Hi, ';
+	$s := $b;
+	$t := 'and, WOW, I guess thats it!!!';
+	$u := ', ';
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$s);
+				$s := $b;
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \2 + $thisnick + \2 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		if n = 1 then
+			command('/msg ',$chan,' ',strcopy($s,1,strlen($s) - 2))
+		else
+			command('/msg ',$chan,' ',$s,$t);
+end else if $cmd = 'MassHug' then begin
+	n := 0;
+	$b := 'Cant help myself, ';
+	$s := $b;
+	$t := ' good stuff, huh?';
+	$u := ', ';
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$t,$s);
+				$s := $b;
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \3 + '((((((((' + \3 + \2 + $thisnick + \2 + \3 + '))))))))' + \3 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		command('/msg ',$chan,' ',$s,$t)
+end else if $cmd = 'MassBye' then begin
+	n := 0;
+	$b := 'Bye, ';
+	$s := $b;
+	$t := 'parting is such sweet sorrow {:-(';
+	$u := ', ';
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$s);
+				$s := 'Hi, ';
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \2 + $thisnick + \2 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		command('/msg ',$chan,' ',$s,$t);
+end else if $cmd = 'MassKick' then begin
+	$s := '';
+	$k :='';
+	opsonly := true;
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($k);
+			end;
+		end;
+	end;
+end else if $cmd = 'MassMultiKick' then begin
+	command('/msg ',$chan,' Made it into MultiKick');
+	$s := '';
+	$k :='';
+	opsonly := true;
+	for x := 1 to strtoint(getwindowtext(multipane)) do begin
+		command('/msg ',$chan,' One MultiKick');
+		for i := 1 to listcount(massnickpane) do begin
+			$thisnick :=  listget(massnickpane,i); 
+			if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+				if strlen($thisnick) > 0 then begin
+					$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+				end;
+				if strlen($thisnick) > 0 then begin
+					command($k);
+				end;
+			end;
+		end;
+	end;
+end else if $cmd = 'MassBan' then begin
+	$modemask := $2;
+	$s := '';
+	$b :='';
+	opsonly := true;
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$b := '/ban ' + $chan + ' ' + $thisnick + ' ' + strcopy(getwindowtext(banmethodbox),1,1);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($b);
+			end;
+		end;
+	end;
+end else if $cmd = 'MassKickBan' then begin
+	$modemask := $2;
+	$s := '';
+	$b :='';
+	$k :='';
+	opsonly := true;
+	for i := 1 to listcount(massnickpane) do begin
+		$thisnick :=  listget(massnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$b := '/ban ' + $chan + ' ' + $thisnick + ' ' + strcopy(getwindowtext(banmethodbox),1,1);
+				$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($b);
+				command($k);
+			end;
+		end;
+	end;
+end else if $cmd = 'SelectGreet' then begin
+	n := 0;
+	$b := 'Hi, ';
+	$s := $b;
+	$t := 'and, WOW, I guess thats it!!!';
+	$u := ', ';
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$s);
+				$s := $b;
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \2 + $thisnick + \2 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		if n = 1 then
+			command('/msg ',$chan,' ',strcopy($s,1,strlen($s) - 2))
+		else
+			command('/msg ',$chan,' ',$s,$t);
+end else if $cmd = 'SelectHug' then begin
+	n := 0;
+	$b := 'Cant help myself, ';
+	$s := $b;
+	$t := ' good stuff, huh?';
+	$u := ', ';
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$t,$s);
+				$s := $b;
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \3 + '((((((((' + \3 + \2 + $thisnick + \2 + \3 + '))))))))' + \3 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		command('/msg ',$chan,' ',$s,$t)
+end else if $cmd = 'SelectBye' then begin
+	n := 0;
+	$b := 'Bye, ';
+	$s := $b;
+	$t := 'parting is such sweet sorrow {:-(';
+	$u := ', ';
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			n := n + 1;
+			if strlen($s+$thisnick + $u + $t) > 255 then begin
+				command('/msg ',$chan,' ',$s);
+				$s := 'Hi, ';
+				n := 0;
+			end else begin
+				if strlen($thisnick) > 0 then
+					$s := $s + \2 + $thisnick + \2 + $u;		
+			end;
+		end;
+	end;
+	if strlen($s) > strlen($b) then
+		command('/msg ',$chan,' ',$s,$t);
+end else if $cmd = 'SelectKick' then begin
+	$s := '';
+	$k :='';
+	opsonly := true;
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($k);
+			end;
+		end;
+	end;
+end else if $cmd = 'SelectMultiKick' then begin
+	$s := '';
+	$k :='';
+	opsonly := true;
+	for x := 1 to strtoint(getwindowtext(multipane)) do begin
+		for i := 1 to listcount(selectnickpane) do begin
+			$thisnick :=  listget(selectnickpane,i); 
+			if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+				if strlen($thisnick) > 0 then begin
+					$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+				end;
+				if strlen($thisnick) > 0 then begin
+					command($k);
+				end;
+			end;
+		end;
+	end;
+end else if $cmd = 'SelectBan' then begin
+	$modemask := $2;
+	$s := '';
+	$b :='';
+	opsonly := true;
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$b := '/ban ' + $chan + ' ' + $thisnick + ' ' + strcopy(getwindowtext(banmethodbox),1,1);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($b);
+			end;
+		end;
+	end;
+end else if $cmd = 'SelectKickBan' then begin
+	$modemask := $2;
+	$s := '';
+	$b :='';
+	$k :='';
+	opsonly := true;
+	for i := 1 to listcount(selectnickpane) do begin
+		$thisnick :=  listget(selectnickpane,i); 
+		if ($thisnick <> $me) and ($thisnick <> 'X') and ($thisnick <> 'W') then begin
+			if strlen($thisnick) > 0 then begin
+				$b := '/ban ' + $chan + ' ' + $thisnick + ' ' + strcopy(getwindowtext(banmethodbox),1,1);
+				$k := '/kick ' + $chan + ' ' + $thisnick + ' ' + getwindowtext(kickreasonbox);
+			end;
+			if strlen($thisnick) > 0 then begin
+				command($b);
+				command($k);
+			end;
+		end;
+	end;
+end;

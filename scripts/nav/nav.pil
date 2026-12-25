@@ -1,0 +1,214 @@
+if StrUpper($1)='CREATE' then
+begin
+nav := createwindow('Navigateur par Spirch',25,25,750,550);
+nav1 := creategadget(nav,18,0,0,749,500);
+nav2 := creategadget(nav,8,0,500,505,25);
+nav3 := creategadget(nav,4,505,500,90,25);
+nav4 := creategadget(nav,4,595,500,90,25);
+nav6 := creategadget(nav,4,685,500,60,25);
+setwindowtext(nav2,'http://');
+setwindowtext(nav3,'&Visiter');
+setwindowtext(nav4,'&Bookmark');
+setwindowtext(nav6,'&Minimizer');
+setevent(nav3,1,'/runscript [nav] visiter');
+setevent(nav4,1,'/runscript [nav] bk');
+setevent(nav6,1,'/runscript [nav] min');
+navigateweb(nav1,'http://surf.to/spirch');
+end;
+
+if StrUpper($1)='BK' then
+begin 
+$bkf := $pirchpath+'bk.ini';
+bk := createwindow('Bookmark par Spirch',200,100,400,300);
+bk1 := creategadget(bk,7,0,0,310,277);
+bk2 := creategadget(bk,4,310,0,83,25);
+bk3 := creategadget(bk,4,310,30,83,25);
+bk4 := creategadget(bk,4,310,60,83,25);
+bk5 := creategadget(bk,4,310,90,83,25);
+null := creategadget(bk,7,0,0,0,0);
+setwindowattr(null,7,0);
+setwindowtext(bk2,'&Ajouter');
+setwindowtext(bk3,'&Effacer');
+setwindowtext(bk4,'&Ouvrir');
+setwindowtext(bk5,'É&dit');
+setevent(bk2,1,'/runscript [nav] add');
+setevent(bk3,1,'/runscript [nav] del');
+setevent(bk4,1,'/runscript [nav] open');
+setevent(bk5,1,'/runscript [nav] edit');
+$nbr := iniread($bkf,'page','nombres','0');
+nbr := strtoint($nbr);
+for a := 1 to nbr do
+begin
+$web1 := iniread($bkf,'page','nombre'+inttostr(a),'');
+web := listappend(bk1,$web1);
+end;
+end;
+
+if StrUpper($1)='ADD' then
+begin 
+$addbox1 := '';
+$addbox2 := '';
+addbox := inputquery('Donner un nom a l'+char(39)+'adresse.','Le nom est:',$addbox1);
+addbox3 := inputquery('Ajouter une adresse dans le Bookmark.','L'+char(39)+'adresse est:',$addbox2);
+if $addbox1 = '' then halt;
+if $addbox2 = '' then halt;
+iniwrite($bkf,'bookmark',$addbox1,$addbox2);
+$bkn := iniread($bkf,'page','nombres','0');
+nomb := strtoint($bkn);
+for a := 1 to nomb do
+begin
+$currententry := iniread($bkf,'page','nombre'+inttostr(a),'');
+null1 := listappend(null,$currententry);
+end;
+command('/remini ',$bkf,' page');
+alreadyinlist := listsearch(null,$addbox1);
+if alreadyinlist > 0 then
+dummy := listdelete(null,alreadyinlist);
+dumm := listappend(null,$addbox1);
+newentries := listcount(null);
+iniwrite($bkf,'page','nombres',inttostr(newentries));
+for a := 1 to newentries do
+begin
+$newentry := listget(null,a);
+iniwrite($bkf,'page','nombre'+inttostr(a),$newentry);
+end;
+listclear(null);
+listclear(bk1);
+$addentries := iniread($bkf,'page','nombres','');
+addentries := strtoint($addentries);
+for a := 1 to addentries do
+begin
+$addtolist := iniread($bkf,'page','nombre'+inttostr(a),'');
+dum := listappend(bk1,$addtolist);
+end;
+$addbox1 := '';
+$addbox2 := '';
+end;
+
+if StrUpper($1)='DEL' then
+begin 
+If ListCount(bk1)=0 then halt;
+delbox:= MessageBox('Êtes vous sure de vouloir effacer l'+char(39)+'adresse selectionner?','Effacer l'+char(39)+'adresse.',4);
+if delbox = 6 then	
+$username := ListGet(bk1,ListSelection(bk1));
+if $username = '' then halt;
+command('/remini ',$bkf , ' bookmark ' , $username);
+$entries := iniread($bkf,'page','nombres','0');
+entries := strtoint($entries);
+for a := 1 to entries do
+begin
+$currententry := iniread($bkf,'page','nombre'+inttostr(a),'');
+dummy := listappend(null,$currententry);
+end;
+command('/remini ',$bkf,' page');
+inlist := listsearch(null,$username);
+if inlist > 0 then
+dumm := listdelete(null,inlist);
+newentries := listcount(null);
+iniwrite($bkf,'page','nombres',inttostr(newentries));
+for a := 1 to newentries do
+begin
+$newentry := listget(null,a);
+iniwrite($bkf,'page','nombre'+inttostr(a),$newentry);
+end;
+listclear(null);
+listclear(bk1);
+$addentries := iniread($bkf,'page','nombres','');
+addentries := strtoint($addentries);
+for a := 1 to addentries do
+begin
+$addtolist := iniread($bkf,'page','nombre'+inttostr(a),'');
+dum := listappend(bk1,$addtolist);
+end;
+end;
+
+if StrUpper($1)='OPEN' then
+begin 
+If ListCount(bk1)=0 then halt;
+$name := ListGet(bk1,ListSelection(bk1));
+$adresse := iniread($bkf,'bookmark',$name,'');
+navigateweb(nav1,$adresse);
+end;
+
+if StrUpper($1)='VISITER' then
+begin 
+$blah := getwindowtext(nav2);
+addweb := listappend(nav2,$blah);
+navigateweb(nav1,$blah);
+end;
+
+if StrUpper($1)='EDIT' then
+begin 
+If ListCount(bk1)=0 then halt;
+$name := ListGet(bk1,ListSelection(bk1));
+$adresse := iniread($bkf,'bookmark',$name,'');
+ed := createwindow('Édit par Spirch',100,100,300,100);
+ed1 := creategadget(ed,2,0,0,300,17);
+ed2 := creategadget(ed,4,135,54,80,25);
+ed3 := creategadget(ed,4,215,54,80,25);
+setwindowtext(ed1,$adresse);
+setwindowtext(ed2,'&Sauvegarder');
+setwindowtext(ed3,'&Canceller');
+setevent(ed2,1,'/runscript [nav] edsave');
+setevent(ed3,1,'/runscript [nav] edcan');
+end;
+
+if StrUpper($1)='EDCAN' then
+begin 
+destroywindow(ed);
+end;
+
+if StrUpper($1)='EDSAVE' then
+begin 
+$addbox1 := '';
+$addbox1 := getwindowtext(ed1);
+if $addbox1 = '' then halt;
+command('/remini ',$bkf,' bookmark ' , $name);
+iniwrite($bkf,'bookmark',$name,$addbox1);
+$bkn := iniread($bkf,'page','nombres','0');
+nomb := strtoint($bkn);
+for a := 1 to nomb do
+begin
+$currententry := iniread($bkf,'page','nombre'+inttostr(a),'');
+null1 := listappend(null,$currententry);
+end;
+command('/remini ',$bkf,' page');
+alreadyinlist := listsearch(null,$name);
+if alreadyinlist > 0 then
+dummy := listdelete(null,alreadyinlist);
+dumm := listappend(null,$name);
+newentries := listcount(null);
+iniwrite($bkf,'page','nombres',inttostr(newentries));
+for a := 1 to newentries do
+begin
+$newentry := listget(null,a);
+iniwrite($bkf,'page','nombre'+inttostr(a),$newentry);
+end;
+listclear(null);
+listclear(bk1);
+$addentries := iniread($bkf,'page','nombres','');
+addentries := strtoint($addentries);
+for a := 1 to addentries do
+begin
+$addtolist := iniread($bkf,'page','nombre'+inttostr(a),'');
+dum := listappend(bk1,$addtolist);
+end;
+$addbox1 := '';
+$addbox2 := '';
+destroywindow(ed);
+end;
+
+if StrUpper($1)='MIN' then
+begin
+setwindowattr(nav,7,0);
+minwin := createwindow('Navigateur par Spirch',400,30,60,37);
+maxwin := creategadget(minwin,4,0,0,60,16);
+setwindowtext(maxwin,'Maximizer');
+setevent(maxwin,1,'/runscript [nav] max');
+end;
+
+if StrUpper($1)='MAX' then
+begin
+setwindowattr(nav,7,1);
+setwindowattr(minwin,7,0);
+end;

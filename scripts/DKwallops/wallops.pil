@@ -1,0 +1,17 @@
+{Wallops PIL -- Makes wallops look like merk's . . . 
+Original idea by GTi . . . modified by DarkKnight
+(now you can actually see your own wallops)
+USAGE: /runscript [wallops] # *1
+comments to: scoot17@usa.net}
+$chan := $1
+$msg := *2
+usercount := nickcount($chan)
+command('/verbose notice ',$me,' :[WallOps/',$chan,'] ',$msg);
+for i := 1 to usercount do
+begin
+	$user := nicklist($chan,i);
+	if (isop($audience,$user)) and ($user <> $me) then
+	begin
+		command('/verbose notice ',$user,' :[WallOps/',$chan,'] ',$msg);
+	end
+end;

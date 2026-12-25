@@ -1,0 +1,464 @@
+{
+«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»
+«·»								     «·»
+«·»	        P Series PiL Scripts for Pirch 1.0		     «·»
+«·»								     «·»
+«·»		        [Whois] Pro				     «·»
+«·»								     «·»
+«·»			        Jellowe				     «·»
+«·»								     «·»
+«·»	http://users.leading.net/~kirkland/index.html    «·»
+«·»		     mailto://jellowe@usa.net		     «·»
+«·»								     «·»
+«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»«·»
+}
+var
+	Chan, Data, Rpl, Nick : string;
+	WhoWas, Color : value;
+procedure Init(DoColor : value; Nick : string);
+	var
+		ver : string;
+	begin
+		{ for [TheUnknown] 4 only
+		ver := iniread($pirchpath+'system\versions.bin','Main','Awhois','0');
+		if ver <> '0.7' then iniwrite($pirchpath+'system\versions.bin','Main','Awhois','0.7');
+		}
+		command('/callback 301 [p-whois]');
+		command('/callback 311 [p-whois]');
+		command('/callback 312 [p-whois]');
+		command('/callback 313 [p-whois]');
+		command('/callback 314 [p-whois]');
+		command('/callback 317 [p-whois]');
+		command('/callback 318 [p-whois]');
+		command('/callback 319 [p-whois]');
+		command('/callback 401 [p-whois]');
+		command('/callback 406 [p-whois]');
+		command('/callback 369 [p-whois]');
+		if DoColor then
+		color := true
+		else color := false;
+		command('/quote whois ',Nick);
+	end;
+procedure Rpl_311(Data : string);
+	var
+		Ident_311, Host_311, Temp : string;
+	begin
+		Ident_311 := strtoken(Data);
+		Host_311 := strtoken(Data);
+		Temp := strtoken(Data);
+		DataLen := (strlen(Host_311) - 2);
+		Temp := strcopy(Host_311,DataLen,3);
+		if strtoint(strcopy(Temp,2,2)) then Temp := '(Numeric [?])'
+		else
+		case Temp of
+			'.af'	: Temp := '(Afghanistan)';
+			'.al'	: Temp := '(Albania)';
+			'.dz'	: Temp := '(Algeria)';
+			'.as'	: Temp := '(American Samoa)';
+			'.ad'	: Temp := '(Andorra)';
+			'.ao'	: Temp := '(Angola)';
+			'.ai'	: Temp := '(Anguilla)';
+			'.aq'	: Temp := '(Antarctica)';
+			'.ag'	: Temp := '(Antigua and Barbuda)';
+			'.ar'	: Temp := '(Argentina)';
+			'.am'	: Temp := '(Armenia)';
+			'.aw'	: Temp := '(Aruba)';
+			'.au'	: Temp := '(Australia)';
+			'.at'	: Temp := '(Austria)';
+			'.az'	: Temp := '(Azerbaijan)';
+			'.bs'	: Temp := '(Bahamas)';
+			'.bh'	: Temp := '(Bahrain)';
+			'.bd'	: Temp := '(Bangladesh)';
+			'.bb'	: Temp := '(Barbados)';
+			'.by'	: Temp := '(Belarus)';
+			'.be'	: Temp := '(Belgium)';
+			'.bz'	: Temp := '(Belize)';
+			'.bj'	: Temp := '(Benin)';
+			'.bm'	: Temp := '(Bermuda)';
+			'.bt'	: Temp := '(Bhutan)';
+			'.bo'	: Temp := '(Bolivia)';
+			'.ba'	: Temp := '(Bosnia and Herzegovina)';
+			'.bw'	: Temp := '(Botswana)';
+			'.bv'	: Temp := '(Bouvet Island)';
+			'.br'	: Temp := '(Brazil)';
+			'.io'	: Temp := '(British Indian Ocean Territory)';
+			'.bn'	: Temp := '(Brunei Darussalam)';
+			'.bg'	: Temp := '(Bulgaria)';
+			'.bf'	: Temp := '(Burkina Faso)';
+			'.bi'	: Temp := '(Burundi)';
+			'.kh'	: Temp := '(Cambodia)';
+			'.cm'	: Temp := '(Cameroon)';
+			'.ca'	: Temp := '(Canada)';
+			'.cv'	: Temp := '(Cape Verde)';
+			'.ky'	: Temp := '(Cayman Islands)';
+			'.cf'	: Temp := '(Central African Republic)';
+			'.td'	: Temp := '(Chad)';
+			'.cl'	: Temp := '(Chile)';
+			'.cn'	: Temp := '(China)';
+			'.cx'	: Temp := '(Christmas Island)';
+			'.cc'	: Temp := '(Cocos [Keeling Islands])';
+			'.co'	: Temp := '(Colombia)';
+			'.km'	: Temp := '(Comoros)';
+			'.cg'	: Temp := '(Congo)';
+			'.ck'	: Temp := '(Cook Islands)';
+			'.cr'	: Temp := '(Costa Rica)';
+			'.ci'	: Temp := '(Cote D'+char(39)+'Ivoire [Ivory Coast])';
+			'.hr'	: Temp := '(Croatia [Hrvatska])';
+			'.cu'	: Temp := '(Cuba)';
+			'.cy'	: Temp := '(Cyprus)';
+			'.cz'	: Temp := '(Czech Republic)';
+			'.dk'	: Temp := '(Denmark)';
+			'.dj'	: Temp := '(Djibouti)';
+			'.dm'	: Temp := '(Dominica)';
+			'.do'	: Temp := '(Dominican Republic)';
+			'.tp'	: Temp := '(East Timor)';
+			'.ec'	: Temp := '(Ecuador)';
+			'.eg'	: Temp := '(Egypt)';
+			'.sv'	: Temp := '(El Salvador)';
+			'.gq'	: Temp := '(Equatorial Guinea)';
+			'.er'	: Temp := '(Eritrea)';
+			'.ee'	: Temp := '(Estonia)';
+			'.et'	: Temp := '(Ethiopia)';
+			'.fk'	: Temp := '(Falkland Islands [Malvinas])';
+			'.fo'	: Temp := '(Faroe Islands)';
+			'.fj'	: Temp := '(Fiji)';
+			'.fi'	: Temp := '(Finland)';
+			'.fr'	: Temp := '(France)';
+			'.fx'	: Temp := '(France, Metropolitan)';
+			'.gf'	: Temp := '(French Guiana)';
+			'.pf'	: Temp := '(French Polynesia)';
+			'.tf'	: Temp := '(French Southern Territories)';
+			'.ga'	: Temp := '(Gabon)';
+			'.gm'	: Temp := '(Gambia)';
+			'.ge'	: Temp := '(Georgia)';
+			'.de'	: Temp := '(Germany)';
+			'.gh'	: Temp := '(Ghana)';
+			'.gi'	: Temp := '(Gibraltar)';
+			'.gr'	: Temp := '(Greece)';
+			'.gl'	: Temp := '(Greenland)';
+			'.gd'	: Temp := '(Grenada)';
+			'.gp'	: Temp := '(Guadeloupe)';
+			'.gu'	: Temp := '(Guam)';
+			'.gt'	: Temp := '(Guatemala)';
+			'.gn'	: Temp := '(Guinea)';
+			'.gw'	: Temp := '(Guinea-Bissau)';
+			'.gy'	: Temp := '(Guyana)';
+			'.ht'	: Temp := '(Haiti)';
+			'.hm'	: Temp := '(Heard and McDonald Islands)';
+			'.hn'	: Temp := '(Honduras)';
+			'.hk'	: Temp := '(Hong Kong)';
+			'.hu'	: Temp := '(Hungary)';
+			'.is'	: Temp := '(Iceland)';
+			'.in'	: Temp := '(India)';
+			'.id'	: Temp := '(Indonesia)';
+			'.ir'	: Temp := '(Iran)';
+			'.iq'	: Temp := '(Iraq)';
+			'.ie'	: Temp := '(Ireland)';
+			'.il'	: Temp := '(Israel)';
+			'.it'	: Temp := '(Italy)';
+			'.jm'	: Temp := '(Jamaica)';
+			'.jp'	: Temp := '(Japan)';
+			'.jo'	: Temp := '(Jordan)';
+			'.kz'	: Temp := '(Kazakhstan)';
+			'.ke'	: Temp := '(Kenya)';
+			'.ki'	: Temp := '(Kiribati)';
+			'.kp'	: Temp := '(Korea [North])';
+			'.kr'	: Temp := '(Korea [South])';
+			'.kw'	: Temp := '(Kuwait)';
+			'.kg'	: Temp := '(Kyrgyzstan)';
+			'.la'	: Temp := '(Laos)';
+			'.lv'	: Temp := '(Latvia)';
+			'.lb'	: Temp := '(Lebanon)';
+			'.ls'	: Temp := '(Lesotho)';
+			'.lr'	: Temp := '(Liberia)';
+			'.ly'	: Temp := '(Libya)';
+			'.li'	: Temp := '(Liechtenstein)';
+			'.lt'	: Temp := '(Lithuania)';
+			'.lu'	: Temp := '(Luxembourg)';
+			'.mo'	: Temp := '(Macau)';
+			'.mk'	: Temp := '(Macedonia)';
+			'.mg'	: Temp := '(Madagascar)';
+			'.mw'	: Temp := '(Malawi)';
+			'.my'	: Temp := '(Malaysia)';
+			'.mv'	: Temp := '(Maldives)';
+			'.ml'	: Temp := '(Mali)';
+			'.mt'	: Temp := '(Malta)';
+			'.mh'	: Temp := '(Marshall Islands)';
+			'.mq'	: Temp := '(Martinique)';
+			'.mr'	: Temp := '(Mauritania)';
+			'.mu'	: Temp := '(Mauritius)';
+			'.yt'	: Temp := '(Mayotte)';
+			'.mx'	: Temp := '(Mexico)';
+			'.fm'	: Temp := '(Micronesia)';
+			'.md'	: Temp := '(Moldova)';
+			'.mc'	: Temp := '(Monaco)';
+			'.mn'	: Temp := '(Mongolia)';
+			'.ms'	: Temp := '(Montserrat)';
+			'.ma'	: Temp := '(Morocco)';
+			'.mz'	: Temp := '(Mozambique)';
+			'.mm'	: Temp := '(Myanmar)';
+			'.na'	: Temp := '(Namibia)';
+			'.nr'	: Temp := '(Nauru)';
+			'.np'	: Temp := '(Nepal)';
+			'.nl'	: Temp := '(Netherlands)';
+			'.an'	: Temp := '(Netherlands Antilles)';
+			'.nc'	: Temp := '(New Caledonia)';
+			'.nz'	: Temp := '(New Zealand)';
+			'.ni'	: Temp := '(Nicaragua)';
+			'.ne'	: Temp := '(Niger)';
+			'.ng'	: Temp := '(Nigeria)';
+			'.nu'	: Temp := '(Niue)';
+			'.nf'	: Temp := '(Norfolk Island)';
+			'.mp'	: Temp := '(Northern Mariana Islands)';
+			'.no'	: Temp := '(Norway)';
+			'.om'	: Temp := '(Oman)';
+			'.pk'	: Temp := '(Pakistan)';
+			'.pw'	: Temp := '(Palau)';
+			'.pa'	: Temp := '(Panama)';
+			'.pg'	: Temp := '(Papua New Guinea)';
+			'.py'	: Temp := '(Paraguay)';
+			'.pe'	: Temp := '(Peru)';
+			'.ph'	: Temp := '(Philippines)';
+			'.pn'	: Temp := '(Pitcairn)';
+			'.pl'	: Temp := '(Poland)';
+			'.pt'	: Temp := '(Portugal)';
+			'.pr'	: Temp := '(Puerto Rico)';
+			'.qa'	: Temp := '(Qatar)';
+			'.re'	: Temp := '(Reunion)';
+			'.ro'	: Temp := '(Romania)';
+			'.ru'	: Temp := '(Russian Federation)';
+			'.rw'	: Temp := '(Rwanda)';
+			'.kn'	: Temp := '(Saint Kitts and Nevis)';
+			'.lc'	: Temp := '(Saint Lucia)';
+			'.vc'	: Temp := '(Saint Vincent and The Grenadines)';
+			'.ws'	: Temp := '(Samoa)';
+			'.sm'	: Temp := '(San Marino)';
+			'.st'	: Temp := '(Sao Tome and Principe)';
+			'.sa'	: Temp := '(Saudi Arabia)';
+			'.sn'	: Temp := '(Senegal)';
+			'.sc'	: Temp := '(Seychelles)';
+			'.sl'	: Temp := '(Sierra Leone)';
+			'.sg'	: Temp := '(Singapore)';
+			'.sk'	: Temp := '(Slovak Republic)';
+			'.si'	: Temp := '(Slovenia)';
+			'.sb'	: Temp := '(Solomon Islands)';
+			'.so'	: Temp := '(Somalia)';
+			'.za'	: Temp := '(South Africa)';
+			'.gs'	: Temp := '(S. Georgia and S. Sandwich Isls.)';
+			'.es'	: Temp := '(Spain)';
+			'.lk'	: Temp := '(Sri Lanka)';
+			'.sh'	: Temp := '(St. Helena)';
+			'.pm'	: Temp := '(St. Pierre and Miquelon)';
+			'.sd'	: Temp := '(Sudan)';
+			'.sr'	: Temp := '(Suriname)';
+			'.sj'	: Temp := '(Svalbard and Jan Mayen Islands)';
+			'.sz'	: Temp := '(Swaziland)';
+			'.se'	: Temp := '(Sweden)';
+			'.ch'	: Temp := '(Switzerland)';
+			'.sy'	: Temp := '(Syria)';
+			'.tw'	: Temp := '(Taiwan)';
+			'.tj'	: Temp := '(Tajikistan)';
+			'.tz'	: Temp := '(Tanzania)';
+			'.th'	: Temp := '(Thailand)';
+			'.tg'	: Temp := '(Togo)';
+			'.tk'	: Temp := '(Tokelau)';
+			'.to'	: Temp := '(Tonga)';
+			'.tt'	: Temp := '(Trinidad and Tobago)';
+			'.tn'	: Temp := '(Tunisia)';
+			'.tr'	: Temp := '(Turkey)';
+			'.tm'	: Temp := '(Turkmenistan)';
+			'.tc'	: Temp := '(Turks and Caicos Islands)';
+			'.tv'	: Temp := '(Tuvalu)';
+			'.ug'	: Temp := '(Uganda)';
+			'.ua'	: Temp := '(Ukraine)';
+			'.ae'	: Temp := '(United Arab Emirates)';
+			'.uk'	: Temp := '(United Kingdom)';
+			'.us'	: Temp := '(United States)';
+			'.um'	: Temp := '(US Minor Outlying Islands)';
+			'.uy'	: Temp := '(Uruguay)';
+			'.uz'	: Temp := '(Uzbekistan)';
+			'.vu'	: Temp := '(Vanuatu)';
+			'.va'	: Temp := '(Vatican City State [Holy See])';
+			'.ve'	: Temp := '(Venezuela)';
+			'.vn'	: Temp := '(Viet Nam)';
+			'.vg'	: Temp := '(Virgin Islands [British])';
+			'.vi'	: Temp := '(Virgin Islands [US])';
+			'.wf'	: Temp := '(Wallis and Futuna Islands)';
+			'.eh'	: Temp := '(Western Sahara)';
+			'.ye'	: Temp := '(Yemen)';
+			'.yu'	: Temp := '(Yugoslavia)';
+			'.zr'	: Temp := '(Zaire)';
+			'.zm'	: Temp := '(Zambia)';
+			'.zw'	: Temp := '(Zimbabwe)';
+			'com'	: Temp := '(Com [US])';
+			'edu'	: Temp := '(Edu [US])';
+			'net'	: Temp := '(Net [US])';
+			'mil'	: Temp := '(Mil [US])';
+			'org'	: Temp := '(Org [US])';
+			'gov'	: Temp := '(Gov [US])';
+			'.xx'	: Temp := '(Masked IP)';
+			'xxx'	: Temp := '(Masked IP)';
+			'.XX'	: Temp := '(Masked IP)';
+			'XXX'	: Temp := '(Masked IP)';
+		else Temp := Temp;
+		end;
+		if Color then
+		begin
+			command('/display > ',Chan,'  6«------------------------ Whois Info for ',Nick,' ------------------------»');
+			command('/display > ',Chan,'  13',Nick,'6 :',Ident_311,'@',Host_311,' 6',Temp);
+			command('/display > ',Chan,'  13',Nick,'6 ',Data);
+		end
+		else
+		begin
+			command('/display > ',Chan,' ',\4,Nick,' :',Ident_311,'@',Host_311,' ',Temp);
+			command('/display > ',Chan,' ',\4,Nick,' ',Data);
+		end;
+	end;
+procedure Rpl_319(Data : string);
+	begin
+		if color then
+		command('/display > ',Chan,'  13',Nick,'6 ',Data)
+		else command('/display > ',Chan,' ',\4,Nick,' ',Data);
+	end;
+procedure Rpl_312(Data : string);
+	var
+		Server_312 : string;
+	begin
+		Server_312 := strtoken(Data);
+		if whowas <> 0 then
+		begin
+			if color then
+			command('/display > ',Chan,'  4',Nick,'5 :',Server_312,' ',Data)
+			else
+			command('/display > ',Chan,' ',\4,Nick,' :',Server_312,' ',Data);
+		end;
+	end;
+procedure Rpl_301(Data : string);
+	begin
+		if color then
+		command('/display > ',Chan,'  12',Nick,'2 :Away ',Data)
+		else
+		command('/display > ',Chan,' ',\17,nick,' ',data);
+	end;
+procedure Rpl_317(Data : string);
+	var
+		IdleTime, UnixTS, STUnix : string;
+	begin
+		idletime:=strtoken(Data);
+		unixts:=strtoken(Data);
+		utime:=strtoint(unixts);
+		stunix:=unixtimetostr('',utime);
+		if color then
+		command('/display > ',Chan,'  13',Nick,'6 :',idletime,' seconds idle. Logged in at ',stunix)
+		else
+		command('/display > ',Chan,' ',\16,Nick,' :',idletime,' seconds idle. Logged in at ',stunix);
+	end;
+procedure Rpl_316(Data : string);
+	begin
+		if color then
+		command('/display > ',Chan,'  13',Nick,'6 ',Data)
+		else
+		command('/display > ',Chan,' ',\16,nick,' ',data);
+	end;
+procedure Rpl_313(Data : string);
+	begin
+		if color then
+		command('/display > ',Chan,'  9',Nick,'3 [IrcOp] ',Data)
+		else
+		command('/display > ',Chan,' ',\18,nick,' ',data);
+	end;
+procedure Rpl_401(Data : string);
+	begin
+		if color then
+		command('/display > ',Chan,'  4',Nick,'5 ',Data)
+		else
+		command('/display > ',Chan,' ',\15,nick,' ',data);
+		whowas := 1;
+		command('/quote whowas ',Nick);
+	end;
+procedure Rpl_318;
+	begin
+		if color then
+		begin
+			command('/display > ',Chan,'  13',Nick,'6 ',Data);
+			command('/display > ',Chan,'  6«------------------------ End of Whois ---------------------------------------»');
+		end
+		else
+		begin
+			command('/display > ',Chan,' ',\16,nick,' ',data);
+			command('/display > ',Chan,' -');
+		end;
+		command('/callback -d 301');
+		command('/callback -d 311');
+		if whowas <> 1 then
+		command('/callback -d 312');
+		command('/callback -d 313');
+		command('/callback -d 317');
+		command('/callback -d 318');
+		command('/callback -d 319');
+		command('/callback -d 401');
+	end;
+{$p-}
+if $1 = 'call' then
+begin
+	if $2 = '--color' then
+	begin
+		DoColor := true;
+		Nick := $3;
+	end
+	else
+	begin
+		DoColor := false;
+		Nick := $2;
+	end;
+	Chan := $activewin;
+	Init(DoColor, Nick);
+end
+else
+begin
+	Data:=*2;
+	Rpl:=strtoken(Data);
+		$s:=strtoken(Data);
+		Nick:=strtoken(Data);
+	if Rpl='311' then Rpl_311(Data);
+	if Rpl='319' then Rpl_319(Data);
+	if Rpl='312' then Rpl_312(Data);
+	if Rpl='301' then Rpl_301(Data);
+	if Rpl='317' then Rpl_317(Data);
+	if Rpl='316' then Rpl_316(Data);
+	if Rpl='313' then Rpl_313(Data);
+	if Rpl='401' then Rpl_401(Data);
+	if Rpl='318' then Rpl_318;
+	if Rpl = '406' then
+	begin
+		if color then
+		command('/display > ',Chan,'  4',Nick,'5 :There was no such nick')
+		else
+		command('/display > ',Chan,' ',\15,nick,' :There was no such nick');
+	end;
+	if Rpl = '314' then
+	begin
+		if color then
+		command('/display > ',Chan,'  9',Nick,'3 was ',Data)
+		else
+		command('/display > ',chan,' ',\5,nick,' was ',data);
+	end;
+	if Rpl = '369' then
+	begin
+		if color then
+		begin
+			command('/display > ',Chan,'  9',Nick,'3 ',Data);
+			command('/display > ',Chan,'  6«------------------------ End of Whowas ------------------------------------»');
+		end
+		else
+		begin
+			command('/display > ',chan,' ',\5,nick,' ',data);
+			command('/display > ',chan,'  -');
+		end;
+		command('/callback -d 312');
+		command('/callback -d 406');
+		command('/callback -d 314');
+		command('/callback -d 369');
+		whowas := 0;
+	end;
+end;

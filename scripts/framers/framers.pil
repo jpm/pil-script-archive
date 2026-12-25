@@ -1,0 +1,315 @@
+{
+this is the Framers pil by Budman 
+04/02/1998
+this PIL is based off an idea from a mirc script
+by dane34(dframers). I want to thank dane for the
+great work he does scripting and his whole idea
+about IRC in general
+*************************************************************
+POPUP LINE
+framers:/runscript [framers] $?=" enter message here"
+framers:/runscript [framers] *1
+*************************************************************
+need help find me here
+Rockhill.sc.us.undernet.org:6667   #pirch-popups
+MIC1.microsoft.com:6667               #Koachsworksop
+irc.chatcircuit.com                           #chatcircuit
+**************************************************************
+WEBPAGE
+http://www.chatcircuit.com/pirchpopups/
+E-Mail 
+budman@chatcircuit.com
+**************************************************************
+budman
+}
+$cmd:='';$chan:=''; $stlin:=''; $enlin:=''; $top:=''; $a:=''; $source:=''; $source1:='0'; $source2:='0'; $source3:='0'; $chan :=$activewin; 
+$source:=$1+' '+$2+' '+$3+' '+$4+' '+$5+' '; $source1:=$6+' '+$7+' '+$8+' '+$9+' '+$10+' '; $source2:=$11+' '+$12+' '+$13+' '+$14+' '+$15+' '; $source3:=$16+' '+$17+' '+$18+' '+$19+' '+$20+' '; select:= random(13)+1; $rnd:='1';
+	$source := ($source) ;  
+		if strlen($source) =0 then $source:='15,15######################'+$rnd+$source+'15,15####################';
+		if strlen($source) =1 then $source:='15,15#####################'+$rnd+$source+'15,15####################';
+		if strlen($source) =2 then $source:='15,15#####################'+$rnd+$source+'15,15###################';
+		if strlen($source) =3 then $source:='15,15####################'+$rnd+$source+'15,15###################';
+		if strlen($source) =4 then $source:='15,15###################'+$rnd+$source+'15,15###################';
+		if strlen($source) =5 then $source:='15,15###################'+$rnd+$source+'15,15##################';
+		if strlen($source) =6 then $source:='15,15##################'+$rnd+$source+'15,15##################';
+		if strlen($source) =7 then $source:='15,15##################'+$rnd+$source+'15,15#################';
+		if strlen($source) =8 then $source:='15,15#################'+$rnd+$source+'15,15#################';
+		if strlen($source) =9 then $source:='15,15#################'+$rnd+$source+'15,15################';
+		if strlen($source) =10 then $source:='15,15################'+$rnd+$source+'15,15################';
+		if strlen($source) =11 then $source:='15,15################'+$rnd+$source+'15,15###############';
+		if strlen($source) =12 then $source:='15,15###############'+$rnd+$source+'15,15###############';
+		if strlen($source) =13 then $source:='15,15###############'+$rnd+$source+'15,15##############';
+		if strlen($source) =14 then $source:='15,15##############'+$rnd+$source+'15,15##############';
+		if strlen($source) =15 then $source:='15,15##############'+$rnd+$source+'15,15#############';
+		if strlen($source) =16 then $source:='15,15#############'+$rnd+$source+'15,15#############';
+		if strlen($source) =17 then $source:='15,15#############'+$rnd+$source+'15,15############';
+		if strlen($source) =18 then $source:='15,15############'+$rnd+$source+'15,15############';
+		if strlen($source) =19 then $source:='15,15###########'+$rnd+$source+'15,15############';
+		if strlen($source) =20 then $source:='15,15###########'+$rnd+$source+'15,15###########';
+		if strlen($source) =21 then $source:='15,15##########'+$rnd+$source+'15,15###########';
+		if strlen($source) =22 then $source:='15,15##########'+$rnd+$source+'15,15##########';
+		if strlen($source) =23 then $source:='15,15#########'+$rnd+$source+'15,15##########';
+		if strlen($source) =24 then $source:='15,15#########'+$rnd+$source+'15,15#########';
+		if strlen($source) =25 then $source:='15,15########'+$rnd+$source+'15,15#########';
+		if strlen($source) =26 then $source:='15,15########'+$rnd+$source+'15,15########';
+		if strlen($source) =27 then $source:='15,15#######'+$rnd+$source+'15,15########';
+		if strlen($source) =28 then $source:='15,15#######'+$rnd+$source+'15,15#######';
+		if strlen($source) =29 then $source:='15,15######'+$rnd+$source+'15,15#######';
+		if strlen($source) =30 then $source:='15,15######'+$rnd+$source+'15,15######';
+		if strlen($source) =31 then $source:='15,15######'+$rnd+$source+'15,15#####';
+		if strlen($source) =32 then $source:='15,15#####'+$rnd+$source+'15,15#####';
+		if strlen($source) =33 then $source:='15,15#####'+$rnd+$source+'15,15####';
+		if strlen($source) =34 then $source:='15,15####'+$rnd+$source+'15,15####';
+		if strlen($source) =35 then $source:='15,15####'+$rnd+$source+'15,15###';
+		if strlen($source) =36 then $source:='15,15###'+$rnd+$source+'15,15###';
+		if strlen($source) =37 then $source:='15,15###'+$rnd+$source+'15,15##';
+		if strlen($source) =38 then $source:='15,15##'+$rnd+$source+'15,15##';
+		if strlen($source) =39 then $source:='15,15##'+$rnd+$source+'15,15#';
+	$source1 := ($source1) ;  
+		if strlen($source1) =0 then $source1:='15,15######################'+$rnd+$source1+'15,15####################';
+		if strlen($source1) =1 then $source1:='15,15#####################'+$rnd+$source1+'15,15####################';
+		if strlen($source1) =2 then $source1:='15,15#####################'+$rnd+$source1+'15,15###################';
+		if strlen($source1) =3 then $source1:='15,15####################'+$rnd+$source1+'15,15###################';
+		if strlen($source1) =4 then $source1:='15,15###################'+$rnd+$source1+'15,15###################';
+		if strlen($source1) =5 then $source1:='15,15###################'+$rnd+$source1+'15,15##################';
+		if strlen($source1) =6 then $source1:='15,15##################'+$rnd+$source1+'15,15##################';
+		if strlen($source1) =7 then $source1:='15,15##################'+$rnd+$source1+'15,15#################';
+		if strlen($source1) =8 then $source1:='15,15#################'+$rnd+$source1+'15,15#################';
+		if strlen($source1) =9 then $source1:='15,15#################'+$rnd+$source1+'15,15################';
+		if strlen($source1) =10 then $source1:='15,15################'+$rnd+$source1+'15,15################';
+		if strlen($source1) =11 then $source1:='15,15################'+$rnd+$source1+'15,15###############';
+		if strlen($source1) =12 then $source1:='15,15###############'+$rnd+$source1+'15,15###############';
+		if strlen($source1) =13 then $source1:='15,15###############'+$rnd+$source1+'15,15##############';
+		if strlen($source1) =14 then $source1:='15,15##############'+$rnd+$source1+'15,15##############';
+		if strlen($source1) =15 then $source1:='15,15##############'+$rnd+$source1+'15,15#############';
+		if strlen($source1) =16 then $source1:='15,15#############'+$rnd+$source1+'15,15#############';
+		if strlen($source1) =17 then $source1:='15,15#############'+$rnd+$source1+'15,15############';
+		if strlen($source1) =18 then $source1:='15,15############'+$rnd+$source1+'15,15############';
+		if strlen($source1) =19 then $source1:='15,15###########'+$rnd+$source1+'15,15############';
+		if strlen($source1) =20 then $source1:='15,15###########'+$rnd+$source1+'15,15###########';
+		if strlen($source1) =21 then $source1:='15,15##########'+$rnd+$source1+'15,15###########';
+		if strlen($source1) =22 then $source1:='15,15##########'+$rnd+$source1+'15,15##########';
+		if strlen($source1) =23 then $source1:='15,15#########'+$rnd+$source1+'15,15##########';
+		if strlen($source1) =24 then $source1:='15,15#########'+$rnd+$source1+'15,15#########';
+		if strlen($source1) =25 then $source1:='15,15########'+$rnd+$source1+'15,15#########';
+		if strlen($source1) =26 then $source1:='15,15########'+$rnd+$source1+'15,15########';
+		if strlen($source1) =27 then $source1:='15,15#######'+$rnd+$source1+'15,15########';
+		if strlen($source1) =28 then $source1:='15,15#######'+$rnd+$source1+'15,15#######';
+		if strlen($source1) =29 then $source1:='15,15######'+$rnd+$source1+'15,15#######';
+		if strlen($source1) =30 then $source1:='15,15######'+$rnd+$source1+'15,15######';
+		if strlen($source1) =31 then $source1:='15,15######'+$rnd+$source1+'15,15#####';
+		if strlen($source1) =32 then $source1:='15,15#####'+$rnd+$source1+'15,15#####';
+		if strlen($source1) =33 then $source1:='15,15#####'+$rnd+$source1+'15,15####';
+		if strlen($source1) =34 then $source1:='15,15####'+$rnd+$source1+'15,15####';
+		if strlen($source1) =35 then $source1:='15,15####'+$rnd+$source1+'15,15###';
+		if strlen($source1) =36 then $source1:='15,15###'+$rnd+$source1+'15,15###';
+		if strlen($source1) =37 then $source1:='15,15###'+$rnd+$source1+'15,15##';
+		if strlen($source1) =38 then $source1:='15,15##'+$rnd+$source1+'15,15##';
+		if strlen($source1) =39 then $source1:='15,15##'+$rnd+$source1+'15,15#';
+	$source2 := ($source2) ;  
+		if strlen($source2) =0 then $source2:='15,15######################'+$rnd+$source2+'15,15####################';
+		if strlen($source2) =1 then $source2:='15,15#####################'+$rnd+$source2+'15,15####################';
+		if strlen($source2) =2 then $source2:='15,15#####################'+$rnd+$source2+'15,15###################';
+		if strlen($source2) =3 then $source2:='15,15####################'+$rnd+$source2+'15,15###################';
+		if strlen($source2) =4 then $source2:='15,15###################'+$rnd+$source2+'15,15###################';
+		if strlen($source2) =5 then $source2:='15,15###################'+$rnd+$source2+'15,15##################';
+		if strlen($source2) =6 then $source2:='15,15##################'+$rnd+$source2+'15,15##################';
+		if strlen($source2) =7 then $source2:='15,15##################'+$rnd+$source2+'15,15#################';
+		if strlen($source2) =8 then $source2:='15,15#################'+$rnd+$source2+'15,15#################';
+		if strlen($source2) =9 then $source2:='15,15#################'+$rnd+$source2+'15,15################';
+		if strlen($source2) =10 then $source2:='15,15################'+$rnd+$source2+'15,15################';
+		if strlen($source2) =11 then $source2:='15,15################'+$rnd+$source2+'15,15###############';
+		if strlen($source2) =12 then $source2:='15,15###############'+$rnd+$source2+'15,15###############';
+		if strlen($source2) =13 then $source2:='15,15###############'+$rnd+$source2+'15,15##############';
+		if strlen($source2) =14 then $source2:='15,15##############'+$rnd+$source2+'15,15##############';
+		if strlen($source2) =15 then $source2:='15,15##############'+$rnd+$source2+'15,15#############';
+		if strlen($source2) =16 then $source2:='15,15#############'+$rnd+$source2+'15,15#############';
+		if strlen($source2) =17 then $source2:='15,15#############'+$rnd+$source2+'15,15############';
+		if strlen($source2) =18 then $source2:='15,15############'+$rnd+$source2+'15,15############';
+		if strlen($source2) =19 then $source2:='15,15###########'+$rnd+$source2+'15,15############';
+		if strlen($source2) =20 then $source2:='15,15###########'+$rnd+$source2+'15,15###########';
+		if strlen($source2) =21 then $source2:='15,15##########'+$rnd+$source2+'15,15###########';
+		if strlen($source2) =22 then $source2:='15,15##########'+$rnd+$source2+'15,15##########';
+		if strlen($source2) =23 then $source2:='15,15#########'+$rnd+$source2+'15,15##########';
+		if strlen($source2) =24 then $source2:='15,15#########'+$rnd+$source2+'15,15#########';
+		if strlen($source2) =25 then $source2:='15,15########'+$rnd+$source2+'15,15#########';
+		if strlen($source2) =26 then $source2:='15,15########'+$rnd+$source2+'15,15########';
+		if strlen($source2) =27 then $source2:='15,15#######'+$rnd+$source2+'15,15########';
+		if strlen($source2) =28 then $source2:='15,15#######'+$rnd+$source2+'15,15#######';
+		if strlen($source2) =29 then $source2:='15,15######'+$rnd+$source2+'15,15#######';
+		if strlen($source2) =30 then $source2:='15,15######'+$rnd+$source2+'15,15######';
+		if strlen($source2) =31 then $source2:='15,15######'+$rnd+$source2+'15,15#####';
+		if strlen($source2) =32 then $source2:='15,15#####'+$rnd+$source2+'15,15#####';
+		if strlen($source2) =33 then $source2:='15,15#####'+$rnd+$source2+'15,15####';
+		if strlen($source2) =34 then $source2:='15,15####'+$rnd+$source2+'15,15####';
+		if strlen($source2) =35 then $source2:='15,15####'+$rnd+$source2+'15,15###';
+		if strlen($source2) =36 then $source2:='15,15###'+$rnd+$source2+'15,15###';
+		if strlen($source2) =37 then $source2:='15,15###'+$rnd+$source2+'15,15##';
+		if strlen($source2) =38 then $source2:='15,15##'+$rnd+$source2+'15,15##';
+		if strlen($source2) =39 then $source2:='15,15##'+$rnd+$source2+'15,15#';
+	$source3 := ($source3) ;  
+		if strlen($source3) =0 then $source3:='15,15######################'+$rnd+$source3+'15,15####################';
+		if strlen($source3) =1 then $source3:='15,15#####################'+$rnd+$source3+'15,15####################';
+		if strlen($source3) =2 then $source3:='15,15#####################'+$rnd+$source3+'15,15###################';
+		if strlen($source3) =3 then $source3:='15,15####################'+$rnd+$source3+'15,15###################';
+		if strlen($source3) =4 then $source3:='15,15###################'+$rnd+$source3+'15,15###################';
+		if strlen($source3) =5 then $source3:='15,15###################'+$rnd+$source3+'15,15##################';
+		if strlen($source3) =6 then $source3:='15,15##################'+$rnd+$source3+'15,15##################';
+		if strlen($source3) =7 then $source3:='15,15##################'+$rnd+$source3+'15,15#################';
+		if strlen($source3) =8 then $source3:='15,15#################'+$rnd+$source3+'15,15#################';
+		if strlen($source3) =9 then $source3:='15,15#################'+$rnd+$source3+'15,15################';
+		if strlen($source3) =10 then $source3:='15,15################'+$rnd+$source3+'15,15################';
+		if strlen($source3) =11 then $source3:='15,15################'+$rnd+$source3+'15,15###############';
+		if strlen($source3) =12 then $source3:='15,15###############'+$rnd+$source3+'15,15###############';
+		if strlen($source3) =13 then $source3:='15,15###############'+$rnd+$source3+'15,15##############';
+		if strlen($source3) =14 then $source3:='15,15##############'+$rnd+$source3+'15,15##############';
+		if strlen($source3) =15 then $source3:='15,15##############'+$rnd+$source3+'15,15#############';
+		if strlen($source3) =16 then $source3:='15,15#############'+$rnd+$source3+'15,15#############';
+		if strlen($source3) =17 then $source3:='15,15#############'+$rnd+$source3+'15,15############';
+		if strlen($source3) =18 then $source3:='15,15############'+$rnd+$source3+'15,15############';
+		if strlen($source3) =19 then $source3:='15,15###########'+$rnd+$source3+'15,15############';
+		if strlen($source3) =20 then $source3:='15,15###########'+$rnd+$source3+'15,15###########';
+		if strlen($source3) =21 then $source3:='15,15##########'+$rnd+$source3+'15,15###########';
+		if strlen($source3) =22 then $source3:='15,15##########'+$rnd+$source3+'15,15##########';
+		if strlen($source3) =23 then $source3:='15,15#########'+$rnd+$source3+'15,15##########';
+		if strlen($source3) =24 then $source3:='15,15#########'+$rnd+$source3+'15,15#########';
+		if strlen($source3) =25 then $source3:='15,15########'+$rnd+$source3+'15,15#########';
+		if strlen($source3) =26 then $source3:='15,15########'+$rnd+$source3+'15,15########';
+		if strlen($source3) =27 then $source3:='15,15#######'+$rnd+$source3+'15,15########';
+		if strlen($source3) =28 then $source3:='15,15#######'+$rnd+$source3+'15,15#######';
+		if strlen($source3) =29 then $source3:='15,15######'+$rnd+$source3+'15,15#######';
+		if strlen($source3) =30 then $source3:='15,15######'+$rnd+$source3+'15,15######';
+		if strlen($source3) =31 then $source3:='15,15######'+$rnd+$source3+'15,15#####';
+		if strlen($source3) =32 then $source3:='15,15#####'+$rnd+$source3+'15,15#####';
+		if strlen($source3) =33 then $source3:='15,15#####'+$rnd+$source3+'15,15####';
+		if strlen($source3) =34 then $source3:='15,15####'+$rnd+$source3+'15,15####';
+		if strlen($source3) =35 then $source3:='15,15####'+$rnd+$source3+'15,15###';
+		if strlen($source3) =36 then $source3:='15,15###'+$rnd+$source3+'15,15###';
+		if strlen($source3) =37 then $source3:='15,15###'+$rnd+$source3+'15,15##';
+		if strlen($source3) =38 then $source3:='15,15##'+$rnd+$source3+'15,15##';
+		if strlen($source3) =39 then $source3:='15,15##'+$rnd+$source3+'15,15#';
+if select =1 then begin
+$stlin:='3,1{6@3}-,13 ';
+$enlin :='3,1;-{6@3}15,15';
+$top:='3,1{6@3}-,3{6@3}-;-,{6@3}-;-{6@3},-;-{6@3},-;-{6@3}-;-,{6@3}-;-{6@3},-{6@3}';
+end else if select = 2 then begin
+$stlin:='0,14•0,4~8,4Bud0,4~0,14•';
+$enlin :='0,14•0,4~8,4Bud0,4~0,14•';
+$top:='0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14•0,14•0,4~8,4Bud0,4~0,14• ';
+end else if select =3 then begin
+$source:=''+$source+'';
+$a:='14,5€15,4';
+$stlin:=''+$a+'';
+$enlin :=''+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =4 then begin
+$source:=''+$source+'';
+$a:='9,1(4@9)';
+$stlin:=''+$a+'';
+$enlin :=''+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+'';
+end else if select =5 then begin
+$source:=''+$source+'';
+$a:='7,58,47,58,4';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+'';
+end else if select =6 then begin
+$source:=''+$source+'';
+$a:='14,2€15,12€';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =7 then begin
+$source:=''+$source+'';
+$a:='4,4##5,5##';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+'';
+end else if select =8 then begin
+$source:=''+$source+'';
+$a:='4,4#0,0#12,12#';
+$stlin:=''+$a+'';
+$enlin :=''+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+'';
+end else if select =9 then begin
+$source:=''+$source+'';
+$a:='7,5÷8,4÷';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =10 then begin
+$source:=''+$source+'';
+$a:='13,1*12,1*';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =11 then begin
+$source:=''+$source+'';
+$a:='13,1<>';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =12 then begin
+$source:=''+$source+'';
+$a:='12,1<>';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =13 then begin
+$source:=''+$source+'';
+$a:='8,1<>';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end else if select =14 then begin
+$source:=''+$source+'';
+$a:='9,1X11X';
+$stlin:=''+$a+'';
+$enlin :='  '+$a+'';
+$top:=''+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a+$a;
+end
+howmany :=1;
+if $6 > '' then 
+howmany :=2;
+if $11 > '' then 
+howmany := 3;
+if $16 > '' then 
+howmany := 4;
+if $21 > '' then 
+howmany := 5;
+if howmany = 1 then
+begin
+command('/msg '+$chan+' '+$top);
+command('/msg '+$chan+' '+$stlin+$source+$enlin);
+command('/msg '+$chan+' '+$top);
+end else
+if howmany = 2 then
+begin
+command('/msg '+$chan+' '+$top);
+command('/msg '+$chan+' '+$stlin+$source+$enlin);
+command('/msg '+$chan+' '+$stlin+$source1+$enlin);
+command('/msg '+$chan+' '+$top);
+end else
+if howmany = 3 then
+begin
+command('/msg '+$chan+' '+$top);
+command('/msg '+$chan+' '+$stlin+$source+$enlin);
+command('/msg '+$chan+' '+$stlin+$source1+$enlin);
+command('/msg '+$chan+' '+$stlin+$source2+$enlin);
+command('/msg '+$chan+' '+$top);
+end else
+if howmany = 4 then
+begin
+command('/msg '+$chan+' '+$top);
+command('/msg '+$chan+' '+$stlin+$source+$enlin);
+command('/msg '+$chan+' '+$stlin+$source1+$enlin);
+command('/msg '+$chan+' '+$stlin+$source2+$enlin);
+command('/msg '+$chan+' '+$stlin+$source3+$enlin);
+command('/msg '+$chan+' '+$top);
+end else
+if howmany = 5 then
+begin
+writeln('too many words - 20 maximum');
+halt
+end

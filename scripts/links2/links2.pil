@@ -1,0 +1,148 @@
+$s:=*1;
+$it:=strtoken($s);
+if $it='off' then
+begin
+	command('/timer L2PTIMOUT DIE');
+	command('/callback -d PONG');
+	halt;
+end;
+if $it='timeoutproc' then
+begin
+	ut:=unixtime;
+	if ut-rtime>40 then
+	begin
+		rtime:=0;
+		$it:=':'+$curpingserv;
+		$s:='PONG '+$curpingserv+' '+$me;
+	end;
+end;
+if strlower($it)='start' then
+begin
+	loud:=0;
+	if strlower($2)='loud' then
+		loud:=1;
+	$aud:=$3;
+	$servs:='';
+	lwin:=createwindow('LINKS2 (busy)',20,20,357,200);
+	setwindowattr(lwin,7,0);
+	lbox:=creategadget(lwin,7,5,5,140,160);
+	tbox:=creategadget(lwin,7,5,5,340,160);
+	setevent(lwin,1,'/runscript [links2] off');
+	command('/callback 364 [links2]');
+	command('/callback 365 [links2]');
+	command('/links');
+	halt;
+end;
+$it:=strtoken($s);
+if $it='365' then
+begin
+	lc:=listcount(lbox);
+	rtime:=unixtime;
+	command('/callback PONG [links2]');
+	for x:=1 to lc do
+	begin
+		$dat:=listget(lbox,x);
+		f:=listdelete(lbox,x);
+		f:=listinsert(lbox,1,$dat);
+		$dat:=listget(tbox,x);
+		f:=listdelete(tbox,x);
+		f:=listinsert(tbox,1,$dat);
+	end;
+	setwindowattr(lwin,7,1);
+	$curpingserv:=$dat;
+	rtime:=unixtime;
+	command('/verbose PING ',$me,' ',$dat);
+	command('/timer L2PTIMOUT -1 5 /runscript [links2] timeoutproc');
+	command('/callback -d 364');
+	command('/callback -d 365');
+	halt;
+end;
+if $it='PONG' then
+begin
+	ut:=unixtime;
+	lapsed:=ut-rtime;
+	$srv:=strtoken($s);
+	p:=listsearch(tbox,$srv);
+	if $srv=$curpingserv then
+	begin
+		timeout:=0;
+		if rtime=0 then
+			timeout:=1;
+		$hopstr:=listget(lbox,p);
+		hops:=strtoint(strtoken($hopstr));
+		$hopstr:='';
+		for x:=1 to hops do
+			$hopstr:=$hopstr+'   '+char(124);
+		$hopstr:=$hopstr+'-';
+		if timeout=0 then
+		begin
+			$lapsed:=inttostr(lapsed);
+			lapsedo:=100*lapsed;
+			hopo:=hops+1;
+			avghop:=lapsedo/hopo;
+			$avghop:=inttostr(avghop);
+			strins('.',$avghop,strlen($avghop)-1);
+			$dat:=$hopstr+' '+$srv+' lag time: '+$lapsed+' secs (avg. hop '+$avghop+' secs)';
+		end;
+		if timeout=1 then
+			$dat:=$hopstr+' '+$srv+' timed out';
+		if loud=1 then
+		begin
+			command('/verbose PRIVMSG ',$aud,' :',$dat);
+			command('/display > ',$aud,' <',$me,'> ',$dat);
+		end;
+		f:=listdelete(tbox,p);
+		f:=listinsert(tbox,p,$dat);
+		p:=p+1;
+		lc:=listcount(tbox);
+		if p>lc then
+		begin
+			command('/callback -d PONG');
+			command('/timer L2PTIMOUT DIE');
+			destroywindow(lbox);
+			setwindowtext(lwin,'LINKS2');
+			halt;
+		end;
+		$nxt:=listget(tbox,p);
+		$curpingserv:=$nxt;
+		rtime:=unixtime;
+		command('/verbose PING ',$me,' ',$nxt);
+	end;
+end;		
+if $it<>'364' then
+	halt;
+$it:=strtoken($s);
+$srv:=strtoken($s);
+$hub:=strtoken($s);
+$hops:=strtoken($s);
+if strcopy($hops,1,1)=':' then
+	strdel($hops,1,1);
+lc:=listcount(lbox);
+if $hub=$srv then
+begin
+	f:=listappend(lbox,$hops+' '+$srv);
+	f:=listappend(tbox,$srv);
+	halt;
+end;
+x:=0;
+while x<lc do
+begin
+	x:=x+1;
+	$dat:=listget(lbox,x);
+	$dat2:=$dat;
+	$hstr:=strtoken($dat);
+	$hb:=strtoken($dat);
+	if $hb=$srv then
+	begin
+		f:=listdelete(lbox,x);
+		$dat2:=$hstr+' '+$hub+' '+$srv+' '+$dat;
+		f:=listappend(lbox,$dat2);
+		$dat:=listget(tbox,x);
+		f:=listdelete(tbox,x);
+		f:=listappend(tbox,$dat);
+		lc:=lc-1;
+		x:=x-1;
+	end;
+end;
+f:=listappend(lbox,$hops+' '+$hub+' '+$srv);
+f:=listappend(tbox,$srv);

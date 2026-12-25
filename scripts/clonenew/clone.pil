@@ -1,0 +1,53 @@
+{
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Clone Naming PIL written by Altr (#russia, #russian, #anyway on DALnet) version 1. 
+Original idea by D Stevens (samis). Yeah it was good too. But it flooded you if you have 10+ users in channel.
+Dont forget to try irc.dal.net
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+names the person doing the cloning
+required event is
+ON CLONES:2:#:/runscript [CLONE] $nick $clonemask #
+}
+$all := *2;		
+if flag <> 1 then	
+begin
+	$cnick := $1;
+	$cloneadd := $2;
+	strdel($cloneadd,1,4);
+	$chan := $3;
+	$clonemsg := \2 + 'I know ' + $cnick + ' from' + ' ' + $cloneadd + ' has a clones: ';
+	command('/display > ',$server,' ',\16,'CloneList for ', $cnick,' from ',$cloneadd,' in ', $chan, ':');
+	command('/callback 352 [CLONE]');
+	command('/callback 315 [CLONE]');
+	flag := 1;
+	command('/who ',$cloneadd);
+end;
+$code := strtoken($all);
+if $code = '352' then
+begin
+	$clonetmp := strtoken($all);
+	$clonetmp := strtoken($all);
+	$clonename := '(' + strtoken($all) + '@) ';
+	$clonetmp := strtoken($all);
+	$cloneserver := strtoken($all);
+	$clonenick := strtoken($all);
+	$clonetmp := strtoken ($all);
+	$clonehops := strtoken ($all);
+	$clonename := $clonenick + $clonename;
+	if isop($chan,$clonenick) then
+		$clonename := '@' + $clonename;
+	$clonemsg := $clonemsg + $clonename;
+	command('/display > ',$server,' ',\16,$clonename,'is ',$all, ' on ' , $cloneserver,' ',$clonehops);
+	halt;
+end;
+if $code = '315' then
+begin
+	if isop($chan,$me) then
+		command('/opnotice ',$chan,' ',\2, $clonemsg);
+	command('/display > ',$server,' ',\16,'End of CloneList for ', $cnick);
+	command('/display > ',$server,' -');
+	command('/callback -d 315');
+	command('/callback -d 352');
+	flag := 0;
+	halt;
+end;

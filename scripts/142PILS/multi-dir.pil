@@ -1,0 +1,137 @@
+{
+Multi-Dir by Dragin ..................... aka DRAGON_MASTER
+------------------------
+THIS IS DESIGNED TO search listed Directories for file being requested by others
+------------------------
+Setting up the PIL 
+/runscript [multi-dir] setup
+this starts setup mode where you can add direcoties for the pil to look for sound files
+-------------------------
+------------------ Recommended Lines -------------------------------------
+ON NOTICE:!TSEND*:*:/runscript [multi-dir] tsend $2 $nick #
+ON NOTICE:!DCCTSEND*:*:/runscript [multi-dir] tsend $2 $nick #
+ON NOTICE:!Dragin*:*:/runscript [multi-dir] send $2 $nick #
+ON NOTICE:!DRAGON_MASTER*:*:/runscript [multi-dir] send $2 $nick #
+ON TEXT:!DRAGON_MASTER*:*:/runscript [multi-dir] send $2 $nick #
+ON NOTICE:!DCCSEND*:*:/runscript [multi-dir] send $2 $nick #
+ON NOTICE:!TDragin*:*:/runscript [multi-dir] tsend $2 $nick #
+ON NOTICE:!TDRAGON_MASTER*:*:/runscript [multi-dir] tsend $2 $nick #
+ON TEXT:!TDRAGON_MASTER*:*:/runscript [multi-dir] tsend $2 $nick #
+----------------------
+}
+$cmd := $1;
+$filename := $2;
+$nick := $3;
+$channel := $4;
+$dud :='error';
+$active := $activewin;
+$sounds := $soundpath;
+$writefile := $pirchpath + 'multi.ini';
+begin
+	command('/display > ',$active,$cmd,' ',$filename,' ',$nick,' ',$channel);
+	if $cmd ='setup' then
+		begin
+			$titlesetup := 'Multi-Directory Ver 0.5     Designed By Dragin' ;
+			setupwinid := createwindow($titlesetup,150,92,246,252);
+			setevent(winid,1,'/runscript [multi-dir] close');
+			drwinid := creategadget(setupwinid,1,8,5,95,18);
+			setwindowtext(drwinid,'File Locations');
+			addbutton := creategadget(setupwinid,4,135,40,95,18);
+			setevent(addbutton,1,'/runscript [MULTI-DIR] add');
+			setwindowtext(addbutton,'Add Directory');		
+			dirwinid := creategadget(setupwinid,1,8,20,95,18);
+			setwindowtext(dirwinid,'EXAMPLE: F:\sound\avi1');
+			subdirwinid := creategadget(setupwinid,1,8,45,95,18);
+			setwindowtext(subdirwinid,'Add Directories');
+			subwinid := creategadget(setupwinid,2,5,60,230,18);
+			listwinid := creategadget(setupwinid,3,5,85,230,120);
+			savebutton := creategadget(setupwinid,4,5,208,113,18);
+			setevent(savebutton,1,'/runscript [MULTI-DIR] save');
+			setwindowtext(savebutton,'Save Settings');
+			exitbutton := creategadget(setupwinid,4,123,208,113,18);
+			setevent(exitbutton,1,'/runscript [MULTI-DIR] exit');
+			setwindowtext(exitbutton,'EXIT');
+			if fileexists($writefile) then
+				begin
+					$s := iniread($writefile,'DIRS','lines',$dud);
+						s := strtoint($s);
+						$l := inttostr(s);
+						for x := 1 to s do
+							begin
+								$l := inttostr(x);
+								$dir := iniread($writefile,'DIRS',$l,$dud);
+								dirbox := listinsert(listwinid,1,$dir);
+							end;
+				end;
+		end;
+	if $cmd ='add' then
+		begin
+			$text := getwindowtext(subwinid);
+			command('/display >',' ',$active,' ','add',' ',$text);
+			dirbox := listinsert(listwinid,1,$text);
+			setwindowtext(subwinid,'');
+		end;
+	if $cmd ='save' then
+		begin
+			a := listcount(listwinid);
+			$a := inttostr(a);
+				if a <> 0 then
+					begin
+						if fileexists($writefile) then
+							begin
+								command('/run delete',' ',$writefile);
+							end;
+								iniwrite($writefile,'DIRS','lines',$a);
+									for w := 1 to a do
+										begin
+											$w := inttostr(w);
+											$line := listget(listwinid,w);
+											iniwrite($writefile,'DIRS',$w,$line);
+										end;
+					end;
+		end;
+	if $cmd ='exit' then 
+		begin
+			destroywindow(setupwinid);
+		end;
+	if $cmd ='send' then
+		begin
+			$lines := iniread($writefile,'DIRS','lines',$dud);
+			a :=strtoint($lines);
+				for b := 1 to a do
+					begin
+						$b :=inttostr(b);
+						$dir :=iniread($writefile,'DIRS',$b,$testdir);
+						$test := $dir + '\' + $filename;
+						 	if $dir <> $dud then
+								begin
+									if fileexists($test) then
+										begin
+											command('/dcc send',' ',$nick,' ',$test);
+											command('/NOTICE',' ',$nick,' ',$test,' ',' Multi-Directory assistants PIL for sounds ');
+											halt;
+										end;
+								end;
+					end;
+		end;
+	if $cmd ='tsend' then
+		begin
+			$lines := iniread($writefile,'DIRS','lines',$dud);
+			a :=strtoint($lines);
+				for b := 1 to a do
+					begin
+						$b :=inttostr(b);
+						$dir :=iniread($writefile,'DIRS',$b,$testdir);
+						$test := $dir + '\' + $filename;
+						 	if $dir <> $dud then
+								begin
+									if fileexists($test) then
+										begin
+											command('/dcc tsend',' ',$nick,' ',$test);
+											command('/NOTICE',' ',$nick,' ',$test,' ',' Multi-Directory assistants PIL for sounds ');
+											halt;
+										end;
+								end;
+					end;
+		end;
+end;

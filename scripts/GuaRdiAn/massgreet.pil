@@ -1,0 +1,19 @@
+{Written by Wolf on 8/31/97
+Greets all members of a channel except you 
+and the name of the bot or nick you replace the x with
+all three places.}
+usercount := strtoint($members);
+$people := '';
+for i := 1 to usercount do
+begin
+	$s := nicklist($audience,i);
+	if ($s <> 'x') and ($s <> $me) then
+begin
+$people := $people + $s + ', ';
+end
+end
+begin
+	if ('x' <> $people) then
+i := $me + 'x'
+end;
+command('/msg ',$audience,' 4hi1 ',$people);

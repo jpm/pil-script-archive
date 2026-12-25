@@ -1,0 +1,152 @@
+MP3 Player v.211 By MAC-11}
+{First off I wanna Thank MtnMan for all the help 
+cause I would have never figured most this shit out}
+{======================================
+What you need:
+-----------------------------------------------------------------------------
+1) YOU MUST HAVE A MP3 AND RA PLAYER INSTALLED!!
+-----------------------------------------------------------------------------
+2) You MUST add mp3 to the D/L extension map with the DIR the PIL are in (AND THE MP3 DIR 
+HAS TO BE UNDER THE PIRCH SOUNDS DIR!!!) with the MP3 Player in the Helper App
+You Have to do the same thing with the RA setup :P
+-----------------------------------------------------------------------------
+3) Events needed with the *!*@* 
+ON NOTICE:!DCCSEND*:*:/dcc send $nick c:\pirch32\sounds $+ $2
+ON NOSOUND:*.*:#:/notice $nick !DCCSEND $filename
+ON TEXT:! $+ $me*:*:/dcc send $nick c:\pirch32\sounds\ $+ $2
+-----------------------------------------------------------------------------
+4) Add the Aliase PLAYER with /runscript [PLAYER] create
+=======================================
+Questions a Comments MAC11@INREACH.COM or on the undernet #pirchpil
+=======================================}
+$dbatfn := $songdir+'player.bat';
+$batfn := '"'+$dbatfn+'"';
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Real Audio/MP3 Player v.211 By MAC-11',244,66,234,255);
+	FileList:=CreateGadget(Design,7,4,25,218,95);
+	Panel1:=CreateGadget(Design,10,4,200,218,29);
+	PlayChannel:=CreateGadget(Panel1,4,0,0,106,25);
+	SetWindowText(PlayChannel,'Play in Channel');
+	SetEvent(PlayChannel,1,'/runscript [PLAYER] channel');
+	PlayLocal:=CreateGadget(Panel1,4,107,0,108,25);
+	SetWindowText(PlayLocal,'Play Local');
+	SetEvent(PlayLocal,1,'/runscript [PLAYER] local');
+	Panel2:=CreateGadget(Design,10,4,168,218,29);
+	Button3:=CreateGadget(Panel2,4,0,0,106,25);
+	SetWindowText(Button3,'Refresh');
+	SetEvent(Button3,1,'/runscript [PLAYER] refresh');
+	Button4:=CreateGadget(Panel2,4,107,0,107,25);
+	SetWindowText(Button4,'Minimize');
+	SetEvent(Button4,1,'/runscript [PLAYER] min');
+	Dir:=CreateGadget(Design,2,4,0,218,21);
+	SetWindowAttr(Dir,1,0);
+	SetWindowAttr(Dir,2,65535);
+	setevent(dir,1,'/runscript [PLAYER] refresh');
+	SetWindowText(Dir,$soundpath);
+	Group1:=CreateGadget(Design,9,4,125,218,38);
+	SetWindowText(Group1,'Select The Type of Player');
+	RASel:=CreateGadget(Group1,6,5,15,105,17);
+	SetWindowAttr(RAsel,8,1);
+	SetWindowText(RASel,'Real Audio Player');
+	MP3sel:=CreateGadget(Group1,6,110,15,100,17);
+	SetWindowText(MP3sel,'MP3 Player');
+end;
+if StrUpper($1)='LOCAL' then
+begin
+	$SONGDIR := getwindowtext(Dir);
+	findex := listselection(filelist);
+	$song := listget(filelist,findex);
+	$fullname := whereis($song,$soundpath);
+	if fileexists($fullname) then
+	begin
+		command('/playmedia ',$song);
+	end;
+end;
+if StrUpper($1)='CHANNEL' then
+begin
+	if GetWindowAttr(RAsel,8)=1 then
+	begin
+		$SONGDIR := getwindowtext(Dir);
+		findex := listselection(filelist);
+		$song := listget(filelist,findex);
+		$fullname := whereis($song,$songdir);
+		if fileexists($fullname) then
+		begin
+			command('/sound ',$activewin,' ',$song,' Iz be Playing ',$song,' 8,1-=(12,1R8,1eal12,1A8,1udio PLAYER 11,1v.2118,1 By 12,1MAC-118,1)=- ');
+		end;
+	end;
+	if GetWindowAttr(MP3sel,8)=1 then
+	begin
+		$SONGDIR := getwindowtext(Dir);
+		findex := listselection(filelist);
+		$song := listget(filelist,findex);
+		$fullname := whereis($song,$songdir);
+		if fileexists($fullname) then
+		begin
+			command('/sound ',$activewin,' ',$song,' Iz be Playing ',$song,' 8,1-=(12,1MP38,1 PLAYER 11,1v.2118,1 By 12,1MAC-118,1)=- ');
+		end;
+	end;
+end;
+if strupper($1) = 'REFRESH' then
+begin
+	$SONGDIR := getwindowtext(Dir);
+	if not fileexists($dbatfn) then
+	begin
+		batgad := creategadget(design,7,10,10,40,40);
+		setwindowattr(batgad,7,0);
+		bid := listappend(batgad,'@Echo off');
+		bid := listappend(batgad,'if %1==/R goto rasort');
+		bid := listappend(batgad,'if %1==/M goto mp3sort');
+		bid := listappend(batgad,'if %1==/D goto dirsort');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,char(58)+'rasort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$songdir+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~ratemp.txt');
+		bid := listappend(batgad,'sort ~ratemp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~ratemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':mp3sort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$songdir+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~mp3temp.txt');
+		bid := listappend(batgad,'sort ~mp3temp.txt > sndsort.txt');
+		bid := listappend(batgad,'del ~mp3temp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':dirsort');
+		bid := listappend(batgad,$pirchdrive);
+		bid := listappend(batgad,'cd "'+$songdir+'"');
+		bid := listappend(batgad,'dir %2 /b /l > ~dirtemp.txt');
+		bid := listappend(batgad,'sort ~dirtemp.txt > dirsort.txt');
+		bid := listappend(batgad,'del ~dirtemp.txt');
+		bid := listappend(batgad,'goto end');
+		bid := listappend(batgad,':end');
+		bid := listappend(batgad,'exit');
+		bat := savetofile(batgad,$dbatfn);
+	end;
+	listclear(FileList);
+	if GetWindowAttr(RAsel,8)=1 then $dirsort := '.ra';
+	if GetWindowAttr(RAsel,8)=1 then command('/run '+$batfn,' /R "'+$songdir+$dirsort+'"');
+	if GetWindowAttr(MP3sel,8)=1 then $dirsort := '.mp3';
+	if GetWindowAttr(MP3sel,8)=1 then command('/run '+$batfn,' /M "'+$songdir+$dirsort+'"');
+		for y := 1 to 10000 do breathe;
+		ptag := 0;	
+	wavlist := loadfromfile(Filelist,$songdir+'sndsort.txt');
+end;
+if strupper($1) = 'MIN' then
+begin
+	MIN:=CreateWindow('RA/MP3',233,96,86,52);
+	SetWindowAttr(MIN,12,4);
+	Panel1:=CreateGadget(MIN,10,0,0,80,29);
+	SetWindowText(Panel1,'Panel1');
+	max:=CreateGadget(Panel1,4,0,0,76,25);
+	SetWindowText(max,'Maximize');
+	SetEvent(max,1,'/runscript [PLAYER] max');
+	setwindowattr(Design,7,0);
+end;
+if strupper($1)= 'MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;

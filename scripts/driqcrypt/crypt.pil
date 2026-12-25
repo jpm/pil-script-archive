@@ -1,0 +1,42 @@
+{
+This script goes through a series
+of algorithms to do some low level
+encryption.
+
+To use this encryption script make an alias called "crypt"
+And use:
+/runscript [crypt] # *1
+as the command definition.
+
+This script works along with [DCRYPT] 
+
+©1998 ^DrIQ^
+}
+
+$in := *2;
+$chn := $1;
+$revpar := '';
+$out1 := '';
+$out2 := '';
+num := strlen($in);
+command('/display > ',$chn,' [',$me,']: ',$in);
+repeat
+	$revchar := strcopy($in,num,1);
+	$revpar := $revpar + $revchar;
+	num := num - 1;
+until num = 0;
+$in := $revpar
+key := random(100) + 32;
+for i := 1 to strlen($in) do
+begin
+	$letter := strcopy($in,i,1);
+	$letter := char(ord($letter) + key);
+	if (i)mod(2) = 0 then begin	
+		$out1 := $out1 + $letter;
+	end;
+	if (i)mod(2) = 1 then begin
+		$out2 := $out2 + $letter;
+	end;
+end;
+$key := char(key);
+command('/msg ',$chn,' `',$out1,$out2,$key);

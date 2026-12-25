@@ -1,0 +1,64 @@
+{PAGER v.187 By MAC-11)
+{What you Need to Run This PIL:
+===========================
+1) in The Events add 
+PAGE:/runscript [PAGER] page 
+-=( $nick - $time )=- 
+/notice $nick Thanx For Paging Me, 
+I will get Back to you as Soon As Possible :)
+------------------------------------------------------
+2) the Aliase PagerMax with /runscript [PAGER] max
+------------------------------------------------------
+3) To change the Sound That plays when toy get paged
+-------------------------------------------------------}
+{Questions or Comments MAC-11@geocities.com}
+$ver := 'v.187';
+$msg:=*2
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Pager ' + $ver + ' By MAC-11',526,234,220,110);
+	SetWindowAttr(Design,12,1);
+	SetWindowAttr(Design,7,1);
+	Group1:=CreateGadget(Design,9,5,31,205,48);
+	SetWindowText(Group1,'Pages');
+	Clear:=CreateGadget(Design,4,5,2,65,15);
+	SetWindowText(Clear,'Clear');
+	SetEvent(Clear,1,'/runscript [PAGER] CLEAR');
+	Time:=CreateGadget(Design,4,75,2,65,15);
+	SetWindowText(Time,'Time');
+	SetEvent(Time,1,'/runscript [PAGER] TIME');
+	Silence:=CreateGadget(Design,6,49,19,52,15);
+	SetWindowText(Silence,'Silent');
+	SetWindowAttr(Silence,8,1);
+	Beeper:=CreateGadget(Design,6,120,19,45,15);
+	SetWindowText(Beeper,'Beep');
+	MSGs:=CreateGadget(Group1,8,5,16,195,25);
+	min:=CreateGadget(Design,4,145,2,65,15);
+	SetWindowText(min,'Invisable');
+	SetEvent(min,1,'/runscript [PAGER] INVISABLE');
+end;
+if StrUpper($1)='CLEAR' then
+	begin
+		ListClear(MSGs);
+		SetwindowText(MSGs,'');
+	end;
+if StrUpper($1)='PAGE' then
+	begin
+{Change to the File you want to play once paged}
+		if GetWindowAttr(Beeper,8)=1 then command('/playmedia WAKEUP!.wav');
+		if GetWindowAttr(Design,7)=0 then SetWindowAttr(Design,7,1);
+		List:=listappend(MSGs,$msg);
+		SetWindowText(MSGs,$msg);	
+	end;
+if StrUpper($1)='TIME' then
+	begin
+		setwindowtext(MSGs,$time);
+	end;
+if strupper($1) = 'INVISABLE' then 
+	begin
+		setwindowattr(Design,7,0);
+	end;
+if StrUpper($1)='MAX' then
+	begin
+		setwindowattr(Design,7,1);
+	end;

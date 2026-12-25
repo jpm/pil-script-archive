@@ -1,0 +1,155 @@
+{MP3 Player Plus by Brian32}
+{I'd like to thank Captive for the help on working out some bugs, and MAC-11 cause I "borrowed" some functions from his Player PIL and that is where I got the Idea for this PIL.}
+{You will need these things:
+1) You must have a MP3 Player installed to use the MP3 player and a Real Audio Player for the Real Audio Player. (repetitive I know)
+----------------------------------------------------------------------------
+2) You MUST add mp3 to the D/L extension map with the DIR the PIL are in (AND THE MP3 DIR HAS TO BE UNDER THE PIRCH SOUNDS DIR!!!) with the MP3 Player in the Helper App, You Have to do the same thing with the RA setup
+----------------------------------------------------------------------------
+3) You need to find in this file where it says /run notepad c:\pirch32\player.txt , and change the directory to your pirch ROOT. Also, you need to find the line with /run c:\progra~1\winamp\winamp.exe , and change it to the directory where your mp3 application is located. (if needed change the application itself if not winamp)
+----------------------------------------------------------------------------
+4) These Events are only needed if you want to auto-get/send sounds and must be used with the *!*@* 
+ON NOTICE:!DCCSEND*:*:/dcc send $nick c:\pirch32\sounds $+ $2
+ON NOSOUND:*.*:#:/notice $nick !DCCSEND $filename
+ON TEXT:! $+ $me*:*:/dcc send $nick c:\pirch32\sounds\ $+ $2
+----------------------------------------------------------------------------
+5) Add the aliase name of your choice to Aliases and place /runscript [MP3PLUS] create  in it.
+----------------------------------------------------------------------------
+If you have any problems, try the help button, it should be able to answer most questions, if not, try to find me on the undernet in #Pirch .
+---------------------------------------------------------------------------}
+$dbatfn := $songdir+'player.bat';
+$batfn := '"'+$dbatfn+'"';
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('MP3 Player 2',34,15,291,259);
+	SetWindowAttr(Design,12,2);
+	FileList:=CreateGadget(Design,7,0,67,282,89);	
+	Button1:=CreateGadget(Design,4,0,156,141,25);
+	SetWindowText(Button1,'Refresh');
+	SetEvent(Button1,1,'/runscript [MP3PLUS] refresh');
+	Button2:=CreateGadget(Design,4,0,181,141,25);
+	SetWindowText(Button2,'Channel');
+	SetEvent(Button2,1,'/runscript [MP3PLUS] channel');
+	Button3:=CreateGadget(Design,4,0,206,141,25);
+	SetWindowText(Button3,'Local');
+	SetEvent(Button3,1,'/runscript [MP3PLUS] local');
+	Button4:=CreateGadget(Design,4,142,181,141,25);
+	SetWindowText(Button4,'MP3 App');
+	SetEvent(Button4,1,'/run c:\progra~1\winamp\winamp.exe');
+	Button5:=CreateGadget(Design,4,142,156,141,25);
+	SetWindowText(Button5,'Minimize');
+	SetEvent(Button5,1,'/runscript [MP3PLUS] min');
+	Button6:=CreateGadget(Design,4,142,206,141,25);
+	SetWindowText(Button6,'Help');
+	SetEvent(Button6,1,'/run notepad c:\pirch32\player.txt');
+	Group1:=CreateGadget(Design,9,0,0,283,41);
+	SetWindowText(Group1,'Select Player');
+	Dir:=CreateGadget(Design,2,0,44,283,21);
+	SetWindowText(Dir,$soundpath);
+	SetWindowAttr(Dir,1,4194368);
+	SetWindowAttr(Dir,2,16777215);
+	setevent(dir,1,'/runscript [MP3PLUS] refresh');
+	MP3sel:=CreateGadget(Group1,6,31,16,100,17);
+	SetWindowText(MP3sel,'MP3 Player');
+	RAsel:=CreateGadget(Group1,6,156,16,100,17);
+	SetWindowText(RAsel,'RealAudio Player');
+	SetWindowAttr(RAsel,8,0);
+end;
+if StrUpper($1)='LOCAL' then
+begin
+	$SONGDIR := getwindowtext(Dir);
+	findex := listselection(filelist);
+	$song := listget(filelist,findex);
+	$fullname := whereis($song,$soundpath);
+	if fileexists($fullname) then
+	begin
+		command('/playmedia ',$song);
+	end;
+end;
+if StrUpper($1)='CHANNEL' then
+begin
+	if GetWindowAttr(RAsel,8)=1 then
+	begin
+		$SONGDIR := getwindowtext(Dir);
+		findex := listselection(filelist);
+		$song := listget(filelist,findex);
+		$fullname := whereis($song,$songdir);
+		if fileexists($fullname) then
+		begin
+			command('/sound ',$activewin,' ',$song,' : Playing ',$song,' 6,1-=(10,1R10,1A6,1PLAYER PLUS6,1)=- ');
+			command('/display > ',$activewin,'',$song,' 6,1-=(10,1R10,1A6,1PLAYER PLUS6,1)=- ');
+		end;
+	end;
+	if GetWindowAttr(MP3sel,8)=1 then
+	begin
+		$SONGDIR := getwindowtext(Dir);
+		findex := listselection(filelist);
+		$song := listget(filelist,findex);
+		$fullname := whereis($song,$songdir);
+		if fileexists($fullname) then
+		begin
+			command('/sound ',$activewin,' ',$song,' : ',$song,' 6,1-=(10,1MP36,1 PLAYER PLUS6,1)=- ');
+			command('/display > ',$activewin,' Playing ',$song,' 6,1-=(10,1MP36,1 PLAYER PLUS6,1)=- ');
+		end;
+	end;
+end;
+if strupper($1) = 'REFRESH' then
+begin
+	listclear(FileList);
+	$SONGDIR := getwindowtext(Dir);
+{	if not fileexists($dbatfn) then}
+	begin
+		bid := listappend(filelist,'@Echo off');
+		bid := listappend(filelist,'if %1==/R goto rasort');
+		bid := listappend(filelist,'if %1==/M goto mp3sort');
+		bid := listappend(filelist,'if %1==/D goto dirsort');
+		bid := listappend(filelist,'goto end');
+		bid := listappend(filelist,char(58)+'rasort');
+		bid := listappend(filelist,$pirchdrive);
+		bid := listappend(filelist,'cd "'+$songdir+'"');
+		bid := listappend(filelist,'dir %2 /b /l > ~ratemp.txt');
+		bid := listappend(filelist,'sort ~ratemp.txt > sndsort.txt');
+		bid := listappend(filelist,'del ~ratemp.txt');
+		bid := listappend(filelist,'goto end');
+		bid := listappend(filelist,':mp3sort');
+		bid := listappend(filelist,$pirchdrive);
+		bid := listappend(filelist,'cd "'+$songdir+'"');
+		bid := listappend(filelist,'dir %2 /b /l > ~mp3temp.txt');
+		bid := listappend(filelist,'sort ~mp3temp.txt > sndsort.txt');
+		bid := listappend(filelist,'del ~mp3temp.txt');
+		bid := listappend(filelist,'goto end');
+		bid := listappend(filelist,':dirsort');
+		bid := listappend(filelist,$pirchdrive);
+		bid := listappend(filelist,'cd "'+$songdir+'"');
+		bid := listappend(filelist,'dir %2 /b /l > ~dirtemp.txt');
+		bid := listappend(filelist,'sort ~dirtemp.txt > dirsort.txt');
+		bid := listappend(filelist,'del ~dirtemp.txt');
+		bid := listappend(filelist,'goto end');
+		bid := listappend(filelist,':end');
+		bid := listappend(filelist,'exit');
+		bat := savetofile(filelist,$dbatfn);
+	end;
+{	listclear(FileList);}
+	if GetWindowAttr(RAsel,8)=1 then $dirsort := '.ra';
+	if GetWindowAttr(RAsel,8)=1 then command('/run '+$batfn,' /R "'+$songdir+$dirsort+'"');
+	if GetWindowAttr(MP3sel,8)=1 then $dirsort := '.mp3';
+	if GetWindowAttr(MP3sel,8)=1 then command('/run '+$batfn,' /M "'+$songdir+$dirsort+'"');
+		for y := 1 to 10000 do breathe;
+		ptag := 0;	
+	wavlist := loadfromfile(Filelist,$songdir+'sndsort.txt');
+end;
+if strupper($1) = 'MIN' then
+begin
+	MIN:=CreateWindow('MP3/RA',233,96,86,52);
+	SetWindowAttr(MIN,12,4);
+	Panel1:=CreateGadget(MIN,10,0,0,80,29);
+	SetWindowText(Panel1,'Panel1');
+	max:=CreateGadget(Panel1,4,0,0,76,25);
+	SetWindowText(max,'Maximize');
+	SetEvent(max,1,'/runscript [MP3PLUS] max');
+	setwindowattr(Design,7,0);
+end;
+if strupper($1)= 'MAX' then
+begin
+	setwindowattr(Design,7,1);
+	destroywindow(Min);
+end;

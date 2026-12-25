@@ -1,0 +1,79 @@
+{ Variable title meter....This was a patial script that I got that Xenomorph had started. I heavily modified
+it to look like it does now. The required inputs are the title of the meter..the strength between 1 and 30...
+and the type output wanted..either an action or a topic change. I made a popup to ask for all these items..
+.it is copied below. Enjoy the script! 
+#############################Required Command Below#################################
+.Meter:/runscript [gmeter] $$?="Type of meter" $?="What strength?" $?="Output: Action or Topic?"
+______________________________________________________________________________________________
+		This script was written on 26 July 96 by Grizzzz. I can usually be found
+		on efnet #35..to..45 or on undernet on #pirchpil. If it's really critical
+		and I'm not around, you might want to ask any of the other #pirchpil ops.
+______________________________________________________________________________________________}
+$type := $1;
+$force := $2;
+force := strtoint($force);
+$output := $3;
+if force <> 0 then 
+	begin
+		$output := strlower ($output);
+		$meter := '30';
+		$mstring :='-O-Meter: [';
+		strins($type,$mstring,1);
+	end
+else
+	command('/msg ',$me,' You must type in a numeric value between 1 and 30 for force ');
+if force > 29 then
+	begin
+		command('/me  turns on the ',$mstring,' ---------------------=:§§% scAle bUsTeD!');
+	end
+else
+	begin
+		$mtag := $force;
+		strins('<',$mtag,1);
+		strins('>', $mtag, 4);
+		$meterforce := '';
+		for i := 1 to (force - 1) do
+		begin
+			strins('-',$mforce,1);
+		end;
+		strins($mtag,$mforce,force-1);
+		for i := (force +1) to 29 do
+		begin
+			strins('-',$mforce,force+3);
+		end; 
+		strins(']',$mforce,-30);
+	end;
+	strins($mforce,$mstring,strlen($mstring));
+if force > 0 AND force <11 then
+	begin
+		if $output = 'action' then
+		begin
+		command('/me turns on the ',$mstring,'   Not too bad');
+		end;
+		if $output = 'topic' then
+		begin
+		command('/topic',' ',$audience,$mstring,'   Not too bad');
+		end;
+	end;
+if force > 10 AND force <21 then
+	begin
+	if $output = 'action' then
+		begin
+		command('/me  turns on the ',$mstring,'   Medium...hmmmm');
+		end;
+	if $output = 'topic' then
+		begin
+		command('/topic',' ',$audience,$mstring,'   Medium...hmmmm');
+		end;
+	end;
+if force >20 AND force < 30 then
+	begin
+	if $output = 'action' then
+		begin
+		command ('/me  turns on the ',$mstring,'  Wow...almost pegged.....');
+		end;
+	if $output = 'topic' then
+		begin
+		command('/topic',' ',$audience,$mstring,'  Wow...almost pegged.....');
+		end;
+	end;

@@ -1,0 +1,40 @@
+{=== shitlist by lawrd === v1.0 ==================================
+This script will deop, then kickban anyone who joins specific
+channels.  It's designed to keep separate ban lists per channel,
+so you won't have to worry about banning someone from every
+channel you have ops in.
+
+Please note that you will need to edit the two occurences of
+your pirch directory.  You probably don't want to use long
+filenames for this; it may work but I don't know.  If you
+experience any problems with this, i am often on EFnet irc
+in #plop (nick lawrd or l4rd), or direct your email to
+lard@iastate.edu
+=== install this =================================================
+Aliases:
+	SHITLIST : /writeini d:\pirch\shitlist.ini # *!*@ $+ *2 ON
+	/runscript [shitlist] # $1 *2
+Events:
+	030 : *!*@* : @ON JOIN:#:/runscript [shitlist] # $nick $address
+
+To activate a ban you must be in the channel you wish to set the
+ban in.  Type the following:
+/shitlist <nick> <port.server>    (port.server=everything after @
+					in a /whois)
+============= Change this line ===================================}
+$shitlist := 'd:\pirch\shitlist.ini';
+{============ Edit if you like ===================================}
+$check := '***';
+$addr := addressmask($3,3);
+
+begin
+  $thsusr := iniread($shitlist,$1,$addr,$check);
+    if $thsusr = 'ON' then
+      begin
+        command('/mode ',$1,' -o ',$2);
+        command('/mode ',$1,' +b ',$addr);
+        command('/kick ',$1,' ',$2,' shitlisted');
+      end;
+end;
+
+{ complete! }

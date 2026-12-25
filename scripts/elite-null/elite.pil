@@ -1,0 +1,70 @@
+{
+The IRC version of Ozx's elite talker written in PIL by null
+all it does is spice up your vowels a bit, nothing annoying like the other elite talkers
+suggested alias: e /runscript [elite]
+}
+$endtext := '';
+$start := *1;
+for i := 1 to strlen($start) do
+begin
+$temp:=strcopy($start,i,1);
+if $temp = 'A' then randnum := random(6)+1;
+if $temp = 'A' and randnum = 1 then $temp := 'À';
+if $temp = 'A' and  randnum = 2 then $temp := 'Á';
+if $temp = 'A' and  randnum = 3 then $temp := 'Â';
+if $temp = 'A' and  randbum = 4 then $temp := 'Ã';
+if $temp = 'A' and  randnum = 5 then $temp := 'Ä';
+if $temp = 'A' and  randnum = 6 then $temp := 'Å';
+if $temp = 'a' then randnum := random(6)+ 1;
+if $temp = 'a' and randnum = 1 then $temp := 'à';
+if $temp = 'a' and randnum = 2 then $temp := 'á';
+if $temp = 'a' and randnum = 3 then $temp := 'â';
+if $temp = 'a' and randnum = 4 then $temp := 'ã';
+if $temp = 'a' and randnum = 5 then $temp := 'ä';
+if $temp = 'a' and randnum = 6 then $temp := 'å';
+if $temp = 'E' then randnum := random(4)+1;
+if $temp = 'E' and randnum = 1 then $temp := 'È';
+if $temp = 'E' and randnum = 2 then $temp := 'É';
+if $temp = 'E' and randnum = 3 then $temp := 'Ê';
+if $temp = 'E' and randnum = 4 then $temp := 'Ë';
+if $temp = 'e' then randnum := random(4)+1;
+if $temp = 'e' and randnum = 1 then $temp := 'è';
+if $temp = 'e' and randnum = 2 then $temp := 'é';
+if $temp = 'e' and randnum = 3 then $temp := 'ê';
+if $temp = 'e' and randnum = 4 then $temp := 'ë';
+if $temp = 'I' then randnum := random(4)+1;
+if $temp = 'I' and randnum = 1 then $temp := 'Ì';
+if $temp = 'I' and randnum = 2 then $temp := 'Í';
+if $temp = 'I' and randnum = 3 then $temp := 'Î';
+if $temp = 'I' and randnum = 4 then $temp := 'Ï';
+if $temp = 'i' then randnum := random(4)+1;
+if $temp = 'i' and randnum = 1 then $temp := 'ì';
+if $temp = 'i' and randnum = 2 then $temp := 'í';
+if $temp = 'i' and randnum = 3 then $temp := 'î';
+if $temp = 'i' and randnum = 4 then $temp := 'ï';
+if $temp = 'O' then randnum := random(5)+1;
+if $temp = 'O' and randnum = 1 then $temp := 'Ò';
+if $temp = 'O' and randnum = 2 then $temp := 'Ó';
+if $temp = 'O' and randnum = 3 then $temp := 'Ô';
+if $temp = 'O' and randnum = 4 then $temp := 'Õ';
+if $temp = 'O' and randnum = 5 then $temp := 'Ö';
+if $temp = 'o' then randnum := random(6)+1;
+if $temp = 'o' and randnum = 1 then $temp := 'ğ';
+if $temp = 'o' and randnum = 2 then $temp := 'ò';
+if $temp = 'o' and randnum = 3 then $temp := 'ó';
+if $temp = 'o' and randnum = 4 then $temp := 'ô';
+if $temp = 'o' and randnum = 5 then $temp := 'õ';
+if $temp = 'o' and randnum = 6 then $temp := 'ö';
+if $temp = 'U' then randnum := random(4)+1;
+if $temp = 'U' and randnum = 1 then $temp := 'Ù';
+if $temp = 'U' and randnum = 2 then $temp := 'Ú';
+if $temp = 'U' and randnum = 3 then $temp := 'Û';
+if $temp = 'U' and randnum = 4 then $temp := 'Ü';
+if $temp = 'u' then randnum := random(4)+1;
+if $temp = 'u' and randnum = 1 then $temp := 'ù';
+if $temp = 'u' and randnum = 2 then $temp := 'ú';
+if $temp = 'u' and randnum = 3 then $temp := 'û';
+if $temp = 'u' and randnum = 4 then $temp := 'ü';
+$endtext := $endtext + $temp;
+end;
+command('/msg ', $audience,' ',$endtext);

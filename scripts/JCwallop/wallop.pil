@@ -1,0 +1,35 @@
+{
+A wallop PIL by JakieChan.  Version 1 I guess
+Create an alias called "WAL" and put "/runscript [wallop] CREATE" in it
+Create an event in your *!*@* (default 000) and put "ON WALLOPS:*:/runscript [wallop] $nick $+ *1" in it.
+}
+if strupper($1) = 'CREATE' then
+begin
+	command('/mode ', $me, ' +w');
+	cwind := createwindow('Wallop reciever/sender on '+$server,0, 100, 599, 400);
+	setevent(cwind,1,'/runscript [wallop] CLOSE');
+	wallops := creategadget(cwind,13,1,1,591,350);
+	sender := creategadget(cwind,2,1,355,591, 20);
+	send := creategadget(cwind,4,1,380,0,0);
+	setwindowattr(send,9,1);
+	setevent(send,1,'/runscript [wallop] POST');
+end
+else if strupper($1) = 'POST' then
+begin
+	$wal := getwindowtext(sender);
+	if $wal <> '' then
+	begin
+		command('/wallops ',$wal);
+		setwindowtext(sender,'');
+	end
+end
+else if strupper($1) = 'CLOSE' then
+begin
+	cwind := 0;
+	command('/mode ', $me, ' -w');
+end
+else if $1 <> '' then
+begin
+	$wow := *1;
+	last := listappend(wallops,\10+$wow);
+end;

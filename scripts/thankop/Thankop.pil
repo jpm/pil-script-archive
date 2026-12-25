@@ -1,0 +1,18 @@
+{============================================================
+[thankop.pil] written by catseye  		  This is my 11st PIL script
+Written at : 1.May.1997            Modified at : 29.June.1997
+Require EVENTS ==> ON OPED:#:/runscript [thankop] $nick *1
+This PIL will say THANKS to the person who oped you in color words.
+There R 3 sentences sent by random numbers.
+=============================================================}
+{ PIL script BEGINS below this line }
+$thankop := *1;
+r := random(3)+1;
+if r = 1 then
+	$target := '2says 3: 13'+$thankop+' 12!13!11! 4THANKS 6for 9the 13@ 12!11!10! 12©8©11©4©13©6©9©'
+else if r = 2 then
+	$target := '11says 13: 9©6'+$thankop+'11©4THANKS 6!8!10! 11It 3is 12so 13KIND 14of 9YOU 8!7!4!'
+else
+	$target := '4says 9: 13OH 12!11!9! 6I 4love 2the 9little 10M11O13U9S4E 3!14!8!4©12'+$thankop+'13©9THNAK 11YOU 13VERY 6MUCH 5!4!2!';
+command('/me ',$target);
+{ END of PIL script }

@@ -1,0 +1,24 @@
+$target := '';
+$source := *1 ;
+i:=1;
+$ch := char(0167);
+$sh := char(0169);
+randcolor:=random(14)+1;
+$th := char(0168);
+$rh := char(0170);
+ra:=random(14)+1;
+if randcolor = ra then randcolor:=3;
+if randcolor = ra then ra:=4;
+$ra:=inttostr(ra);
+$randcolor:=inttostr(randcolor);
+$t := $ch+$sh;
+while i<(strlen($source)+1) do
+begin
+	$target := $target+''+$randcolor+strcopy($source,i,1)+''+$ra+$ch+'';
+	$target := $target+''+$randcolor+strcopy($source,i+1,1)+''+$ra+$sh+'';
+	$target := $target+''+$randcolor+strcopy($source,i+2,1)+''+$ra+$th+'';
+	$target := $target+''+$randcolor+strcopy($source,i+3,1)+''+$ra+$rh+'';
+	i:=i+4;
+end;
+command('/verbose PRIVMSG ',$activewin,' :',$ra,' ',$t,' ',$target);
+command('/display > ',$activewin,' ','<',$me,'> ',$ra,'',$t,' ',$target);

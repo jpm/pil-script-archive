@@ -1,0 +1,750 @@
+{Welcome.  Here are the required events put them in 000-UNKNOWNS:
+ON CTCPREPLY:*:/runscript [roksys] ctcp *1
+ON JOIN:#:/runscript [roksys] wd $nick 
+ON NOSOUND:*.*:*:/runscript [roksys] add $filename $nick #
+also here are the popups for you to add:
+RokOp Panel
+.Open:/runscript [roksys] create
+.Close:/runscript [roksys] close
+Thanks to all who helped test it.  If you need help irc.sandnet.org:6667 #pirchlovers_R_US
+If you dont know pils you most assuredly have NO BUSINESS messing with anything below this 
+line=========================================================================}
+$allstr := *2;
+$astr := *1;
+$cmd := $1;
+$d := $day;
+$da := $date;
+$params := *2;
+if $cmd <> 'ctcp'  then $nick := $2;
+if $cmd = 'ctcp' then $ctcp := $2;
+$chan := $activewin;
+maxlistsize := 50;
+if ($cmd = 'kill') and (Design <> 0) then
+	begin
+		destroywindow(Design);
+	end;
+if StrUpper($1)='CREATE' then
+begin
+	Design:=CreateWindow('Rok Op Player Panel  2.0',73,63,600,245);
+	SetWindowAttr(Design,12,2);
+	SetEvent(Design,1,'/runscript [roksys] close');
+	filelistbox:=CreateGadget(Design,7,0,0,190,80);
+	playlist:=CreateGadget(Design,7,0,104,190,85);
+	ptag := 0;
+	$batfn := $pirchpath+'wavlist.bat';
+	$wavlist := '"'+$pirchpath+'wavlist.txt"';
+	$wavsort := '"'+$pirchpath+'wavsort.txt"';
+	{$batcmd1 := 'dir "'+$soundpath+'*.*" /b /l  /on > '+$wavlist;Use for NT }
+	$batcmd1 := 'dir "'+$soundpath+'*.*" /b /l > '+$wavlist;
+	$batcmd2 := 'sort '+$wavlist+ ' > '+$wavsort;	
+	batgad := creategadget(Design,7,0,0,0,0);
+	setwindowattr(batgad,7,117);
+	id := listappend(batgad,'@Echo off');
+	id := listappend(batgad,$batcmd1);
+	id := listappend(batgad,$batcmd2);
+	id := listappend(batgad,'exit');
+	bat := savetofile(batgad,$batfn);
+	command('/run '+$batfn);	
+	for x := 1 to 35000 do breathe;
+	wavlist := loadfromfile(playlist,$pirchpath+'wavsort.txt');
+	count := listcount(playlist);
+	if count = 0 then wavlist := loadfromfile(playlist,$pirchpath+'wavsort.txt');
+	Button1:=CreateGadget(Design,4,191,0,65,20);
+	SetWindowText(Button1,'!nick');
+	SetEvent(Button1,1,'/runscript [roksys] mget');
+	Button2:=CreateGadget(Design,4,191,21,65,20);
+	SetWindowText(Button2,'!DCCSEND');
+	SetEvent(Button2,1,'/runscript [roksys] pget');
+	Button3:=CreateGadget(Design,4,191,42,65,20);
+	SetWindowText(Button3,'!TSEND');
+	SetEvent(Button3,1,'/runscript [roksys] tget');
+	Button4:=CreateGadget(Design,4,191,63,65,20);
+	SetWindowText(Button4,'Clear Item');
+	SetEvent(Button4,1,'/runscript [roksys] clearitem');
+	Button5:=CreateGadget(Design,4,191,84,65,20);
+	SetWindowText(Button5,'Clear All');
+	SetEvent(Button5,1,'/runscript [roksys] clear');
+	Button6:=CreateGadget(Design,4,191,105,65,20);
+	SetWindowText(Button6,'Replace File');
+	SetEvent(Button6,1,'/runscript [roksys] replace');
+	Button7:=CreateGadget(Design,4,191,126,65,20);
+	SetWindowText(Button7,'Play');
+	SetEvent(Button7,1,'/runscript [roksys] play');
+	Button8:=CreateGadget(Design,4,191,147,65,20);
+	SetWindowText(Button8,'Play Locally');
+	SetEvent(Button8,1,'/runscript [roksys] playloc');
+	Button9:=CreateGadget(Design,4,191,168,65,20);
+	SetWindowText(Button9,'Random File');
+	SetEvent(Button9,1,'/runscript [roksys] randplay');
+	Button10:=CreateGadget(Design,4,191,189,65,23);
+	SetWindowText(Button10,'Refresh');
+	SetEvent(Button10,1,'/runscript [roksys] refresh');
+	playline:=CreateGadget(Design,2,0,192,190,20);
+	SetWindowText(playline,'RokOp Player Panel 2.0');
+	SetWindowAttr(playline,1,0);
+	SetWindowAttr(playline,2,16711935);
+	Combo1:=CreateGadget(Design,8,0,82,189,20);
+	Dummy:=ListAppend(Combo1,'4Gee 13I 12dont 3have 7that 14one 12I 13had 3better 7get 4it 13now');
+	Dummy:=ListAppend(Combo1,'12Looks 4like 3it 7might 13be 14a 12good 4file 7to 3get.  4Thanks');
+	Dummy:=ListAppend(Combo1,'7Oh 3sure...4Just 14keep 12playing 13files 12I 3dont 7have..4heheheh');
+	command('/timer roksys -1 1 /runscript [roksys] update');
+	userwin:=CreateGadget(Design,2,298,0,100,20);
+	SetWindowAttr(userwin,1,0);
+	SetWindowAttr(userwin,2,16711935);
+	time:=CreateGadget(Design,2,436,0,149,20);
+	SetWindowAttr(time,1,0);
+	SetWindowAttr(time,2,16711935);
+	ping:=CreateGadget(Design,2,298,22,100,20);
+	SetWindowAttr(ping,1,0);
+	SetWindowAttr(ping,2,16711935);
+	version:=CreateGadget(Design,2,298,44,287,20);
+	SetWindowAttr(version,1,0);
+	SetWindowAttr(version,2,16711935);
+	date:=CreateGadget(Design,2,436,22,149,20);
+	SetWindowAttr(date,1,0);
+	SetWindowAttr(date,2,16711935);
+	mask:=CreateGadget(Design,2,298,66,287,20);
+	SetWindowAttr(mask,1,0);
+	SetWindowAttr(mask,2,16711935);
+	scan:=CreateGadget(Design,2,298,88,287,20);
+	SetWindowAttr(scan,1,0);
+	SetWindowAttr(scan,2,16711935);
+	Label1:=CreateGadget(Design,1,259,3,35,13);
+	SetWindowText(Label1,'User:');
+	SetWindowAttr(Label1,2,16777215);
+	Label2:=CreateGadget(Design,1,259,25,35,13);
+	SetWindowText(Label2,'Ping:');
+	SetWindowAttr(Label2,2,16777215);
+	Label3:=CreateGadget(Design,1,259,47,37,13);
+	SetWindowText(Label3,'Version:');
+	SetWindowAttr(Label3,2,16777215);
+	Label4:=CreateGadget(Design,1,403,3,31,13);
+	SetWindowText(Label4,'Time:');
+	SetWindowAttr(Label4,2,16777215);
+	Label5:=CreateGadget(Design,1,403,25,31,13);
+	SetWindowText(Label5,'Date:');
+	SetWindowAttr(Label5,2,16777215);
+	Label6:=CreateGadget(Design,1,259,69,31,15);
+	SetWindowText(Label6,'Host:');
+	SetWindowAttr(Label6,2,16777215);
+	Label7:=CreateGadget(Design,1,259,92,31,13);
+	SetWindowText(Label7,'Scan:');
+	SetWindowAttr(Label7,2,16777215);
+	topicline:=CreateGadget(Design,2,259,191,326,20);
+	SetWindowText(topicline,'Type in your Topic here and hit the Topic Button to Change Topic');
+	SetWindowAttr(topicline,1,0);
+	SetWindowAttr(topicline,2,16711935);
+	Label8:=CreateGadget(Design,1,259,175,95,13);
+	SetWindowText(Label8,'Topic Change Area');
+	SetWindowAttr(Label8,2,16777215);
+	Combo2:=CreateGadget(Design,8,522,172,62,18);
+	Dummy:=ListAppend(Combo2,'+n');
+	Dummy:=ListAppend(Combo2,'-n');
+	Dummy:=ListAppend(Combo2,'+t');
+	Dummy:=ListAppend(Combo2,'-t');
+	Dummy:=ListAppend(Combo2,'+nt');
+	Dummy:=ListAppend(Combo2,'-nt');
+	Dummy:=ListAppend(Combo2,'+p');
+	Dummy:=ListAppend(Combo2,'-p');
+	Dummy:=ListAppend(Combo2,'+l');
+	Dummy:=ListAppend(Combo2,'-l');
+	Dummy:=ListAppend(Combo2,'+m');
+	Dummy:=ListAppend(Combo2,'-m');
+	Dummy:=ListAppend(Combo2,'+i');
+	Dummy:=ListAppend(Combo2,'-i');
+	Dummy:=ListAppend(Combo2,'+s');
+	Dummy:=ListAppend(Combo2,'-s');
+	Dummy:=ListAppend(Combo2,'+k');
+	Dummy:=ListAppend(Combo2,'-k');
+	Button11:=CreateGadget(Design,4,259,109,62,20);
+	SetWindowText(Button11,'Whois');
+	SetEvent(Button11,1,'/runscript [roksys] whois');
+	Button12:=CreateGadget(Design,4,259,130,62,20);
+	SetWindowText(Button12,'Give Ops');
+	SetEvent(Button12,1,'/runscript [roksys] op');
+	Button13:=CreateGadget(Design,4,454,130,65,20);
+	SetWindowText(Button13,'Ban');
+	SetEvent(Button13,1,'/runscript [roksys] ban');
+	Button14:=CreateGadget(Design,4,322,109,65,20);
+	SetWindowText(Button14,'Ping');
+	SetEvent(Button14,1,'/runscript [roksys] ping');
+	Button15:=CreateGadget(Design,4,388,109,65,20);
+	SetWindowText(Button15,'Version');
+	SetEvent(Button15,1,'/runscript [roksys] version');
+	Button16:=CreateGadget(Design,4,454,109,65,20);
+	SetWindowText(Button16,'Ignore');
+	SetEvent(Button16,1,'/runscript [roksys] ignore');
+	Button17:=CreateGadget(Design,4,520,109,65,20);
+	SetWindowText(Button17,'Unignore');
+	SetEvent(Button17,1,'/runscript [roksys] unig');
+	Button18:=CreateGadget(Design,4,322,130,65,20);
+	SetWindowText(Button18,'Take Ops');
+	SetEvent(Button18,1,'/runscript [roksys] deop');
+	Button19:=CreateGadget(Design,4,388,130,65,20);
+	SetWindowText(Button19,'Kick');
+	SetEvent(Button19,1,'/runscript [roksys] kick');
+	Button20:=CreateGadget(Design,4,520,151,65,20);
+	SetWindowText(Button20,'Unban');
+	SetEvent(Button20,1,'/runscript [roksys] unban');
+	Button21:=CreateGadget(Design,4,520,130,65,20);
+	SetWindowText(Button21,'Kick/Ban');
+	SetEvent(Button21,1,'/runscript [roksys] kb');
+	Button22:=CreateGadget(Design,4,259,151,62,20);
+	SetWindowText(Button22,'Give Voice');
+	SetEvent(Button22,1,'/runscript [roksys] voice');
+	Button23:=CreateGadget(Design,4,322,151,65,20);
+	SetWindowText(Button23,'Take Voice');
+	SetEvent(Button23,1,'/runscript [roksys] tvoice');
+	Button24:=CreateGadget(Design,4,388,151,65,20);
+	SetWindowText(Button24,'Topic');
+	SetEvent(Button24,1,'/runscript [roksys] topic');
+	Button25:=CreateGadget(Design,4,454,151,65,20);
+	SetWindowText(Button25,'Mode');
+	SetEvent(Button25,1,'/runscript [roksys] mchange');
+	Label9:=CreateGadget(Design,1,418,175,95,13);
+	SetWindowText(Label9,'Mode Change Area');
+	SetWindowAttr(Label9,2,16777215);
+	Button26:=CreateGadget(Design,4,357,172,55,18);
+	SetWindowText(Button26,'Minimize');
+	SetEvent(Button26,1,'/runscript [roksys] mini');
+	command('/timer roksys -1 1 /runscript [roksys] update');
+end;
+if $cmd = 'version' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(version,'');
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	setwindowtext(user,$user);
+	command('/ctcp ',$user,' version');
+	end;
+if $cmd ='ping' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(version,'');
+		setwindowtext(dns,'');
+		setwindowtext(ping,'');
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/ctcp ',$user,' ping');
+end;
+if $cmd = 'ctcp' then
+	begin
+	if $ctcp = 'PING' then
+		begin
+		$junk := strtoken($astr);
+		$junk := strtoken($astr);
+		$pingtime := $astr;
+		secs := unixtime - strtoint($pingtime);
+		$pingtime := inttostr(secs);
+		setwindowtext(ping,$pingtime+' Secs');
+		end;
+	if $ctcp = 'VERSION' then
+		begin
+		$junk := strtoken($all);
+		$junk := strtoken($all);
+		setwindowtext(version,$allstr);
+		end;
+	end
+$ONtime := $time;
+ITime := 0;
+Secs := 0;
+Minutes := 0;
+Hours := 0;
+$Stime := '00:00:00';
+Ontime := unixtime;
+$Stime := '';
+Secs := Secs +1;
+	if $cmd = 'update' then
+	begin
+		if Secs = 60 then
+		begin
+		Minutes := Minutes + 1;
+		Secs := 0;
+		end;
+		if Minutes = 60 then 
+		begin
+		Hours := Hours + 1;
+		Minutes := 0;
+		end;
+	setwindowtext(time,$time);
+	$dateset := $d          + '          '    +  $da;
+	setwindowtext(date,$dateset);
+	end;
+if $cmd = 'op' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/mode ',$chan,' +o ',$user);
+	end;
+if $cmd = 'deop' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/mode ',$chan,' -o ',$user);
+	end;
+if $cmd = 'kick' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		$kickmsg := ' 4Kicked 12By 13RokOp 7Player 3Panel 2.04 ';
+		end;
+	command('/kick ',$chan,' ',$user,$kickmsg);
+	end;
+if $cmd = 'ban' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/ban ',$chan,' ',$user);
+	end
+if $cmd = 'unban' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/unban ',$chan,' ',$user);
+	end
+if $cmd = 'kb' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		$kickmsg := ' 4Kick/Banned 12By 13RokOp 7Player 3Panel 2.04';
+		end;
+	command('/ban ',$chan,' ',$user);
+	command('/kick ',$chan,' ',$user,$kickmsg);
+	end
+if $cmd = 'voice' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/mode ',$chan,' +v ',$user);
+	end;
+if $cmd = 'tvoice' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/mode ',$chan,' -v ',$user);
+end;
+	if $cmd = 'topic' then
+	begin
+	$top := getwindowtext(topicline);
+	command('/topic ',$chan,' ','',$top);
+	end;
+if $cmd = 'mchange' then
+	begin
+	$mdmsg := getwindowtext(Combo2);
+	command('/mode ',$chan,' ',$mdmsg);
+	end;
+if $cmd = 'ignore' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/ignore ',$user,' ','2');
+	end;
+if $cmd = 'unig' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+	for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/ignore -d ',$user,' ','2');
+	end;
+if $cmd = 'whois' then
+	begin
+	$user := getwindowtext(userwin);
+	a := snickcount($chan);
+		for b := 1 to a do
+		begin
+		$nick := snicklist($chan,b);
+		end;
+	if $user <> $nick then
+		begin
+		setwindowtext(userwin,$nick);
+		$user := $nick;
+		end;
+	command('/whois',' ',$user);
+	end;
+$all := *2;
+$code := strtoken($all);
+command('/callback 311 [roksys]');
+command('/callback 319 [roksys]');
+$mynick := strtoken($all);
+$whonick := strtoken($all);	
+$is := strtoken($all);	
+$ps := strtoken($all);
+flag := 1;	
+if $code='311' then
+begin
+$user := $whonick + '!' + $is + '@' + $ps;
+setwindowtext(mask,$user);
+command('/callback -d 311');
+end;
+$data := *2;
+$code := strtoken($data);
+$issuer := strtoken($data);	
+$person := strtoken($data);	
+if $code='319' then
+begin
+$user := $data;
+strdel($code,1,1);
+strdel($issuer,1,1);
+strdel($person,1,1);
+strdel($user,1,1);
+setwindowtext(scan,$user);
+command('/callback -d 319');
+end;
+if $cmd = 'wd' then
+	begin
+	$user := getwindowtext(userwin);
+	setwindowtext(userwin,$nick);
+	$user := $nick;
+	command('/whois',' ',$user);
+	end;
+$all := *2;
+$code := strtoken($all);
+command('/callback 311 [roksys]');
+command('/callback 319 [roksys]');
+$mynick := strtoken($all);
+$whonick := strtoken($all);	
+$is := strtoken($all);	
+$ps := strtoken($all);
+flag := 1;	
+if $code='311' then
+begin
+$user := $whonick + '!' + $is + '@' + $ps;
+setwindowtext(mask,$user);
+command('/callback -d 311');
+end;
+$data := *2;
+$code := strtoken($data);
+$issuer := strtoken($data);	
+$person := strtoken($data);	
+if $code='319' then
+begin
+$user := $data;
+strdel($code,1,1);
+strdel($issuer,1,1);
+strdel($person,1,1);
+strdel($user,1,1);
+setwindowtext(scan,$user);
+command('/callback -d 319');
+end
+{===============Sound Controls=============}
+if $cmd = 'add' then
+	begin
+		if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+		index := listinsert(filelistbox,1,strtoken($params)+' > '+strtoken($params)+' in '+strtoken($params));
+		end
+	
+	if $cmd = 'replace' then
+	begin
+		if ($replace <> '!') and ($replace <> '') then
+		begin	
+			if listcount(filelistbox) > maxlistsize then
+			ok := listdelete(filelistbox,listcount(filelistbox));
+			index := listinsert(filelistbox,1,$replace);
+			$replace := '!';
+		end;
+	end
+	 if $cmd = 'mget' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			$junk := strtoken($s);
+			$chan := strtoken($s);
+			$txt := getwindowtext(Combo1);
+			command('/msg ',$chan,' !',$nick,' ',$filename,' ',$txt);
+			ok := listdelete(filelistbox,index);
+		end
+	end;
+	if $cmd = 'pget' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);
+			 $txt := getwindowtext(Combo1);
+			command('/notice ',$nick,' !DCCSEND ',$filename,' ',$txt);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	if $cmd = 'tget' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$s := listget(filelistbox,index);
+			$replace := $s;
+			$filename := strtoken($s);
+			$junk := strtoken($s);
+			$nick := strtoken($s);			
+			$txt := getwindowtext(Combo1);
+			command('/notice ',$nick,' !TSEND ',$filename,' ',$txt);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	if $cmd = 'clear' then
+	begin
+		listclear(filelistbox);
+	end
+	if $cmd = 'clearitem' then
+	begin
+		index := listselection(filelistbox);
+		if index > 0 then
+		begin
+			$replace := listget(filelistbox,index);
+			ok := listdelete(filelistbox,index);
+		end;
+	end
+	else if strupper($cmd) = 'PLAY' then
+	begin
+		findex := listselection(playlist);
+		if findex > 0 then
+		begin
+			$sound := listget(playlist,findex);
+			$fullname := whereis($sound,$soundpath);
+			if fileexists($fullname) then
+			begin
+				size := filesize($fullname);
+				$sz := inttostr(size);
+				if strlen($sz) <= 3 then
+					$sz := $sz + ' bytes'
+				else
+				if strlen($sz) = 4 then
+				begin
+					strdel($sz,2,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 5 then
+				begin
+					strdel($sz,3,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 6 then
+				begin
+					strdel($sz,4,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 7 then
+				begin
+					strins(',',$sz,2);
+					strdel($sz,6,3);
+					$sz := $sz + ' k';
+				end;
+			$colorz := '13,13!4,4!11,14{'+' '+$sz+' }'+'4,4!13,13!';
+			$soundrmsg := ' 4RokOp 12Player 7Panel13 2.0 7by 4R12o13k14m12a4n13n';
+			end;
+			$txt := getwindowtext(playline);
+			command('/display > ',$chan,' ',\11,$me,' ',$txt,' ',' 12[4 ',$sound,'12] ',$colorz,$soundrmsg);
+			command('/quote PRIVMSG ',$chan,' :',\1,'SOUND ',$sound,' ',$txt,' ','12[4 ',$sound,'12] ',$colorz,$soundrmsg,\1);
+			command('/playmedia ',$sound);
+			writeln(\12,'*',$activewin,'* SOUND');
+		end;
+	end
+	if strupper($cmd) = 'RANDPLAY' then
+	begin
+		pcount := listcount(playlist);
+		$rndsound := listget(playlist,random(pcount)+1);
+		$fullname := whereis($rndsound,$soundpath);
+		if fileexists($fullname) then
+		begin
+			size := filesize($fullname);
+			if size > 0 then
+			begin
+				$sz := inttostr(size);
+				if strlen($sz) <= 3 then
+					$sz := $sz + ' bytes'
+				else
+				if strlen($sz) = 4 then
+				begin
+					strdel($sz,2,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 5 then
+				begin
+					strdel($sz,3,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 6 then
+				begin
+					strdel($sz,4,3);
+					$sz := $sz + ' k';
+				end
+				else if strlen($sz) = 7 then
+				begin
+					strins(',',$sz,2);
+					strdel($sz,6,3);
+					$sz := $sz + ' k';
+				end;
+				$colorz := '13,13!4,4!11,14{'+' '+$sz+' }'+'4,4!13,13!';
+			end
+			else
+				$colorz := '';
+		end;
+		$txt := '4Random 12Sound 7Now 13Playing 12is ';
+		command('/display > ',$chan,' ',\11,$me,' ',$txt,' ','12[4 ',$rndsound,'12] ',$colorz,$soundrmsg);
+		command('/quote PRIVMSG ',$chan,' :',\1,'SOUND ',$rndsound,' ',$txt,' ','12[4 ',$rndsound,'12] ',$colorz,$soundrmsg,\1);
+		command('/playmedia ',$rndsound);
+		writeln(\12,'*',$activewin,'* SOUND');
+	end
+	else if strupper($cmd) = 'PLAYLOC' then
+	begin
+		findex := listselection(playlist);
+		if findex > 0 then
+		begin
+			$sound := listget(playlist,findex);
+			$fullname := whereis($sound,$soundpath);
+			if fileexists($fullname) then
+				command('/playmedia ',$fullname)
+			else
+				writeln($fullname,' not found.');
+		end;
+	end
+	else if strupper($cmd) = 'REFRESH' then
+	begin
+		writeln('Refreshing file list');
+		listclear(playlist);
+		command('/run '+$batfn);
+		for x := 1 to 27000 do breathe;
+		wavlist := loadfromfile(playlist,$pirchpath+'wavsort.txt');
+		end;	
+	if $cmd = 'close' then
+	begin
+		ptag := 0;
+		Design:= 0;
+		writeln(\1,'Player Panel 2.0 is Disengaged');
+		command('/filedel -q ',$pirchpath+'wavlist.txt');
+		command('/filedel -q ',$pirchpath+'wavsort.txt');
+		command('/filedel -q ',$batfn);
+		command('/timer roksys die');
+	end;
+	if $cmd = 'kill' then
+	begin
+		setwindowattr(Design,7,0);
+		if winrid <> 0 then setwindowattr(Design,7,0);
+		command('/runscript [roksys] close');
+	end;
+if $cmd='mini' then begin
+		setwindowattr(Design,7,0);
+		Design2:=CreateWindow('RokOp 2.0',588,65,85,45);
+		SetWindowAttr(Design2,12,5);
+		Button31:=CreateGadget(Design2,4,1,0,75,19);
+		SetWindowText(Button31,'Maximize');
+		SetEvent(Button31,1,'/runscript [roksys] maxi');
+	end;
+if $cmd='maxi' then begin
+	setwindowattr(Design,7,1);
+	destroywindow(Design2);
+end;

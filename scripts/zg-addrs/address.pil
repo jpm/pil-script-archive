@@ -1,0 +1,236 @@
+{ 	Author		: ZeroFlow
+	E-mail		: ZeroFlow@Follower.com
+	Description 	: The *first* complete addressbook written in PIL!
+	Usage		: just type /runscript [address] create <nick>
+			  (or you can ofcourse pick from the pulldown list)
+	Bugs		: Yeah i guess there is one bug that kinda annoys me:
+			  you need to press "update database" for every channel
+			  you add for a certain user. Maybe i'll change it 
+			  someday, but don't count on it too much, okay?
+}
+$cmd := $1;
+$addressname := $2;
+$AddressVersion := '1.01';
+$AddressBookFile := $pirchpath + 'ZeroAddress.ini';
+{
+Check if the datafile is available for us.
+}
+if not fileexists($AddressBookFile) then
+begin
+	$BlankFile:= $pirchpath + 'pirch32.ini';
+	{check for the existance of the file and halt the script if it is not there}
+	if not fileexists($BlankFile) then
+	begin
+		WriteLn('Pirch Address Book v',$addressversion,'by ZeroFlow - You do not seem to have a pirch32.ini file');
+		WriteLn('Pirch Address Book v',$addressversion,'by ZeroFlow - This prevents the script for building a new AddressBook datafile');
+		halt;
+	end;
+	{copy the blank to make a working copy}
+	command('/filecopy ',$BlankFile,' ', $AddressBookFile);
+	command('/write -C  ',$AddressBookFile);
+	command('/write -I1  ',$AddressBookFile, ' [AddressBookSettings]');
+	command('/write -I2  ',$AddressBookFile,' nickcount=0');
+end;
+{}
+if StrUpper($cmd)='CREATE' then
+begin
+	ZeroAddresses:=CreateWindow('Zero Gravity Address Book v1.01',54,10,250,234);
+{}	SetEvent(ZeroAddresses,1,'/runscript [address] close');
+	AddressBookInside:=CreateGadget(ZeroAddresses,9,0,0,244,212);
+	SetWindowText(AddressBookInside,'Address Information');
+	UserNamePulldown:=CreateGadget(AddressBookInside,8,97,22,131,20);
+	UserName:=CreateGadget(AddressBookInside,1,5,24,92,15);
+	SetWindowText(UserName,'Addressbook User:');
+	RetrieveUserInformation:=CreateGadget(AddressBookInside,4,231,22,10,20);
+	SetWindowText(RetrieveUserInformation,'!');
+{}	SetEvent(RetrieveUserInformation,1,'/runscript [address] retrieveinfo');
+	RealNameEditBox:=CreateGadget(AddressBookInside,2,71,54,169,20);
+{}	SetWindowText(RealNameEditBox,'not applicable');
+	SetWindowAttr(RealNameEditBox,1,0);
+	SetWindowAttr(RealNameEditBox,2,16744576);
+	RealNameLabel:=CreateGadget(AddressBookInside,1,5,56,59,15);
+	SetWindowText(RealNameLabel,'Real Name:');
+	EmailLabel:=CreateGadget(AddressBookInside,1,5,79,30,15);
+	SetWindowText(EmailLabel,'Email:');
+	EmailEditBox:=CreateGadget(AddressBookInside,2,71,76,169,20);
+{}	SetWindowText(EmailEditBox,'not applicable');
+	SetWindowAttr(EmailEditBox,1,0);
+	SetWindowAttr(EmailEditBox,2,16744576);
+	LocationLabel:=CreateGadget(AddressBookInside,1,6,102,44,15);
+	SetWindowText(LocationLabel,'Location:');
+	LocationEditBox:=CreateGadget(AddressBookInside,2,71,98,169,20);
+{}	SetWindowText(LocationEditBox,'not applicable');
+	SetWindowAttr(LocationEditBox,1,0);
+	SetWindowAttr(LocationEditBox,2,16744576);
+	LabeliRCOP:=CreateGadget(AddressBookInside,1,5,148,48,15);
+	SetWindowText(LabeliRCOP,'IRC Op:');
+	CheckBoxiRCOP:=CreateGadget(AddressBookInside,5,71,146,15,17);
+{}	SetWindowAttr(CheckBoxiRCOP,8,0);
+	LabelChannels:=CreateGadget(AddressBookInside,1,5,172,49,13);
+	SetWindowText(LabelChannels,'Channels:');
+	ChanneListPulldown:=CreateGadget(AddressBookInside,8,71,167,143,21);
+	Dummy:=ListAppend(ChanneListPulldown,'#CyberWorld');
+	ButtonChannel:=CreateGadget(AddressBookInside,4,216,167,25,22);
+	SetWindowText(ButtonChannel,'join');
+{}	SetEvent(ButtonChannel,1,'/runscript [address] joinchannel');
+	LabelHomepage:=CreateGadget(AddressBookInside,1,5,125,57,15);
+	SetWindowText(LabelHomepage,'Homepage:');
+	Editboxhomepage:=CreateGadget(AddressBookInside,2,71,120,169,20);
+{}	SetWindowText(Editboxhomepage,'not applicable');
+	SetWindowAttr(Editboxhomepage,1,0);
+	SetWindowAttr(Editboxhomepage,2,16744576);
+	ButtonUpdateData:=CreateGadget(AddressBookInside,4,4,191,237,18);
+	SetWindowText(ButtonUpdateData,'Update User Information');
+{}	SetEvent(ButtonUpdateData,1,'/runscript [address] doupdate');
+	LabelTimeOffsett:=CreateGadget(AddressBookInside,1,98,148,59,13);
+	SetWindowText(LabelTimeOffsett,'Time Offset:');
+	EditBoxTimeOffset:=CreateGadget(AddressBookInside,2,158,143,81,21);
+{}	SetWindowText(EditBoxTimeOffset,'0 hours');
+	SetWindowAttr(EditBoxTimeOffset,1,0);
+	SetWindowAttr(EditBoxTimeOffset,2,16744576);
+	{
+	This is where the program actually starts doing stuff
+	}
+	Begin
+		SetWindowText(UsernamePulldown,$addressname);
+		count := strtoint(iniread($AddressBookFile,'AddressBookSettings','nickcount','0'));
+		for i := 1 to count do
+		begin
+			$addressname := iniread($AddressBookFile,'nicknames','nick'+inttostr(i),'');
+			if $addressname <> '' then
+			begin
+				index := listsearch(UsernamePulldown,$addressname);
+				if index = 0 then
+					index := listappend(UsernamePullDown,$addressname);
+			end;
+		end;
+		if $addressname <> '' then
+		begin
+			$addressname := getwindowtext(UsernamePulldown);
+			if $addressname <> '' then
+			begin
+				index := listsearch(UsernamePulldown,$addressname);
+				if index = 0 then index := listappend(UsernamePulldown,$addressname);
+			end;
+		end;
+	{
+	Now the nick has been found or added to the pulldownbox.
+	}
+	if $addressname <> '' then command('/runscript [address] retrieveinfo');
+	end;
+end;
+if StrUpper($cmd)='CLOSE' then
+begin
+	$s := '';
+	count := listcount(UsernamePulldown);
+	for i := 1 to count do
+	begin
+		$s := listget(UsernamePulldown,i);
+		command('/writeini ',$AddressBookFile,' nicknames nick'+inttostr(i)+' '+$s);
+	end;
+	command('/writeini ',$AddressBookFile,' AddressBookSettings nickcount '+inttostr(count));
+	WriteLn('Pirch Address Book v',$addressversion,'by ZeroFlow - Shutdown succesful!');
+end;
+if StrUpper($cmd)='RETRIEVEINFO' then
+begin
+	listclear(ChanneListPulldown);
+	$addressname := getwindowtext(UsernamePulldown);
+	SetWindowText(RealNameEditBox,iniread($AddressBookFile,$AddressName,'realname','not applicable'));
+	SetWindowText(EmailEditBox,iniread($AddressBookFile,$AddressName,'email','not applicable'));
+	SetWindowText(LocationEditBox,iniread($AddressBookFile,$AddressName,'location','not applicable'));
+	SetWindowText(Editboxhomepage,iniread($AddressBookFile,$AddressName,'homepage','not applicable'));
+	SetWindowAttr(CheckBoxiRCOP,8,StrToInt(iniread($AddressBookFile,$AddressName,'ircop','1')));
+	SetWindowText(EditBoxTimeOffset,iniread($AddressBookFile,$AddressName,'timeoffset','0 hours'));
+	{
+	This is where we start to read all the channels that are available
+	}
+	channelcount := strtoint(iniread($AddressBookFile,$AddressName,'channelcount','0'));
+	for i := 1 to channelcount do
+	begin
+		$channelname := iniread($AddressBookFile,$AddressName,'channel'+inttostr(i),'');
+		if $channelname <> '' then
+		begin
+			index := listsearch(ChanneListPulldown,$channelname);
+			if index = 0 then
+			index := listappend(ChanneListPulldown,$channelname);
+		end;
+	end;
+	if $channelname <> '' then
+	begin
+		$channelname := getwindowtext(ChanneListPulldown);
+		if $channelname <> '' then
+		begin
+			index := listsearch(ChanneListPulldown,$channelname);
+			if index = 0 then index := listappend(ChanneListPulldown,$channelname);
+		end;
+	end;
+end;
+if StrUpper($cmd)='JOINCHANNEL' then
+begin
+	$channelname := getwindowtext(ChanneListPulldown);
+	command('/join ',$channelname);
+end;
+if StrUpper($cmd)='DOUPDATE' then
+begin
+	$addressname := getwindowtext(UsernamePulldown);
+	$channelname:= getwindowtext(ChanneListPulldown);
+	Begin {add the new usernames and update the count}
+		$s := '';
+		count := listcount(UsernamePulldown);
+		for i := 1 to count do
+		begin
+			$s := listget(UsernamePulldown,i);
+			command('/writeini ',$AddressBookFile,' nicknames nick'+inttostr(i)+' '+$s);
+		end;
+		command('/writeini ',$AddressBookFile,' AddressBookSettings nickcount '+inttostr(count));
+	end;
+	Begin {write all the information to the datafile}
+		$RealName:='';
+		$RealName:=GetWindowText(RealNameEditBox);
+		iniwrite($AddressBookFile,$AddressName,'realname',$RealName);
+		$Email:='';
+		$Email:=GetWindowText(EmailEditBox);
+		iniwrite($AddressBookFile,$AddressName,'email',$Email);
+		$Location:='';
+		$Location:=GetWindowText(LocationEditBox);
+		iniwrite($AddressBookFile,$AddressName,'location',$Location);
+		$Homepage:='';
+		$Homepage:=GetWindowText(Editboxhomepage);
+		iniwrite($AddressBookFile,$AddressName,'homepage',$Homepage);
+		$TimeOffset:='';
+		$TimeOffset:=GetWindowText(EditBoxTimeOffset);
+		iniwrite($AddressBookFile,$AddressName,'timeoffset',$TimeOffset);
+		if (GetWindowAttr(CheckBoxiRCOP,8)=1) then iniwrite($AddressBookFile,$AddressName,'ircop','1');
+		if (GetWindowAttr(CheckBoxiRCOP,8)=0) then iniwrite($AddressBookFile,$AddressName,'ircop','0');
+		Begin {add the new channel and update the count}
+			{$channelname := '';}
+			count := listcount(ChanneListPulldown);
+			for i := 1 to count do
+			begin
+				$channelname := listget(ChanneListPulldown,i);
+				command('/writeini ',$AddressBookFile,' ',$AddressName,' channel'+inttostr(i)+' '+$channelname);
+			end;
+			iniwrite($AddressBookFile,$AddressName,'channelcount',IntToStr(listcount(ChanneListPulldown)));
+		end;
+		if $channelname <> '' then
+		begin
+			$channelname := getwindowtext(ChanneListPulldown);
+			if $channelname <> '' then
+			begin
+				index := listsearch(ChanneListPulldown,$channelname);
+				if index = 0 then index := listappend(ChanneListPulldown,$channelname);
+				begin
+					$channelname := '';
+					count := listcount(ChanneListPulldown);
+					for i := 1 to count do
+					begin
+						$channelname := listget(ChanneListPulldown,i);
+						command('/writeini ',$AddressBookFile,' ',$AddressName,' channel'+inttostr(i)+' '+$channelname);
+					end;
+					iniwrite($AddressBookFile,$AddressName,'channelcount',IntToStr(listcount(ChanneListPulldown)));
+				end;
+			end;
+		end;
+	end;
+	WriteLn('Pirch Address Book v',$addressversion,'by ZeroFlow - Database update succesful!');
+end
